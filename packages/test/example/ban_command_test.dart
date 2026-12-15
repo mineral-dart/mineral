@@ -13,12 +13,12 @@ void main() {
 
     setUp(() async {
       bot = await TestBot.create();
-      guild = GuildBuilder().withName('Ban Land').build();
-      moderator = UserBuilder().withUsername('mod').build();
-      regularUser = UserBuilder().withUsername('regular').build();
-      target = UserBuilder().withUsername('spammer').build();
+      guild = TestGuildBuilder().withName('Ban Land').build();
+      moderator = TestUserBuilder().withUsername('mod').build();
+      regularUser = TestUserBuilder().withUsername('regular').build();
+      target = TestUserBuilder().withUsername('spammer').build();
 
-      final targetMember = MemberBuilder()
+      final targetMember = TestMemberBuilder()
           .ofGuild(guild)
           .withUser(target)
           .build();

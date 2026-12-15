@@ -1,34 +1,34 @@
 import 'test_payloads.dart';
 
 /// Fluent builder for [TestUser].
-final class UserBuilder {
+final class TestUserBuilder {
   String? _id;
   String _username = 'test_user';
   String _discriminator = '0';
   bool _bot = false;
   String? _globalName;
 
-  UserBuilder withId(String id) {
+  TestUserBuilder withId(String id) {
     _id = id;
     return this;
   }
 
-  UserBuilder withUsername(String username) {
+  TestUserBuilder withUsername(String username) {
     _username = username;
     return this;
   }
 
-  UserBuilder withDiscriminator(String discriminator) {
+  TestUserBuilder withDiscriminator(String discriminator) {
     _discriminator = discriminator;
     return this;
   }
 
-  UserBuilder asBot() {
+  TestUserBuilder asBot() {
     _bot = true;
     return this;
   }
 
-  UserBuilder withGlobalName(String name) {
+  TestUserBuilder withGlobalName(String name) {
     _globalName = name;
     return this;
   }
@@ -43,22 +43,22 @@ final class UserBuilder {
 }
 
 /// Fluent builder for [TestGuild].
-final class GuildBuilder {
+final class TestGuildBuilder {
   String? _id;
   String _name = 'Test Guild';
   String? _ownerId;
 
-  GuildBuilder withId(String id) {
+  TestGuildBuilder withId(String id) {
     _id = id;
     return this;
   }
 
-  GuildBuilder withName(String name) {
+  TestGuildBuilder withName(String name) {
     _name = name;
     return this;
   }
 
-  GuildBuilder ownedBy(TestUser owner) {
+  TestGuildBuilder ownedBy(TestUser owner) {
     _ownerId = owner.id;
     return this;
   }
@@ -71,34 +71,34 @@ final class GuildBuilder {
 }
 
 /// Fluent builder for [TestRole].
-final class RoleBuilder {
+final class TestRoleBuilder {
   String? _id;
   String _name = 'role';
   String? _guildId;
   int _color = 0;
   int _position = 0;
 
-  RoleBuilder withId(String id) {
+  TestRoleBuilder withId(String id) {
     _id = id;
     return this;
   }
 
-  RoleBuilder withName(String name) {
+  TestRoleBuilder withName(String name) {
     _name = name;
     return this;
   }
 
-  RoleBuilder ofGuild(TestGuild guild) {
+  TestRoleBuilder ofGuild(TestGuild guild) {
     _guildId = guild.id;
     return this;
   }
 
-  RoleBuilder withColor(int color) {
+  TestRoleBuilder withColor(int color) {
     _color = color;
     return this;
   }
 
-  RoleBuilder atPosition(int position) {
+  TestRoleBuilder atPosition(int position) {
     _position = position;
     return this;
   }
@@ -106,7 +106,7 @@ final class RoleBuilder {
   TestRole build() {
     final guildId = _guildId;
     if (guildId == null) {
-      throw StateError('RoleBuilder requires .ofGuild(...)');
+      throw StateError('TestRoleBuilder requires .ofGuild(...)');
     }
     return TestRole(
       id: _id ?? generateId(),
@@ -119,28 +119,28 @@ final class RoleBuilder {
 }
 
 /// Fluent builder for [TestChannel].
-final class ChannelBuilder {
+final class TestChannelBuilder {
   String? _id;
   String _name = 'test-channel';
   String? _guildId;
   int _type = 0;
 
-  ChannelBuilder withId(String id) {
+  TestChannelBuilder withId(String id) {
     _id = id;
     return this;
   }
 
-  ChannelBuilder withName(String name) {
+  TestChannelBuilder withName(String name) {
     _name = name;
     return this;
   }
 
-  ChannelBuilder ofGuild(TestGuild guild) {
+  TestChannelBuilder ofGuild(TestGuild guild) {
     _guildId = guild.id;
     return this;
   }
 
-  ChannelBuilder withType(int type) {
+  TestChannelBuilder withType(int type) {
     _type = type;
     return this;
   }
@@ -154,34 +154,34 @@ final class ChannelBuilder {
 }
 
 /// Fluent builder for [TestMember].
-final class MemberBuilder {
+final class TestMemberBuilder {
   String? _id;
   String? _guildId;
   TestUser? _user;
   final List<TestRole> _roles = [];
   String? _nickname;
 
-  MemberBuilder withId(String id) {
+  TestMemberBuilder withId(String id) {
     _id = id;
     return this;
   }
 
-  MemberBuilder ofGuild(TestGuild guild) {
+  TestMemberBuilder ofGuild(TestGuild guild) {
     _guildId = guild.id;
     return this;
   }
 
-  MemberBuilder withUser(TestUser user) {
+  TestMemberBuilder withUser(TestUser user) {
     _user = user;
     return this;
   }
 
-  MemberBuilder withNickname(String nickname) {
+  TestMemberBuilder withNickname(String nickname) {
     _nickname = nickname;
     return this;
   }
 
-  MemberBuilder withRole(TestRole role) {
+  TestMemberBuilder withRole(TestRole role) {
     _roles.add(role);
     return this;
   }
@@ -189,9 +189,9 @@ final class MemberBuilder {
   TestMember build() {
     final guildId = _guildId;
     if (guildId == null) {
-      throw StateError('MemberBuilder requires .ofGuild(...)');
+      throw StateError('TestMemberBuilder requires .ofGuild(...)');
     }
-    final user = _user ?? UserBuilder().build();
+    final user = _user ?? TestUserBuilder().build();
     return TestMember(
       id: _id ?? user.id,
       guildId: guildId,
@@ -201,3 +201,18 @@ final class MemberBuilder {
     );
   }
 }
+
+@Deprecated('Use TestUserBuilder')
+typedef UserBuilder = TestUserBuilder;
+
+@Deprecated('Use TestGuildBuilder')
+typedef GuildBuilder = TestGuildBuilder;
+
+@Deprecated('Use TestRoleBuilder')
+typedef RoleBuilder = TestRoleBuilder;
+
+@Deprecated('Use TestChannelBuilder, which does not clash with mineral')
+typedef ChannelBuilder = TestChannelBuilder;
+
+@Deprecated('Use TestMemberBuilder, which does not clash with mineral')
+typedef MemberBuilder = TestMemberBuilder;

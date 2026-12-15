@@ -1,0 +1,40 @@
+import 'package:mineral/mineral_testing.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
+
+import 'pending_tracker.dart';
+
+final class PacketPipeline {
+  static const String _failurePrefix = 'PacketDispatcher: ';
+
+  final PacketDispatcherContract _dispatcher;
+  final PendingTracker _tracker;
+  final FakeLogger _logger;
+  int _sequence = 0;
+
+  PacketPipeline(this._dispatcher, this._tracker, this._logger);
+
+  Future<void> send(String type, Map<String, dynamic> payload) async {
+    final logged = _logger.errors.length;
+
+    _dispatcher.dispatch(
+      ShardMessage<Map<String, dynamic>>(
+        type: type,
+        opCode: OpCode.dispatch,
+        sequence: ++_sequence,
+        payload: payload,
+      ),
+    );
+    await _tracker.settle();
+
+    for (final line in _logger.errors.skip(logged)) {
+      if (line.startsWith(_failurePrefix)) {
+        throw StateError('Gateway packet $type failed: $line');
+      }
+    }
+  }
+}

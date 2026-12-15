@@ -11,9 +11,9 @@ void main() {
 
     setUp(() async {
       bot = await TestBot.create();
-      guild = GuildBuilder().withName('Auto-Role Server').build();
+      guild = TestGuildBuilder().withName('Auto-Role Server').build();
 
-      memberRole = RoleBuilder().withName('Member').ofGuild(guild).build();
+      memberRole = TestRoleBuilder().withName('Member').ofGuild(guild).build();
 
       AutoRoleConfig.roleIdsByGuild[guild.id] = memberRole.id;
 
@@ -27,9 +27,9 @@ void main() {
     });
 
     test('assigns the configured role to a newcomer', () async {
-      final user = UserBuilder().withUsername('newbie').build();
+      final user = TestUserBuilder().withUsername('newbie').build();
 
-      final member = MemberBuilder().ofGuild(guild).withUser(user).build();
+      final member = TestMemberBuilder().ofGuild(guild).withUser(user).build();
 
       bot.dataStore.seed(members: [member]);
 
@@ -48,9 +48,9 @@ void main() {
 
     test('logs a warning and does nothing if no role is configured', () async {
       AutoRoleConfig.roleIdsByGuild.clear();
-      final user = UserBuilder().withUsername('orphan').build();
+      final user = TestUserBuilder().withUsername('orphan').build();
 
-      final member = MemberBuilder().ofGuild(guild).withUser(user).build();
+      final member = TestMemberBuilder().ofGuild(guild).withUser(user).build();
 
       bot.dataStore.seed(members: [member]);
 

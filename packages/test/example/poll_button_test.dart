@@ -10,7 +10,7 @@ void main() {
 
     setUp(() async {
       bot = await TestBot.create();
-      voter = UserBuilder().withUsername('voter').build();
+      voter = TestUserBuilder().withUsername('voter').build();
       bot.events.register(VoteYesButton());
       bot.events.register(VoteCommentModal());
     });

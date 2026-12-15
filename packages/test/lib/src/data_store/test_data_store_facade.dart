@@ -1,54 +1,44 @@
 import '../payloads/test_payloads.dart';
-import '../recorders/bot_actions.dart';
-import '../recorders/recorded_action.dart';
+import 'seed_store.dart';
 
 /// In-memory data store exposed via `bot.dataStore`.
 ///
 /// Two responsibilities:
-///   * accept seed data via [seed]
-///   * stay consistent with the observed REST traffic by listening to
-///     [BotActions] (e.g. role assignments mutate the seeded member's roles)
+///   * accept seed data via [seed]; the bot's REST calls are answered from it
+///   * stay consistent with the observed REST traffic (e.g. role assignments
+///     mutate the seeded member's roles)
 ///
 /// This is intentionally separate from Mineral's runtime [DataStoreContract]
 /// — that contract makes HTTP calls; this one is what tests assert against.
+/// It only shows what the test seeded: the entries a simulator provides on
+/// its own (the invoking member, a default channel) stay out of it.
 final class TestDataStoreFacade {
-  final Map<String, TestGuild> _guilds = {};
-  final Map<String, TestRole> _roles = {};
-  final Map<String, TestChannel> _channels = {};
+  final SeedStore _store;
 
-  /// Members keyed by composite (guildId|memberId).
-  final Map<String, TestMember> _members = {};
+  TestDataStoreFacade(this._store);
 
-  TestDataStoreFacade(BotActions actions) {
-    actions.onAction(_apply);
-  }
-
+  /// Seeds users, guilds, roles, channels and members; the REST layer answers
+  /// `GET` requests from this data.
   void seed({
+    List<TestUser> users = const [],
     List<TestGuild> guilds = const [],
     List<TestRole> roles = const [],
     List<TestChannel> channels = const [],
     List<TestMember> members = const [],
-  }) {
-    for (final g in guilds) {
-      _guilds[g.id] = g;
-    }
-    for (final r in roles) {
-      _roles[r.id] = r;
-    }
-    for (final c in channels) {
-      _channels[c.id] = c;
-    }
-    for (final m in members) {
-      _members[_memberKey(m.guildId, m.id)] = m;
-    }
-  }
+  }) => _store.seed(
+    users: users,
+    guilds: guilds,
+    roles: roles,
+    channels: channels,
+    members: members,
+  );
 
   /// Returns the seeded member with the given id in the given guild.
   ///
   /// Throws [StateError] if the member is unknown — tests must seed before
   /// asserting.
   TestMember member(String id, {required TestGuild in_}) {
-    final m = _members[_memberKey(in_.id, id)];
+    final m = _store.member(in_.id, id, seededOnly: true);
     if (m == null) {
       throw StateError('No seeded member with id "$id" in guild "${in_.id}"');
     }
@@ -56,56 +46,15 @@ final class TestDataStoreFacade {
   }
 
   /// Returns every seeded member in the given guild.
-  List<TestMember> members({required TestGuild in_}) {
-    return _members.values
-        .where((m) => m.guildId == in_.id)
-        .toList(growable: false);
-  }
+  List<TestMember> members({required TestGuild in_}) =>
+      _store.membersOf(in_.id, seededOnly: true);
 
-  TestGuild? guild(String id) => _guilds[id];
+  /// Returns the seeded user with the given id, or null.
+  TestUser? user(String id) => _store.user(id, seededOnly: true);
 
-  TestRole? role(String id) => _roles[id];
+  TestGuild? guild(String id) => _store.guild(id, seededOnly: true);
 
-  TestChannel? channel(String id) => _channels[id];
+  TestRole? role(String id) => _store.role(id, seededOnly: true);
 
-  String _memberKey(String guildId, String memberId) => '$guildId|$memberId';
-
-  void _apply(RecordedAction action) {
-    switch (action) {
-      case RoleAssigned():
-        final key = _memberKey(action.guildId, action.memberId);
-        final member = _members[key];
-        final role = _roles[action.roleId];
-        if (member != null && role != null && !member.roles.contains(role)) {
-          _members[key] = TestMember(
-            id: member.id,
-            guildId: member.guildId,
-            user: member.user,
-            roles: [...member.roles, role],
-            nickname: member.nickname,
-          );
-        }
-      case RoleRemoved():
-        final key = _memberKey(action.guildId, action.memberId);
-        final member = _members[key];
-        if (member != null) {
-          _members[key] = TestMember(
-            id: member.id,
-            guildId: member.guildId,
-            user: member.user,
-            roles: member.roles.where((r) => r.id != action.roleId).toList(),
-            nickname: member.nickname,
-          );
-        }
-      case MemberBanned():
-        _members.remove(_memberKey(action.guildId, action.memberId));
-      case SentMessage():
-      case InteractionReply():
-      case ModalShown():
-      case MessageEdited():
-      case MessageDeleted():
-        // No data store mutation for pure I/O actions.
-        break;
-    }
-  }
+  TestChannel? channel(String id) => _store.channel(id, seededOnly: true);
 }

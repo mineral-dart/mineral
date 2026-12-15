@@ -1,21 +1,33 @@
+import 'dart:convert';
+
 import 'package:mineral/services.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/infrastructure/services/http/header.dart' as infra;
 
+import '../data_store/seed_store.dart';
+import '../kernel/pending_tracker.dart';
 import 'bot_actions.dart';
 import 'recorded_action.dart';
 
 /// In-memory [HttpClientContract] that records every outgoing request and
 /// translates the well-known Discord REST routes into [RecordedAction]s.
 ///
-/// Anything that does not match a known route becomes a 200/empty response so
-/// that handlers proceed without crashing — failing fast on novel routes
-/// would leak Discord's REST surface into user tests.
+/// `GET` requests for guilds, members, roles, channels and users are answered
+/// from [SeedStore]; an unknown id yields a 404
+/// like Discord does. Any other route that does not match a known pattern
+/// becomes a 200/empty response so that handlers proceed without crashing —
+/// failing fast on novel routes would leak Discord's REST surface into user
+/// tests.
 final class RecordingHttpClient implements HttpClientContract {
   final BotActions _actions;
+  final PendingTracker _tracker;
+  final SeedStore _data;
+  final HttpClientConfig _config = HttpClientConfigImpl(
+    uri: Uri.parse('https://discord.com/api/v10'),
+  );
   int _autoId = 1000;
 
-  RecordingHttpClient(this._actions);
+  RecordingHttpClient(this._actions, this._tracker, this._data);
 
   @override
   HttpClientStatus get status => HttpClientStatusImpl();
@@ -24,8 +36,7 @@ final class RecordingHttpClient implements HttpClientContract {
   HttpInterceptor get interceptor => HttpInterceptorImpl();
 
   @override
-  HttpClientConfig get config =>
-      throw UnimplementedError('RecordingHttpClient.config is not exposed');
+  HttpClientConfig get config => _config;
 
   @override
   Future<Response<T>> get<T>(RequestContract r) => _handle<T>('GET', r);
@@ -46,12 +57,81 @@ final class RecordingHttpClient implements HttpClientContract {
   Future<Response<T>> send<T>(RequestContract r) =>
       _handle<T>(r.method ?? 'SEND', r);
 
-  Future<Response<T>> _handle<T>(String method, RequestContract r) async {
+  Future<Response<T>> _handle<T>(String method, RequestContract r) {
+    final future = _process<T>(method, r);
+    _tracker.track(future);
+    return future;
+  }
+
+  Future<Response<T>> _process<T>(String method, RequestContract r) async {
     final segments = r.url.pathSegments;
     final body = r.body;
     final reason = _readAuditReason(r);
-    final responseBody = _interpret(method, segments, body, reason);
-    return _StubResponse<T>(method, r.url, responseBody);
+
+    if (method == 'GET') {
+      final seeded = _answerGet(segments);
+      if (seeded != null) {
+        return seeded.toResponse<T>(method, r.url);
+      }
+    }
+
+    final Object responseBody = _interpret(method, segments, body, reason);
+    final fitsMap = responseBody is T;
+    return _StubResponse<T>(
+      method,
+      r.url,
+      200,
+      fitsMap || const <dynamic>[] is! T ? responseBody : const <dynamic>[],
+    );
+  }
+
+  _Answer? _answerGet(List<String> segments) {
+    switch (segments) {
+      case ['guilds', final guildId]:
+        final guild = _data.guild(guildId);
+        return guild == null
+            ? _Answer.notFound('Unknown Guild', 10004)
+            : _Answer.ok(<String, dynamic>{
+                ...guild.toRawJson(),
+                'roles': <Map<String, dynamic>>[
+                  for (final r in _data.rolesOf(guildId)) r.toRawJson(),
+                ],
+              });
+      case ['guilds', final guildId, 'members', final userId]:
+        final member = _data.member(guildId, userId);
+        return member == null
+            ? _Answer.notFound('Unknown Member', 10007)
+            : _Answer.ok(member.toRawJson());
+      case ['guilds', final guildId, 'members']:
+        return _Answer.ok(<Map<String, dynamic>>[
+          for (final m in _data.membersOf(guildId)) m.toRawJson(),
+        ]);
+      case ['guilds', final guildId, 'roles']:
+        return _Answer.ok(<Map<String, dynamic>>[
+          for (final r in _data.rolesOf(guildId)) r.toRawJson(),
+        ]);
+      case ['guilds', final guildId, 'roles', final roleId]:
+        final role = _data.role(roleId);
+        return role == null || role.guildId != guildId
+            ? _Answer.notFound('Unknown Role', 10011)
+            : _Answer.ok(role.toRawJson());
+      case ['guilds', final guildId, 'channels']:
+        return _Answer.ok(<Map<String, dynamic>>[
+          for (final c in _data.channelsOf(guildId)) c.toRawJson(),
+        ]);
+      case ['channels', final channelId]:
+        final channel = _data.channel(channelId);
+        return channel == null
+            ? _Answer.notFound('Unknown Channel', 10003)
+            : _Answer.ok(channel.toRawJson());
+      case ['users', final userId] when userId != '@me':
+        final user = _data.user(userId);
+        return user == null
+            ? _Answer.notFound('Unknown User', 10013)
+            : _Answer.ok(user.toRawJson());
+      default:
+        return null;
+    }
   }
 
   Map<String, dynamic> _interpret(
@@ -261,15 +341,29 @@ final class RecordingHttpClient implements HttpClientContract {
   }
 }
 
+final class _Answer {
+  final int statusCode;
+  final Object body;
+
+  _Answer.ok(this.body) : statusCode = 200;
+
+  _Answer.notFound(String message, int code)
+    : statusCode = 404,
+      body = <String, dynamic>{'message': message, 'code': code};
+
+  Response<T> toResponse<T>(String method, Uri uri) =>
+      _StubResponse<T>(method, uri, statusCode, body);
+}
+
 final class _StubResponse<T> implements Response<T> {
   @override
-  final int statusCode = 200;
+  final int statusCode;
 
   @override
   final Set<infra.Header> headers = const {};
 
   @override
-  final String bodyString = '{}';
+  final String bodyString;
 
   @override
   final Uri uri;
@@ -283,6 +377,7 @@ final class _StubResponse<T> implements Response<T> {
   @override
   final T body;
 
-  _StubResponse(this.method, this.uri, Map<String, dynamic> bodyMap)
-    : body = bodyMap as T;
+  _StubResponse(this.method, this.uri, this.statusCode, Object bodyValue)
+    : body = bodyValue as T,
+      bodyString = jsonEncode(bodyValue);
 }

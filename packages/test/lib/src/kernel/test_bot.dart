@@ -1,3 +1,4 @@
+import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/mineral_testing.dart';
 
@@ -11,13 +12,19 @@ import 'test_kernel.dart';
 
 /// In-memory Mineral bot for integration tests.
 ///
-/// `TestBot` boots a [TestKernel] (no WebSocket, no HTTP) and exposes the
-/// command/component/event registration surface plus simulators and
-/// recorders. The recording HTTP client lives at the bottom of the stack, so
+/// `TestBot` boots a [TestKernel] (no WebSocket, no HTTP) running the real
+/// Mineral packet pipeline, and exposes the real [Client], simulators and
+/// recorders. Simulators feed raw gateway payloads to the production packets,
+/// so commands, events and components registered through [client] run
+/// unchanged. The recording HTTP client lives at the bottom of the stack, so
 /// any handler that calls into the IoC-resolved `DataStoreContract` (sending
 /// messages, banning members, assigning roles) shows up under `bot.actions`.
 final class TestBot {
   final TestKernel _kernel;
+
+  /// Real Mineral client on the in-memory kernel; register commands, events
+  /// and components on it exactly as in production.
+  final Client client;
 
   /// Captured logger, useful for asserting on log output.
   FakeLogger get logger => _kernel.logger;
@@ -49,6 +56,7 @@ final class TestBot {
 
   TestBot._(
     this._kernel,
+    this.client,
     this.commands,
     this.components,
     this.events,
@@ -61,20 +69,32 @@ final class TestBot {
   static Future<TestBot> create() async {
     final kernel = TestKernel.boot();
     final registry = ListenerRegistry();
-    final errors = <HandlerError>[];
-    final simulator = Simulator(registry, errors);
-    final dataStore = TestDataStoreFacade(kernel.actions);
+    final simulator = Simulator(
+      registry,
+      kernel.errors,
+      kernel.pipeline,
+      kernel.seeds,
+    );
 
     return TestBot._(
       kernel,
+      kernel.client,
       kernel.container.resolve<CommandInteractionManagerContract>(),
       kernel.container.resolve<InteractiveComponentManagerContract>(),
       BotEvents(registry),
-      dataStore,
-      errors,
+      kernel.dataStore,
+      kernel.errors,
       simulator,
     );
   }
+
+  /// Dispatches a raw gateway payload (`t` = [type], `d` = [payload]) through
+  /// the production packet pipeline and waits until every handler it
+  /// triggered has finished.
+  ///
+  /// Throws [StateError] if a packet listener fails before reaching a handler.
+  Future<void> simulateGateway(String type, Map<String, dynamic> payload) =>
+      _simulator.simulateGateway(type, payload);
 
   // -------- simulators --------
 
@@ -89,11 +109,13 @@ final class TestBot {
     Map<String, Object?> options = const {},
     // ignore: non_constant_identifier_names
     TestGuild? in_,
+    TestChannel? channel,
   }) => _simulator.simulateCommand(
     name: name,
     options: options,
     invokedBy: invokedBy,
     guild: in_,
+    channel: channel,
   );
 
   Future<void> simulateButton(
@@ -101,10 +123,12 @@ final class TestBot {
     required TestUser clickedBy,
     // ignore: non_constant_identifier_names
     TestGuild? in_,
+    TestChannel? channel,
   }) => _simulator.simulateButton(
     customId: customId,
     clickedBy: clickedBy,
     guild: in_,
+    channel: channel,
   );
 
   Future<void> simulateModalSubmit(
@@ -113,11 +137,13 @@ final class TestBot {
     Map<String, String> fields = const {},
     // ignore: non_constant_identifier_names
     TestGuild? in_,
+    TestChannel? channel,
   }) => _simulator.simulateModalSubmit(
     customId: customId,
     fields: fields,
     submittedBy: submittedBy,
     guild: in_,
+    channel: channel,
   );
 
   /// Tears down the kernel and restores the previous global IoC container.

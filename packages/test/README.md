@@ -22,13 +22,37 @@ dev_dependencies:
 
 Add `ref: <commit>` under `git:` to pin a revision.
 
+The simulators run the `mineral` version your project resolves. `mineral` 5.1.0 fails on a slash command invoked in a DM (fixed on `main`), so that simulation fails there too. To test against `main`, take `mineral` from the same Git source:
+
+```yaml
+dependency_overrides:
+  mineral:
+    git:
+      url: https://github.com/mineral-dart/mineral.git
+      path: packages/core
+```
+
 ---
 
 ## Quick start
 
 ```dart
+import 'package:mineral/api.dart';
 import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
+
+// The command your bot registers in production.
+final class PingCommand implements CommandDeclaration {
+  Future<void> handle(GlobalCommandContext ctx, CommandOptions options) async {
+    await ctx.interaction.reply(builder: MessageBuilder.text('pong'));
+  }
+
+  @override
+  CommandDeclarationBuilder build() => CommandDeclarationBuilder()
+    ..setName('ping')
+    ..setDescription('Replies pong')
+    ..setHandle(handle);
+}
 
 void main() {
   late TestBot bot;
@@ -37,9 +61,9 @@ void main() {
   tearDown(() => bot.dispose());
 
   test('replies with pong', () async {
-    bot.events.register(PingListener());
+    bot.client.register<PingCommand>(PingCommand.new);
 
-    await bot.simulateCommand('ping', invokedBy: UserBuilder().build());
+    await bot.simulateCommand('ping', invokedBy: TestUserBuilder().build());
 
     expect(
       bot.actions.interactionReplies,
@@ -57,13 +81,28 @@ That's the whole loop: **register → simulate → assert**.
 
 ### TestBot
 
-`TestBot.create()` boots an isolated kernel that wires up `LoggerContract`, `HttpClientContract`, `MarshallerContract`, and `DataStoreContract` on a fresh IoC scope. Every side-effect a handler produces (sending messages, banning members, assigning roles) flows through a recording HTTP client and shows up under `bot.actions`.
+`TestBot.create()` boots the real Mineral object graph on a fresh IoC scope: event listener, command and component managers, packet listener, marshaller, datastore and kernel are the production classes. Only the HTTP client and the gateway are replaced. Every side-effect a handler produces (sending messages, banning members, assigning roles) flows through a recording HTTP client and shows up under `bot.actions`.
 
 Always call `bot.dispose()` in `tearDown` — it restores the previous global IoC container.
 
-### Listeners
+### Registering your bot
 
-Tests don't run the full Mineral dispatcher; they invoke lightweight, framework-agnostic listeners directly. Subclass one of:
+`bot.client` is a real Mineral `Client`. Register commands, events and components on it with the code you use in `main()`:
+
+```dart
+bot.client
+  ..register<PingCommand>(PingCommand.new)       // CommandDeclaration
+  ..register<WelcomeEvent>(WelcomeEvent.new)     // GuildMemberAddEvent, ...
+  ..register<FeedbackModal>(FeedbackModal.new);  // GuildModalSubmitEvent, ...
+
+bot.client.events.guild.memberAdd((member, guild) async { /* ... */ });
+```
+
+The handlers receive real `Member`, `Guild` and context objects, so the test covers the code that runs in production.
+
+### Lightweight listeners
+
+When a test does not need Mineral entities, subclass one of the framework-agnostic listeners instead. They receive the test payloads (`TestMember`, `TestGuild`, ...) directly:
 
 - `OnCommandListener` — slash command (`command` getter)
 - `OnButtonListener` — button click (`customId` getter)
@@ -86,34 +125,34 @@ final class PingListener extends OnCommandListener {
 }
 ```
 
-Register with `bot.events.register(PingListener())`.
+Register with `bot.events.register(PingListener())`. A simulator runs the real handlers first, then the matching lightweight listeners.
 
 ### Builders
 
 Construct test payloads fluently:
 
 ```dart
-final user = UserBuilder()
+final user = TestUserBuilder()
   .withUsername('alice')
   .asBot()
   .build();
 
-final guild = GuildBuilder()
+final guild = TestGuildBuilder()
   .withName('Mineral HQ')
   .build();
 
-final role = RoleBuilder()
+final role = TestRoleBuilder()
   .withName('Member')
   .ofGuild(guild)
   .build();
 
-final member = MemberBuilder()
+final member = TestMemberBuilder()
   .ofGuild(guild)
   .withUser(user)
   .withRole(role)
   .build();
 
-final channel = ChannelBuilder()
+final channel = TestChannelBuilder()
   .ofGuild(guild)
   .withName('general')
   .build();
@@ -123,19 +162,30 @@ Every builder generates a snowflake-shaped id when you don't supply one.
 
 ### Simulators
 
+Each simulator builds the gateway payload Discord would send, pushes it through Mineral's packet pipeline and returns once every handler it triggered has finished.
+
 ```dart
 await bot.simulateCommand('echo',
-    options: {'message': 'hi'}, invokedBy: user);
+    options: {'message': 'hi'}, invokedBy: user, in_: guild);
 
-await bot.simulateButton('vote_yes', clickedBy: user);
+await bot.simulateCommand('mod.ban',            // sub-command path
+    options: {'user': target, 'reason': 'spam'}, invokedBy: user, in_: guild);
+
+await bot.simulateButton('vote_yes', clickedBy: user, in_: guild);
 
 await bot.simulateModalSubmit('feedback',
-    submittedBy: user, fields: {'comment': 'nice'});
+    submittedBy: user, fields: {'comment': 'nice'}, in_: guild);
 
 await bot.simulateMemberJoin(member: member, guild: guild);
+
+await bot.simulateGateway('GUILD_MEMBER_REMOVE', rawPayload); // any event
 ```
 
-Handler exceptions don't crash the test — they're captured in `bot.errors` as `HandlerError(error, stackTrace, commandName/customId/eventName)`.
+With `in_:` the interaction happens in that guild (`GuildCommandContext`, `GuildButtonContext`, ...). Without it, it happens in a DM with the bot (`GlobalCommandContext`, `PrivateButtonContext`, ...). Pass `channel:` to choose the channel; a default one is provided otherwise.
+
+Option values can be `String`, `int`, `double`, `bool`, or a `TestUser`, `TestMember`, `TestChannel` or `TestRole`, which the handler receives resolved.
+
+Handler exceptions don't crash the test — they're captured in `bot.errors` as `HandlerError(error, stackTrace, commandName/customId/eventName)`. They are collected through Mineral's own error hooks (`onCommandError`, `onEventError`, `onComponentError`), so a bot that overrides those hooks receives the errors itself. A payload Mineral cannot process (an unknown guild in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
 
 ### Recorders
 
@@ -181,7 +231,7 @@ Available matchers: `isMessageSent`, `isInteractionReplied`, `isModalShown`, `is
 
 ### Data store
 
-Seed in-memory state and assert on it after a handler ran:
+Handlers fetch guilds, members, roles, channels and users through Mineral's datastore. Those REST calls are answered from the seeded state; an id that was never seeded answers `404`, as Discord would. The simulators provide what they are given (the invoking user and its member, the guild, a channel), so most tests only seed what they assert on:
 
 ```dart
 bot.dataStore.seed(
@@ -196,7 +246,7 @@ final updated = bot.dataStore.member(member.id, in_: guild);
 expect(updated.roles, contains(memberRole));
 ```
 
-The store auto-applies recorded actions: a `RoleAssigned` adds the role to the seeded member, `MemberBanned` removes them, etc.
+The store auto-applies recorded actions: a `RoleAssigned` adds the role to the seeded member, `MemberBanned` removes them, etc. It only shows what the test seeded, not what a simulator provided on its own.
 
 ### Fluent DSL
 
@@ -225,7 +275,7 @@ await bot.whenMemberJoins(guild)
 
 ## Examples
 
-See [`example/`](example/) for full bot listeners and matching tests:
+[`test/real_handlers_test.dart`](test/real_handlers_test.dart) drives commands, events, buttons and modals written with Mineral's own API. [`example/`](example/) holds lightweight listeners and matching tests:
 
 - **ping_command** — simple replies, option parsing, error capture
 - **welcome_listener** — sending a message into a channel on member join

@@ -49,7 +49,7 @@ final class CommandSimulationBuilder {
   Future<void> dispatch() => _bot.simulateCommand(
     _name,
     options: _options,
-    invokedBy: _user ?? UserBuilder().build(),
+    invokedBy: _user ?? TestUserBuilder().build(),
     in_: _guild,
   );
 
@@ -91,7 +91,7 @@ final class ButtonSimulationBuilder {
 
   Future<void> dispatch() => _bot.simulateButton(
     _customId,
-    clickedBy: _user ?? UserBuilder().build(),
+    clickedBy: _user ?? TestUserBuilder().build(),
     in_: _guild,
   );
 
@@ -140,7 +140,7 @@ final class ModalSimulationBuilder {
   Future<void> dispatch() => _bot.simulateModalSubmit(
     _customId,
     fields: _fields,
-    submittedBy: _user ?? UserBuilder().build(),
+    submittedBy: _user ?? TestUserBuilder().build(),
     in_: _guild,
   );
 
@@ -166,7 +166,7 @@ final class MemberJoinSimulationBuilder {
   }
 
   Future<void> dispatch() => _bot.simulateMemberJoin(
-    member: _member ?? MemberBuilder().ofGuild(_guild).build(),
+    member: _member ?? TestMemberBuilder().ofGuild(_guild).build(),
     guild: _guild,
   );
 

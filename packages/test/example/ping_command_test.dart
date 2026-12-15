@@ -15,7 +15,7 @@ void main() {
 
     test('replies with "pong"', () async {
       bot.events.register(PingListener());
-      final caller = UserBuilder().withUsername('alice').build();
+      final caller = TestUserBuilder().withUsername('alice').build();
 
       await bot.simulateCommand('ping', invokedBy: caller);
 
@@ -31,7 +31,7 @@ void main() {
 
       await bot
           .whenCommand('ping')
-          .invokedBy(UserBuilder().build())
+          .invokedBy(TestUserBuilder().build())
           .expectReply(content: 'pong');
     });
 
@@ -47,7 +47,7 @@ void main() {
     test('handler errors are captured under bot.errors', () async {
       bot.events.register(BoomListener());
 
-      await bot.simulateCommand('boom', invokedBy: UserBuilder().build());
+      await bot.simulateCommand('boom', invokedBy: TestUserBuilder().build());
 
       expect(bot.errors, hasLength(1));
       expect(bot.errors.single.commandName, 'boom');
