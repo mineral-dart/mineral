@@ -51,6 +51,20 @@ final class User implements UserClient {
   Future<Member?> toMember(String guildId) =>
       _datastore.member.get(guildId, id.value, false);
 
+  /// Opens (or retrieves) the direct message channel with this user.
+  /// ```dart
+  /// final dm = await user.createDm();
+  /// await dm.send(MessageBuilder.text('Hello'));
+  /// ```
+  Future<PrivateChannel> createDm() async {
+    final channel = await _datastore.channel.createPrivateChannel(
+      id.value,
+      id.value,
+    );
+
+    return channel ?? (throw StateError('Unable to open a DM with $id.'));
+  }
+
   @override
   String toString() => '<@$id>';
 }
