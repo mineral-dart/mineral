@@ -3,6 +3,7 @@ import 'package:mineral/src/api/common/components/select_menu.dart';
 import 'package:mineral/src/api/common/partial_emoji.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/channel_type.dart';
+import 'package:mineral/src/infrastructure/io/exceptions/invalid_component_exception.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -189,6 +190,42 @@ void main() {
             'type': ComponentType.mentionableSelectMenu.value,
             'custom_id': 'mention_select',
           }),
+        );
+      });
+    });
+
+    group('SelectMenu.mentionable default values', () {
+      test('serializes defaultUsers and defaultRoles with their type', () {
+        final menu = SelectMenu.mentionable(
+          'mention_select',
+          defaultUsers: [Snowflake.parse('1')],
+          defaultRoles: [Snowflake.parse('2')],
+        );
+
+        expect(
+          menu.toJson()['default_values'],
+          equals([
+            {'id': '1', 'type': 'user'},
+            {'id': '2', 'type': 'role'},
+          ]),
+        );
+      });
+
+      test('rejects untyped defaultValues with a clear message', () {
+        final menu = SelectMenu.mentionable(
+          'mention_select',
+          defaultValues: [Snowflake.parse('1')],
+        );
+
+        expect(
+          menu.toJson,
+          throwsA(
+            isA<InvalidComponentException>().having(
+              (e) => e.toString(),
+              'message',
+              contains('defaultUsers'),
+            ),
+          ),
         );
       });
     });
