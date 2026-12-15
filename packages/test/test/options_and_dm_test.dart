@@ -61,6 +61,21 @@ final class _DmButton extends PrivateButtonClickEvent {
   }
 }
 
+final class _DmModal extends PrivateModalSubmitEvent<Map<String, String>> {
+  String? submittedBy;
+
+  @override
+  String? get customId => 'dm_modal';
+
+  @override
+  Future<void> handle(PrivateModalContext ctx, Map<String, String> data) async {
+    submittedBy = ctx.user.username;
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text('got ${data['subject']}'),
+    );
+  }
+}
+
 void main() {
   late TestBot bot;
   late TestUser user;
@@ -147,6 +162,24 @@ void main() {
     expect(
       bot.actions.interactionReplies,
       contains(isInteractionReplied(content: 'dm ok')),
+    );
+  });
+
+  test('without a guild, a modal submit reaches the private event', () async {
+    final event = _DmModal();
+    bot.client.register<_DmModal>(() => event);
+
+    await bot.simulateModalSubmit(
+      'dm_modal',
+      fields: {'subject': 'hello'},
+      submittedBy: user,
+    );
+
+    expect(bot.errors, isEmpty);
+    expect(event.submittedBy, 'alice');
+    expect(
+      bot.actions.interactionReplies,
+      contains(isInteractionReplied(content: 'got hello')),
     );
   });
 }

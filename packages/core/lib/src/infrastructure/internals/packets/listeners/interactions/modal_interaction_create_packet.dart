@@ -131,6 +131,7 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
 
       final event = switch (interactionContext) {
         InteractionContextType.guild => Event.guildModalSubmit,
+        InteractionContextType.botPrivate ||
         InteractionContextType.privateChannel => Event.privateModalSubmit,
         _ => null,
       };
@@ -141,6 +142,7 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
           _entityContext,
           payload,
         ),
+        InteractionContextType.botPrivate ||
         InteractionContextType.privateChannel => PrivateModalContext.fromMap(
           _marshaller,
           _entityContext,

@@ -63,19 +63,25 @@ final class _RecordingComponents
       throw UnimplementedError();
 }
 
-Map<String, dynamic> _payload(List<Map<String, dynamic>> components) => {
+Map<String, dynamic> _payload(
+  List<Map<String, dynamic>> components, {
+  InteractionContextType context = InteractionContextType.botPrivate,
+}) => {
   'id': '1100000000000000001',
   'application_id': '1100000000000000002',
   'type': InteractionType.modal.value,
-  'context': InteractionContextType.privateChannel.value,
+  'context': context.value,
+  'channel_id': '1100000000000000003',
   'data': {'custom_id': 'feedback', 'components': components},
   'token': 'interaction-token',
   'version': 1,
   'user': {
-    'id': Snowflake.parse('1100000000000000004'),
+    'id': '1100000000000000004',
     'username': 'someuser',
     'discriminator': '0',
-    'assets': <String, dynamic>{},
+    'global_name': 'Some User',
+    'avatar': null,
+    'public_flags': 0,
   },
 };
 
@@ -124,9 +130,40 @@ void main() {
 
   tearDown(() => listener.dispose());
 
-  Future<void> submit(List<Map<String, dynamic>> rows) async {
-    await packet.listen(_msg(_payload(rows)), listener.dispatcher.dispatch);
+  Future<void> submit(
+    List<Map<String, dynamic>> rows, {
+    InteractionContextType context = InteractionContextType.botPrivate,
+  }) async {
+    await packet.listen(
+      _msg(_payload(rows, context: context)),
+      listener.dispatcher.dispatch,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+
+  for (final context in [
+    InteractionContextType.botPrivate,
+    InteractionContextType.privateChannel,
+  ]) {
+    test('a submit outside a guild (context ${context.name}) reaches '
+        'privateModalSubmit with the submitting user', () async {
+      PrivateModalContext? received;
+      listener.listen(
+        event: Event.privateModalSubmit,
+        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+          received = p.ctx;
+        },
+        customId: null,
+      );
+
+      await submit([_text('subject', 'hi')], context: context);
+
+      expect(errors, isEmpty);
+      expect(received?.customId, 'feedback');
+      expect(received?.user.id.value, '1100000000000000004');
+      expect(received?.user.username, 'someuser');
+      expect(components.calls, hasLength(1));
+    });
   }
 
   test('runs a Map<String, String> handler', () async {
