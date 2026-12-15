@@ -71,18 +71,14 @@ AppComposition composeApp({
   final dataStoreLogger = labelled('datastore');
   final marshallerLogger = labelled('marshaller');
 
-  final resolvedToken = env.get<String>(AppEnv.token, defaultValue: token);
-  final resolvedIntent = env.get<int>(AppEnv.intent, defaultValue: intent);
+  final resolvedToken = token ?? env.get<String>(AppEnv.token);
+  final resolvedIntent = intent ?? env.get<int>(AppEnv.intent);
 
-  final httpVersion = env.get<int>(
-    AppEnv.discordRestHttpVersion,
-    defaultValue: discordRestHttpVersion,
-  );
+  final httpVersion =
+      discordRestHttpVersion ?? env.get<int>(AppEnv.discordRestHttpVersion);
 
-  final shardVersion = env.get<int>(
-    AppEnv.discordWssVersion,
-    defaultValue: discordWssVersion,
-  );
+  final shardVersion =
+      discordWssVersion ?? env.get<int>(AppEnv.discordWssVersion);
 
   final wsEncodingStrategy = env.get(
     AppEnv.discordWssEncoding,
@@ -282,7 +278,14 @@ final class ClientBuilder {
   }
 
   void _validateEnvironment() {
-    env.defineOf(AppEnv.new);
+    env.defineOf(
+      () => AppEnv(
+        token: _token == null,
+        intent: _intent == null,
+        discordRestHttpVersion: _discordRestHttpVersion == null,
+        discordWssVersion: _discordWssVersion == null,
+      ),
+    );
     for (final definition in _definitions) {
       env.defineOf(definition);
     }
