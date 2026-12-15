@@ -73,7 +73,7 @@ Env _isolatedEnv() {
 /// to this zone — instead of either mutating the real CWD (process-global,
 /// unsafe with concurrent test isolates) or writing a `.env` file into the
 /// repo itself.
-Future<T> _withGlobalEnv<T>(Future<T> Function() body) {
+Future<T> _withGlobalEnv<T>(Future<T> Function() body, {String extra = ''}) {
   final tempDir = Directory.systemTemp.createTempSync(
     'client_builder_build_test',
   );
@@ -81,7 +81,7 @@ Future<T> _withGlobalEnv<T>(Future<T> Function() body) {
     env.dispose();
     tempDir.deleteSync(recursive: true);
   });
-  File('${tempDir.path}/.env').writeAsStringSync(_validEnvContents);
+  File('${tempDir.path}/.env').writeAsStringSync('$_validEnvContents$extra');
 
   return IOOverrides.runZoned(body, getCurrentDirectory: () => tempDir);
 }
@@ -274,6 +274,30 @@ void main() {
       });
     });
 
+    test('validateEnvironmentOf fails build() on a missing variable', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          final builder = ClientBuilder()
+            ..setLogger((_) => FakeLogger())
+            ..validateEnvironmentOf([_RequiresExtra.new]);
+
+          expect(builder.build, throwsA(anything));
+        });
+      });
+    });
+
+    test('validateEnvironmentOf passes when the variable is present', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          final builder = ClientBuilder()
+            ..setLogger((_) => FakeLogger())
+            ..validateEnvironmentOf([_RequiresExtra.new]);
+
+          expect(builder.build(), isA<Client>());
+        });
+      }, extra: 'EXTRA_REQUIRED=value\n');
+    });
+
     test('still registers builder providers, handed the fully-constructed '
         'client', () async {
       await _withGlobalEnv(() async {
@@ -302,6 +326,11 @@ void main() {
       });
     });
   });
+}
+
+final class _RequiresExtra implements DefineEnvironment {
+  @override
+  final Map<String, EnvSchema> schema = {'EXTRA_REQUIRED': env.string()};
 }
 
 final class _StateUser with State {}
