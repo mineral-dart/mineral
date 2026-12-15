@@ -145,6 +145,7 @@ final class Member implements UserClient {
         guildId: guildId.value,
         memberId: id.value,
         deleteSince: deleteSince,
+        reason: reason,
       );
 
   /// Kick the member.

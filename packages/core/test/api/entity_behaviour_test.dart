@@ -275,6 +275,30 @@ void main() {
       });
     });
 
+    group('ban reason', () {
+      test('forwards reason to the datastore', () async {
+        when(
+          () => mockMember.ban(
+            guildId: any(named: 'guildId'),
+            memberId: any(named: 'memberId'),
+            deleteSince: any(named: 'deleteSince'),
+            reason: any(named: 'reason'),
+          ),
+        ).thenAnswer((_) async {});
+
+        await member.ban(reason: 'spam');
+
+        verify(
+          () => mockMember.ban(
+            guildId: '222000222000222000',
+            memberId: '111000111000111000',
+            deleteSince: null,
+            reason: 'spam',
+          ),
+        ).called(1);
+      });
+    });
+
     group('edit', () {
       test('sends the builder nickname', () async {
         when(
