@@ -49,6 +49,16 @@ enum Permission implements EnhancedEnum<int> {
   sendMessageInThreads(1 << 38),
   startEmbeddedActivities(1 << 39),
   moderateMembers(1 << 40),
+  viewCreatorMonetizationAnalytics(1 << 41),
+  useSoundboard(1 << 42),
+  createGuildExpressions(1 << 43),
+  createEvents(1 << 44),
+  useExternalSounds(1 << 45),
+  sendVoiceMessages(1 << 46),
+  sendPolls(1 << 49),
+  useExternalApps(1 << 50),
+  pinMessages(1 << 51),
+  bypassSlowmode(1 << 52),
   unknown(-1);
 
   @override
