@@ -9,11 +9,18 @@
 
 ## Install
 
+`mineral_test` is not published on pub.dev yet. Depend on it from Git:
+
 ```yaml
 dev_dependencies:
-  mineral_test: ^0.1.0
+  mineral_test:
+    git:
+      url: https://github.com/mineral-dart/mineral.git
+      path: packages/test
   test: ^1.28.0
 ```
+
+Add `ref: <commit>` under `git:` to pin a revision.
 
 ---
 
