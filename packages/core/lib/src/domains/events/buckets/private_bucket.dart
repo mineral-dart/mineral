@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/polls/poll_answer_vote.dart';
 import 'package:mineral/src/domains/events/contracts/private_events.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';

@@ -4,7 +4,6 @@ import 'package:mineral/events.dart';
 
 import 'package:mineral/src/api/guild/moderation/action_metadata.dart';
 import 'package:mineral/src/api/guild/moderation/enums/action_type.dart';
-import 'package:mineral/src/api/guild/moderation/enums/trigger_type.dart';
 import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';

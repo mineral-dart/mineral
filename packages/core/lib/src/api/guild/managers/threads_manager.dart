@@ -1,7 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/guild/channels/private_thread_channel.dart';
-import 'package:mineral/src/api/guild/channels/public_thread_channel.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 abstract interface class GuildThreadManager {

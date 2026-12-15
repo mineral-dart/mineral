@@ -1,6 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/channels/private_thread_channel.dart';
-import 'package:mineral/src/api/guild/channels/public_thread_channel.dart';
 
 final class ThreadResult {
   final Map<Snowflake, GuildChannel> _channels;
