@@ -50,11 +50,14 @@ final class PrivateBucket {
     (PrivateChannelPinsUpdateArgs p) => handle(p.channel),
   );
 
-  void buttonClick(FutureOr<void> Function(PrivateButtonContext ctx) handle) =>
-      _events.make(
-        Event.privateButtonClick,
-        (PrivateButtonClickArgs p) => handle(p.ctx),
-      );
+  void buttonClick(
+    FutureOr<void> Function(PrivateButtonContext ctx) handle, {
+    String? customId,
+  }) => _events.make(
+    Event.privateButtonClick,
+    (PrivateButtonClickArgs p) => handle(p.ctx),
+    customId: customId,
+  );
 
   void modalSubmit<T>(
     FutureOr<void> Function(PrivateModalContext ctx, T data) handle, {
