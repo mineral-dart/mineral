@@ -10,7 +10,7 @@ final class RedisEnv implements DefineEnvironment {
   final Map<String, EnvSchema> schema = {
     redisHost: env.string(),
     redisPort: env.number(),
-    redisPassword: env.string(),
+    redisPassword: env.string().optional(),
     redisTls: env.boolean().optional(),
   };
 }

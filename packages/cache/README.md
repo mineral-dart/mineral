@@ -41,7 +41,7 @@ final client = ClientBuilder()
 | ---------------- | -------- | -------------------------------------------------------- |
 | `REDIS_HOST`     | yes      | Redis host.                                              |
 | `REDIS_PORT`     | yes      | Redis port.                                              |
-| `REDIS_PASSWORD` | yes      | Sent with `AUTH` after connecting.                       |
+| `REDIS_PASSWORD` | no       | Sent with `AUTH` after connecting. Leave unset for a Redis without auth. |
 | `REDIS_TLS`      | no       | `true` connects over TLS with certificate validation (default `false`). |
 
 Programmatically: `RedisProvider(host: ..., port: ..., password: ..., tls: true)`.
