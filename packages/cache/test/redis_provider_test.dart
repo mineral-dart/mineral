@@ -1,0 +1,262 @@
+import 'dart:convert';
+
+import 'package:mineral_cache/providers/redis.dart';
+import 'package:mineral_cache/src/noop_logger.dart';
+import 'package:test/test.dart';
+
+import 'helpers/fake_redis.dart';
+
+RedisProvider _provider(
+  FakeRedisTransport transport, {
+  String keyPrefix = 'mineral:',
+  int db = 0,
+  String? password,
+}) => RedisProvider(
+  host: 'localhost',
+  port: 6379,
+  password: password,
+  db: db,
+  keyPrefix: keyPrefix,
+  logger: const NoopLogger(),
+  transport: transport,
+);
+
+Future<RedisProvider> _ready(
+  FakeRedisTransport transport, {
+  String keyPrefix = 'mineral:',
+}) async {
+  final provider = _provider(transport, keyPrefix: keyPrefix);
+  await provider.init();
+  transport.commands.clear();
+  return provider;
+}
+
+void main() {
+  group('key namespacing', () {
+    test('put/get/has/remove use prefixed keys', () async {
+      final transport = FakeRedisTransport();
+      final provider = await _ready(transport);
+
+      await provider.put('users/1', {'id': 1});
+      expect(transport.keys, {'mineral:users/1'});
+      expect(await provider.get('users/1'), {'id': 1});
+      expect(await provider.has('users/1'), isTrue);
+
+      await provider.remove('users/1');
+      expect(transport.keys, isEmpty);
+      expect(await provider.has('users/1'), isFalse);
+    });
+
+    test('getMany/putMany/removeMany use prefixed keys', () async {
+      final transport = FakeRedisTransport();
+      final provider = await _ready(transport);
+
+      await provider.putMany({
+        'a/1': {'n': 1},
+        'a/2': {'n': 2},
+      }, ttl: Duration.zero);
+      expect(transport.keys, {'mineral:a/1', 'mineral:a/2'});
+      expect(transport.commandNames, contains('MSET'));
+
+      expect(await provider.getMany(['a/1', 'a/2', 'a/3']), [
+        {'n': 1},
+        {'n': 2},
+        null,
+      ]);
+
+      await provider.removeMany(['a/1', 'a/2']);
+      expect(transport.keys, isEmpty);
+    });
+
+    test('putMany with a TTL stores prefixed keys', () async {
+      final transport = FakeRedisTransport();
+      final provider = await _ready(transport);
+
+      await provider.putMany({
+        'x/1': {'n': 1},
+      }, ttl: const Duration(seconds: 5));
+
+      expect(transport.keys, {'mineral:x/1'});
+      expect(transport.pxByKey['mineral:x/1'], 5000);
+    });
+
+    test('TTL policy is resolved from the logical key', () async {
+      final transport = FakeRedisTransport();
+      final provider = await _ready(transport);
+
+      await provider.put('users/1', {'id': 1});
+
+      expect(transport.pxByKey['mineral:users/1'], 3600000);
+    });
+  });
+
+  group('clear', () {
+    test('removes only provider keys among foreign keys', () async {
+      final transport = FakeRedisTransport()
+        ..seed('other:app', 'x')
+        ..seed('session:42', 'y');
+      final provider = await _ready(transport);
+
+      for (var i = 0; i < 250; i++) {
+        transport.seed('mineral:k/$i', jsonEncode({'i': i}));
+      }
+      expect(transport.keys.length, 252);
+
+      await provider.clear();
+
+      expect(transport.keys, {'other:app', 'session:42'});
+    });
+
+    test('never sends FLUSHDB or FLUSHALL and skips empty DEL', () async {
+      final transport = FakeRedisTransport()..seed('other:app', 'x');
+      final provider = await _ready(transport);
+
+      await provider.clear();
+
+      expect(transport.commandNames, isNot(contains('FLUSHDB')));
+      expect(transport.commandNames, isNot(contains('FLUSHALL')));
+      expect(transport.commandNames, isNot(contains('DEL')));
+      expect(transport.keys, {'other:app'});
+    });
+
+    test('two providers with distinct prefixes are isolated', () async {
+      final store = FakeRedisStore();
+      final ta = FakeRedisTransport(store: store);
+      final tb = FakeRedisTransport(store: store);
+      final a = await _ready(ta, keyPrefix: 'a:');
+      final b = await _ready(tb, keyPrefix: 'b:');
+
+      await a.put('k/1', {'v': 'a'});
+      await b.put('k/1', {'v': 'b'});
+
+      expect(await a.get('k/1'), {'v': 'a'});
+      expect(await b.get('k/1'), {'v': 'b'});
+      expect((await a.inspect()).keys, ['k/1']);
+      expect(await a.length(), 1);
+
+      await a.clear();
+
+      expect(await a.has('k/1'), isFalse);
+      expect(await b.get('k/1'), {'v': 'b'});
+    });
+
+    test('glob characters in the prefix only match own keys', () async {
+      final transport = FakeRedisTransport()
+        ..seed('bot1x:foreign', '{}')
+        ..seed('bot1:x:foreign', '{}')
+        ..seed('bot1:foreign', '{}');
+      final provider = await _ready(transport, keyPrefix: 'bot[1]*:');
+
+      await provider.put('own/1', {'a': 1});
+      await provider.put('own/2', {'a': 2});
+
+      expect((await provider.inspect()).keys.toSet(), {'own/1', 'own/2'});
+      expect((await provider.whereKeyStartsWith('own/')).length, 2);
+      expect(await provider.length(), 2);
+
+      await provider.clear();
+
+      expect(transport.keys, {
+        'bot1x:foreign',
+        'bot1:x:foreign',
+        'bot1:foreign',
+      });
+    });
+  });
+
+  group('listing', () {
+    test(
+      'inspect/whereKeyStartsWith/length return logical keys only',
+      () async {
+        final transport = FakeRedisTransport()
+          ..seed('other:app', '{"x":1}')
+          ..seed('users/9', '{"foreign":true}');
+        final provider = await _ready(transport);
+
+        await provider.put('users/1', {'id': 1});
+        await provider.put('guilds/1', {'id': 2});
+
+        expect(await provider.inspect(), {
+          'users/1': {'id': 1},
+          'guilds/1': {'id': 2},
+        });
+        expect(await provider.whereKeyStartsWith('users/'), {
+          'users/1': {'id': 1},
+        });
+        expect(await provider.length(), 2);
+        expect(transport.commandNames, isNot(contains('DBSIZE')));
+      },
+    );
+
+    test('whereKeyStartsWith escapes glob characters in the prefix', () async {
+      final transport = FakeRedisTransport();
+      final provider = await _ready(transport);
+
+      await provider.put('a*/1', {'n': 1});
+      await provider.put('abc/1', {'n': 2});
+
+      expect((await provider.whereKeyStartsWith('a*')).keys, ['a*/1']);
+    });
+  });
+
+  group('init', () {
+    test('sends AUTH then SELECT when password and db are set', () async {
+      final transport = FakeRedisTransport();
+      final provider = _provider(transport, password: 'secret', db: 2);
+
+      await provider.init();
+
+      expect(transport.connected, isTrue);
+      expect(transport.commands, [
+        ['AUTH', 'secret'],
+        ['SELECT', 2],
+      ]);
+    });
+
+    test('sends no SELECT for db 0 and no AUTH without password', () async {
+      final transport = FakeRedisTransport();
+      await _provider(transport).init();
+
+      expect(transport.commands, isEmpty);
+    });
+
+    test('writes land in the selected db', () async {
+      final store = FakeRedisStore();
+      final transport = FakeRedisTransport(store: store);
+      final provider = _provider(transport, db: 3);
+      await provider.init();
+
+      await provider.put('k/1', {'a': 1});
+
+      expect(store.keys(3), {'mineral:k/1'});
+      expect(store.keys(0), isEmpty);
+    });
+
+    test('dispose closes the transport', () async {
+      final transport = FakeRedisTransport();
+      await _provider(transport).dispose();
+
+      expect(transport.closed, isTrue);
+    });
+
+    test('getHealth pings', () async {
+      expect(await _provider(FakeRedisTransport()).getHealth(), isTrue);
+    });
+  });
+
+  group('validation', () {
+    test('empty keyPrefix throws ArgumentError', () {
+      expect(
+        () => RedisProvider(host: 'h', port: 1, keyPrefix: ''),
+        throwsArgumentError,
+      );
+    });
+
+    test('negative db throws ArgumentError', () {
+      expect(
+        () => RedisProvider(host: 'h', port: 1, db: -1),
+        throwsArgumentError,
+      );
+    });
+  });
+}

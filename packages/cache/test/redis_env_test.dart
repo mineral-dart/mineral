@@ -33,6 +33,22 @@ void main() {
       expect(provider.settings.hasPassword, isTrue);
     });
 
+    test('reads REDIS_DB and REDIS_KEY_PREFIX', () {
+      final provider = _fromEnvFile(
+        'REDIS_HOST=localhost\nREDIS_PORT=6379\nREDIS_DB=3\nREDIS_KEY_PREFIX=bot:\n',
+      );
+
+      expect(provider.settings.db, 3);
+      expect(provider.settings.keyPrefix, 'bot:');
+    });
+
+    test('defaults to db 0 and the mineral: prefix', () {
+      final provider = _fromEnvFile('REDIS_HOST=localhost\nREDIS_PORT=6379\n');
+
+      expect(provider.settings.db, 0);
+      expect(provider.settings.keyPrefix, 'mineral:');
+    });
+
     test('still requires REDIS_HOST and REDIS_PORT', () {
       expect(() => _fromEnvFile('REDIS_PASSWORD=secret\n'), throwsA(anything));
     });
