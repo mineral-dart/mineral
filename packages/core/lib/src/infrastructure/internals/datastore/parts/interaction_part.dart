@@ -15,18 +15,13 @@ final class InteractionPart extends BasePart
     MessageBuilder builder,
     bool ephemeral,
   ) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
-
-    int flags = MessageFlagType.isComponentV2.value;
-    if (ephemeral) {
-      flags += MessageFlagType.ephemeral.value;
-    }
+    final (payload, files) = makeMessagePayload(builder, ephemeral: ephemeral);
 
     final req = Request.auto(
       endpoint: '/interactions/$id/$token/callback',
       body: {
         'type': InteractionCallbackType.channelMessageWithSource.value,
-        'data': {'flags': flags, 'components': components},
+        'data': payload,
       },
       files: files,
     );
@@ -41,16 +36,11 @@ final class InteractionPart extends BasePart
     MessageBuilder builder,
     bool ephemeral,
   ) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
-
-    int flags = MessageFlagType.isComponentV2.value;
-    if (ephemeral) {
-      flags += MessageFlagType.ephemeral.value;
-    }
+    final (payload, files) = makeMessagePayload(builder, ephemeral: ephemeral);
 
     final req = Request.auto(
       endpoint: '/webhooks/$id/$token/messages/@original',
-      body: {'flags': flags, 'components': components},
+      body: payload,
       files: files,
     );
 
@@ -89,18 +79,13 @@ final class InteractionPart extends BasePart
     MessageBuilder builder,
     bool ephemeral,
   ) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
-
-    int flags = MessageFlagType.isComponentV2.value;
-    if (ephemeral) {
-      flags += MessageFlagType.ephemeral.value;
-    }
+    final (payload, files) = makeMessagePayload(builder, ephemeral: ephemeral);
 
     final req = Request.auto(
       endpoint: '/webhooks/$id/$token',
       body: {
         'type': InteractionCallbackType.channelMessageWithSource.value,
-        'data': {'flags': flags, 'components': components},
+        'data': payload,
       },
       files: files,
     );
@@ -116,16 +101,11 @@ final class InteractionPart extends BasePart
     MessageBuilder builder,
     bool ephemeral,
   ) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
-
-    int flags = MessageFlagType.isComponentV2.value;
-    if (ephemeral) {
-      flags += MessageFlagType.ephemeral.value;
-    }
+    final (payload, files) = makeMessagePayload(builder, ephemeral: ephemeral);
 
     final req = Request.auto(
       endpoint: '/webhooks/$botId/$token/messages/$messageId',
-      body: {'flags': flags, 'components': components},
+      body: payload,
       files: files,
     );
 

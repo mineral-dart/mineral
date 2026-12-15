@@ -100,12 +100,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     required MessageBuilder builder,
   }) async {
     final messageId = Snowflake.parse(id);
-    final (components, files) = makeAttachmentFromBuilder(builder);
-
-    final payload = {
-      'flags': MessageFlagType.isComponentV2.value,
-      'components': components,
-    };
+    final (payload, files) = makeMessagePayload(builder);
     final req = switch (files.isEmpty) {
       true => Request.json(
         endpoint: '/channels/$channelId/messages/$messageId',
@@ -162,12 +157,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     String channelId,
     MessageBuilder builder,
   ) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
-
-    final payload = {
-      'flags': MessageFlagType.isComponentV2.value,
-      'components': components,
-    };
+    final (payload, files) = makeMessagePayload(builder);
     final req = switch (files.isEmpty) {
       true => Request.json(
         endpoint: '/channels/$channelId/messages',
@@ -198,11 +188,10 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Snowflake channelId,
     MessageBuilder builder,
   ) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
+    final (messagePayload, files) = makeMessagePayload(builder);
 
     final payload = {
-      'flags': MessageFlagType.isComponentV2.value,
-      'components': components,
+      ...messagePayload,
       'message_reference': {'message_id': id, 'channel_id': channelId},
     };
 

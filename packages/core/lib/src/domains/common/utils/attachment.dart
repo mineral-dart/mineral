@@ -6,6 +6,34 @@ typedef AttachmentResult = (
   List<http.MultipartFile>,
 );
 
+typedef MessagePayloadResult = (Map<String, dynamic>, List<http.MultipartFile>);
+
+MessagePayloadResult makeMessagePayload(
+  MessageBuilder builder, {
+  bool ephemeral = false,
+}) {
+  final embeds = builder.buildEmbeds();
+  final (components, files) = makeAttachmentFromBuilder(builder);
+
+  if (embeds.isNotEmpty && components.isNotEmpty) {
+    throw StateError(
+      'A message cannot contain both embeds and Components V2 components.',
+    );
+  }
+
+  final flags =
+      (embeds.isEmpty ? MessageFlagType.isComponentV2.value : 0) +
+      (ephemeral ? MessageFlagType.ephemeral.value : 0);
+
+  return (
+    {
+      if (flags != 0) 'flags': flags,
+      if (embeds.isEmpty) 'components': components else 'embeds': embeds,
+    },
+    files,
+  );
+}
+
 AttachmentResult makeAttachmentFromBuilder(MessageBuilder builder) {
   final components = builder.build();
   final files = <http.MultipartFile>[];

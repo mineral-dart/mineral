@@ -32,4 +32,13 @@ void main() {
       expect(embed.timestamp!.isAfter(after), isFalse);
     });
   });
+
+  group('MessageEmbedBuilder color', () {
+    test('leaves color unset and omits it from json', () {
+      final embed = MessageEmbedBuilder().build();
+
+      expect(embed.color, isNull);
+      expect(embed.toJson().containsKey('color'), isFalse);
+    });
+  });
 }

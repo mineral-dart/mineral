@@ -131,7 +131,7 @@ final class MessageEmbedBuilder {
       description: description,
       url: url,
       timestamp: timestamp,
-      color: color ?? Color('#000000'),
+      color: color,
       assets: MessageEmbedAssets(
         image: image,
         thumbnail: thumbnail,

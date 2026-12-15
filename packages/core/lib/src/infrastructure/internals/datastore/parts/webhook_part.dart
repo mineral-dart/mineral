@@ -163,12 +163,9 @@ final class WebhookPart extends BasePart implements WebhookPartContract {
     Object? threadId,
     bool wait = true,
   }) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
+    final (payload, files) = makeMessagePayload(builder);
 
-    final body = <String, dynamic>{
-      'flags': MessageFlagType.isComponentV2.value,
-      'components': components,
-    };
+    final body = <String, dynamic>{...payload};
 
     final query = <String, String>{
       'wait': wait.toString(),
@@ -226,12 +223,9 @@ final class WebhookPart extends BasePart implements WebhookPartContract {
     required MessageBuilder builder,
     Object? threadId,
   }) async {
-    final (components, files) = makeAttachmentFromBuilder(builder);
+    final (payload, files) = makeMessagePayload(builder);
 
-    final body = <String, dynamic>{
-      'flags': MessageFlagType.isComponentV2.value,
-      'components': components,
-    };
+    final body = <String, dynamic>{...payload};
 
     final query = <String, String>{
       if (threadId != null) 'thread_id': threadId.toString(),

@@ -95,6 +95,7 @@ import 'package:mineral/src/api/common/components/text_display.dart';
 /// ```
 final class MessageBuilder {
   final List<MessageComponent> _components = [];
+  final List<MessageEmbedBuilder> _embeds = [];
 
   /// Creates an empty [MessageBuilder].
   MessageBuilder();
@@ -113,6 +114,30 @@ final class MessageBuilder {
   /// ```
   factory MessageBuilder.text(String text) {
     return MessageBuilder()..addText(text);
+  }
+
+  /// Adds an embed to the message.
+  ///
+  /// Embeds cannot be combined with Components V2 components: sending a
+  /// builder holding both throws a [StateError].
+  ///
+  /// Example:
+  /// ```dart
+  /// final builder = MessageBuilder()
+  ///   ..addEmbed(MessageEmbedBuilder()
+  ///     ..setTitle('Hello')
+  ///     ..setDescription('World'));
+  /// ```
+  void addEmbed(MessageEmbedBuilder embed) {
+    _embeds.add(embed);
+  }
+
+  /// Whether this builder holds at least one embed.
+  bool get hasEmbeds => _embeds.isNotEmpty;
+
+  /// Converts the embeds of this builder to their JSON representation.
+  List<Map<String, dynamic>> buildEmbeds() {
+    return _embeds.map((e) => e.build().toJson()).toList();
   }
 
   /// Adds a single button to the message.
@@ -450,6 +475,7 @@ final class MessageBuilder {
   /// - [copyWith] to create a new builder with combined components
   void appendFrom(MessageBuilder builder) {
     _components.addAll(builder._components);
+    _embeds.addAll(builder._embeds);
   }
 
   /// Converts the builder to a JSON representation for the Discord API.
@@ -482,7 +508,9 @@ final class MessageBuilder {
   /// See also:
   /// - [copyWith] to create a copy combined with another builder
   MessageBuilder copy() {
-    return MessageBuilder().._components.addAll(_components);
+    return MessageBuilder()
+      .._components.addAll(_components)
+      .._embeds.addAll(_embeds);
   }
 
   /// Creates a new builder combining this builder's components with another's.
@@ -507,7 +535,9 @@ final class MessageBuilder {
   MessageBuilder copyWith(MessageBuilder builder) {
     return MessageBuilder()
       .._components.addAll(_components)
-      .._components.addAll(builder._components);
+      .._components.addAll(builder._components)
+      .._embeds.addAll(_embeds)
+      .._embeds.addAll(builder._embeds);
   }
 
   /// Prepends all components from another builder to the beginning of this one.
@@ -533,5 +563,6 @@ final class MessageBuilder {
   /// - [copyWith] to create a new builder instead of modifying this one
   void prependFrom(MessageBuilder builder) {
     _components.insertAll(0, builder._components);
+    _embeds.insertAll(0, builder._embeds);
   }
 }
