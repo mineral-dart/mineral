@@ -13,6 +13,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
 
   final List<SelectMenuOption<T>> _options;
   final List<Snowflake> _defaultValues;
+  final List<({Snowflake id, String type})> _typedDefaultValues;
   final List<ChannelType> _channelTypes;
 
   SelectMenu(
@@ -35,7 +36,26 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
        _disabled = disabled,
        _options = options ?? [],
        _defaultValues = defaultValues ?? [],
+       _typedDefaultValues = const [],
        _channelTypes = channelTypes ?? [];
+
+  SelectMenu._mentionable(
+    this._customId, {
+    required List<Snowflake> defaultValues,
+    required List<({Snowflake id, String type})> typedDefaultValues,
+    String? placeholder,
+    int? minValues,
+    int? maxValues,
+    bool? disabled,
+  }) : _type = ComponentType.mentionableSelectMenu,
+       _placeholder = placeholder,
+       _minValues = minValues,
+       _maxValues = maxValues,
+       _disabled = disabled,
+       _options = [],
+       _defaultValues = defaultValues,
+       _typedDefaultValues = typedDefaultValues,
+       _channelTypes = [];
 
   static SelectMenu text(
     String customId,
@@ -107,6 +127,11 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     defaultValues: defaultValues,
   );
 
+  /// Creates a mentionable select menu.
+  ///
+  /// Discord requires each default value of a mentionable menu to be typed,
+  /// so use [defaultUsers] and [defaultRoles]. Passing [defaultValues] is
+  /// rejected with an [InvalidComponentException] when the menu is serialized.
   factory SelectMenu.mentionable(
     String customId, {
     String? placeholder,
@@ -114,14 +139,19 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     int? maxValues,
     bool? disabled,
     List<Snowflake> defaultValues = const [],
-  }) => SelectMenu(
-    ComponentType.mentionableSelectMenu,
+    List<Snowflake> defaultUsers = const [],
+    List<Snowflake> defaultRoles = const [],
+  }) => SelectMenu._mentionable(
     customId,
     placeholder: placeholder,
     minValues: minValues,
     maxValues: maxValues,
     disabled: disabled,
     defaultValues: defaultValues,
+    typedDefaultValues: [
+      for (final id in defaultUsers) (id: id, type: 'user'),
+      for (final id in defaultRoles) (id: id, type: 'role'),
+    ],
   );
 
   @override
@@ -139,22 +169,29 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
         'options': _options.map((e) => e.toJson()).toList(),
       if (_channelTypes.isNotEmpty)
         'channel_types': _channelTypes.map((e) => e.value).toList(),
-      if (_defaultValues.isNotEmpty)
-        'default_values': _defaultValues
-            .map(
-              (e) => {
-                'id': e.value,
-                'type': switch (_type) {
-                  ComponentType.userSelectMenu => 'user',
-                  ComponentType.roleSelectMenu => 'role',
-                  ComponentType.channelSelectMenu => 'channel',
-                  _ => throw InvalidComponentException(
-                    'Invalid select menu type',
+      if (_defaultValues.isNotEmpty || _typedDefaultValues.isNotEmpty)
+        'default_values': [
+          ..._defaultValues.map(
+            (e) => {
+              'id': e.value,
+              'type': switch (_type) {
+                ComponentType.userSelectMenu => 'user',
+                ComponentType.roleSelectMenu => 'role',
+                ComponentType.channelSelectMenu => 'channel',
+                ComponentType.mentionableSelectMenu =>
+                  throw InvalidComponentException(
+                    'A mentionable select menu needs typed default values: '
+                    'use defaultUsers and defaultRoles instead of '
+                    'defaultValues',
                   ),
-                },
+                _ => throw InvalidComponentException(
+                  'Invalid select menu type',
+                ),
               },
-            )
-            .toList(),
+            },
+          ),
+          ..._typedDefaultValues.map((e) => {'id': e.id.value, 'type': e.type}),
+        ],
     };
   }
 }
