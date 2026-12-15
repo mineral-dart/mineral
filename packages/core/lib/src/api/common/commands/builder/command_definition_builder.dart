@@ -94,7 +94,7 @@ final class CommandDefinitionBuilder implements CommandBuilder {
           )
           ..setDescription(
             defaultDescription,
-            translation: Translation({'name': descriptionTranslations}),
+            translation: Translation({'description': descriptionTranslations}),
           );
       });
     }
