@@ -275,6 +275,33 @@ void main() {
       });
     });
 
+    group('edit', () {
+      test('sends the builder nickname', () async {
+        when(
+          () => mockMember.update(
+            guildId: any(named: 'guildId'),
+            memberId: any(named: 'memberId'),
+            payload: any(named: 'payload'),
+            reason: any(named: 'reason'),
+          ),
+        ).thenAnswer((_) async => member);
+
+        await member.edit(MemberBuilder(nickname: 'new-nick'), reason: 'r');
+
+        final captured = verify(
+          () => mockMember.update(
+            guildId: '222000222000222000',
+            memberId: '111000111000111000',
+            payload: captureAny(named: 'payload'),
+            reason: 'r',
+          ),
+        ).captured;
+
+        final payload = captured.single as Map<String, dynamic>;
+        expect(payload['nick'], equals('new-nick'));
+      });
+    });
+
     group('kick', () {
       test('delegates to member.kick with correct ids', () async {
         when(
