@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:mineral/src/api/common/commands/builder/command_definition_builder.dart';
+import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:test/test.dart';
 
 const _yaml = '''
@@ -45,6 +46,28 @@ void main() {
           ..using(write('cmd.yml', _yaml));
 
         expect(builder.toJson()['name'], 'ping');
+      });
+
+      test('rejects several root commands in one definition', () {
+        final file = write('multi.json', '''
+{
+  "commands": {
+    "ping": {
+      "name": {"_default": "ping"},
+      "description": {"_default": "Replies"}
+    },
+    "pong": {
+      "name": {"_default": "pong"},
+      "description": {"_default": "Replies"}
+    }
+  }
+}
+''');
+
+        expect(
+          () => CommandDefinitionBuilder().using(file),
+          throwsA(isA<InvalidCommandException>()),
+        );
       });
     });
   });
