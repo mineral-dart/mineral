@@ -19,8 +19,9 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
     final request = Request.json(
       endpoint: '/guilds/$parsedGuildId/threads/active',
     );
-    final result = await dataStore.requestBucket
-        .get<Map<String, dynamic>>(request);
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(
+      request,
+    );
 
     final channels = await _threads(result).map((element) async {
       final raw = await marshaller.serializers.channels.normalize(element);
@@ -38,9 +39,10 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   Future<Map<Snowflake, PublicThreadChannel>> fetchPublicArchived(
     Object channelId,
   ) async {
-    final req = Request.json(endpoint: '/channels/$channelId/archived/public');
-    final result = await dataStore.requestBucket
-        .get<Map<String, dynamic>>(req);
+    final req = Request.json(
+      endpoint: '/channels/$channelId/threads/archived/public',
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     final channels = await _threads(result).map((element) async {
       final raw = await marshaller.serializers.channels.normalize(element);
@@ -56,9 +58,10 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   Future<Map<Snowflake, PrivateThreadChannel>> fetchPrivateArchived(
     Object channelId,
   ) async {
-    final req = Request.json(endpoint: '/channels/$channelId/archived/private');
-    final result = await dataStore.requestBucket
-        .get<Map<String, dynamic>>(req);
+    final req = Request.json(
+      endpoint: '/channels/$channelId/threads/archived/private',
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     final channels = await _threads(result).map((element) async {
       final raw = await marshaller.serializers.channels.normalize(element);

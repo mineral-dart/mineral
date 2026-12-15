@@ -64,15 +64,26 @@ void main() {
 
       final result = await part.fetchPublicArchived('100000000000000001');
 
+      expect(
+        client.calls.single.path,
+        endsWith('/channels/100000000000000001/threads/archived/public'),
+      );
       expect(result.keys, [Snowflake('300000000000000002')]);
     });
 
-    test('fetchPrivateArchived reads the threads key of the response', () async {
-      setUpWith({'threads': [], 'members': [], 'has_more': false});
+    test(
+      'fetchPrivateArchived reads the threads key of the response',
+      () async {
+        setUpWith({'threads': [], 'members': [], 'has_more': false});
 
-      final result = await part.fetchPrivateArchived('100000000000000001');
+        final result = await part.fetchPrivateArchived('100000000000000001');
 
-      expect(result, isEmpty);
-    });
+        expect(
+          client.calls.single.path,
+          endsWith('/channels/100000000000000001/threads/archived/private'),
+        );
+        expect(result, isEmpty);
+      },
+    );
   });
 }
