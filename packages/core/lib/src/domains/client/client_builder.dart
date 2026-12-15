@@ -208,7 +208,7 @@ final class ClientBuilder {
   LoggerContract? _logger;
   CacheProviderContract? _cache;
   CacheConfig _cacheConfig = CacheConfig.defaults();
-  final List<EnvSchema> _schemas = [];
+  final List<DefineEnvironment Function()> _definitions = [];
   final List<ConstructableWithArgs<ProviderContract, Client>> _providers = [];
 
   WebsocketEncoder _wssEncoder = WebsocketEncoder.json;
@@ -257,8 +257,20 @@ final class ClientBuilder {
     return this;
   }
 
+  /// An [EnvSchema] carries no variable name, so it cannot be validated on its
+  /// own and this method has no effect.
+  @Deprecated('Use validateEnvironmentOf, which validates at build().')
   ClientBuilder validateEnvironment(List<EnvSchema> schema) {
-    _schemas.addAll(schema);
+    return this;
+  }
+
+  /// Validates the environment against each [DefineEnvironment] produced by
+  /// [definitions] when [build] runs. A missing or invalid variable makes
+  /// [build] throw.
+  ClientBuilder validateEnvironmentOf(
+    List<DefineEnvironment Function()> definitions,
+  ) {
+    _definitions.addAll(definitions);
     return this;
   }
 
@@ -271,6 +283,9 @@ final class ClientBuilder {
 
   void _validateEnvironment() {
     env.defineOf(AppEnv.new);
+    for (final definition in _definitions) {
+      env.defineOf(definition);
+    }
   }
 
   Client build() {
