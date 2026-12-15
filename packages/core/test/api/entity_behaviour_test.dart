@@ -110,44 +110,45 @@ Role _buildRole(EntityContext ctx) => Role(
   guildId: Snowflake('222000222000222000'),
 );
 
-ChannelProperties _buildTextProps(EntityContext ctx) => ChannelProperties(
-  ctx: ctx,
-  id: Snowflake('555000555000555000'),
-  type: ChannelType.guildText,
-  name: 'general',
-  description: null,
-  guildId: Snowflake('222000222000222000'),
-  categoryId: null,
-  position: 1,
-  nsfw: false,
-  lastMessageId: null,
-  bitrate: null,
-  userLimit: null,
-  rateLimitPerUser: null,
-  recipients: [],
-  icon: null,
-  ownerId: null,
-  applicationId: null,
-  lastPinTimestamp: null,
-  rtcRegion: null,
-  videoQualityMode: null,
-  messageCount: null,
-  memberCount: null,
-  defaultAutoArchiveDuration: null,
-  permissions: [],
-  flags: null,
-  totalMessageSent: null,
-  available: null,
-  appliedTags: [],
-  defaultReactions: null,
-  defaultSortOrder: null,
-  defaultForumLayout: null,
-  threads: ThreadsManager(
-    Snowflake('222000222000222000'),
-    Snowflake('555000555000555000'),
-    ctx: ctx,
-  ),
-);
+ChannelProperties _buildTextProps(EntityContext ctx, {Snowflake? categoryId}) =>
+    ChannelProperties(
+      ctx: ctx,
+      id: Snowflake('555000555000555000'),
+      type: ChannelType.guildText,
+      name: 'general',
+      description: null,
+      guildId: Snowflake('222000222000222000'),
+      categoryId: categoryId,
+      position: 1,
+      nsfw: false,
+      lastMessageId: null,
+      bitrate: null,
+      userLimit: null,
+      rateLimitPerUser: null,
+      recipients: [],
+      icon: null,
+      ownerId: null,
+      applicationId: null,
+      lastPinTimestamp: null,
+      rtcRegion: null,
+      videoQualityMode: null,
+      messageCount: null,
+      memberCount: null,
+      defaultAutoArchiveDuration: null,
+      permissions: [],
+      flags: null,
+      totalMessageSent: null,
+      available: null,
+      appliedTags: [],
+      defaultReactions: null,
+      defaultSortOrder: null,
+      defaultForumLayout: null,
+      threads: ThreadsManager(
+        Snowflake('222000222000222000'),
+        Snowflake('555000555000555000'),
+        ctx: ctx,
+      ),
+    );
 
 ChannelProperties _buildVoiceProps(EntityContext ctx) => ChannelProperties(
   ctx: ctx,
@@ -752,12 +753,35 @@ void main() {
     late _MockChannelPart mockChannel;
     late _MockMessagePart mockMessage;
     late GuildTextChannel channel;
+    late EntityContext ctx;
 
     setUp(() {
       mockChannel = _MockChannelPart();
       mockMessage = _MockMessagePart();
-      final ctx = _ctx(_channelMessageDs(mockChannel, mockMessage));
+      ctx = _ctx(_channelMessageDs(mockChannel, mockMessage));
       channel = GuildTextChannel(_buildTextProps(ctx));
+    });
+
+    test('category does not throw and is null by default', () {
+      expect(channel.category, isNull);
+    });
+
+    test('resolveCategory returns the cached category', () async {
+      final categoryId = Snowflake('666000666000666000');
+      final child = GuildTextChannel(
+        _buildTextProps(ctx, categoryId: categoryId),
+      );
+      final category = GuildCategoryChannel(_buildTextProps(ctx));
+      when(
+        () => mockChannel.get<Channel>(categoryId.value, false),
+      ).thenAnswer((_) async => category);
+
+      expect(await child.resolveCategory(), same(category));
+    });
+
+    test('resolveCategory returns null without a parent', () async {
+      expect(await channel.resolveCategory(), isNull);
+      verifyNever(() => mockChannel.get<Channel>(any(), any()));
     });
 
     test('setName calls channel.update', () async {

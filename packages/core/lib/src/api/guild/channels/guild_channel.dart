@@ -31,6 +31,18 @@ abstract class GuildChannel implements Channel {
   Future<Guild> resolveServer({bool force = true}) =>
       _dataStore.guild.get(guildId.value, force);
 
+  /// Resolves the parent [GuildCategoryChannel], or `null` when the channel
+  /// has no category.
+  Future<GuildCategoryChannel?> resolveCategory({bool force = false}) async {
+    final id = categoryId;
+    if (id == null) {
+      return null;
+    }
+
+    final channel = await _dataStore.channel.get<Channel>(id.value, force);
+    return channel is GuildCategoryChannel ? channel : null;
+  }
+
   /// Updates the channel.
   Future<void> update(ChannelBuilderContract builder, {String? reason}) =>
       _dataStore.channel.update(

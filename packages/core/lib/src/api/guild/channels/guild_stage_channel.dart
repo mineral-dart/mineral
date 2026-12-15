@@ -15,7 +15,11 @@ final class GuildStageChannel extends GuildChannel {
 
   ThreadsManager get threads => properties.threads;
 
-  late final GuildCategoryChannel? category;
+  /// Always `null` unless set manually; the parent is not attached on build.
+  ///
+  /// Use [resolveCategory] to fetch it from [categoryId].
+  @Deprecated('Use resolveCategory() instead.')
+  GuildCategoryChannel? category;
 
   GuildStageChannel(this.properties) {
     methods = ChannelMethods(
