@@ -112,6 +112,29 @@ void main() {
       });
     });
 
+    group('deserialize() duration', () {
+      test('sends the expiry as integer hours under duration', () {
+        final poll = serializer.serialize({
+          ...serializePayload(),
+          'expiry': DateTime.now()
+              .add(const Duration(hours: 48, minutes: 5))
+              .toUtc()
+              .toIso8601String(),
+        });
+        final result = serializer.deserialize(poll);
+
+        expect(result['duration'], equals(48));
+        expect(result.containsKey('expiry'), isFalse);
+      });
+
+      test('omits duration when the poll has no expiry', () {
+        final poll = serializer.serialize(serializePayload());
+        final result = serializer.deserialize(poll);
+
+        expect(result.containsKey('duration'), isFalse);
+      });
+    });
+
     group('normalize()', () {
       test('writes to cache with poll key', () async {
         await serializer.normalize(rawDiscordPayload());

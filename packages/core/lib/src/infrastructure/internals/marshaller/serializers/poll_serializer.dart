@@ -73,9 +73,14 @@ final class PollSerializer implements SerializerContract<Poll> {
       'question': poll.question.toJson(),
       'question_text': poll.question.content,
       'answers': answers,
-      'expiry': poll.expireAt?.inMilliseconds,
+      if (poll.expireAt != null) 'duration': _durationInHours(poll.expireAt!),
       'allow_multiselect': poll.isAllowMultiple,
       'layout_type': poll.layout.value,
     };
+  }
+
+  int _durationInHours(Duration duration) {
+    final hours = duration.inHours;
+    return hours < 1 ? 1 : hours;
   }
 }
