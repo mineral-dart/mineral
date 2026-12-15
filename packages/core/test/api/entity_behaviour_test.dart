@@ -649,6 +649,35 @@ void main() {
       );
     });
 
+    test('update sends permissions as a bitfield string', () async {
+      when(
+        () => mockRole.update(
+          id: any(named: 'id'),
+          guildId: any(named: 'guildId'),
+          payload: any(named: 'payload'),
+          reason: any(named: 'reason'),
+        ),
+      ).thenAnswer((_) async => null);
+
+      await role.update(
+        permissions: [Permission.sendMessages, Permission.moderateMembers],
+      );
+
+      final captured = verify(
+        () => mockRole.update(
+          id: '444000444000444000',
+          guildId: '222000222000222000',
+          payload: captureAny(named: 'payload'),
+          reason: null,
+        ),
+      ).captured;
+
+      expect(
+        (captured.single as Map<String, dynamic>)['permissions'],
+        equals(((1 << 11) | (1 << 40)).toString()),
+      );
+    });
+
     test('setColor calls role.update with color int payload', () async {
       when(
         () => mockRole.update(
