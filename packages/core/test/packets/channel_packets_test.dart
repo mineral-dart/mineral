@@ -291,6 +291,36 @@ void main() {
       expect(capturedEvent, equals(Event.guildChannelDelete));
     });
 
+    test('dispatches Event.privateChannelDelete for a DM channel', () async {
+      final packet = ChannelDeletePacket(marshaller: marshaller);
+      final events = <Event>[];
+      PrivateChannelDeleteArgs? args;
+
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        events.add(event);
+        if (event == Event.privateChannelDelete) {
+          args = payload as PrivateChannelDeleteArgs;
+        }
+      }
+
+      await packet.listen(
+        _msg('CHANNEL_DELETE', {
+          'id': _channelId,
+          'type': 1,
+          'last_message_id': null,
+          'recipients': <Map<String, dynamic>>[],
+        }),
+        dispatch,
+      );
+
+      expect(events, equals([Event.privateChannelDelete]));
+      expect(args!.channel.id, equals(Snowflake.parse(_channelId)));
+    });
+
     test('channel is invalidated from cache on delete', () async {
       final channelCacheKey = marshaller.cacheKey.channel(_channelId);
       await cache.put(channelCacheKey, {'id': _channelId, 'type': 0});
