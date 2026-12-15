@@ -1,9 +1,11 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/color.dart';
+import 'package:mineral/src/api/common/permission.dart';
 import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/utils.dart';
 
 final class Role {
   final EntityContext _ctx;
@@ -121,6 +123,7 @@ final class Role {
     bool? hoist,
     String? emoji,
     bool? mentionable,
+    List<Permission>? permissions,
     String? reason,
   }) async {
     await _datastore.role.update(
@@ -133,6 +136,8 @@ final class Role {
         if (hoist != null) 'hoist': hoist,
         if (emoji != null) 'unicode_emoji': emoji,
         if (mentionable != null) 'mentionable': mentionable,
+        if (permissions != null)
+          'permissions': listToBitfield(permissions).toString(),
       },
     );
   }
