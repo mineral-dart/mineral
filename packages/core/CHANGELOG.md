@@ -27,6 +27,9 @@ Remediation of the 2026-10 audit (chantier #491).
 - Webhook/interaction tokens no longer appear in decode-error messages; only
   401 from `/gateway/bot` maps to `TokenException`; channel and mentionable
   select menus work in DMs (#499).
+- Require `env_guard` `^1.3.3`. With 1.3.2 a variable set in both the process
+  environment and the `.env` file made startup throw, and a value containing
+  `=` or `:` failed to parse. Process values now win over the file (#549).
 
 ## Performance (chantier #503)
 
