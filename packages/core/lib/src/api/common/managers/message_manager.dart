@@ -22,5 +22,11 @@ final class MessageManager<T extends BaseMessage> {
     Snowflake? before,
     Snowflake? after,
     int? limit,
-  }) => _datastore.message.fetch<T>(_channelId.value);
+  }) => _datastore.message.fetch<T>(
+    _channelId.value,
+    around: around,
+    before: before,
+    after: after,
+    limit: limit,
+  );
 }
