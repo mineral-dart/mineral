@@ -379,4 +379,36 @@ void main() {
       },
     );
   });
+
+  group('ButtonInteractionCreatePacket constraint', () {
+    for (final guild in [true, false]) {
+      test('accepts a null customId filter (guild: $guild)', () async {
+        final packet = ButtonInteractionCreatePacket(
+          logger: FakeLogger(),
+          interactiveComponent: _NoopInteractiveComponent(),
+          ctx: fakeEntityContext(),
+        );
+        final payload = _dmButtonPayload();
+        if (guild) {
+          payload['guild'] = {'id': '2100000000000000003'};
+        }
+
+        bool Function(String?)? captured;
+        void dispatch<T extends Object>({
+          required Event event,
+          required T payload,
+          bool Function(String?)? constraint,
+        }) {
+          captured = constraint;
+        }
+
+        await packet.listen(_dmMsg(payload), dispatch);
+
+        expect(captured, isNotNull);
+        expect(captured!(null), isTrue);
+        expect(captured!('confirm_button'), isTrue);
+        expect(captured!('other'), isFalse);
+      });
+    }
+  });
 }

@@ -255,4 +255,36 @@ void main() {
       expect(events, [Event.guildChannelSelect]);
     });
   });
+
+  group('constraint', () {
+    test('accepts a null customId filter', () async {
+      final constraints = <bool Function(String?)?>[];
+      void capture<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        constraints.add(constraint);
+      }
+
+      await packet.listen(
+        _msg(
+          _payload(
+            type: ComponentType.mentionableSelectMenu,
+            guild: true,
+            values: ['1100000000000000010'],
+            resolved: {
+              'roles': {'1100000000000000010': {}},
+            },
+          ),
+        ),
+        capture,
+      );
+
+      expect(constraints, hasLength(1));
+      expect(constraints.single!(null), isTrue);
+      expect(constraints.single!('menu'), isTrue);
+      expect(constraints.single!('other'), isFalse);
+    });
+  });
 }
