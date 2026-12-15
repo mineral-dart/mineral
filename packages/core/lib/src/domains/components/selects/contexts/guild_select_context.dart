@@ -33,12 +33,12 @@ final class GuildSelectContext extends SelectContextBase {
 
   @override
   Future<GuildMessage?> resolveMessage({bool force = false}) async {
-    if (messageId == null) {
+    if (messageId == null || channelId == null) {
       return null;
     }
 
     return _datastore.message.get<GuildMessage>(
-      guildId.value,
+      channelId!.value,
       messageId!.value,
       force,
     );
