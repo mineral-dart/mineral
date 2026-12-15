@@ -156,10 +156,15 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
         return;
       }
 
+      final Map<String, dynamic> submitted =
+          parameters.values.every((value) => value is String)
+          ? Map<String, String>.from(parameters)
+          : parameters;
+
       // dispatch type varies at runtime
       dispatch(
         event: event!,
-        payload: (ctx: ctx, data: parameters),
+        payload: (ctx: ctx, data: submitted),
         constraint: (String? customId) => switch (customId) {
           final String value => value == ctx!.customId,
           _ => true,
@@ -168,7 +173,7 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
 
       await _interactiveComponentManager.dispatch(ctx!.customId, [
         ctx,
-        parameters,
+        submitted,
       ]);
     }
   }
