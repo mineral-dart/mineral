@@ -9,10 +9,10 @@ import 'package:mineral_cache/src/noop_logger.dart';
 import 'package:mineral_cache/src/providers/redis/redis_commands.dart';
 import 'package:mineral_cache/src/providers/redis/redis_env_keys.dart';
 import 'package:mineral_cache/src/providers/redis/redis_settings.dart';
-import 'package:redis/redis.dart';
+import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 
 final class RedisProvider implements CacheProviderContract {
-  final RedisConnection _connection = RedisConnection();
+  final RedisTransport _transport;
 
   late final RedisSettings settings;
 
@@ -33,16 +33,34 @@ final class RedisProvider implements CacheProviderContract {
     required int port,
     String? password,
     bool tls = false,
+    int db = 0,
+    String keyPrefix = 'mineral:',
     LoggerContract? logger,
+    RedisTransport? transport,
   }) : _password = password,
-       _logger = logger {
+       _logger = logger,
+       _transport = transport ?? SocketRedisTransport() {
+    if (keyPrefix.isEmpty) {
+      throw ArgumentError.value(keyPrefix, 'keyPrefix', 'must not be empty');
+    }
+    if (db < 0) {
+      throw ArgumentError.value(db, 'db', 'must not be negative');
+    }
+
     settings = RedisSettings(
       host,
       port,
       hasPassword: password != null,
       tls: tls,
+      db: db,
+      keyPrefix: keyPrefix,
     );
   }
+
+  String _physicalKey(String key) => '${settings.keyPrefix}$key';
+
+  String _logicalKey(String physicalKey) =>
+      physicalKey.substring(settings.keyPrefix.length);
 
   @override
   String get name => 'RedisProvider';
@@ -50,15 +68,15 @@ final class RedisProvider implements CacheProviderContract {
   @override
   Future<void> init() async {
     try {
-      if (settings.tls) {
-        await _connection.connectSecure(settings.host, settings.port);
-      } else {
-        await _connection.connect(settings.host, settings.port);
-      }
+      await _transport.connect(settings.host, settings.port, tls: settings.tls);
 
       if (_password != null) {
-        await Command(_connection).send_object(['AUTH', _password!]);
+        await _transport.send(['AUTH', _password!]);
         _password = null;
+      }
+
+      if (settings.db != 0) {
+        await _transport.send(['SELECT', settings.db]);
       }
 
       final Map<String, dynamic> credentials = {
@@ -68,6 +86,8 @@ final class RedisProvider implements CacheProviderContract {
           'host': settings.host,
           'port': settings.port,
           'tls': settings.tls,
+          'db': settings.db,
+          'keyPrefix': settings.keyPrefix,
           'password': settings.hasPassword ? 'REDACTED' : 'NO PASSWORD',
         },
       };
@@ -81,64 +101,66 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<int> length() async {
-    final size = await Command(_connection).send_object(buildDbSizeCommand());
-    return size as int;
+    var count = 0;
+    await for (final page in _scanPages('')) {
+      count += page.length;
+    }
+    return count;
   }
 
-  /// Scans all keys in the current database using the non-blocking SCAN command.
-  Future<List<dynamic>> _scanKeys({String match = '*'}) async {
-    final keys = <dynamic>[];
+  Stream<List<String>> _scanPages(String prefix) async* {
+    final match = _escapeGlob(_physicalKey(prefix));
     var cursor = '0';
     do {
-      final result = await Command(
-        _connection,
-      ).send_object(['SCAN', cursor, 'MATCH', match, 'COUNT', 100]);
+      final result = await _transport.send([
+        'SCAN',
+        cursor,
+        'MATCH',
+        '$match*',
+        'COUNT',
+        100,
+      ]);
       cursor = (result as List)[0].toString();
-      keys.addAll(result[1] as List);
+      yield [for (final key in result[1] as List) key.toString()];
     } while (cursor != '0');
+  }
+
+  Future<Set<String>> _scanKeys(String prefix) async {
+    final keys = <String>{};
+    await for (final page in _scanPages(prefix)) {
+      keys.addAll(page);
+    }
     return keys;
   }
 
-  /// Escapes Redis glob special characters in a prefix to avoid unintended matches.
-  String _escapeGlob(String prefix) => prefix
+  String _escapeGlob(String value) => value
       .replaceAll('\\', '\\\\')
       .replaceAll('*', '\\*')
       .replaceAll('?', '\\?')
-      .replaceAll('[', '\\[');
+      .replaceAll('[', '\\[')
+      .replaceAll(']', '\\]');
 
-  @override
-  Future<Map<String, dynamic>> inspect() async {
-    final keys = await _scanKeys();
+  Future<Map<String, dynamic>> _readScanned(String prefix) async {
+    final keys = (await _scanKeys(prefix)).toList();
     if (keys.isEmpty) return {};
-    final values = await Command(_connection).send_object(['MGET', ...keys]);
+
+    final values = await _transport.send(['MGET', ...keys]) as List;
 
     final result = <String, dynamic>{};
-    final valueList = values as List;
     for (var i = 0; i < keys.length; i++) {
-      final v = valueList[i];
+      final v = values[i];
       if (v == null) continue;
-      result[keys[i].toString()] = jsonDecode(v as String);
+      result[_logicalKey(keys[i])] = jsonDecode(v as String);
     }
     return result;
   }
 
   @override
-  Future<Map<String, dynamic>> whereKeyStartsWith(String prefix) async {
-    final keys = await _scanKeys(match: '${_escapeGlob(prefix)}*');
-    if (keys.isEmpty) return {};
+  Future<Map<String, dynamic>> inspect() => _readScanned('');
 
-    final List values = await Command(
-      _connection,
-    ).send_object(['MGET', ...keys]);
-
-    final Map<String, dynamic> r = {};
-    for (var i = 0; i < keys.length; i++) {
-      final v = values[i];
-      if (v == null) continue;
-      r[keys[i].toString()] = jsonDecode(v as String);
-    }
-    return r;
-  }
+  @override
+  Future<Map<String, dynamic>> whereKeyStartsWith(String prefix) =>
+      _readScanned(prefix);
 
   @override
   Future<Map<String, dynamic>> whereKeyStartsWithOrFail(
@@ -156,7 +178,7 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<Map<String, dynamic>?> get(String? key) async {
-    final value = await Command(_connection).get(key ?? '');
+    final value = await _transport.send(['GET', _physicalKey(key ?? '')]);
     return switch (value) {
       String() => jsonDecode(value),
       _ => value,
@@ -166,7 +188,7 @@ final class RedisProvider implements CacheProviderContract {
   @override
   Future<List<Map<String, dynamic>?>> getMany(List<String> keys) async {
     if (keys.isEmpty) return [];
-    final values = await Command(_connection).send_object(['MGET', ...keys]);
+    final values = await _transport.send(['MGET', ...keys.map(_physicalKey)]);
     if (values case final List values) {
       return List<Map<String, dynamic>?>.from(
         values.map((e) => e == null ? null : jsonDecode(e as String)).toList(),
@@ -195,7 +217,7 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<bool> has(String key) async {
-    final result = await Command(_connection).send_object(['EXISTS', key]);
+    final result = await _transport.send(['EXISTS', _physicalKey(key)]);
     return switch (result) {
       0 => false,
       _ => true,
@@ -205,8 +227,12 @@ final class RedisProvider implements CacheProviderContract {
   @override
   Future<void> put<T>(String key, T object, {Duration? ttl}) async {
     final effectiveTtl = ttl ?? _ttlPolicy.ttlFor(key);
-    final command = buildSetCommand(key, jsonEncode(object), effectiveTtl);
-    await Command(_connection).send_object(command);
+    final command = buildSetCommand(
+      _physicalKey(key),
+      jsonEncode(object),
+      effectiveTtl,
+    );
+    await _transport.send(command);
   }
 
   @override
@@ -220,18 +246,18 @@ final class RedisProvider implements CacheProviderContract {
 
     if (!hasAnyTtl) {
       final encoded = {
-        for (final entry in objects.entries) entry.key: jsonEncode(entry.value),
+        for (final entry in objects.entries)
+          _physicalKey(entry.key): jsonEncode(entry.value),
       };
-      await Command(_connection).send_object(buildMsetCommand(encoded));
+      await _transport.send(buildMsetCommand(encoded));
       return;
     }
 
-    final command = Command(_connection);
     await Future.wait(
       objects.entries.map(
-        (entry) => command.send_object(
+        (entry) => _transport.send(
           buildSetCommand(
-            entry.key,
+            _physicalKey(entry.key),
             jsonEncode(entry.value),
             keyTtls[entry.key],
           ),
@@ -242,29 +268,32 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<void> remove(String key) async {
-    return Command(_connection).send_object(['DEL', key]);
+    await _transport.send(['DEL', _physicalKey(key)]);
   }
 
   @override
   Future<void> removeMany(List<String> keys) async {
     if (keys.isEmpty) return;
-    await Command(_connection).send_object(['DEL', ...keys]);
+    await _transport.send(['DEL', ...keys.map(_physicalKey)]);
   }
 
   @override
   Future<void> clear() async {
-    return Command(_connection).send_object(['FLUSHDB']);
+    await for (final page in _scanPages('')) {
+      if (page.isEmpty) continue;
+      await _transport.send(['DEL', ...page]);
+    }
   }
 
   @override
   Future<bool> getHealth() async {
-    final value = await Command(_connection).send_object(['PING']);
+    final value = await _transport.send(['PING']);
     return value == 'PONG';
   }
 
   @override
   Future<void> dispose() async {
-    await _connection.close();
+    await _transport.close();
   }
 
   factory RedisProvider.fromEnvironment(Env env, {LoggerContract? logger}) {
@@ -276,6 +305,8 @@ final class RedisProvider implements CacheProviderContract {
       host: env.get(RedisEnv.redisHost),
       port: env.get<int>(RedisEnv.redisPort),
       password: env.get<String?>(RedisEnv.redisPassword),
+      db: env.get<int?>(RedisEnv.redisDb) ?? 0,
+      keyPrefix: env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
     );
   }
 }

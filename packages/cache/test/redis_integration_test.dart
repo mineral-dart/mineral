@@ -1,0 +1,110 @@
+import 'dart:io';
+
+import 'package:mineral_cache/providers/redis.dart';
+import 'package:mineral_cache/src/noop_logger.dart';
+import 'package:test/test.dart';
+
+const _portVariable = 'MINERAL_REDIS_TEST_PORT';
+
+void main() {
+  final rawPort = Platform.environment[_portVariable];
+  final port = rawPort == null ? null : int.parse(rawPort);
+
+  group(
+    'RedisProvider against a real Redis',
+    skip: port == null ? 'set $_portVariable to run' : null,
+    () {
+      late SocketRedisTransport raw;
+
+      Future<RedisProvider> connect({
+        String keyPrefix = 'mineral:',
+        int db = 0,
+      }) async {
+        final provider = RedisProvider(
+          host: 'localhost',
+          port: port!,
+          db: db,
+          keyPrefix: keyPrefix,
+          logger: const NoopLogger(),
+        );
+        await provider.init();
+        addTearDown(provider.dispose);
+        return provider;
+      }
+
+      setUp(() async {
+        raw = SocketRedisTransport();
+        await raw.connect('localhost', port!, tls: false);
+        await raw.send(['FLUSHALL']);
+      });
+
+      tearDown(() => raw.close());
+
+      test('clear removes its own keys across SCAN pages and keeps the '
+          'others', () async {
+        final provider = await connect();
+        await raw.send(['SET', 'other:app', 'x']);
+        await raw.send(['SET', 'users/9', 'y']);
+        await provider.putMany({
+          for (var i = 0; i < 1500; i++) 'k/$i': {'i': i},
+        }, ttl: Duration.zero);
+
+        expect(await raw.send(['DBSIZE']), 1502);
+        expect(await provider.length(), 1500);
+
+        await provider.clear();
+
+        expect(await provider.length(), 0);
+        expect(await raw.send(['DBSIZE']), 2);
+        expect(await raw.send(['GET', 'other:app']), 'x');
+        expect(await raw.send(['GET', 'users/9']), 'y');
+      });
+
+      test('stores physical keys under the prefix and returns logical '
+          'keys', () async {
+        final provider = await connect();
+        await raw.send(['SET', 'users/9', '{"foreign":true}']);
+
+        await provider.put('users/1', {'id': 1});
+        await provider.put('guilds/1', {'id': 2});
+
+        expect(await raw.send(['EXISTS', 'mineral:users/1']), 1);
+        expect(await provider.get('users/1'), {'id': 1});
+        expect(await provider.whereKeyStartsWith('users/'), {
+          'users/1': {'id': 1},
+        });
+        expect((await provider.inspect()).keys, {'users/1', 'guilds/1'});
+      });
+
+      test('a prefix with glob characters only clears its own keys', () async {
+        final provider = await connect(keyPrefix: 'bot[1]*:');
+        await raw.send(['SET', 'bot1x:k', 'x']);
+        await provider.put('k', {'v': 1});
+
+        await provider.clear();
+
+        expect(await raw.send(['EXISTS', 'bot1x:k']), 1);
+        expect(await raw.send(['EXISTS', 'bot[1]*:k']), 0);
+      });
+
+      test('db selects the database the keys are written to', () async {
+        final provider = await connect(db: 2);
+
+        await provider.put('users/1', {'id': 1});
+
+        expect(await raw.send(['EXISTS', 'mineral:users/1']), 0);
+        await raw.send(['SELECT', 2]);
+        expect(await raw.send(['EXISTS', 'mineral:users/1']), 1);
+      });
+
+      test('applies the TTL policy on prefixed keys', () async {
+        final provider = await connect();
+
+        await provider.put('users/1', {'id': 1});
+
+        final ttl = await raw.send(['PTTL', 'mineral:users/1']) as int;
+        expect(ttl, greaterThan(0));
+      });
+    },
+  );
+}

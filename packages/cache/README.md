@@ -17,7 +17,7 @@ Caching plays a crucial role in many applications by offering a temporary and de
 
 ```yaml
 dependencies:
-  mineral_cache: ^1.2.0
+  mineral_cache: ^2.0.0
 ```
 
 Then run `dart pub get`.
@@ -43,8 +43,12 @@ final client = ClientBuilder()
 | `REDIS_PORT`     | yes      | Redis port.                                              |
 | `REDIS_PASSWORD` | no       | Sent with `AUTH` after connecting. Leave unset for a Redis without auth. |
 | `REDIS_TLS`      | no       | `true` connects over TLS with certificate validation (default `false`). |
+| `REDIS_DB`       | no       | Database index selected with `SELECT` after connecting (default `0`). |
+| `REDIS_KEY_PREFIX` | no     | Prefix added to every key (default `mineral:`).          |
 
-Programmatically: `RedisProvider(host: ..., port: ..., password: ..., tls: true)`.
+Programmatically: `RedisProvider(host: ..., port: ..., password: ..., tls: true, db: 1, keyPrefix: 'my-bot:')`.
+
+Every key is stored as `<prefix><key>`, and `clear()` only deletes the keys under that prefix (`SCAN` + `DEL`), so the Redis database can be shared with other applications. Give each bot its own prefix when several bots share a database. The prefix cannot be empty.
 Both providers accept an optional `logger:`; without one they use the container logger, or stay silent if none is bound yet.
 
 `setCache` accepts an optional `config:` to customize the runtime behavior:
