@@ -283,6 +283,13 @@ final class CommandDefinitionBuilder implements CommandBuilder {
     final Map<String, dynamic> commandList =
         content['commands'] as Map<String, dynamic>? ?? {};
 
+    final rootKeys = commandList.keys.where((key) => !key.contains('.'));
+    if (rootKeys.length > 1) {
+      throw InvalidCommandException(
+        'A definition declares a single root command, found: ${rootKeys.join(', ')}',
+      );
+    }
+
     for (final element in commandList.entries) {
       if (!element.key.contains('.')) {
         final elementValue = element.value as Map<String, dynamic>;
