@@ -21,14 +21,25 @@ final class AppEnv implements DefineEnvironment {
   static final String logLevel = 'LOG_LEVEL';
   static final String discordWssEncoding = 'DISCORD_WS_ENCODING';
 
+  AppEnv({
+    bool token = true,
+    bool intent = true,
+    bool discordRestHttpVersion = true,
+    bool discordWssVersion = true,
+  }) : schema = {
+         dartEnv: env.enumerable(DartEnv.values),
+         AppEnv.token: token ? env.string() : env.string().optional(),
+         AppEnv.discordRestHttpVersion: discordRestHttpVersion
+             ? env.number()
+             : env.number().optional(),
+         AppEnv.discordWssVersion: discordWssVersion
+             ? env.number()
+             : env.number().optional(),
+         AppEnv.intent: intent ? env.number() : env.number().optional(),
+         logLevel: env.enumerable(LogLevel.values),
+         discordWssEncoding: env.enumerable(WebsocketEncoder.values).optional(),
+       };
+
   @override
-  final Map<String, EnvSchema> schema = {
-    dartEnv: env.enumerable(DartEnv.values),
-    token: env.string(),
-    discordRestHttpVersion: env.number(),
-    discordWssVersion: env.number(),
-    intent: env.number(),
-    logLevel: env.enumerable(LogLevel.values),
-    discordWssEncoding: env.enumerable(WebsocketEncoder.values).optional(),
-  };
+  final Map<String, EnvSchema> schema;
 }

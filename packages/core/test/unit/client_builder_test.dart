@@ -73,7 +73,11 @@ Env _isolatedEnv() {
 /// to this zone — instead of either mutating the real CWD (process-global,
 /// unsafe with concurrent test isolates) or writing a `.env` file into the
 /// repo itself.
-Future<T> _withGlobalEnv<T>(Future<T> Function() body, {String extra = ''}) {
+Future<T> _withGlobalEnv<T>(
+  Future<T> Function() body, {
+  String extra = '',
+  String contents = _validEnvContents,
+}) {
   final tempDir = Directory.systemTemp.createTempSync(
     'client_builder_build_test',
   );
@@ -81,7 +85,7 @@ Future<T> _withGlobalEnv<T>(Future<T> Function() body, {String extra = ''}) {
     env.dispose();
     tempDir.deleteSync(recursive: true);
   });
-  File('${tempDir.path}/.env').writeAsStringSync('$_validEnvContents$extra');
+  File('${tempDir.path}/.env').writeAsStringSync('$contents$extra');
 
   return IOOverrides.runZoned(body, getCurrentDirectory: () => tempDir);
 }
@@ -296,6 +300,45 @@ void main() {
           expect(builder.build(), isA<Client>());
         });
       }, extra: 'EXTRA_REQUIRED=value\n');
+    });
+
+    test('setters satisfy the env keys when no env var is set', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          final client =
+              (ClientBuilder()
+                    ..setLogger((_) => FakeLogger())
+                    ..setToken('setter-token')
+                    ..setIntent(7)
+                    ..setDiscordRestHttpVersion(9)
+                    ..setDiscordWssVersion(9))
+                  .build();
+
+          expect(client, isA<Client>());
+        });
+      }, contents: 'DART_ENV=development\nLOG_LEVEL=INFO\n');
+    });
+
+    test('missing env keys still fail build() without setters', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          expect(
+            (ClientBuilder()..setLogger((_) => FakeLogger())).build,
+            throwsA(anything),
+          );
+        });
+      }, contents: 'DART_ENV=development\nLOG_LEVEL=INFO\n');
+    });
+
+    test('composeApp lets setter values win over env values', () {
+      final composition = composeApp(
+        env: _isolatedEnv(),
+        token: 'setter-token',
+        intent: 7,
+      );
+
+      expect(composition.wss.config.token, 'setter-token');
+      expect(composition.wss.config.intent, 7);
     });
 
     test('still registers builder providers, handed the fully-constructed '
