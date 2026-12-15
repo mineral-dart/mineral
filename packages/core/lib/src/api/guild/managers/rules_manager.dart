@@ -1,7 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/guild/moderation/enums/auto_moderation_event_type.dart';
-import 'package:mineral/src/api/guild/moderation/enums/trigger_type.dart';
 import 'package:mineral/src/api/guild/moderation/trigger_metadata.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 

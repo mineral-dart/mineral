@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/api/guild/audit_log/actions/stage_instance.dart';
-import 'package:mineral/src/api/guild/audit_log/audit_log.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 Future<AuditLog> stageInstanceCreateAuditLogHandler(

@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/moderation/enums/trigger_type.dart';
 
 final class RuleExecution {
   final Snowflake ruleId;
