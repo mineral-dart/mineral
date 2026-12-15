@@ -12,17 +12,35 @@ final class MemberPart extends BasePart implements MemberPartContract {
   @override
   Future<Map<Snowflake, Member>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/members');
-    final result = await dataStore.requestBucket
-        .get<List<Map<String, dynamic>>>(req);
+    const pageSize = 1000;
+    final members = <Member>[];
+    String? after;
 
-    final members = await result.map((element) async {
-      final raw = await marshaller.serializers.member.normalize({
-        ...element,
-        'guild_id': parsedGuildId,
-      });
-      return marshaller.serializers.member.serialize(raw);
-    }).wait;
+    while (true) {
+      final req = Request.json(
+        endpoint: '/guilds/$parsedGuildId/members',
+        queryParameters: {
+          'limit': '$pageSize',
+          if (after != null) 'after': after,
+        },
+      );
+      final result = await dataStore.requestBucket
+          .get<List<Map<String, dynamic>>>(req);
+
+      final page = await result.map((element) async {
+        final raw = await marshaller.serializers.member.normalize({
+          ...element,
+          'guild_id': parsedGuildId,
+        });
+        return marshaller.serializers.member.serialize(raw);
+      }).wait;
+
+      members.addAll(page);
+      if (page.length < pageSize) {
+        break;
+      }
+      after = page.last.id.value;
+    }
 
     return members.asMap().map((_, value) => MapEntry(value.id, value));
   }
