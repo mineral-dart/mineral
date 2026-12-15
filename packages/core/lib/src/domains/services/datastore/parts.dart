@@ -618,6 +618,12 @@ abstract interface class SoundboardPartContract implements DataStorePart {
 
   Future<void> delete(Object guildId, Object soundId, {String? reason});
 
+  /// Sends a soundboard sound to a voice channel.
+  ///
+  /// The bot must already be connected to the voice channel, otherwise
+  /// Discord rejects the request. Mineral core does not join voice channels
+  /// (it never sends gateway opcode 4); voice connections belong to the
+  /// future `mineral_voice` package.
   Future<void> sendToChannel(
     Object channelId, {
     required Object soundId,

@@ -53,6 +53,11 @@ final class GuildVoiceChannel extends GuildChannel {
 
   /// Send a soundboard sound to this voice channel.
   ///
+  /// The bot must already be connected to the voice channel, otherwise
+  /// Discord rejects the request. Mineral core does not join voice channels
+  /// (it never sends gateway opcode 4); voice connections belong to the
+  /// future `mineral_voice` package.
+  ///
   /// ```dart
   /// await voiceChannel.sendSoundboardSound(soundId);
   /// ```
