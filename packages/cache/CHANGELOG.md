@@ -9,6 +9,8 @@
 - Add `tls` to `RedisProvider` (`REDIS_TLS` env key), using `connectSecure`
 - Require `redis` `^4.1.0`, the first version whose `connectSecure` validates
   the server certificate
+- `RedisProvider.fromEnvironment` no longer requires `REDIS_PASSWORD`; without
+  it the provider connects without `AUTH` (#552)
 
 ## 2.0.0
 
