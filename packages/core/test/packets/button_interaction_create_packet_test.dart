@@ -206,6 +206,83 @@ void main() {
     });
   });
 
+  group('ButtonInteractionCreatePacket.findButtonByCustomId nesting', () {
+    late ButtonInteractionCreatePacket packet;
+
+    setUp(() {
+      packet = ButtonInteractionCreatePacket(
+        logger: FakeLogger(),
+        interactiveComponent: _NoopInteractiveComponent(),
+        ctx: fakeEntityContext(),
+      );
+    });
+
+    test('finds a button inside a container action row', () {
+      final payload = {
+        'message': {
+          'components': [
+            {
+              'type': 17,
+              'components': [
+                {'type': 10, 'content': 'hello'},
+                {
+                  'type': 1,
+                  'components': [
+                    {'type': 2, 'custom_id': 'in_container', 'style': 1},
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      final result = packet.findButtonByCustomId(payload, 'in_container');
+      expect(result?['custom_id'], equals('in_container'));
+    });
+
+    test('finds a button used as a section accessory', () {
+      final payload = {
+        'message': {
+          'components': [
+            {
+              'type': 9,
+              'components': [
+                {'type': 10, 'content': 'hello'},
+              ],
+              'accessory': {'type': 2, 'custom_id': 'accessory', 'style': 1},
+            },
+          ],
+        },
+      };
+
+      final result = packet.findButtonByCustomId(payload, 'accessory');
+      expect(result?['type'], equals(2));
+    });
+
+    test('finds a section accessory nested in a container', () {
+      final payload = {
+        'message': {
+          'components': [
+            {
+              'type': 17,
+              'components': [
+                {
+                  'type': 9,
+                  'components': [],
+                  'accessory': {'type': 2, 'custom_id': 'deep', 'style': 1},
+                },
+              ],
+            },
+          ],
+        },
+      };
+
+      expect(packet.findButtonByCustomId(payload, 'deep'), isNotNull);
+      expect(packet.findButtonByCustomId(payload, 'missing'), isNull);
+    });
+  });
+
   group(
     'ButtonInteractionCreatePacket.listen - private (DM) button clicks',
     () {

@@ -175,14 +175,34 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       return null;
     }
 
+    return _searchComponents(components, customId);
+  }
+
+  Map<String, dynamic>? _searchComponents(
+    List<dynamic> components,
+    String customId,
+  ) {
     for (final component in components) {
-      final subComponents = component['components'] as List<dynamic>?;
-      if (subComponents == null) {
+      if (component is! Map<String, dynamic>) {
         continue;
       }
-      for (final subComponent in subComponents) {
-        if (subComponent['custom_id'] == customId) {
-          return subComponent as Map<String, dynamic>;
+      if (component['custom_id'] == customId) {
+        return component;
+      }
+
+      final accessory = component['accessory'];
+      if (accessory is Map<String, dynamic>) {
+        final found = _searchComponents([accessory], customId);
+        if (found != null) {
+          return found;
+        }
+      }
+
+      final children = component['components'];
+      if (children is List<dynamic>) {
+        final found = _searchComponents(children, customId);
+        if (found != null) {
+          return found;
         }
       }
     }
