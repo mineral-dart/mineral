@@ -75,6 +75,10 @@ abstract interface class VoiceChannelBuilder extends ChannelBuilderContract {
 }
 
 abstract interface class ThreadChannelBuilder extends ChannelBuilderContract {
+  /// Sets the duration after which the thread auto-archives.
+  void setAutoArchiveDuration(Duration value);
+
+  /// Alias of [setAutoArchiveDuration] on a thread builder.
   void setDefaultAutoArchiveDuration(Duration value);
 
   void setDefaultThreadRateLimitPerUser(Duration value);
@@ -104,6 +108,7 @@ final class ChannelBuilder
   String? _rtcRegion;
   VideoQuality? _videoQualityMode;
   Duration? _defaultAutoArchiveDuration;
+  Duration? _autoArchiveDuration;
   int? _defaultForumLayout;
   PartialEmoji? _defaultReactionEmoji;
   int? _defaultSortOrder;
@@ -148,6 +153,9 @@ final class ChannelBuilder
 
   @override
   void setVideoQualityMode(VideoQuality value) => _videoQualityMode = value;
+
+  @override
+  void setAutoArchiveDuration(Duration value) => _autoArchiveDuration = value;
 
   @override
   void setDefaultAutoArchiveDuration(Duration value) =>
@@ -218,8 +226,16 @@ final class ChannelBuilder
   /// ```
   static ThreadChannelBuilder thread(ChannelType type) => ChannelBuilder(type);
 
+  bool get _isThread =>
+      _type == ChannelType.announcementThread ||
+      _type == ChannelType.guildPublicThread ||
+      _type == ChannelType.guildPrivateThread;
+
   @override
   Map<String, dynamic> build() {
+    final threadAutoArchive =
+        _autoArchiveDuration ?? _defaultAutoArchiveDuration;
+
     return {
       if (_type != null) 'type': _type.value,
       if (_name != null) 'name': _name,
@@ -245,7 +261,9 @@ final class ChannelBuilder
       if (_rtcRegion != null) 'rtc_region': _rtcRegion,
       if (_videoQualityMode != null)
         'video_quality_mode': _videoQualityMode?.value,
-      if (_defaultAutoArchiveDuration != null)
+      if (_isThread && threadAutoArchive != null)
+        'auto_archive_duration': threadAutoArchive.inMinutes,
+      if (!_isThread && _defaultAutoArchiveDuration != null)
         'default_auto_archive_duration': _defaultAutoArchiveDuration!.inMinutes,
       if (_defaultForumLayout != null)
         'default_forum_layout': _defaultForumLayout,
