@@ -5,8 +5,10 @@ import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_announcement_channel_factory.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_announcement_thread_channel_factory.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_category_channel_factory.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_forum_channel_factory.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_private_thread_channel_factory.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_public_thread_channel_factory.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_stage_channel_factory.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/factories/channels/guild_text_channel_factory.dart';
@@ -32,6 +34,8 @@ final class ChannelSerializer<T extends Channel?>
     GuildStageChannelFactory(),
     PrivateChannelFactory(),
     GuildPublicThreadChannelFactory(),
+    GuildAnnouncementThreadChannelFactory(),
+    GuildPrivateThreadChannelFactory(),
     UnknownChannelFactory(),
   ];
 
