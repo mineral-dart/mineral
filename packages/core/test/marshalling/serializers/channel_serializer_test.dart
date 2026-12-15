@@ -1,4 +1,5 @@
 import 'package:mineral/api.dart';
+import 'package:mineral/src/api/guild/channels/private_thread_channel.dart';
 import 'package:mineral/src/api/guild/channels/public_thread_channel.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart';
 import 'package:test/test.dart';
@@ -423,6 +424,60 @@ void main() {
         expect(result['name'], equals('thread-name'));
         expect(result['guild_id'], equals(Snowflake('200000000000000001')));
         expect(result['thread_metadata'], isA<Map>());
+        expect(result['thread_metadata']['archived'], isFalse);
+      });
+    });
+
+    group('announcementThread (type 10)', () {
+      test('serialize returns a PublicThreadChannel', () async {
+        final channel =
+            await serializer.serialize(_threadPayload(type: 10))
+                as PublicThreadChannel;
+
+        expect(channel.type, equals(ChannelType.announcementThread));
+        expect(channel.name, equals('thread-name'));
+      });
+
+      test('deserialize round-trips the type', () async {
+        final channel =
+            await serializer.serialize(_threadPayload(type: 10))
+                as PublicThreadChannel;
+        final result = await serializer.deserialize(channel);
+
+        expect(result['type'], equals(10));
+      });
+    });
+
+    group('guildPrivateThread (type 12)', () {
+      test('serialize returns a PrivateThreadChannel', () async {
+        final channel =
+            await serializer.serialize(_threadPayload(type: 12))
+                as PrivateThreadChannel;
+
+        expect(channel.type, equals(ChannelType.guildPrivateThread));
+        expect(channel.name, equals('thread-name'));
+        expect(channel.guildId, equals(Snowflake('200000000000000001')));
+        expect(channel.ownerId, equals('111000111000111000'));
+        expect(channel.channelId, equals('100000000000000001'));
+      });
+
+      test('exposes properties-backed members', () async {
+        final channel =
+            await serializer.serialize(_threadPayload(type: 12))
+                as PrivateThreadChannel;
+
+        expect(channel.properties.id, equals(channel.id));
+        expect(() => channel.categoryId, returnsNormally);
+      });
+
+      test('deserialize produces map with expected keys', () async {
+        final channel =
+            await serializer.serialize(_threadPayload(type: 12))
+                as PrivateThreadChannel;
+        final result = await serializer.deserialize(channel);
+
+        expect(result['id'], equals('300000000000000001'));
+        expect(result['type'], equals(12));
         expect(result['thread_metadata']['archived'], isFalse);
       });
     });

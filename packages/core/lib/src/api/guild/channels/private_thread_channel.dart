@@ -66,10 +66,14 @@ class PrivateThreadChannel extends GuildChannel implements ThreadChannel {
     required this.flags,
     required this.ownerId,
     required List<ChannelPermissionOverwrite> permissions,
+    ChannelProperties? properties,
   }) : _id = id,
        _name = name,
        _guildId = guildId,
        _permissions = permissions {
+    if (properties != null) {
+      this.properties = properties;
+    }
     methods = ChannelMethods(null, id, ctx: ctx);
     messages = MessageManager(id, ctx: ctx);
   }
