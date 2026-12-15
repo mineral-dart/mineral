@@ -72,7 +72,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final req = Request.json(
-      endpoint: '/webhooks/$id/$token/messages/@original',
+      endpoint: '/interactions/$id/$token/callback',
       body: {
         'type': InteractionCallbackType.deferredUpdateMessage.value,
         'data': {if (ephemeral) 'flags': MessageFlagType.ephemeral.value},
@@ -135,9 +135,9 @@ final class InteractionPart extends BasePart
   @override
   Future<void> waitInteraction(Snowflake id, String token) async {
     final req = Request.json(
-      endpoint: '/webhooks/$id/$token',
+      endpoint: '/interactions/$id/$token/callback',
       body: {
-        'type': InteractionCallbackType.deferredUpdateMessage.value,
+        'type': InteractionCallbackType.deferredChannelMessageWithSource.value,
         'data': {'flags': MessageFlagType.ephemeral.value},
       },
     );
