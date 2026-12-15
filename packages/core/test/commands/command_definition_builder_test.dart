@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:mineral/src/api/common/commands/builder/command_definition_builder.dart';
+import 'package:mineral/src/api/common/commands/command_option.dart';
+import 'package:mineral/src/api/common/lang.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:test/test.dart';
 
@@ -48,6 +50,60 @@ void main() {
 
         expect(group['name_localizations'], {'fr': 'administrateur'});
         expect(group['description_localizations'], {'fr': 'Outils admin'});
+      });
+    });
+
+    group('options', () {
+      test('serializes option translations', () {
+        final file = write('option.json', '''
+{
+  "commands": {
+    "ping": {
+      "name": {"_default": "ping"},
+      "description": {"_default": "Replies"},
+      "options": [
+        {
+          "type": "string",
+          "name": {"_default": "target", "fr": "cible"},
+          "description": {"_default": "The target", "fr": "La cible"}
+        },
+        {
+          "type": "choice.string",
+          "name": {"_default": "mode", "fr": "mode-fr"},
+          "description": {"_default": "The mode"},
+          "choices": [{"name": "a", "value": "a"}]
+        }
+      ]
+    }
+  }
+}
+''');
+
+        final options =
+            (CommandDefinitionBuilder()..using(file)).toJson()['options']
+                as List;
+        final first = options[0] as Map<String, dynamic>;
+        final second = options[1] as Map<String, dynamic>;
+
+        expect(first['name_localizations'], {'fr': 'cible'});
+        expect(first['description_localizations'], {'fr': 'La cible'});
+        expect(second['name_localizations'], {'fr': 'mode-fr'});
+        expect(second.containsKey('description_localizations'), isFalse);
+      });
+
+      test('Option serializes localizations only when provided', () {
+        expect(
+          Option.string(name: 'a', description: 'b').toJson(),
+          isNot(contains('name_localizations')),
+        );
+        expect(
+          Option.boolean(
+            name: 'a',
+            description: 'b',
+            nameLocalizations: {Lang.fr: 'x'},
+          ).toJson()['name_localizations'],
+          {'fr': 'x'},
+        );
       });
     });
 
