@@ -5,6 +5,7 @@ final class PrivateChannel extends Channel {
   final ChannelProperties _properties;
 
   late final MessageManager<PrivateMessage> messages;
+  late final ChannelMethods methods;
 
   @override
   Snowflake get id => _properties.id;
@@ -25,5 +26,13 @@ final class PrivateChannel extends Channel {
 
   PrivateChannel(this._properties) {
     messages = MessageManager(_properties.id, ctx: _properties.ctx);
+    methods = ChannelMethods(null, _properties.id, ctx: _properties.ctx);
   }
+
+  /// Sends a message in this private channel.
+  /// ```dart
+  /// await channel.send(MessageBuilder.text('Hello'));
+  /// ```
+  Future<T> send<T extends Message>(MessageBuilder builder) =>
+      methods.send<T>(builder: builder);
 }
