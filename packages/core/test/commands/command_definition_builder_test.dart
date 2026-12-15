@@ -30,6 +30,27 @@ void main() {
     File write(String name, String content) =>
         File('${dir.path}/$name')..writeAsStringSync(content);
 
+    group('groups', () {
+      test('serializes group description translations', () {
+        final file = write('group.json', '''
+{
+  "groups": {
+    "admin": {
+      "name": {"_default": "admin", "fr": "administrateur"},
+      "description": {"_default": "Admin tools", "fr": "Outils admin"}
+    }
+  }
+}
+''');
+
+        final builder = CommandDefinitionBuilder()..using(file);
+        final group = builder.command.groups.single.toJson();
+
+        expect(group['name_localizations'], {'fr': 'administrateur'});
+        expect(group['description_localizations'], {'fr': 'Outils admin'});
+      });
+    });
+
     group('using', () {
       test('loads a .yaml definition', () {
         final builder = CommandDefinitionBuilder()
