@@ -1,3 +1,18 @@
+## Unreleased
+
+- Simulators run the bot's real handlers. `TestBot` boots the production
+  Mineral graph and feeds each simulated event through the packet pipeline, so
+  commands, event classes and components registered on `bot.client` are
+  invoked with real `Member`, `Guild` and context objects (#554)
+- Add `TestBot.client`, `TestBot.simulateGateway`, a `channel:` parameter on
+  the interaction simulators and `users:` on `dataStore.seed`
+- REST `GET` calls for guilds, members, roles, channels and users are answered
+  from the seeded data; an unknown id answers `404`
+- Rename the builders to `TestUserBuilder`, `TestGuildBuilder`,
+  `TestRoleBuilder`, `TestChannelBuilder` and `TestMemberBuilder`.
+  `ChannelBuilder` and `MemberBuilder` clashed with `package:mineral/api.dart`.
+  The old names remain as deprecated aliases
+
 ## 0.1.0-dev.1
 
 - Initial skeleton: `TestBot` and `TestKernel` for in-memory bot bootstrapping

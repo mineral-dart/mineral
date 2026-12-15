@@ -10,15 +10,15 @@ void main() {
 
     setUp(() async {
       bot = await TestBot.create();
-      guild = GuildBuilder().withName('Mineral HQ').build();
+      guild = TestGuildBuilder().withName('Mineral HQ').build();
       bot.events.register(WelcomeListener());
     });
 
     tearDown(() => bot.dispose());
 
     test('sends a welcome message into the configured channel', () async {
-      final user = UserBuilder().withUsername('bob').build();
-      final member = MemberBuilder().ofGuild(guild).withUser(user).build();
+      final user = TestUserBuilder().withUsername('bob').build();
+      final member = TestMemberBuilder().ofGuild(guild).withUser(user).build();
 
       await bot.simulateMemberJoin(member: member, guild: guild);
 
@@ -35,8 +35,8 @@ void main() {
     });
 
     test('content predicate via Matcher works', () async {
-      final user = UserBuilder().withUsername('carol').build();
-      final member = MemberBuilder().ofGuild(guild).withUser(user).build();
+      final user = TestUserBuilder().withUsername('carol').build();
+      final member = TestMemberBuilder().ofGuild(guild).withUser(user).build();
 
       await bot.simulateMemberJoin(member: member, guild: guild);
 

@@ -1,26 +1,41 @@
+import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/mineral_testing.dart';
 import 'package:mineral/services.dart' show HttpClientContract;
 // ignore: implementation_imports
-import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/kernel.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/common/runtime_state.dart';
 // ignore: implementation_imports
-import 'package:mineral/src/infrastructure/internals/datastore/datastore.dart';
+import 'package:mineral/src/domains/events/event_listener.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/domains/global_states/global_state_manager.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/domains/providers/provider_manager.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/infrastructure/internals/marshaller/marshaller.dart';
+// ignore: implementation_imports
+import 'package:mineral/src/infrastructure/internals/packets/packet_listener.dart';
 
-import '../fakes/test_marshaller.dart';
+import '../data_store/seed_store.dart';
+import '../data_store/test_data_store_facade.dart';
+import '../fakes/fake_websocket_orchestrator.dart';
 import '../recorders/bot_actions.dart';
+import '../recorders/handler_error.dart';
 import '../recorders/recording_http_client.dart';
+import 'packet_pipeline.dart';
+import 'pending_tracker.dart';
+import 'tracking_decorators.dart';
 
-/// Boots a Mineral-compatible IoC container without WebSocket or HTTP.
+/// Boots the production Mineral object graph without WebSocket or HTTP.
 ///
-/// [TestKernel] is the in-memory equivalent of `ClientBuilder.build()` —
-/// it registers the contracts that handlers may resolve at runtime
-/// ([LoggerContract], [HttpClientContract], [MarshallerContract],
-/// [DataStoreContract], [CommandInteractionManagerContract],
-/// [InteractiveComponentManagerContract]) but skips everything network-bound
-/// (no `Kernel`, no `WebsocketOrchestratorContract`, no packet listener).
+/// [TestKernel] is the in-memory equivalent of `ClientBuilder.build()`: the
+/// event listener, provider and global-state managers, component manager,
+/// marshaller/datastore cluster, command manager, packet listener and
+/// [Kernel] are the real implementations wired the way `composeApp` wires
+/// them. Only the HTTP client ([RecordingHttpClient]) and the websocket
+/// orchestrator are replaced by fakes.
 ///
 /// Each kernel owns a fresh [IocContainer] and uses [scopedIoc] to swap it in
 /// for the duration of the test. Call [dispose] in `tearDown` to restore the
@@ -28,6 +43,7 @@ import '../recorders/recording_http_client.dart';
 final class TestKernel {
   final IocContainer container;
   final IocContainer Function() _restore;
+  final Kernel _kernel;
 
   /// The fake logger backing this kernel.
   final FakeLogger logger;
@@ -35,67 +51,166 @@ final class TestKernel {
   /// Recorder of every observable bot side-effect.
   final BotActions actions;
 
-  TestKernel._(this.container, this._restore, this.logger, this.actions);
+  /// Seeded data served by the recording HTTP client.
+  final TestDataStoreFacade dataStore;
+
+  /// Seeded and simulator-provided data behind [dataStore].
+  final SeedStore seeds;
+
+  /// Errors collected from command, event and component handlers.
+  final List<HandlerError> errors;
+
+  /// Real client registered on this kernel.
+  final Client client;
+
+  /// Entry point used to push raw gateway payloads through the packets.
+  final PacketPipeline pipeline;
+
+  bool _disposed = false;
+
+  TestKernel._(
+    this.container,
+    this._restore,
+    this._kernel,
+    this.logger,
+    this.actions,
+    this.dataStore,
+    this.seeds,
+    this.errors,
+    this.client,
+    this.pipeline,
+  );
 
   /// Creates a new kernel and installs it as the active [ioc] container.
   factory TestKernel.boot() {
     final logger = FakeLogger();
     final actions = BotActions();
-    final httpClient = RecordingHttpClient(actions);
+    final tracker = PendingTracker();
+    final seeds = SeedStore(actions);
+    final errors = <HandlerError>[];
+    final httpClient = RecordingHttpClient(actions, tracker, seeds);
+    final wss = FakeWebsocketOrchestrator();
+    final runtimeState = RuntimeState();
 
-    // Compose the data layer manually here. We can't use composeDataLayer
-    // because TestKernel skips the websocket orchestrator; we still need a
-    // valid EntityContext for serializers and entities.
-    late final TestMarshaller marshaller;
-    late final DataStore dataStore;
-    late final EntityContext entityContext;
+    final realEventListener = EventListener();
+    final eventListener = TrackingEventListener(realEventListener, tracker);
+    final providerManager = ProviderManager(logger: logger);
+    final globalState = GlobalStateManager();
+    final interactiveComponent = TrackingComponentManager(
+      InteractiveComponentManager(logger: logger),
+      tracker,
+    );
 
-    marshaller = TestMarshaller.unbound(logger: logger);
-    dataStore = DataStore(
-      client: httpClient,
-      marshaller: marshaller,
-      logger: logger,
+    final dataLayer = composeDataLayer(
+      marshallerLogger: logger,
+      dataStoreLogger: logger,
       httpLogger: logger,
+      cache: null,
+      httpClient: httpClient,
+      wss: wss,
+      runtimeState: runtimeState,
     );
-    entityContext = EntityContext(
-      datastore: dataStore,
-      wss: _UnimplementedWss(),
-      logger: logger,
-      runtimeState: RuntimeState(),
-    );
-    marshaller.bindSerializers(entityContext);
 
     final commandManager = CommandInteractionManager(
-      dataStore: dataStore,
-      marshaller: marshaller,
-      ctx: entityContext,
+      dataStore: dataLayer.dataStore,
+      marshaller: dataLayer.marshaller,
+      ctx: dataLayer.entityContext,
     );
+    commandManager.dispatcher = TrackingInteractionDispatcher(
+      commandManager.dispatcher,
+      tracker,
+    );
+
+    final packetListener = PacketListener(
+      marshaller: dataLayer.marshaller,
+      dataStore: dataLayer.dataStore,
+      interactiveComponent: interactiveComponent,
+      commandManager: commandManager,
+      entityContext: dataLayer.entityContext,
+      runtimeState: runtimeState,
+      cacheConfig: CacheConfig.defaults(),
+    );
+
+    final kernel = Kernel(
+      logger: logger,
+      httpClient: httpClient,
+      packetListener: packetListener,
+      providerManager: providerManager,
+      eventListener: eventListener,
+      globalState: globalState,
+      interactiveComponent: interactiveComponent,
+      wss: wss,
+      runtimeState: runtimeState,
+    );
+
+    packetListener
+      ..kernel = kernel
+      ..init();
+    realEventListener.kernel = kernel;
+
+    commandManager.onCommandError = (failure) => errors.add(
+      HandlerError(
+        error: failure.error,
+        stackTrace: failure.stackTrace,
+        commandName: failure.commandName,
+      ),
+    );
+    eventListener.onEventError = (event, error, stackTrace) => errors.add(
+      HandlerError(error: error, stackTrace: stackTrace, eventName: event.name),
+    );
+    interactiveComponent.onComponentError = (component, error, stackTrace) =>
+        errors.add(
+          HandlerError(
+            error: error,
+            stackTrace: stackTrace,
+            customId: component.customId,
+          ),
+        );
 
     final container = IocContainer()
       ..bind<LoggerContract>(() => logger)
       ..bind<HttpClientContract>(() => httpClient)
-      ..bind<MarshallerContract>(() => marshaller)
-      ..bind<DataStoreContract>(() => dataStore)
+      ..bind<Kernel>(() => kernel)
+      ..bind<GlobalStateManager>(() => globalState)
+      ..bind<MarshallerContract>(() => dataLayer.marshaller)
+      ..bind<DataStoreContract>(() => dataLayer.dataStore)
       ..bind<CommandInteractionManagerContract>(() => commandManager)
-      ..bind<InteractiveComponentManagerContract>(
-        () => InteractiveComponentManager(logger: logger),
-      );
+      ..bind<WebsocketOrchestratorContract>(() => wss)
+      ..bind<InteractiveComponentManagerContract>(() => interactiveComponent);
 
     final restore = scopedIoc(container);
-    return TestKernel._(container, restore, logger, actions);
+
+    final client = Client(
+      kernel,
+      rest: dataLayer.dataStore,
+      commandManager: commandManager,
+    );
+
+    return TestKernel._(
+      container,
+      restore,
+      kernel,
+      logger,
+      actions,
+      TestDataStoreFacade(seeds),
+      seeds,
+      errors,
+      client,
+      PacketPipeline(packetListener.dispatcher, tracker, logger),
+    );
   }
 
   /// Restores the previous global container and disposes bindings.
   Future<void> dispose() async {
-    _restore();
-    await container.dispose();
-  }
-}
+    if (_disposed) {
+      return;
+    }
+    _disposed = true;
 
-final class _UnimplementedWss implements WebsocketOrchestratorContract {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(
-    'TestKernel does not bind a real WebsocketOrchestratorContract; '
-    'tests that touch wss should be migrated to a richer fixture.',
-  );
+    try {
+      await runWithIoc(container, _kernel.dispose);
+    } finally {
+      _restore();
+    }
+  }
 }

@@ -39,6 +39,11 @@ final class TestUser {
     'global_name': globalName,
     'bot': bot,
     'avatar': null,
+    'avatar_decoration_data': null,
+    'banner': null,
+    'accent_color': null,
+    'public_flags': 0,
+    'flags': 0,
   };
 
   @override
@@ -69,11 +74,33 @@ final class TestGuild {
     'owner_id': ownerId,
     'description': null,
     'icon': null,
+    'icon_hash': null,
     'splash': null,
+    'discovery_splash': null,
     'banner': null,
     'application_id': null,
-    'settings': const <String, dynamic>{},
-    'channel_settings': const <String, dynamic>{},
+    'afk_channel_id': null,
+    'afk_timeout': 300,
+    'widget_enabled': false,
+    'verification_level': 0,
+    'default_message_notifications': 0,
+    'explicit_content_filter': 0,
+    'roles': <dynamic>[],
+    'emojis': <dynamic>[],
+    'features': <dynamic>[],
+    'mfa_level': 0,
+    'system_channel_id': null,
+    'system_channel_flags': 0,
+    'rules_channel_id': null,
+    'public_updates_channel_id': null,
+    'safety_alerts_channel_id': null,
+    'vanity_url_code': null,
+    'premium_tier': 0,
+    'premium_subscription_count': 0,
+    'premium_progress_bar_enabled': false,
+    'preferred_locale': 'en-US',
+    'max_video_channel_users': 25,
+    'nsfw_level': 0,
   };
 
   @override
@@ -112,6 +139,8 @@ final class TestRole {
     'managed': false,
     'mentionable': false,
     'flags': 0,
+    'icon': null,
+    'unicode_emoji': null,
     'guild_id': guildId,
   };
 
@@ -133,6 +162,8 @@ final class TestMember {
   final List<TestRole> roles;
   final String? nickname;
 
+  final String _joinedAt = DateTime.now().toUtc().toIso8601String();
+
   TestMember({
     required this.id,
     required this.guildId,
@@ -147,7 +178,14 @@ final class TestMember {
     'guild_id': guildId,
     'roles': roles.map((r) => r.id).toList(),
     'flags': 0,
-    'joined_at': DateTime.now().toUtc().toIso8601String(),
+    'avatar': null,
+    'banner': null,
+    'pending': false,
+    'deaf': false,
+    'mute': false,
+    'premium_since': null,
+    'communication_disabled_until': null,
+    'joined_at': _joinedAt,
   };
 
   @override
@@ -167,19 +205,29 @@ final class TestChannel {
   final String name;
   final String? guildId;
   final int type;
+  final List<TestUser> recipients;
 
   const TestChannel({
     required this.id,
     required this.name,
     required this.guildId,
     required this.type,
+    this.recipients = const [],
   });
 
   Map<String, dynamic> toRawJson() => {
     'id': id,
     'name': name,
-    'guild_id': guildId,
+    if (guildId != null) 'guild_id': guildId,
     'type': type,
+    'position': 0,
+    'topic': null,
+    'nsfw': false,
+    'parent_id': null,
+    'last_message_id': null,
+    'permission_overwrites': <dynamic>[],
+    if (guildId == null)
+      'recipients': recipients.map((u) => u.toRawJson()).toList(),
   };
 
   @override

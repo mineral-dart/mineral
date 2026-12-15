@@ -14,8 +14,8 @@
 ///   tearDown(() => bot.dispose());
 ///
 ///   test('replies with pong', () async {
-///     bot.events.register(PingListener());
-///     final user = UserBuilder().build();
+///     bot.client.register<PingCommand>(PingCommand.new);
+///     final user = TestUserBuilder().build();
 ///
 ///     await bot.simulateCommand('ping', invokedBy: user);
 ///

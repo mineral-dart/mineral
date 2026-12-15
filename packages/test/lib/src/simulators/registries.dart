@@ -4,16 +4,17 @@ import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 
+import '../data_store/seed_store.dart';
 import '../handlers/listener.dart';
+import '../kernel/packet_pipeline.dart';
 import '../payloads/test_payloads.dart';
 import '../recorders/handler_error.dart';
+import 'interaction_payloads.dart';
 
-/// Registry of test-friendly listeners, exposed via `bot.events`,
-/// `bot.commands`, and `bot.components`.
+/// Registry of test-friendly listeners, exposed via `bot.events`.
 ///
-/// The simulator routes synthetic events through this registry rather than
-/// the real Mineral dispatchers, which keeps the test framework decoupled
-/// from heavyweight `Member`/`Guild` construction.
+/// After the production packet pipeline has run, the simulator also routes
+/// each synthetic event through this registry.
 final class ListenerRegistry {
   final List<OnMemberJoinListener> _onMemberJoin = [];
   final Map<String, OnCommandListener> _onCommand = {};
@@ -42,19 +43,28 @@ final class ListenerRegistry {
   OnModalSubmitListener? modalFor(String customId) => _onModalSubmit[customId];
 }
 
-/// Simulator — invokes registered listeners, captures any thrown error as a
-/// [HandlerError], and produces synthetic interaction ids/tokens so the
-/// recording HTTP client can correlate replies with the originating call.
+/// Simulator — feeds raw gateway payloads through the production packet
+/// pipeline, then invokes the registered lightweight listeners. Handler errors
+/// are captured as [HandlerError]s.
 final class Simulator {
   final ListenerRegistry _registry;
   final List<HandlerError> errors;
-  int _idCounter = 1;
+  final PacketPipeline _pipeline;
+  final SeedStore _data;
+  final SimulationIds _ids = SimulationIds();
+  late final InteractionPayloads _payloads = InteractionPayloads(_ids);
+  final Map<String, TestChannel> _directChannels = {};
 
-  Simulator(this._registry, this.errors);
+  Simulator(this._registry, this.errors, this._pipeline, this._data);
 
-  String _nextId() => 'test-int-${_idCounter++}';
+  Future<void> simulateGateway(String type, Map<String, dynamic> payload) =>
+      _pipeline.send(type, payload);
 
   Future<void> simulateMemberJoin(TestMember member, TestGuild guild) async {
+    _data.provide(guilds: [guild], members: [member]);
+
+    await _pipeline.send('GUILD_MEMBER_ADD', member.toRawJson());
+
     for (final listener in _registry.memberJoinListeners()) {
       await _runEvent('guildMemberAdd', () => listener.handle(member, guild));
     }
@@ -65,22 +75,35 @@ final class Simulator {
     required Map<String, Object?> options,
     required TestUser invokedBy,
     TestGuild? guild,
+    TestChannel? channel,
   }) async {
-    final id = _nextId();
-    final invocation = CommandInvocation(
-      command: name,
-      options: options,
-      invokedBy: invokedBy,
+    final scene = _prepare(invokedBy, guild, channel);
+    _seedOptionValues(options, guild);
+
+    final payload = _payloads.command(
+      path: name,
+      options: _payloads.options(options),
+      user: invokedBy,
+      channel: scene.channel,
       guild: guild,
-      interactionId: id,
-      token: '$id-token',
+      member: scene.member,
     );
+
+    await _pipeline.send('INTERACTION_CREATE', payload);
 
     final listener = _registry.commandFor(name);
     if (listener == null) {
       return;
     }
 
+    final invocation = CommandInvocation(
+      command: name,
+      options: options,
+      invokedBy: invokedBy,
+      guild: guild,
+      interactionId: payload['id'] as String,
+      token: payload['token'] as String,
+    );
     await _runCommand(name, () => listener.handle(invocation));
   }
 
@@ -88,21 +111,32 @@ final class Simulator {
     required String customId,
     required TestUser clickedBy,
     TestGuild? guild,
+    TestChannel? channel,
   }) async {
-    final id = _nextId();
-    final click = ButtonClick(
+    final scene = _prepare(clickedBy, guild, channel);
+
+    final payload = _payloads.button(
       customId: customId,
-      clickedBy: clickedBy,
+      user: clickedBy,
+      channel: scene.channel,
       guild: guild,
-      interactionId: id,
-      token: '$id-token',
+      member: scene.member,
     );
+
+    await _pipeline.send('INTERACTION_CREATE', payload);
 
     final listener = _registry.buttonFor(customId);
     if (listener == null) {
       return;
     }
 
+    final click = ButtonClick(
+      customId: customId,
+      clickedBy: clickedBy,
+      guild: guild,
+      interactionId: payload['id'] as String,
+      token: payload['token'] as String,
+    );
     await _runComponent(customId, () => listener.handle(click));
   }
 
@@ -111,23 +145,119 @@ final class Simulator {
     required Map<String, String> fields,
     required TestUser submittedBy,
     TestGuild? guild,
+    TestChannel? channel,
   }) async {
-    final id = _nextId();
-    final submission = ModalSubmission(
+    final scene = _prepare(submittedBy, guild, channel);
+
+    final payload = _payloads.modalSubmit(
       customId: customId,
       fields: fields,
-      submittedBy: submittedBy,
+      user: submittedBy,
+      channel: scene.channel,
       guild: guild,
-      interactionId: id,
-      token: '$id-token',
+      member: scene.member,
     );
+
+    await _pipeline.send('INTERACTION_CREATE', payload);
 
     final listener = _registry.modalFor(customId);
     if (listener == null) {
       return;
     }
 
+    final submission = ModalSubmission(
+      customId: customId,
+      fields: fields,
+      submittedBy: submittedBy,
+      guild: guild,
+      interactionId: payload['id'] as String,
+      token: payload['token'] as String,
+    );
     await _runComponent(customId, () => listener.handle(submission));
+  }
+
+  ({TestChannel channel, TestMember? member}) _prepare(
+    TestUser user,
+    TestGuild? guild,
+    TestChannel? channel,
+  ) {
+    _data.provide(users: [user]);
+
+    if (guild == null) {
+      final target = channel ?? _directChannelOf(user);
+      _data.provide(channels: [target]);
+      return (channel: target, member: null);
+    }
+
+    final member =
+        _data.member(guild.id, user.id) ??
+        TestMember(
+          id: user.id,
+          guildId: guild.id,
+          user: user,
+          roles: const [],
+          nickname: null,
+        );
+    final target = channel ?? _defaultChannelOf(guild);
+    _data.provide(guilds: [guild], members: [member], channels: [target]);
+    return (channel: target, member: member);
+  }
+
+  TestChannel _defaultChannelOf(TestGuild guild) {
+    final existing = _data
+        .channelsOf(guild.id)
+        .where((c) => c.type == 0)
+        .firstOrNull;
+    return existing ??
+        TestChannel(
+          id: _ids.next(),
+          name: 'general',
+          guildId: guild.id,
+          type: 0,
+        );
+  }
+
+  TestChannel _directChannelOf(TestUser user) {
+    return _directChannels.putIfAbsent(
+      user.id,
+      () => TestChannel(
+        id: _ids.next(),
+        name: user.username,
+        guildId: null,
+        type: 1,
+        recipients: [user],
+      ),
+    );
+  }
+
+  void _seedOptionValues(Map<String, Object?> options, TestGuild? guild) {
+    for (final value in options.values) {
+      switch (value) {
+        case final TestMember member:
+          _data.provide(members: [member]);
+        case final TestUser user:
+          _data.provide(users: [user]);
+          if (guild != null && _data.member(guild.id, user.id) == null) {
+            _data.provide(
+              members: [
+                TestMember(
+                  id: user.id,
+                  guildId: guild.id,
+                  user: user,
+                  roles: const [],
+                  nickname: null,
+                ),
+              ],
+            );
+          }
+        case final TestChannel channel:
+          _data.provide(channels: [channel]);
+        case final TestRole role:
+          _data.provide(roles: [role]);
+        default:
+          break;
+      }
+    }
   }
 
   Future<void> _runEvent(
