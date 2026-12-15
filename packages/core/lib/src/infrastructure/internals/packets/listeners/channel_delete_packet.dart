@@ -27,9 +27,19 @@ final class ChannelDeletePacket implements ListenablePacket {
     final channelCacheKey = _marshaller.cacheKey.channel(channel.id.value);
     await _marshaller.cache.invalidate(channelCacheKey);
 
-    dispatch<GuildChannelDeleteArgs>(
-      event: Event.guildChannelDelete,
-      payload: (channel: channel as GuildChannel),
-    );
+    switch (channel) {
+      case GuildChannel():
+        dispatch<GuildChannelDeleteArgs>(
+          event: Event.guildChannelDelete,
+          payload: (channel: channel),
+        );
+      case PrivateChannel():
+        dispatch<PrivateChannelDeleteArgs>(
+          event: Event.privateChannelDelete,
+          payload: (channel: channel),
+        );
+      default:
+        break;
+    }
   }
 }
