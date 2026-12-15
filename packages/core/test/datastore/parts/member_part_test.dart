@@ -4,6 +4,7 @@ import 'package:test/test.dart';
 import '../../helpers/fake_datastore.dart';
 import '../../helpers/fake_http_client.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/fake_response.dart';
 import '../../helpers/ioc_test_helper.dart';
 
 void main() {
@@ -22,6 +23,60 @@ void main() {
     });
 
     tearDown(() => restoreIoc());
+
+    group('fetch', () {
+      Map<String, dynamic> raw(int id) => {
+        'user': {'id': '$id', 'username': 'u$id'},
+        'roles': <String>[],
+        'flags': 0,
+        'joined_at': '2020-01-01T00:00:00.000000+00:00',
+      };
+
+      FakeResponse<List<Map<String, dynamic>>> page(int from, int count) =>
+          FakeResponse<List<Map<String, dynamic>>>(200, [
+            for (var i = from; i < from + count; i++) raw(i),
+          ]);
+
+      test('requests limit=1000 and paginates with after', () async {
+        http = FakeHttpClient([page(1, 1000), page(1001, 3)]);
+        dataStore = FakeDataStore(http);
+        final ioc = createTestIoc(dataStore: dataStore);
+        final previous = restoreIoc;
+        restoreIoc = () {
+          ioc.restore();
+          previous();
+        };
+        member = MemberPart(FakeMarshaller(), dataStore);
+
+        final members = await member.fetch('222', false);
+
+        expect(members, hasLength(1003));
+        expect(http.requests, hasLength(2));
+        expect(http.requests[0].queryParameters, equals({'limit': '1000'}));
+        expect(
+          http.requests[1].queryParameters,
+          equals({'limit': '1000', 'after': '1000'}),
+        );
+      });
+
+      test('stops after a single short page', () async {
+        http = FakeHttpClient([page(1, 2)]);
+        dataStore = FakeDataStore(http);
+        final ioc = createTestIoc(dataStore: dataStore);
+        final previous = restoreIoc;
+        restoreIoc = () {
+          ioc.restore();
+          previous();
+        };
+        member = MemberPart(FakeMarshaller(), dataStore);
+
+        final members = await member.fetch('222', false);
+
+        expect(members, hasLength(2));
+        expect(http.requests, hasLength(1));
+        expect(http.requests.single.queryParameters['limit'], equals('1000'));
+      });
+    });
 
     group('ban', () {
       test('sends PUT to /guilds/:guildId/bans/:memberId', () async {
