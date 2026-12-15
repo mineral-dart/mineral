@@ -264,6 +264,16 @@ void main() {
       });
     });
 
+    test('binds GlobalStateManager so the State mixin resolves', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          (ClientBuilder()..setLogger((_) => FakeLogger())).build();
+
+          expect(_StateUser().state, isA<GlobalStateService>());
+        });
+      });
+    });
+
     test('still registers builder providers, handed the fully-constructed '
         'client', () async {
       await _withGlobalEnv(() async {
@@ -293,6 +303,8 @@ void main() {
     });
   });
 }
+
+final class _StateUser with State {}
 
 final class _RecordingProvider implements ProviderContract {
   _RecordingProvider(this._onReady);
