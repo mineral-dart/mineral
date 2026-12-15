@@ -235,7 +235,7 @@ final class Member implements UserClient {
         memberId: id.value,
         reason: reason,
         payload: {
-          'nick': nickname,
+          'nick': builder.nickname,
           'mute': builder.isMuted,
           'deaf': builder.isDeafened,
           'exclude': builder.isExcluded,
