@@ -301,6 +301,7 @@ final class ClientBuilder {
       ..bind<LoggerContract>(() => appState.logger)
       ..bind<HttpClientContract>(() => appState.httpClient)
       ..bind<Kernel>(() => appState.kernel)
+      ..bind<GlobalStateManager>(() => appState.globalState)
       ..bind<MarshallerContract>(() => appState.marshaller)
       ..bind<DataStoreContract>(() => appState.dataStore)
       ..bind<CommandInteractionManagerContract>(() => appState.commandManager)
