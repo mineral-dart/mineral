@@ -147,7 +147,7 @@ final class CommandDefinitionBuilder implements CommandBuilder {
           nameLocalizations: nameLocalizations,
           descriptionLocalizations: descriptionLocalizations,
         ),
-        final String value when value == 'string' => Option.boolean(
+        final String value when value == 'boolean' => Option.boolean(
           name: name,
           description: description,
           required: required,
