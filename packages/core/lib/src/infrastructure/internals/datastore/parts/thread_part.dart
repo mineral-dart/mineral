@@ -9,6 +9,10 @@ import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 final class ThreadPart extends BasePart implements ThreadPartContract {
   ThreadPart(super.marshaller, super.dataStore);
 
+  Iterable<Map<String, dynamic>> _threads(Map<String, dynamic> result) {
+    return (result['threads'] as List<dynamic>? ?? const []).cast();
+  }
+
   @override
   Future<ThreadResult> fetchActives(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
@@ -16,9 +20,9 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
       endpoint: '/guilds/$parsedGuildId/threads/active',
     );
     final result = await dataStore.requestBucket
-        .get<List<Map<String, dynamic>>>(request);
+        .get<Map<String, dynamic>>(request);
 
-    final channels = await result.map((element) async {
+    final channels = await _threads(result).map((element) async {
       final raw = await marshaller.serializers.channels.normalize(element);
       return marshaller.serializers.channels.serialize(raw);
     }).wait;
@@ -36,9 +40,9 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   ) async {
     final req = Request.json(endpoint: '/channels/$channelId/archived/public');
     final result = await dataStore.requestBucket
-        .get<List<Map<String, dynamic>>>(req);
+        .get<Map<String, dynamic>>(req);
 
-    final channels = await result.map((element) async {
+    final channels = await _threads(result).map((element) async {
       final raw = await marshaller.serializers.channels.normalize(element);
       return marshaller.serializers.channels.serialize(raw);
     }).wait;
@@ -54,9 +58,9 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   ) async {
     final req = Request.json(endpoint: '/channels/$channelId/archived/private');
     final result = await dataStore.requestBucket
-        .get<List<Map<String, dynamic>>>(req);
+        .get<Map<String, dynamic>>(req);
 
-    final channels = await result.map((element) async {
+    final channels = await _threads(result).map((element) async {
       final raw = await marshaller.serializers.channels.normalize(element);
       return marshaller.serializers.channels.serialize(raw);
     }).wait;
