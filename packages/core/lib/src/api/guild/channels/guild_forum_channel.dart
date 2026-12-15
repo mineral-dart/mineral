@@ -21,7 +21,11 @@ final class GuildForumChannel extends GuildChannel {
 
   final ForumLayoutType? layoutType;
 
-  late final GuildCategoryChannel? category;
+  /// Always `null` unless set manually; the parent is not attached on build.
+  ///
+  /// Use [resolveCategory] to fetch it from [categoryId].
+  @Deprecated('Use resolveCategory() instead.')
+  GuildCategoryChannel? category;
 
   GuildForumChannel(
     this.properties, {
