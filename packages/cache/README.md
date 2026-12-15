@@ -17,7 +17,7 @@ Caching plays a crucial role in many applications by offering a temporary and de
 
 ```yaml
 dependencies:
-  mineral_cache: ^1.2.0
+  mineral_cache: ^2.0.0
 ```
 
 Then run `dart pub get`.
