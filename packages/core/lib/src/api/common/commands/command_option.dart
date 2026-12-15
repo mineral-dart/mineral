@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:mineral/src/api/common/commands/command_choice_option.dart';
 import 'package:mineral/src/api/common/commands/command_option_type.dart';
+import 'package:mineral/src/api/common/lang.dart';
 import 'package:mineral/src/api/common/types/channel_type.dart';
 import 'package:mineral/src/domains/commands/contexts/autocomplete_context.dart';
 
@@ -43,6 +44,12 @@ final class Option implements CommandOption {
 
   final AutocompleteHandler? onAutocomplete;
 
+  /// Localized option names, keyed by [Lang].
+  final Map<Lang, String>? nameLocalizations;
+
+  /// Localized option descriptions, keyed by [Lang].
+  final Map<Lang, String>? descriptionLocalizations;
+
   const Option._(
     this.name,
     this.description,
@@ -51,6 +58,8 @@ final class Option implements CommandOption {
     this.isRequired, {
     this.autocomplete = false,
     this.onAutocomplete,
+    this.nameLocalizations,
+    this.descriptionLocalizations,
   });
 
   @override
@@ -61,6 +70,14 @@ final class Option implements CommandOption {
       'type': type.value,
       'required': isRequired,
       'channel_types': channelTypes?.map((e) => e.value).toList(),
+      if (nameLocalizations != null)
+        'name_localizations': {
+          for (final e in nameLocalizations!.entries) e.key.uid: e.value,
+        },
+      if (descriptionLocalizations != null)
+        'description_localizations': {
+          for (final e in descriptionLocalizations!.entries) e.key.uid: e.value,
+        },
       if (autocomplete) 'autocomplete': true,
     };
   }
@@ -71,6 +88,8 @@ final class Option implements CommandOption {
     bool required = false,
     bool autocomplete = false,
     AutocompleteHandler? onAutocomplete,
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
   }) {
     if (autocomplete && onAutocomplete == null) {
       throw ArgumentError(
@@ -85,6 +104,8 @@ final class Option implements CommandOption {
       required,
       autocomplete: autocomplete,
       onAutocomplete: onAutocomplete,
+      nameLocalizations: nameLocalizations,
+      descriptionLocalizations: descriptionLocalizations,
     );
   }
 
@@ -94,6 +115,8 @@ final class Option implements CommandOption {
     bool required = false,
     bool autocomplete = false,
     AutocompleteHandler? onAutocomplete,
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
   }) {
     if (autocomplete && onAutocomplete == null) {
       throw ArgumentError(
@@ -108,6 +131,8 @@ final class Option implements CommandOption {
       required,
       autocomplete: autocomplete,
       onAutocomplete: onAutocomplete,
+      nameLocalizations: nameLocalizations,
+      descriptionLocalizations: descriptionLocalizations,
     );
   }
 
@@ -117,6 +142,8 @@ final class Option implements CommandOption {
     bool required = false,
     bool autocomplete = false,
     AutocompleteHandler? onAutocomplete,
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
   }) {
     if (autocomplete && onAutocomplete == null) {
       throw ArgumentError(
@@ -131,6 +158,8 @@ final class Option implements CommandOption {
       required,
       autocomplete: autocomplete,
       onAutocomplete: onAutocomplete,
+      nameLocalizations: nameLocalizations,
+      descriptionLocalizations: descriptionLocalizations,
     );
   }
 
@@ -138,49 +167,96 @@ final class Option implements CommandOption {
     required String name,
     required String description,
     bool required = false,
-  }) => Option._(name, description, CommandOptionType.boolean, null, required);
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
+  }) => Option._(
+    name,
+    description,
+    CommandOptionType.boolean,
+    null,
+    required,
+    nameLocalizations: nameLocalizations,
+    descriptionLocalizations: descriptionLocalizations,
+  );
 
   factory Option.user({
     required String name,
     required String description,
     bool required = false,
-  }) => Option._(name, description, CommandOptionType.user, null, required);
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
+  }) => Option._(
+    name,
+    description,
+    CommandOptionType.user,
+    null,
+    required,
+    nameLocalizations: nameLocalizations,
+    descriptionLocalizations: descriptionLocalizations,
+  );
 
   factory Option.channel({
     required String name,
     required String description,
     List<ChannelType> channels = const [],
     bool required = false,
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
   }) => Option._(
     name,
     description,
     CommandOptionType.channel,
     channels,
     required,
+    nameLocalizations: nameLocalizations,
+    descriptionLocalizations: descriptionLocalizations,
   );
 
   factory Option.role({
     required String name,
     required String description,
     bool required = false,
-  }) => Option._(name, description, CommandOptionType.role, null, required);
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
+  }) => Option._(
+    name,
+    description,
+    CommandOptionType.role,
+    null,
+    required,
+    nameLocalizations: nameLocalizations,
+    descriptionLocalizations: descriptionLocalizations,
+  );
 
   factory Option.mentionable({
     required String name,
     required String description,
     bool required = false,
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
   }) => Option._(
     name,
     description,
     CommandOptionType.mentionable,
     null,
     required,
+    nameLocalizations: nameLocalizations,
+    descriptionLocalizations: descriptionLocalizations,
   );
 
   factory Option.attachment({
     required String name,
     required String description,
     bool required = false,
-  }) =>
-      Option._(name, description, CommandOptionType.attachment, null, required);
+    Map<Lang, String>? nameLocalizations,
+    Map<Lang, String>? descriptionLocalizations,
+  }) => Option._(
+    name,
+    description,
+    CommandOptionType.attachment,
+    null,
+    required,
+    nameLocalizations: nameLocalizations,
+    descriptionLocalizations: descriptionLocalizations,
+  );
 }

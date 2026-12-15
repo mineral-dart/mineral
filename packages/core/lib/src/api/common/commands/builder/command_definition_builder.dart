@@ -114,52 +114,80 @@ final class CommandDefinitionBuilder implements CommandBuilder {
         element,
       );
       final bool required = element['required'] as bool? ?? false;
+      final nameTranslations = _extractTranslations('name', element);
+      final descriptionTranslations = _extractTranslations(
+        'description',
+        element,
+      );
+      final Map<Lang, String>? nameLocalizations = nameTranslations.isEmpty
+          ? null
+          : nameTranslations;
+      final Map<Lang, String>? descriptionLocalizations =
+          descriptionTranslations.isEmpty ? null : descriptionTranslations;
 
       final option = switch (element['type']) {
         final String value when value == 'string' => Option.string(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'integer' => Option.integer(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'double' => Option.double(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'string' => Option.boolean(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'user' => Option.user(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'channel' => Option.channel(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'role' => Option.role(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'mention' => Option.mentionable(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
         ),
         final String value when value == 'choice.string' => ChoiceOption.string(
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
           choices: List.from(element['choices'] as Iterable<dynamic>? ?? [])
               .map(
                 (element) => Choice<String>(
@@ -174,6 +202,8 @@ final class CommandDefinitionBuilder implements CommandBuilder {
             name: name,
             description: description,
             required: required,
+            nameLocalizations: nameLocalizations,
+            descriptionLocalizations: descriptionLocalizations,
             choices: List.from(element['choices'] as Iterable<dynamic>? ?? [])
                 .map(
                   (element) => Choice(
@@ -187,6 +217,8 @@ final class CommandDefinitionBuilder implements CommandBuilder {
           name: name,
           description: description,
           required: required,
+          nameLocalizations: nameLocalizations,
+          descriptionLocalizations: descriptionLocalizations,
           choices: List.from(element['choices'] as Iterable<dynamic>? ?? [])
               .map(
                 (element) => Choice(
