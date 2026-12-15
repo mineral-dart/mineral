@@ -357,9 +357,9 @@ final class CommandDefinitionBuilder implements CommandBuilder {
       final String path when path.contains('.json') =>
         json.decode(content) as Map<String, dynamic>,
       final String path when path.contains('.yaml') =>
-        loadYaml(content).toMap() as Map<String, dynamic>,
+        (loadYaml(content) as YamlMap).toMap(),
       final String path when path.contains('.yml') =>
-        loadYaml(content).toMap() as Map<String, dynamic>,
+        (loadYaml(content) as YamlMap).toMap(),
       _ => throw InvalidCommandException('File type not supported'),
     };
 

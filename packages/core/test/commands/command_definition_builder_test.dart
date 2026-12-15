@@ -1,0 +1,51 @@
+import 'dart:io';
+
+import 'package:mineral/src/api/common/commands/builder/command_definition_builder.dart';
+import 'package:test/test.dart';
+
+const _yaml = '''
+commands:
+  ping:
+    name:
+      _default: ping
+      fr: pong
+    description:
+      _default: Replies
+      fr: Repond
+''';
+
+void main() {
+  group('CommandDefinitionBuilder', () {
+    late Directory dir;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('definition_builder_test');
+    });
+
+    tearDown(() {
+      dir.deleteSync(recursive: true);
+    });
+
+    File write(String name, String content) =>
+        File('${dir.path}/$name')..writeAsStringSync(content);
+
+    group('using', () {
+      test('loads a .yaml definition', () {
+        final builder = CommandDefinitionBuilder()
+          ..using(write('cmd.yaml', _yaml));
+
+        final json = builder.toJson();
+        expect(json['name'], 'ping');
+        expect(json['description'], 'Replies');
+        expect(json['name_localizations'], {'fr': 'pong'});
+      });
+
+      test('loads a .yml definition', () {
+        final builder = CommandDefinitionBuilder()
+          ..using(write('cmd.yml', _yaml));
+
+        expect(builder.toJson()['name'], 'ping');
+      });
+    });
+  });
+}
