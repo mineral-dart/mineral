@@ -91,6 +91,32 @@ void main() {
         expect(second.containsKey('description_localizations'), isFalse);
       });
 
+      test('declares a boolean option', () {
+        final file = write('boolean.json', '''
+{
+  "commands": {
+    "ping": {
+      "name": {"_default": "ping"},
+      "description": {"_default": "Replies"},
+      "options": [
+        {
+          "type": "boolean",
+          "name": {"_default": "loud"},
+          "description": {"_default": "Be loud"}
+        }
+      ]
+    }
+  }
+}
+''');
+
+        final options =
+            (CommandDefinitionBuilder()..using(file)).toJson()['options']
+                as List;
+
+        expect((options.single as Map<String, dynamic>)['type'], 5);
+      });
+
       test('Option serializes localizations only when provided', () {
         expect(
           Option.string(name: 'a', description: 'b').toJson(),
