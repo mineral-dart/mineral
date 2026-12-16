@@ -58,7 +58,9 @@ final class GuildPublicThreadChannelFactory
       ctx,
       json,
     );
-    final metadata = ThreadMetadata.fromMap(json);
+    final metadata = ThreadMetadata.fromMap(
+      json['thread_metadata'] as Map<String, dynamic>? ?? const {},
+    );
 
     return PublicThreadChannel(properties, metadata);
   }

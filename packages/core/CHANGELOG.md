@@ -79,6 +79,23 @@ Remediation of the 2026-10 audit (chantier #491).
 - `RequestExecutor`, `HttpEndpoint` and `RateLimitRegistry.delayFor` (no
   callers).
 
+## Fixed — found by serializer round-trip tests (#483)
+
+Every serializer now has a `normalize -> serialize` test fed with the payload
+Discord sends. The tests surfaced these defects:
+
+- `User.premiumType` was always `none`, and the avatar decoration URL was
+  built from the SKU id instead of the asset hash.
+- An embed without an `id` (every embed Discord sends) threw in `normalize`;
+  `MessageEmbed.assets` was always null; a field without `inline` threw.
+- `PollSerializer` read answers at the wrong depth, could not serialize its
+  own `normalize` output, and threw on a poll without `message_id`.
+- Thread metadata (`archived`, `locked`, duration, timestamp) was always the
+  default for public, private and announcement threads.
+- Text and voice channels dropped `nsfw`, `last_message_id`, slowmode,
+  bitrate, user limit, region and video quality on the way to the cache.
+- A DM channel without a name was named after the recipients' raw maps.
+
 # 5.1.0
 
 First release since 5.0.0. It carries the `Server` → `Guild` rename, the

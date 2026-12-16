@@ -29,7 +29,7 @@ final class UserSerializer implements SerializerContract<User> {
       'assets': {
         'user_id': json['user_id'],
         'avatar': json['avatar'],
-        'avatar_decoration': json['avatar_decoration_data']?['sku_id'],
+        'avatar_decoration': json['avatar_decoration_data']?['asset'],
         'banner': json['banner'],
       },
     };
@@ -83,7 +83,7 @@ final class UserSerializer implements SerializerContract<User> {
       email: json['email'] as String?,
       flags: json['flags'] as int?,
       premiumType: PremiumTier.values.firstWhere(
-        (e) => e == json['premium_type'],
+        (e) => e.value == json['premium_type'],
         orElse: () => PremiumTier.none,
       ),
       publicFlags: json['public_flags'] as int?,
