@@ -63,8 +63,9 @@ final class RolePart extends BasePart implements RolePartContract {
     Color color,
     bool hoist,
     bool mentionable,
-    String? reason,
-  ) async {
+    String? reason, {
+    RoleColors? colors,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/$parsedGuildId/roles',
@@ -74,6 +75,7 @@ final class RolePart extends BasePart implements RolePartContract {
         'color': color.toInt(),
         'hoist': hoist,
         'mentionable': mentionable,
+        if (colors != null) 'colors': colors.toJson(),
       },
       headers: {DiscordHeader.auditLogReason(reason)},
     );

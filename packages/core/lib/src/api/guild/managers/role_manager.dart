@@ -35,6 +35,7 @@ final class RoleManager {
     bool hoist = false,
     bool mentionable = false,
     String? reason,
+    RoleColors? colors,
   }) => _datastore.role.create(
     _guildId.value,
     name,
@@ -43,5 +44,6 @@ final class RoleManager {
     hoist,
     mentionable,
     reason,
+    colors: colors,
   );
 }
