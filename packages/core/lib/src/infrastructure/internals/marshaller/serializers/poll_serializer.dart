@@ -19,16 +19,22 @@ final class PollSerializer implements SerializerContract<Poll> {
     final payload = {
       'message_id': json['message_id'],
       'question_text': (json['question'] as Map<String, dynamic>)['text'],
-      'answers': List.from(
-        json['answers'] as Iterable<dynamic>,
-      ).map((element) => (element as Map<String, dynamic>)['text']).toList(),
+      'answers': List.from(json['answers'] as Iterable<dynamic>).map((element) {
+        final media =
+            (element as Map<String, dynamic>)['poll_media']
+                as Map<String, dynamic>?;
+        return {'text': media?['text'], 'emoji': media?['emoji']};
+      }).toList(),
       'expiry': json['expiry'],
       'allow_multiselect': json['allow_multiselect'],
       'layout_type': json['layout_type'],
     };
 
-    final cacheKey = _marshaller.cacheKey.poll(json['message_id'] as String);
-    await _marshaller.cache?.put(cacheKey, payload);
+    final messageId = json['message_id'];
+    if (messageId is String) {
+      final cacheKey = _marshaller.cacheKey.poll(messageId);
+      await _marshaller.cache?.put(cacheKey, payload);
+    }
 
     return payload;
   }
@@ -44,7 +50,17 @@ final class PollSerializer implements SerializerContract<Poll> {
           content: el['text'] as String,
           emoji: Helper.createOrNull(
             field: el['emoji'],
-            fn: () => PartialEmoji.fromUnicode(el['emoji'] as String),
+            fn: () {
+              final emoji = el['emoji'];
+              if (emoji is Map<String, dynamic>) {
+                return PartialEmoji(
+                  Snowflake.nullable(emoji['id']),
+                  emoji['name'] as String? ?? '',
+                  emoji['animated'] as bool? ?? false,
+                );
+              }
+              return PartialEmoji.fromUnicode(emoji as String);
+            },
           ),
         );
       }).toList(),
@@ -56,7 +72,7 @@ final class PollSerializer implements SerializerContract<Poll> {
       isAllowMultiple: json['allow_multiselect'] as bool,
       layout: findInEnum(
         PollLayout.values,
-        json['layout_type'],
+        json['layout_type'] ?? PollLayout.initial.value,
         orElse: PollLayout.unknown,
       ),
     );

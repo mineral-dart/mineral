@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 
 import '../../helpers/fake_cache_provider.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/serializer_round_trip.dart';
 
 void main() {
   group('PollSerializer', () {
@@ -33,8 +34,14 @@ void main() {
       'message_id': '777888999',
       'question': {'text': 'What is your favorite color?'},
       'answers': [
-        {'text': 'Red'},
-        {'text': 'Blue'},
+        {
+          'answer_id': 1,
+          'poll_media': {'text': 'Red'},
+        },
+        {
+          'answer_id': 2,
+          'poll_media': {'text': 'Blue'},
+        },
       ],
       'expiry': null,
       'allow_multiselect': false,
@@ -158,6 +165,109 @@ void main() {
         expect(result['allow_multiselect'], equals(json['allow_multiselect']));
         expect(result['layout_type'], equals(json['layout_type']));
         expect(result['question_text'], equals(json['question_text']));
+      });
+    });
+    group('round-trip (normalize -> serialize)', () {
+      Map<String, dynamic> wirePoll() => {
+        'question': {'text': 'Which language?'},
+        'answers': [
+          {
+            'answer_id': 1,
+            'poll_media': {
+              'text': 'Dart',
+              'emoji': {'id': null, 'name': '🎯'},
+            },
+          },
+          {
+            'answer_id': 2,
+            'poll_media': {
+              'text': 'Rust',
+              'emoji': {'id': '41771983429993937', 'name': 'ferris'},
+            },
+          },
+          {
+            'answer_id': 3,
+            'poll_media': {'text': 'Other'},
+          },
+        ],
+        'expiry': DateTime.now()
+            .add(const Duration(hours: 24))
+            .toUtc()
+            .toIso8601String(),
+        'allow_multiselect': true,
+        'layout_type': 1,
+        'results': {'is_finalized': false, 'answer_counts': []},
+      };
+
+      test('every commonly present field survives', () async {
+        await expectRoundTrip<Poll>(serializer, wirePoll(), {
+          'Poll.question.content': (p) =>
+              expect(p.question.content, 'Which language?'),
+          'Poll.answers': (p) {
+            expect(p.answers.map((a) => a.content), ['Dart', 'Rust', 'Other']);
+          },
+          'Poll.answers[0].emoji': (p) {
+            expect(p.answers[0].emoji?.name, '🎯');
+            expect(p.answers[0].emoji?.id, isNull);
+          },
+          'Poll.answers[1].emoji': (p) {
+            expect(p.answers[1].emoji?.name, 'ferris');
+            expect(p.answers[1].emoji?.id?.value, '41771983429993937');
+          },
+          'Poll.answers[2].emoji': (p) => expect(p.answers[2].emoji, isNull),
+          'Poll.expireAt': (p) {
+            expect(p.expireAt, isNotNull);
+            expect(p.expireAt!.inHours, inInclusiveRange(22, 24));
+          },
+          'Poll.isAllowMultiple': (p) => expect(p.isAllowMultiple, isTrue),
+          'Poll.layout': (p) => expect(p.layout, PollLayout.initial),
+        });
+      });
+
+      test('message_id merged by the caller survives', () async {
+        final raw = wirePoll()..['message_id'] = '777888999';
+
+        await expectRoundTrip<Poll>(serializer, raw, {
+          'Poll.messageId': (p) => expect(p.messageId?.value, '777888999'),
+        });
+      });
+
+      test('poll object carries no message_id on the wire', () async {
+        await expectRoundTrip<Poll>(serializer, wirePoll(), {
+          'Poll.messageId': (p) => expect(p.messageId, isNull),
+        });
+      });
+
+      test('optional poll fields absent', () async {
+        final raw = wirePoll()
+          ..['answers'] = [
+            {
+              'answer_id': 1,
+              'poll_media': {'text': 'Dart'},
+            },
+          ];
+
+        await expectRoundTripWithoutOptionals(serializer, raw, {
+          'expiry',
+          'results',
+          'layout_type',
+        });
+      });
+
+      test('absent expiry gives a poll that never expires', () async {
+        final raw = wirePoll()..remove('expiry');
+
+        await expectRoundTrip<Poll>(serializer, raw, {
+          'Poll.expireAt': (p) => expect(p.expireAt, isNull),
+        });
+      });
+
+      test('absent layout_type falls back to default layout', () async {
+        final raw = wirePoll()..remove('layout_type');
+
+        await expectRoundTrip<Poll>(serializer, raw, {
+          'Poll.layout': (p) => expect(p.layout, PollLayout.initial),
+        });
       });
     });
   });
