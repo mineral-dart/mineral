@@ -7,6 +7,7 @@ enum ImageExtension implements EnhancedEnum<String> {
   png('.png'),
   jpeg('.jpeg'),
   webp('.webp'),
+  avif('.avif'),
   gif('.gif'),
   lottie('.json'),
   unknown('unknown');
@@ -45,17 +46,24 @@ final class ImageAsset {
 
   String get url => '$_baseUrl/${_fragments.join('/')}/$hash.png';
 
-  String makeUrl({ImageExtension extension = ImageExtension.png, int? size}) {
+  /// Builds the CDN url with the given [extension], optional [size] and
+  /// the `animated` query flag.
+  String makeUrl({
+    ImageExtension extension = ImageExtension.png,
+    int? size,
+    bool animated = false,
+  }) {
     if (size case int() when size < 16 || size > 4096) {
       throw ArgumentError('Size must be between 16 and 4096');
     }
 
-    final fragments = [..._fragments, hash, extension.value];
-    if (size != null) {
-      fragments.add('size=$size');
-    }
+    final query = [
+      if (size != null) 'size=$size',
+      if (animated) 'animated=true',
+    ];
+    final base = '$_baseUrl/${_fragments.join('/')}/$hash${extension.value}';
 
-    return '$url/${fragments.join('/')}';
+    return query.isEmpty ? base : '$base?${query.join('&')}';
   }
 
   factory ImageAsset.makeAsset(File file, {String? name}) {
