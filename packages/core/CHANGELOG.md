@@ -52,6 +52,13 @@ Remediation of the 2026-10 audit (chantier #491).
   hanging `disconnect()`; typed packet listener calls; throttled rate-limit
   eviction; `int` shard math (#510).
 
+## Fixed — gateway events that never fired
+
+- `THREAD_LIST_SYNC` and `THREAD_MEMBER_UPDATE` had a packet class but were
+  never subscribed, so `GuildThreadListSyncEvent` and
+  `GuildThreadMemberUpdateEvent` never fired. Both are subscribed, read the
+  payload Discord sends, and `events.guild.threadListSync` is added (#208).
+
 ## Removed
 
 - `RequestExecutor`, `HttpEndpoint` and `RateLimitRegistry.delayFor` (no
