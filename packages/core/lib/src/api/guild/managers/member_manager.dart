@@ -1,4 +1,5 @@
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/image_asset.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
@@ -28,6 +29,25 @@ final class MemberManager {
   /// ```
   Future<Member?> get(String id, {bool force = false}) =>
       _datastore.member.get(_guildId.value, id, force);
+
+  /// Update the current member of the guild.
+  /// ```dart
+  /// await guild.members.updateCurrent(nickname: 'Mineral', bio: 'Hello');
+  /// ```
+  Future<Member> updateCurrent({
+    String? nickname,
+    Image? avatar,
+    Image? banner,
+    String? bio,
+    String? reason,
+  }) => _datastore.member.updateCurrent(
+    guildId: _guildId.value,
+    nickname: nickname,
+    avatar: avatar,
+    banner: banner,
+    bio: bio,
+    reason: reason,
+  );
 }
 
 final class MemberRecord {
