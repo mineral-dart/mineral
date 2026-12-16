@@ -241,8 +241,17 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       _reconnectWithStrategy(action: 'Resetting connection for');
 
   @override
-  Future<void> resume() =>
-      _reconnectWithStrategy(action: 'Resuming', resume: true, url: resumeUrl);
+  Future<void> resume() {
+    if (sessionId == null) {
+      shard.logger.trace('No session id to resume, reconnecting instead');
+      return reconnect();
+    }
+    return _reconnectWithStrategy(
+      action: 'Resuming',
+      resume: true,
+      url: resumeUrl,
+    );
+  }
 
   void resetReconnectAttempts() {
     _reconnectAttempts = 0;
@@ -251,6 +260,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   void invalidateSession() {
     sessionId = null;
     resumeUrl = null;
+    sequence = null;
   }
 
   @override

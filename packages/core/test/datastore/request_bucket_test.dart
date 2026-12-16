@@ -122,6 +122,40 @@ final class _ThrowingHttpClient implements HttpClientContract {
 }
 
 void main() {
+  group('resolveRetryAfter', () {
+    const fallback = Duration(milliseconds: 1050);
+
+    test('falls back to one second on Infinity', () {
+      expect(resolveRetryAfter(double.infinity), fallback);
+      expect(resolveRetryAfter('Infinity'), fallback);
+    });
+
+    test('falls back to one second on NaN', () {
+      expect(resolveRetryAfter(double.nan), fallback);
+      expect(resolveRetryAfter('NaN'), fallback);
+    });
+
+    test('falls back to one second on a negative number', () {
+      expect(resolveRetryAfter(-3), fallback);
+      expect(resolveRetryAfter(double.negativeInfinity), fallback);
+    });
+
+    test('falls back to one second on a non-numeric string', () {
+      expect(resolveRetryAfter('soon'), fallback);
+      expect(resolveRetryAfter(null), fallback);
+    });
+
+    test('clamps a huge value to ten minutes', () {
+      expect(resolveRetryAfter(1e12), const Duration(minutes: 10));
+      expect(resolveRetryAfter(1e300), const Duration(minutes: 10));
+    });
+
+    test('keeps a sane value with the 50 ms margin', () {
+      expect(resolveRetryAfter(0.5), const Duration(milliseconds: 550));
+      expect(resolveRetryAfter('0.5'), const Duration(milliseconds: 550));
+    });
+  });
+
   group('RequestBucket', () {
     group('transport failures (#492)', () {
       test('a ClientException is rethrown as an HttpException', () async {

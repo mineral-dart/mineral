@@ -168,16 +168,20 @@ void main() {
       },
     );
 
-    test('toString still exposes normalizedPath (not used in logs)', () {
-      final key = RouteKey(
+    test('toString does not contain the webhook or interaction token', () {
+      final webhook = RouteKey(
         'POST',
         '/webhooks/111111111111111111/supersecrettoken',
       );
-      // toString is the raw form; the test documents intentional behaviour
-      expect(
-        key.toString(),
-        equals('POST /webhooks/111111111111111111/supersecrettoken'),
+      final interaction = RouteKey(
+        'POST',
+        '/interactions/222222222222222222/supersecrettoken/callback',
       );
+
+      expect(webhook.toString(), isNot(contains('supersecrettoken')));
+      expect(webhook.toString(), equals(webhook.redactedString));
+      expect(interaction.toString(), isNot(contains('supersecrettoken')));
+      expect(interaction.toString(), equals(interaction.redactedString));
     });
   });
 }

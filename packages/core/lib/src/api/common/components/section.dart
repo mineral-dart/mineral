@@ -8,12 +8,14 @@ final class Section implements MessageComponent {
   final Thumbnail? _thumbnail;
 
   Section({required this.builder, Button? button, Thumbnail? thumbnail})
-    : assert(
-        button == null || thumbnail == null,
+    : _button = button,
+      _thumbnail = thumbnail {
+    if (button != null && thumbnail != null) {
+      throw ArgumentError(
         'Accessory must be either a button or a thumbnail, not both.',
-      ),
-      _button = button,
-      _thumbnail = thumbnail;
+      );
+    }
+  }
 
   @override
   Map<String, dynamic> toJson() {

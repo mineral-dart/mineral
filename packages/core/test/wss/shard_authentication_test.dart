@@ -182,6 +182,15 @@ void main() {
         expect(auth.sessionId, isNull);
         expect(auth.resumeUrl, isNull);
       });
+
+      test('resets the sequence to its initial value', () {
+        auth
+          ..setupRequirements({'session_id': 'abc'})
+          ..sequence = 42
+          ..invalidateSession();
+
+        expect(auth.sequence, isNull);
+      });
     });
 
     group('invalidateSession()', () {
@@ -325,6 +334,35 @@ void main() {
         }, (_, _) {});
 
         expect(fakeClient.lastDisconnectCode, equals(4900));
+      });
+
+      test('without a session id ends in an IDENTIFY, not a RESUME', () {
+        runZonedGuarded(() {
+          auth.resume();
+        }, (_, _) {});
+
+        auth.identify({'heartbeat_interval': 45000});
+
+        final msg = _decodeMessage(fakeClient.sentMessages.single);
+        expect(msg['op'], equals(2));
+        expect(logger.traces, contains(contains('session')));
+      });
+
+      test('with a session id sends RESUME with that id and sequence', () {
+        auth
+          ..setupRequirements({'session_id': 'abc123'})
+          ..sequence = 42;
+
+        runZonedGuarded(() {
+          auth.resume();
+        }, (_, _) {});
+
+        auth.identify({'heartbeat_interval': 45000});
+
+        final msg = _decodeMessage(fakeClient.sentMessages.single);
+        expect(msg['op'], equals(6));
+        expect(msg['d']['session_id'], equals('abc123'));
+        expect(msg['d']['seq'], equals(42));
       });
     });
   });

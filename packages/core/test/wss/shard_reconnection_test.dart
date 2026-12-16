@@ -258,6 +258,7 @@ void main() {
       });
 
       test('logs resuming warning with shard name', () async {
+        auth.setupRequirements({'session_id': 'session-abc'});
         runZonedGuarded(() {
           auth.resume();
         }, (_, _) {});
@@ -410,6 +411,7 @@ void main() {
 
     group('re-entrancy guard', () {
       test('a second resume() during the backoff sleep is a no-op', () async {
+        auth.setupRequirements({'session_id': 'session-abc'});
         runZonedGuarded(() {
           unawaited(auth.resume());
           unawaited(auth.resume());
