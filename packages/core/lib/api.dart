@@ -129,6 +129,7 @@ export 'package:mineral/src/api/guild/audit_log/actions/guild.dart';
 export 'package:mineral/src/api/guild/audit_log/actions/role.dart';
 export 'package:mineral/src/api/guild/audit_log/audit_log.dart';
 export 'package:mineral/src/api/guild/builders/member_builder.dart';
+export 'package:mineral/src/api/guild/channel_info.dart';
 export 'package:mineral/src/api/guild/channels/guild_announcement_channel.dart';
 export 'package:mineral/src/api/guild/channels/guild_category_channel.dart';
 export 'package:mineral/src/api/guild/channels/guild_channel.dart';

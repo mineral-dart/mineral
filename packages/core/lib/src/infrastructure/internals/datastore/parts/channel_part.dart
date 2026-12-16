@@ -159,4 +159,28 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
 
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
+
+  @override
+  Future<void> setVoiceStatus(
+    Object id,
+    String? status, {
+    String? reason,
+  }) async {
+    if (status != null && status.runes.length > 500) {
+      throw ArgumentError.value(
+        status,
+        'status',
+        'must be at most 500 characters',
+      );
+    }
+
+    final channelId = Snowflake.parse(id);
+    final req = Request.json(
+      endpoint: '/channels/$channelId/voice-status',
+      body: {'status': status},
+      headers: {DiscordHeader.auditLogReason(reason)},
+    );
+
+    await dataStore.requestBucket.put<Map<String, dynamic>>(req);
+  }
 }

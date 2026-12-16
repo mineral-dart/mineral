@@ -101,7 +101,10 @@ enum PacketType implements PacketTypeContract {
   guildSoundboardSoundUpdate('GUILD_SOUNDBOARD_SOUND_UPDATE'),
   guildSoundboardSoundDelete('GUILD_SOUNDBOARD_SOUND_DELETE'),
   guildSoundboardSoundsUpdate('GUILD_SOUNDBOARD_SOUNDS_UPDATE'),
-  soundboardSounds('SOUNDBOARD_SOUNDS');
+  soundboardSounds('SOUNDBOARD_SOUNDS'),
+
+  voiceChannelStartTimeUpdate('VOICE_CHANNEL_START_TIME_UPDATE'),
+  channelInfo('CHANNEL_INFO');
 
   @override
   final String name;

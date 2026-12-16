@@ -2,6 +2,7 @@ import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 import 'package:mineral/src/domains/events/contracts/common_events.dart';
 import 'package:mineral/src/domains/events/contracts/guild_events.dart';
 import 'package:mineral/src/domains/events/contracts/private_events.dart';
+import 'package:mineral/src/domains/events/contracts/voice_status_events.dart';
 
 interface class EventType {}
 
@@ -413,6 +414,20 @@ enum Event implements EnhancedEnum<Type>, EventType {
   guildSoundboardSounds(GuildSoundboardSoundsEvent, [
     ['Guild', 'guild'],
     ['List<SoundboardSound>', 'sounds'],
+  ]),
+  voiceChannelStatusUpdate(VoiceChannelStatusUpdateEvent, [
+    ['Guild', 'guild'],
+    ['GuildVoiceChannel', 'channel'],
+    ['String?', 'status'],
+  ]),
+  voiceChannelStartTimeUpdate(VoiceChannelStartTimeUpdateEvent, [
+    ['Guild', 'guild'],
+    ['GuildVoiceChannel', 'channel'],
+    ['DateTime?', 'startTime'],
+  ]),
+  guildChannelInfo(GuildChannelInfoEvent, [
+    ['Guild', 'guild'],
+    ['List<ChannelInfo>', 'channels'],
   ]);
 
   @override

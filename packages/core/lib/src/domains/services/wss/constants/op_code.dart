@@ -12,6 +12,7 @@ enum OpCode {
   hello(10),
   heartbeatAck(11),
   guildSync(12),
+  requestChannelInfo(43),
   unknown(-1);
 
   final int value;

@@ -51,6 +51,11 @@ final class FakeWebsocketOrchestrator extends WebsocketOrchestratorContract {
   @override
   Future<void> createShards(RunningStrategy strategy) async {}
   @override
+  void requestChannelInfo(
+    String guildId, {
+    List<String> fields = const ['status', 'voice_start_time'],
+  }) {}
+  @override
   Future<Presence> getMemberPresence(String guildId, String id) =>
       throw UnimplementedError();
 }

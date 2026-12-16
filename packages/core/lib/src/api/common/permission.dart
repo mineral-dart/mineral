@@ -55,6 +55,7 @@ enum Permission implements EnhancedEnum<int> {
   createEvents(1 << 44),
   useExternalSounds(1 << 45),
   sendVoiceMessages(1 << 46),
+  setVoiceChannelStatus(1 << 48),
   sendPolls(1 << 49),
   useExternalApps(1 << 50),
   pinMessages(1 << 51),

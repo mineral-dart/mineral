@@ -39,6 +39,13 @@ abstract class WebsocketOrchestratorContract {
 
   Future<Presence> getMemberPresence(String guildId, String id);
 
+  /// Requests ephemeral channel data (voice status, voice start time) for a
+  /// guild. Discord answers with a `CHANNEL_INFO` dispatch.
+  void requestChannelInfo(
+    String guildId, {
+    List<String> fields = const ['status', 'voice_start_time'],
+  });
+
   Future<Map<String, dynamic>> getWebsocketEndpoint();
 
   Future<void> createShards(RunningStrategy strategy);

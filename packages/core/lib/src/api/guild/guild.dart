@@ -157,6 +157,10 @@ final class Guild {
     return member!;
   }
 
+  /// Asks Discord for the ephemeral channel data (voice status and start
+  /// time) of this guild. The answer arrives as a channel info event.
+  void requestChannelInfo() => _ctx.wss.requestChannelInfo(id.value);
+
   /// Fetch the guild welcome screen.
   ///
   /// ```dart
