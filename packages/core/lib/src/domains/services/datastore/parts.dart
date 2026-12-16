@@ -197,6 +197,9 @@ abstract interface class MessagePartContract implements DataStorePart {
     required Snowflake sourceChannelId,
     Snowflake? guildId,
   });
+
+  /// Searches the messages of [guildId] matching [query].
+  Future<MessageSearchResult> search(Object guildId, MessageSearchQuery query);
 }
 
 abstract interface class RolePartContract implements DataStorePart {

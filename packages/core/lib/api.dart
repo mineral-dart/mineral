@@ -163,6 +163,7 @@ export 'package:mineral/src/api/guild/member_assets.dart';
 export 'package:mineral/src/api/guild/member_flags.dart';
 export 'package:mineral/src/api/guild/member_timeout.dart';
 export 'package:mineral/src/api/guild/member_voice.dart';
+export 'package:mineral/src/api/guild/message_search.dart';
 export 'package:mineral/src/api/guild/moderation/action.dart';
 export 'package:mineral/src/api/guild/moderation/auto_moderation_rule.dart';
 export 'package:mineral/src/api/guild/moderation/enums/auto_moderation_event_type.dart';
