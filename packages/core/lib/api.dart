@@ -17,6 +17,7 @@ export 'package:mineral/src/api/common/bot/bot_activity.dart';
 export 'package:mineral/src/api/common/bot/game_presence.dart';
 export 'package:mineral/src/api/common/builder/channel_builder.dart';
 export 'package:mineral/src/api/common/channel.dart';
+export 'package:mineral/src/api/common/channel_flag.dart';
 export 'package:mineral/src/api/common/channel_methods.dart';
 export 'package:mineral/src/api/common/channel_permission_overwrite.dart';
 export 'package:mineral/src/api/common/channel_properties.dart';
