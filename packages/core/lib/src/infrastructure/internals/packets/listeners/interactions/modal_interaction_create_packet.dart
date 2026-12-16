@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/types/interaction_type.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/components/modal/contexts/guild_modal_context.dart';
@@ -57,7 +58,18 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
         final component = rowMap['component'] as Map<String, dynamic>;
         final customId = component['custom_id'] as String;
 
-        if (component.containsKey('values')) {
+        if (component['type'] == ComponentType.radioGroup.value) {
+          parameters[customId] = component['value'] as String?;
+        } else if (component['type'] == ComponentType.checkboxGroup.value) {
+          parameters[customId] = List<String>.from(
+            component['values'] as Iterable<dynamic>? ?? [],
+          );
+        } else if (component['type'] == ComponentType.checkbox.value) {
+          parameters[customId] = component['value'] == true;
+        } else if (component.containsKey('values') ||
+            ComponentType.selectMenus.any(
+              (e) => e.value == component['type'],
+            )) {
           // Detect type by customId naming convention (user_select, role_select, channel_select)
           final values = List<String>.from(
             component['values'] as Iterable<dynamic>? ?? [],
