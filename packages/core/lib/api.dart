@@ -181,6 +181,7 @@ export 'package:mineral/src/api/guild/moderation/enums/trigger_type.dart';
 export 'package:mineral/src/api/guild/moderation/rule_execution.dart';
 export 'package:mineral/src/api/guild/onboarding.dart';
 export 'package:mineral/src/api/guild/role.dart';
+export 'package:mineral/src/api/guild/role_colors.dart';
 export 'package:mineral/src/api/guild/soundboard_sound.dart';
 export 'package:mineral/src/api/guild/stage_instance.dart';
 export 'package:mineral/src/api/guild/threads/thread_channel.dart';

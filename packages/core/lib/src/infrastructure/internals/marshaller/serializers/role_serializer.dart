@@ -2,6 +2,7 @@ import 'package:mineral/src/api/common/color.dart';
 import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/role.dart';
+import 'package:mineral/src/api/guild/role_colors.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
@@ -27,6 +28,7 @@ final class RoleSerializer implements SerializerContract<Role> {
       'managed': json['managed'],
       'mentionable': json['mentionable'],
       'flags': json['flags'],
+      'colors': json['colors'],
       'guild_id': json['guild_id'],
     };
 
@@ -55,6 +57,12 @@ final class RoleSerializer implements SerializerContract<Role> {
     managed: json['managed'] as bool,
     mentionable: json['mentionable'] as bool,
     flags: json['flags'] as int,
+    colors: switch (json['colors']) {
+      final Map<dynamic, dynamic> colors => RoleColors.fromJson(
+        Map<String, dynamic>.from(colors),
+      ),
+      _ => null,
+    },
     icon: json['icon'] as String?,
     unicodeEmoji: json['unicode_emoji'] as String?,
     guildId: Snowflake.parse(json['guild_id']),
@@ -72,6 +80,7 @@ final class RoleSerializer implements SerializerContract<Role> {
       'managed': object.managed,
       'mentionable': object.mentionable,
       'flags': object.flags,
+      'colors': object.colors.toJson(),
     };
   }
 }

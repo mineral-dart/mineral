@@ -228,8 +228,9 @@ abstract interface class RolePartContract implements DataStorePart {
     Color color,
     bool hoist,
     bool mentionable,
-    String? reason,
-  );
+    String? reason, {
+    RoleColors? colors,
+  });
 
   Future<void> add({
     required String memberId,
