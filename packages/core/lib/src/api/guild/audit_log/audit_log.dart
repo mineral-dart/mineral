@@ -42,6 +42,7 @@ enum AuditLogType implements EnhancedEnum<int> {
   channelOverwriteCreate(13),
   channelOverwriteUpdate(14),
   channelOverwriteDelete(15),
+  channelPositionUpdate(16),
   memberKick(20),
   memberPrune(21),
   memberBanAdd(22),
@@ -54,6 +55,7 @@ enum AuditLogType implements EnhancedEnum<int> {
   roleCreate(30),
   roleUpdate(31),
   roleDelete(32),
+  rolePositionUpdate(33),
   inviteCreate(40),
   inviteUpdate(41),
   inviteDelete(42),
@@ -97,7 +99,9 @@ enum AuditLogType implements EnhancedEnum<int> {
   onboardingCreate(166),
   onboardingUpdate(167),
   homeSettingsCreate(190),
-  homeSettingsUpdate(191);
+  homeSettingsUpdate(191),
+  voiceChannelStatusCreate(192),
+  voiceChannelStatusDelete(193);
 
   @override
   final int value;

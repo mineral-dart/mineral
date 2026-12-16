@@ -207,7 +207,7 @@ final class GuildAuditLogEntryCreatePacket implements ListenablePacket {
         payload,
         ctx,
       ),
-      _ => unknownAuditLogHandler(payload, ctx),
+      _ => unknownAuditLogHandler(payload, ctx, type: auditLogType),
     };
 
     if (auditLog case final UnknownAuditLogAction action) {

@@ -31,5 +31,6 @@ final class UnknownAuditLogAction extends AuditLog {
     required Snowflake guildId,
     required Snowflake? userId,
     required EntityContext ctx,
-  }) : super(AuditLogType.unknown, guildId, userId, ctx: ctx);
+    AuditLogType type = AuditLogType.unknown,
+  }) : super(type, guildId, userId, ctx: ctx);
 }
