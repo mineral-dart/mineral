@@ -226,4 +226,10 @@ final class Guild {
       reason: reason,
     );
   }
+
+  /// Searches the messages of this guild matching [query].
+  ///
+  /// Throws when Discord has not indexed the guild yet; retry after a delay.
+  Future<MessageSearchResult> searchMessages(MessageSearchQuery query) =>
+      _datastore.message.search(id.value, query);
 }

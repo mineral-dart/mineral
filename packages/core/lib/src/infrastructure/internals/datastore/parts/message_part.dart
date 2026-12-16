@@ -349,4 +349,44 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     return answer;
   }
+
+  @override
+  Future<MessageSearchResult> search(
+    Object guildId,
+    MessageSearchQuery query,
+  ) async {
+    final parameters = query.toQuery();
+    final req = Request.json(
+      endpoint: Uri(
+        path: '/guilds/$guildId/messages/search',
+        queryParameters: parameters.isEmpty ? null : parameters,
+      ).toString(),
+    );
+    final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    if (body['code'] == 110000 && !body.containsKey('messages')) {
+      final retryAfter = body['retry_after'];
+      final seconds = retryAfter is num ? retryAfter.toDouble() : 1.0;
+      throw MessageSearchIndexNotReady(
+        Duration(milliseconds: (seconds * 1000).round()),
+      );
+    }
+
+    final groups = body['messages'] as List<dynamic>? ?? const [];
+    final messages = await Future.wait(
+      groups.expand((group) => group as List<dynamic>).map((e) async {
+        final raw = await marshaller.serializers.message.normalize(
+          e as Map<String, dynamic>,
+        );
+        return marshaller.serializers.message.serialize(raw);
+      }),
+    );
+
+    return MessageSearchResult(
+      messages: messages,
+      totalResults: body['total_results'] as int? ?? messages.length,
+      doingDeepHistoricalIndex:
+          body['doing_deep_historical_index'] as bool? ?? false,
+    );
+  }
 }
