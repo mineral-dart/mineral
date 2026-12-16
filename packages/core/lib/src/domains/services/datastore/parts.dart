@@ -501,10 +501,33 @@ abstract interface class InvitePartContract implements DataStorePart {
     InviteTargetType? targetType,
     Object? targetUserId,
     Object? targetApplicationId,
+    List<Object>? roleIds,
+    List<Object>? targetUserIds,
     String? reason,
   });
 
   Future<void> delete(String code, String? reason);
+
+  /// Lists the users allowed to accept the invite.
+  Future<List<Snowflake>> fetchTargetUsers(String code);
+
+  /// Replaces the users allowed to accept the invite with [userIds].
+  Future<void> updateTargetUsers(String code, List<Object> userIds);
+
+  /// Allows [userId] to accept the invite.
+  Future<void> addTargetUser(String code, Object userId);
+
+  /// Stops [userId] from accepting the invite.
+  Future<void> removeTargetUser(String code, Object userId);
+
+  /// Allows every user of [userIds] to accept the invite, 1000 at most.
+  Future<void> bulkAddTargetUsers(String code, List<Object> userIds);
+
+  /// Stops every user of [userIds] from accepting the invite, 1000 at most.
+  Future<void> bulkRemoveTargetUsers(String code, List<Object> userIds);
+
+  /// Reads the progress of the job processing the target users CSV.
+  Future<InviteTargetUsersJobStatus> fetchTargetUsersJobStatus(String code);
 }
 
 abstract interface class ApplicationEmojiPartContract implements DataStorePart {
