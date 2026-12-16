@@ -28,6 +28,7 @@ final class GuildTextChannelFactory
       'guild_id': json['guild_id'],
       'parent_id': json['parent_id'],
       'permission_overwrites': json['permission_overwrites'],
+      'flags': json['flags'],
     };
 
     final cacheKey = marshaller.cacheKey.channel(json['id'] as String);
@@ -71,6 +72,7 @@ final class GuildTextChannelFactory
       'topic': channel.description,
       'permission_overwrites': permissions,
       'parent_id': channel.categoryId,
+      'flags': channel.properties.flags,
     };
   }
 }

@@ -1,4 +1,5 @@
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/channel_flag.dart';
 import 'package:mineral/src/api/common/channel_permission_overwrite.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/channel_type.dart';
@@ -41,6 +42,14 @@ final class ChannelProperties {
   final int? defaultAutoArchiveDuration;
   final List<ChannelPermissionOverwrite> permissions;
   final int? flags;
+
+  /// Decodes the raw [flags] bitfield, empty when Discord sent none.
+  List<ChannelFlag> get channelFlags =>
+      bitfieldToList(ChannelFlag.values, flags ?? 0);
+
+  /// Whether the bot cannot view the channel and Discord only exposes its
+  /// structure.
+  bool get isObfuscated => channelFlags.contains(ChannelFlag.obfuscated);
   final int? totalMessageSent;
   final dynamic available;
   final List<Snowflake> appliedTags;
