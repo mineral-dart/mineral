@@ -15,7 +15,12 @@ final class GuildMessageFactory implements MessageFactory<GuildMessage> {
       json,
       embedSerializer: _marshaller.serializers.embed,
     );
-    return Message(messageProperties, ctx: _ctx);
+    return Message(
+      messageProperties,
+      ctx: _ctx,
+      attachments: Attachment.listFromJson(json['attachments']),
+      actorId: Snowflake.nullable(json['actor_id']),
+    );
   }
 
   @override

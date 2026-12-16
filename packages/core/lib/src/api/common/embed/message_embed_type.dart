@@ -7,6 +7,8 @@ enum MessageEmbedType implements EnhancedEnum<String> {
   gifv('gifv'),
   article('article'),
   link('link'),
+  audio('audio'),
+  components('components'),
   unknown('unknown');
 
   @override

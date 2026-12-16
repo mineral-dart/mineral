@@ -200,6 +200,30 @@ final class MessagePart extends BasePart implements MessagePartContract {
   }
 
   @override
+  Future<T> updateAttachments<T extends Message>({
+    required Object id,
+    required Object channelId,
+    required List<AttachmentUpdate> attachments,
+  }) async {
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/$id',
+      body: {
+        'attachments': attachments.map((element) => element.toJson()).toList(),
+      },
+    );
+    final body = await dataStore.requestBucket.patch<Map<String, dynamic>>(req);
+
+    final raw = await marshaller.serializers.message.normalize(body);
+    final message = await marshaller.serializers.message.serialize(raw);
+    if (message is! T) {
+      throw SerializationException(
+        'Expected $T but got ${message.runtimeType}',
+      );
+    }
+    return message;
+  }
+
+  @override
   Future<T> send<T extends Message>(
     String? guildId,
     String channelId,
