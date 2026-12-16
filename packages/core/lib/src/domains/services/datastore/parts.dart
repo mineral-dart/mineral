@@ -119,6 +119,16 @@ abstract interface class MemberPartContract implements DataStorePart {
     String? reason,
   });
 
+  /// Fetches the permissions computed for [userId] in [guildId].
+  Future<Permissions> fetchPermissions(Object guildId, Object userId);
+
+  /// Fetches the permissions computed for [userId] in [channelId].
+  Future<Permissions> fetchChannelPermissions(
+    Object channelId,
+    Object userId, {
+    bool? implicit,
+  });
+
   Future<void> ban({
     required Object guildId,
     required Duration? deleteSince,
@@ -230,6 +240,16 @@ abstract interface class RolePartContract implements DataStorePart {
   Future<Map<Snowflake, Role>> fetch(Object guildId, bool force);
 
   Future<Role?> get(Object guildId, Object id, bool force);
+
+  /// Fetches the permissions of [roleId] combined with `@everyone` in [guildId].
+  Future<Permissions> fetchPermissions(Object guildId, Object roleId);
+
+  /// Fetches the permissions of [roleId] combined with `@everyone` in [channelId].
+  Future<Permissions> fetchChannelPermissions(
+    Object channelId,
+    Object roleId, {
+    bool? implicit,
+  });
 
   Future<Role> create(
     Object guildId,

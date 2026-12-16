@@ -56,6 +56,35 @@ final class RolePart extends BasePart implements RolePartContract {
   }
 
   @override
+  Future<Permissions> fetchPermissions(Object guildId, Object roleId) async {
+    final parsedGuildId = Snowflake.parse(guildId);
+    final parsedRoleId = Snowflake.parse(roleId);
+    final req = Request.json(
+      endpoint: '/guilds/$parsedGuildId/permissions/role/$parsedRoleId',
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    return Permissions.fromInt(int.parse(result['permissions'] as String));
+  }
+
+  @override
+  Future<Permissions> fetchChannelPermissions(
+    Object channelId,
+    Object roleId, {
+    bool? implicit,
+  }) async {
+    final parsedChannelId = Snowflake.parse(channelId);
+    final parsedRoleId = Snowflake.parse(roleId);
+    final req = Request.json(
+      endpoint: '/channels/$parsedChannelId/permissions/role/$parsedRoleId',
+      queryParameters: {if (implicit != null) 'implicit': '$implicit'},
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    return Permissions.fromInt(int.parse(result['permissions'] as String));
+  }
+
+  @override
   Future<Role> create(
     Object guildId,
     String name,

@@ -1,6 +1,7 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/api/common/image_asset.dart';
+import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/guild/voice_state.dart';
@@ -103,6 +104,35 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final member = await marshaller.serializers.member.serialize(raw);
 
     return member;
+  }
+
+  @override
+  Future<Permissions> fetchPermissions(Object guildId, Object userId) async {
+    final parsedGuildId = Snowflake.parse(guildId);
+    final parsedUserId = Snowflake.parse(userId);
+    final req = Request.json(
+      endpoint: '/guilds/$parsedGuildId/permissions/member/$parsedUserId',
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    return Permissions.fromInt(int.parse(result['permissions'] as String));
+  }
+
+  @override
+  Future<Permissions> fetchChannelPermissions(
+    Object channelId,
+    Object userId, {
+    bool? implicit,
+  }) async {
+    final parsedChannelId = Snowflake.parse(channelId);
+    final parsedUserId = Snowflake.parse(userId);
+    final req = Request.json(
+      endpoint: '/channels/$parsedChannelId/permissions/member/$parsedUserId',
+      queryParameters: {if (implicit != null) 'implicit': '$implicit'},
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    return Permissions.fromInt(int.parse(result['permissions'] as String));
   }
 
   @override
