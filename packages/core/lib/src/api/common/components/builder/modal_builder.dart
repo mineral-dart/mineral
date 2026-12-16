@@ -220,13 +220,23 @@ final class ModalBuilder {
   ///   description: 'This helps us personalize your experience',
   /// );
   /// ```
+  ///
+  /// Set [isRequired] to `false` to let the user submit the modal without
+  /// choosing a value. When omitted, Discord treats the select as required.
   void addSelectMenu({
     required String label,
     required SelectMenu menu,
     String? description,
+    bool? isRequired,
   }) {
     _components.add(
-      Label(label: label, component: menu, description: description),
+      Label(
+        label: label,
+        component: isRequired == null
+            ? menu
+            : _ModalSelect(menu, isRequired: isRequired),
+        description: description,
+      ),
     );
   }
 
@@ -327,6 +337,77 @@ final class ModalBuilder {
     );
   }
 
+  /// Adds a radio group to the modal.
+  ///
+  /// The user picks exactly one of the [options] (2 to 10). On submit, the
+  /// handler reads the selected value as a `String?` under [customId].
+  void addRadioGroup({
+    required String customId,
+    required String label,
+    required List<RadioGroupOption> options,
+    bool? isRequired,
+    String? description,
+  }) {
+    _components.add(
+      Label(
+        label: label,
+        component: RadioGroup(
+          customId,
+          options: options,
+          isRequired: isRequired,
+        ),
+        description: description,
+      ),
+    );
+  }
+
+  /// Adds a checkbox group to the modal.
+  ///
+  /// The user picks between [minValues] and [maxValues] of the [options]
+  /// (1 to 10). On submit, the handler reads the selected values as a
+  /// `List<String>` under [customId].
+  void addCheckboxGroup({
+    required String customId,
+    required String label,
+    required List<CheckboxGroupOption> options,
+    int? minValues,
+    int? maxValues,
+    bool? isRequired,
+    String? description,
+  }) {
+    _components.add(
+      Label(
+        label: label,
+        component: CheckboxGroup(
+          customId,
+          options: options,
+          minValues: minValues,
+          maxValues: maxValues,
+          isRequired: isRequired,
+        ),
+        description: description,
+      ),
+    );
+  }
+
+  /// Adds a single checkbox to the modal.
+  ///
+  /// On submit, the handler reads its state as a `bool` under [customId].
+  void addCheckbox({
+    required String customId,
+    required String label,
+    bool? isDefault,
+    String? description,
+  }) {
+    _components.add(
+      Label(
+        label: label,
+        component: Checkbox(customId, isDefault: isDefault),
+        description: description,
+      ),
+    );
+  }
+
   /// Sets the modal's title.
   ///
   /// The title appears at the top of the modal dialog and should clearly
@@ -356,4 +437,14 @@ final class ModalBuilder {
       'components': _components.map((e) => e.toJson()).toList(),
     };
   }
+}
+
+final class _ModalSelect implements Component {
+  final SelectMenu menu;
+  final bool isRequired;
+
+  _ModalSelect(this.menu, {required this.isRequired});
+
+  @override
+  Map<String, dynamic> toJson() => {...menu.toJson(), 'required': isRequired};
 }
