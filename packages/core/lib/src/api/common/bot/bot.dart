@@ -107,10 +107,7 @@ final class Bot {
           (element) => Snowflake.parse((element as Map<String, dynamic>)['id']),
         ),
       ),
-      application: PartialApplication(
-        id: Snowflake.parse(application['id']),
-        flags: application['flags'] as int,
-      ),
+      application: PartialApplication.fromJson(application),
     );
   }
 }
