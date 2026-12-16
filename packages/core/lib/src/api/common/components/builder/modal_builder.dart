@@ -408,6 +408,35 @@ final class ModalBuilder {
     );
   }
 
+  /// Adds a file upload to the modal.
+  ///
+  /// The user uploads between [minValues] and [maxValues] files (0 to 10),
+  /// optionally restricted to [fileTypes]. On submit, the handler reads the
+  /// files as a `List<Attachment>` under [customId].
+  void addFileUpload({
+    required String customId,
+    required String label,
+    int? minValues,
+    int? maxValues,
+    bool? isRequired,
+    List<String>? fileTypes,
+    String? description,
+  }) {
+    _components.add(
+      Label(
+        label: label,
+        component: FileUpload(
+          customId,
+          minValues: minValues,
+          maxValues: maxValues,
+          isRequired: isRequired,
+          fileTypes: fileTypes,
+        ),
+        description: description,
+      ),
+    );
+  }
+
   /// Sets the modal's title.
   ///
   /// The title appears at the top of the modal dialog and should clearly

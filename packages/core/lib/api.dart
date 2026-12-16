@@ -12,6 +12,7 @@ export 'package:env_guard/env_guard.dart'
     show DefineEnvironment, Enumerable, Env, EnvSchema, env;
 export 'package:mineral/src/api/common/activity.dart';
 export 'package:mineral/src/api/common/activity_emoji.dart';
+export 'package:mineral/src/api/common/attachment.dart';
 export 'package:mineral/src/api/common/bot/bot.dart';
 export 'package:mineral/src/api/common/bot/bot_activity.dart';
 export 'package:mineral/src/api/common/bot/game_presence.dart';
@@ -53,6 +54,7 @@ export 'package:mineral/src/api/common/components/button.dart';
 export 'package:mineral/src/api/common/components/checkbox.dart';
 export 'package:mineral/src/api/common/components/checkbox_group.dart';
 export 'package:mineral/src/api/common/components/component.dart';
+export 'package:mineral/src/api/common/components/file_upload.dart';
 export 'package:mineral/src/api/common/components/media_gallery.dart';
 export 'package:mineral/src/api/common/components/media_item.dart';
 export 'package:mineral/src/api/common/components/message_component.dart';

@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/api/common/attachment.dart';
 import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/types/interaction_type.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
@@ -66,6 +67,11 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
           );
         } else if (component['type'] == ComponentType.checkbox.value) {
           parameters[customId] = component['value'] == true;
+        } else if (component['type'] == ComponentType.fileUpload.value) {
+          parameters[customId] = _resolveFiles(
+            resolved,
+            component['values'] as Iterable<dynamic>? ?? const [],
+          );
         } else if (component.containsKey('values') ||
             ComponentType.selectMenus.any(
               (e) => e.value == component['type'],
@@ -190,5 +196,23 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
         submitted,
       ]);
     }
+  }
+
+  List<Attachment> _resolveFiles(Object? resolved, Iterable<dynamic> ids) {
+    final attachments = resolved is Map<String, dynamic>
+        ? resolved['attachments']
+        : null;
+    final files = <Attachment>[];
+    for (final id in ids) {
+      final raw = attachments is Map<String, dynamic>
+          ? attachments['$id']
+          : null;
+      if (raw is! Map<String, dynamic>) {
+        _logger.warn('Uploaded file "$id" is missing from the resolved data');
+        continue;
+      }
+      files.add(Attachment.fromJson(raw));
+    }
+    return files;
   }
 }
