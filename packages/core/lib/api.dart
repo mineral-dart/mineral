@@ -11,6 +11,7 @@
 export 'package:env_guard/env_guard.dart'
     show DefineEnvironment, Enumerable, Env, EnvSchema, env;
 export 'package:mineral/src/api/common/activity.dart';
+export 'package:mineral/src/api/common/activity_assets.dart';
 export 'package:mineral/src/api/common/activity_emoji.dart';
 export 'package:mineral/src/api/common/attachment.dart';
 export 'package:mineral/src/api/common/attachment_update.dart';
@@ -110,6 +111,7 @@ export 'package:mineral/src/api/common/presence.dart';
 export 'package:mineral/src/api/common/primary_guild.dart';
 export 'package:mineral/src/api/common/snowflake.dart';
 export 'package:mineral/src/api/common/sticker.dart';
+export 'package:mineral/src/api/common/types/activity_status_display_type.dart';
 export 'package:mineral/src/api/common/types/activity_type.dart';
 export 'package:mineral/src/api/common/types/channel_type.dart';
 export 'package:mineral/src/api/common/types/enhanced_enum.dart';
