@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/attachment.dart';
 import 'package:mineral/src/api/common/embed/message_embed.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/embed_serializer.dart';
@@ -15,6 +16,7 @@ final class MessageSnapshot {
   final int? flags;
   final int? type;
   final List<MessageEmbed> embeds;
+  final List<Attachment> attachments;
 
   const MessageSnapshot({
     required this.content,
@@ -23,6 +25,7 @@ final class MessageSnapshot {
     this.flags,
     this.type,
     this.embeds = const [],
+    this.attachments = const [],
   });
 
   factory MessageSnapshot.fromJson(
@@ -51,6 +54,7 @@ final class MessageSnapshot {
       flags: message['flags'] as int?,
       type: message['type'] as int?,
       embeds: embeds,
+      attachments: Attachment.listFromJson(message['attachments']),
     );
   }
 }

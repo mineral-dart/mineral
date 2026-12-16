@@ -171,6 +171,13 @@ abstract interface class MessagePartContract implements DataStorePart {
 
   Future<void> delete(Snowflake channelId, Snowflake id);
 
+  /// Keeps only [attachments] on the message, with their new metadata.
+  Future<T> updateAttachments<T extends Message>({
+    required Object id,
+    required Object channelId,
+    required List<AttachmentUpdate> attachments,
+  });
+
   Future<T> send<T extends Message>(
     String? guildId,
     String channelId,
