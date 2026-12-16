@@ -150,6 +150,7 @@ export 'package:mineral/src/api/guild/guild_subscription.dart';
 export 'package:mineral/src/api/guild/guild_template.dart';
 export 'package:mineral/src/api/guild/integration.dart';
 export 'package:mineral/src/api/guild/invite.dart';
+export 'package:mineral/src/api/guild/invite_target_users_job_status.dart';
 export 'package:mineral/src/api/guild/managers/channel_manager.dart';
 export 'package:mineral/src/api/guild/managers/emoji_manager.dart';
 export 'package:mineral/src/api/guild/managers/member_manager.dart';
