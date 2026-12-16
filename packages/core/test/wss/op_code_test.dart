@@ -59,8 +59,8 @@ void main() {
       expect(OpCode.unknown.value, -1);
     });
 
-    test('has 14 values total', () {
-      expect(OpCode.values, hasLength(14));
+    test('has 15 values total', () {
+      expect(OpCode.values, hasLength(15));
     });
 
     test('all values have unique int values', () {

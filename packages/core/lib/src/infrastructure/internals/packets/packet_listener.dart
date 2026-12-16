@@ -11,6 +11,7 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/automoder
 import 'package:mineral/src/infrastructure/internals/packets/listeners/automoderation_rule_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_info_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_pins_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/entitlement_create_packet.dart';
@@ -76,6 +77,8 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_up
 import 'package:mineral/src/infrastructure/internals/packets/listeners/typing_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/user_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_channel_effect_send_packet.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_channel_start_time_update_packet.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_channel_status_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/webhooks_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_dispatcher.dart';
@@ -254,5 +257,9 @@ final class PacketListener implements PacketListenerContract {
     subscribe(GuildSoundboardSoundDeletePacket(dataStore: ds));
     subscribe(GuildSoundboardSoundsUpdatePacket(dataStore: ds));
     subscribe(SoundboardSoundsPacket(dataStore: ds));
+
+    subscribe(VoiceChannelStatusUpdatePacket(dataStore: ds, logger: logger));
+    subscribe(VoiceChannelStartTimeUpdatePacket(dataStore: ds, logger: logger));
+    subscribe(ChannelInfoPacket(dataStore: ds, logger: logger));
   }
 }

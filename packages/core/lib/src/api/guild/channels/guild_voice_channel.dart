@@ -51,6 +51,15 @@ final class GuildVoiceChannel extends GuildChannel {
   Future<void> setVideoQuality(VideoQuality quality, {String? reason}) =>
       methods.setVideoQuality(quality, reason);
 
+  /// Set the status of this voice channel, or clear it with `null`.
+  ///
+  /// Throws an [ArgumentError] when [status] exceeds 500 characters.
+  Future<void> setStatus(String? status, {String? reason}) => properties
+      .ctx
+      .datastore
+      .channel
+      .setVoiceStatus(properties.id.value, status, reason: reason);
+
   /// Send a soundboard sound to this voice channel.
   ///
   /// The bot must already be connected to the voice channel, otherwise

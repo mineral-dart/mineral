@@ -159,6 +159,13 @@ final class FakeChannelPart implements ChannelPartContract {
   FakeChannelPart([this._channel]);
 
   @override
+  Future<void> setVoiceStatus(
+    Object id,
+    String? status, {
+    String? reason,
+  }) async {}
+
+  @override
   Future<T?> get<T extends Channel>(Object id, bool force) async {
     if (_channel is T) {
       return _channel as T?;

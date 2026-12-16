@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/events/contracts/guild_events.dart';
+import 'package:mineral/src/domains/events/contracts/voice_status_events.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 
@@ -534,5 +535,37 @@ final class GuildBucket {
   ) => _events.make(
     Event.guildSoundboardSounds,
     (GuildSoundboardSoundsArgs p) => handle(p.guild, p.sounds),
+  );
+
+  void voiceChannelStatusUpdate(
+    FutureOr<void> Function(
+      Guild guild,
+      GuildVoiceChannel channel,
+      String? status,
+    )
+    handle,
+  ) => _events.make(
+    Event.voiceChannelStatusUpdate,
+    (VoiceChannelStatusUpdateArgs p) => handle(p.guild, p.channel, p.status),
+  );
+
+  void voiceChannelStartTimeUpdate(
+    FutureOr<void> Function(
+      Guild guild,
+      GuildVoiceChannel channel,
+      DateTime? startTime,
+    )
+    handle,
+  ) => _events.make(
+    Event.voiceChannelStartTimeUpdate,
+    (VoiceChannelStartTimeUpdateArgs p) =>
+        handle(p.guild, p.channel, p.startTime),
+  );
+
+  void channelInfo(
+    FutureOr<void> Function(Guild guild, List<ChannelInfo> channels) handle,
+  ) => _events.make(
+    Event.guildChannelInfo,
+    (GuildChannelInfoArgs p) => handle(p.guild, p.channels),
   );
 }

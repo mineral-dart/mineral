@@ -188,6 +188,29 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
   }
 
   @override
+  void requestChannelInfo(
+    String guildId, {
+    List<String> fields = const ['status', 'voice_start_time'],
+  }) {
+    final message = ShardMessageBuilder()
+      ..setOpCode(OpCode.requestChannelInfo)
+      ..append('guild_id', guildId)
+      ..append('fields', fields);
+
+    final targetIndex = _shardForGuild(guildId);
+    final targetShard = shards[targetIndex];
+
+    if (targetShard != null) {
+      targetShard.client.send(json.encode(message.toJson()));
+    } else {
+      _logger.warn(
+        'Shard $targetIndex not found for guild $guildId, broadcasting',
+      );
+      send(WebsocketIsolateMessageTransfert.send(message.toJson()));
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> getWebsocketEndpoint() async {
     final request = Request.json(endpoint: '/gateway/bot');
     final response = await _httpClient.get(request);

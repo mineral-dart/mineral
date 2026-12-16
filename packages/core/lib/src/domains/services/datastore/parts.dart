@@ -27,6 +27,9 @@ abstract interface class ChannelPartContract implements DataStorePart {
   });
 
   Future<void> delete(Object id, String? reason);
+
+  /// Sets the status of a voice channel. A null [status] clears it.
+  Future<void> setVoiceStatus(Object id, String? status, {String? reason});
 }
 
 abstract interface class ThreadPartContract implements DataStorePart {
