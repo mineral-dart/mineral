@@ -27,6 +27,7 @@ final class GuildAnnouncementChannelFactory
       'guild_id': json['guild_id'],
       'category_id': json['parent_id'],
       'permission_overwrites': json['permission_overwrites'],
+      'flags': json['flags'],
     };
 
     final cacheKey = marshaller.cacheKey.channel(json['id'] as String);
@@ -71,6 +72,7 @@ final class GuildAnnouncementChannelFactory
       'nsfw': channel.isNsfw,
       'parent_id': channel.categoryId,
       'guild_id': channel.guildId,
+      'flags': channel.properties.flags,
     };
   }
 }

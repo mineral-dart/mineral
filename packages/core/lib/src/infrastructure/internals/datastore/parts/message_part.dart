@@ -130,14 +130,58 @@ final class MessagePart extends BasePart implements MessagePartContract {
   }
 
   @override
+  Future<MessagePinPage<T>> fetchPins<T extends Message>(
+    Object channelId, {
+    DateTime? before,
+    int? limit,
+  }) async {
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/pins',
+      queryParameters: {
+        if (before != null) 'before': before.toUtc().toIso8601String(),
+        if (limit != null) 'limit': limit.toString(),
+      },
+    );
+    final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    final items = await Future.wait(
+      (body['items'] as List<dynamic>).map((e) async {
+        final pin = e as Map<String, dynamic>;
+        final raw = await marshaller.serializers.message.normalize(
+          pin['message'] as Map<String, dynamic>,
+        );
+        final message = await marshaller.serializers.message.serialize(raw);
+        if (message is! T) {
+          throw SerializationException(
+            'Expected $T but got ${message.runtimeType}',
+          );
+        }
+        return MessagePin<T>(
+          message: message,
+          pinnedAt: DateTime.parse(pin['pinned_at'] as String),
+        );
+      }),
+    );
+
+    return MessagePinPage<T>(
+      items: items,
+      hasMore: body['has_more'] as bool? ?? false,
+    );
+  }
+
+  @override
   Future<void> pin(Snowflake channelId, Snowflake id) async {
-    final req = Request.json(endpoint: '/channels/$channelId/pins/$id');
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/pins/$id',
+    );
     await dataStore.requestBucket.put<Map<String, dynamic>>(req);
   }
 
   @override
   Future<void> unpin(Snowflake channelId, Snowflake id) async {
-    final req = Request.json(endpoint: '/channels/$channelId/pins/$id');
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/pins/$id',
+    );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
 
@@ -153,6 +197,30 @@ final class MessagePart extends BasePart implements MessagePartContract {
   Future<void> delete(Snowflake channelId, Snowflake id) async {
     final req = Request.json(endpoint: '/channels/$channelId/messages/$id');
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
+  }
+
+  @override
+  Future<T> updateAttachments<T extends Message>({
+    required Object id,
+    required Object channelId,
+    required List<AttachmentUpdate> attachments,
+  }) async {
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/$id',
+      body: {
+        'attachments': attachments.map((element) => element.toJson()).toList(),
+      },
+    );
+    final body = await dataStore.requestBucket.patch<Map<String, dynamic>>(req);
+
+    final raw = await marshaller.serializers.message.normalize(body);
+    final message = await marshaller.serializers.message.serialize(raw);
+    if (message is! T) {
+      throw SerializationException(
+        'Expected $T but got ${message.runtimeType}',
+      );
+    }
+    return message;
   }
 
   @override
@@ -304,5 +372,45 @@ final class MessagePart extends BasePart implements MessagePartContract {
     );
 
     return answer;
+  }
+
+  @override
+  Future<MessageSearchResult> search(
+    Object guildId,
+    MessageSearchQuery query,
+  ) async {
+    final parameters = query.toQuery();
+    final req = Request.json(
+      endpoint: Uri(
+        path: '/guilds/$guildId/messages/search',
+        queryParameters: parameters.isEmpty ? null : parameters,
+      ).toString(),
+    );
+    final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    if (body['code'] == 110000 && !body.containsKey('messages')) {
+      final retryAfter = body['retry_after'];
+      final seconds = retryAfter is num ? retryAfter.toDouble() : 1.0;
+      throw MessageSearchIndexNotReady(
+        Duration(milliseconds: (seconds * 1000).round()),
+      );
+    }
+
+    final groups = body['messages'] as List<dynamic>? ?? const [];
+    final messages = await Future.wait(
+      groups.expand((group) => group as List<dynamic>).map((e) async {
+        final raw = await marshaller.serializers.message.normalize(
+          e as Map<String, dynamic>,
+        );
+        return marshaller.serializers.message.serialize(raw);
+      }),
+    );
+
+    return MessageSearchResult(
+      messages: messages,
+      totalResults: body['total_results'] as int? ?? messages.length,
+      doingDeepHistoricalIndex:
+          body['doing_deep_historical_index'] as bool? ?? false,
+    );
   }
 }

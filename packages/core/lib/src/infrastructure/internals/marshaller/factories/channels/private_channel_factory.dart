@@ -33,7 +33,11 @@ final class PrivateChannelFactory
       'id': json['id'],
       'type': json['type'],
       'recipients': json['recipients'],
-      'name': json['name'] ?? json['recipients'].join(', '),
+      'name':
+          json['name'] ??
+          (json['recipients'] as List<dynamic>)
+              .map((user) => (user as Map<String, dynamic>)['username'])
+              .join(', '),
       'description': json['description'],
       'message_count': json['message_count'],
       'user_count': json['user_count'],

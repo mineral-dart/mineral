@@ -163,6 +163,13 @@ abstract interface class MessagePartContract implements DataStorePart {
     required MessageBuilder builder,
   });
 
+  /// Fetches one page of the pins of [channelId], newest pin first.
+  Future<MessagePinPage<T>> fetchPins<T extends Message>(
+    Object channelId, {
+    DateTime? before,
+    int? limit,
+  });
+
   Future<void> pin(Snowflake channelId, Snowflake id);
 
   Future<void> unpin(Snowflake channelId, Snowflake id);
@@ -170,6 +177,13 @@ abstract interface class MessagePartContract implements DataStorePart {
   Future<void> crosspost(Snowflake channelId, Snowflake id);
 
   Future<void> delete(Snowflake channelId, Snowflake id);
+
+  /// Keeps only [attachments] on the message, with their new metadata.
+  Future<T> updateAttachments<T extends Message>({
+    required Object id,
+    required Object channelId,
+    required List<AttachmentUpdate> attachments,
+  });
 
   Future<T> send<T extends Message>(
     String? guildId,
@@ -197,6 +211,9 @@ abstract interface class MessagePartContract implements DataStorePart {
     required Snowflake sourceChannelId,
     Snowflake? guildId,
   });
+
+  /// Searches the messages of [guildId] matching [query].
+  Future<MessageSearchResult> search(Object guildId, MessageSearchQuery query);
 }
 
 abstract interface class RolePartContract implements DataStorePart {
@@ -501,10 +518,33 @@ abstract interface class InvitePartContract implements DataStorePart {
     InviteTargetType? targetType,
     Object? targetUserId,
     Object? targetApplicationId,
+    List<Object>? roleIds,
+    List<Object>? targetUserIds,
     String? reason,
   });
 
   Future<void> delete(String code, String? reason);
+
+  /// Lists the users allowed to accept the invite.
+  Future<List<Snowflake>> fetchTargetUsers(String code);
+
+  /// Replaces the users allowed to accept the invite with [userIds].
+  Future<void> updateTargetUsers(String code, List<Object> userIds);
+
+  /// Allows [userId] to accept the invite.
+  Future<void> addTargetUser(String code, Object userId);
+
+  /// Stops [userId] from accepting the invite.
+  Future<void> removeTargetUser(String code, Object userId);
+
+  /// Allows every user of [userIds] to accept the invite, 1000 at most.
+  Future<void> bulkAddTargetUsers(String code, List<Object> userIds);
+
+  /// Stops every user of [userIds] from accepting the invite, 1000 at most.
+  Future<void> bulkRemoveTargetUsers(String code, List<Object> userIds);
+
+  /// Reads the progress of the job processing the target users CSV.
+  Future<InviteTargetUsersJobStatus> fetchTargetUsersJobStatus(String code);
 }
 
 abstract interface class ApplicationEmojiPartContract implements DataStorePart {

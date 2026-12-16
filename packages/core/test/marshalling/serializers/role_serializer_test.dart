@@ -237,6 +237,36 @@ void main() {
           },
         );
       });
+
+      test('keeps icon and unicode_emoji when Discord sends them', () async {
+        await expectRoundTrip<Role>(
+          serializer,
+          {
+            ...rawDiscordPayloadWithGuildId(),
+            'icon': 'a1b2c3d4',
+            'unicode_emoji': '\u{1F525}',
+          },
+          {
+            'Role.icon': (role) => expect(role.icon, equals('a1b2c3d4')),
+            'Role.unicodeEmoji': (role) =>
+                expect(role.unicodeEmoji, equals('\u{1F525}')),
+          },
+        );
+      });
+
+      test(
+        'gives null icon and unicodeEmoji when both keys are absent',
+        () async {
+          final raw = rawDiscordPayloadWithGuildId()
+            ..remove('icon')
+            ..remove('unicode_emoji');
+
+          final role = await roundTrip<Role>(serializer, raw);
+
+          expect(role.icon, isNull);
+          expect(role.unicodeEmoji, isNull);
+        },
+      );
     });
   });
 }

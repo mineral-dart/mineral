@@ -22,6 +22,9 @@ final class User implements UserClient {
   final int? publicFlags;
   final UserAssets assets;
   final DateTime? createdAt;
+
+  /// The guild whose server tag the user displays, if any.
+  final PrimaryGuild? primaryGuild;
   Presence? presence;
 
   User({
@@ -42,6 +45,7 @@ final class User implements UserClient {
     required this.assets,
     required this.createdAt,
     required this.presence,
+    this.primaryGuild,
   }) : _ctx = ctx;
 
   /// Resolve the user as [Member] from [Guild] id.

@@ -69,6 +69,34 @@ final class Invite {
   Future<void> delete({String? reason}) {
     return _datastore.invite.delete(code, reason);
   }
+
+  /// Lists the users allowed to accept this invite.
+  Future<List<Snowflake>> fetchTargetUsers() =>
+      _datastore.invite.fetchTargetUsers(code);
+
+  /// Replaces the users allowed to accept this invite with [userIds].
+  Future<void> updateTargetUsers(List<Object> userIds) =>
+      _datastore.invite.updateTargetUsers(code, userIds);
+
+  /// Allows [userId] to accept this invite.
+  Future<void> addTargetUser(Object userId) =>
+      _datastore.invite.addTargetUser(code, userId);
+
+  /// Stops [userId] from accepting this invite.
+  Future<void> removeTargetUser(Object userId) =>
+      _datastore.invite.removeTargetUser(code, userId);
+
+  /// Allows every user of [userIds] to accept this invite, 1000 at most.
+  Future<void> bulkAddTargetUsers(List<Object> userIds) =>
+      _datastore.invite.bulkAddTargetUsers(code, userIds);
+
+  /// Stops every user of [userIds] from accepting this invite, 1000 at most.
+  Future<void> bulkRemoveTargetUsers(List<Object> userIds) =>
+      _datastore.invite.bulkRemoveTargetUsers(code, userIds);
+
+  /// Reads the progress of the job processing this invite's target users CSV.
+  Future<InviteTargetUsersJobStatus> fetchTargetUsersJobStatus() =>
+      _datastore.invite.fetchTargetUsersJobStatus(code);
 }
 
 final class InviteMetadata {

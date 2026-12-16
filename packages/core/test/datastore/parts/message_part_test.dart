@@ -28,23 +28,35 @@ void main() {
     final messageId = Snowflake('222');
 
     group('pin', () {
-      test('sends PUT to /channels/:channelId/pins/:messageId', () async {
-        await message.pin(channelId, messageId);
+      test(
+        'sends PUT to /channels/:channelId/messages/pins/:messageId',
+        () async {
+          await message.pin(channelId, messageId);
 
-        expect(http.calls, hasLength(1));
-        expect(http.calls.single.method, equals('PUT'));
-        expect(http.calls.single.path, equals('/channels/111/pins/222'));
-      });
+          expect(http.calls, hasLength(1));
+          expect(http.calls.single.method, equals('PUT'));
+          expect(
+            http.calls.single.path,
+            equals('/channels/111/messages/pins/222'),
+          );
+        },
+      );
     });
 
     group('unpin', () {
-      test('sends DELETE to /channels/:channelId/pins/:messageId', () async {
-        await message.unpin(channelId, messageId);
+      test(
+        'sends DELETE to /channels/:channelId/messages/pins/:messageId',
+        () async {
+          await message.unpin(channelId, messageId);
 
-        expect(http.calls, hasLength(1));
-        expect(http.calls.single.method, equals('DELETE'));
-        expect(http.calls.single.path, equals('/channels/111/pins/222'));
-      });
+          expect(http.calls, hasLength(1));
+          expect(http.calls.single.method, equals('DELETE'));
+          expect(
+            http.calls.single.path,
+            equals('/channels/111/messages/pins/222'),
+          );
+        },
+      );
     });
 
     group('crosspost', () {

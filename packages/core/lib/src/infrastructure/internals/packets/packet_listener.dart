@@ -71,6 +71,8 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/subscript
 import 'package:mineral/src/infrastructure/internals/packets/listeners/subscription_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_delete_packet.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_list_sync_packet.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_member_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_members_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/typing_packet.dart';
@@ -209,6 +211,8 @@ final class PacketListener implements PacketListenerContract {
     subscribe(ThreadUpdatePacket(marshaller: m, dataStore: ds));
     subscribe(ThreadDeletePacket(marshaller: m, dataStore: ds));
     subscribe(ThreadMembersUpdatePacket(marshaller: m, dataStore: ds));
+    subscribe(ThreadListSyncPacket(marshaller: m, dataStore: ds));
+    subscribe(ThreadMemberUpdatePacket(logger: logger, dataStore: ds));
 
     subscribe(VoiceStateUpdatePacket(marshaller: m));
     subscribe(VoiceChannelEffectSendPacket(dataStore: ds));

@@ -42,6 +42,9 @@ final class Option implements CommandOption {
 
   final bool autocomplete;
 
+  /// The file types an attachment option is restricted to, if any.
+  final List<String>? fileTypes;
+
   final AutocompleteHandler? onAutocomplete;
 
   /// Localized option names, keyed by [Lang].
@@ -57,6 +60,7 @@ final class Option implements CommandOption {
     this.channelTypes,
     this.isRequired, {
     this.autocomplete = false,
+    this.fileTypes,
     this.onAutocomplete,
     this.nameLocalizations,
     this.descriptionLocalizations,
@@ -79,6 +83,7 @@ final class Option implements CommandOption {
           for (final e in descriptionLocalizations!.entries) e.key.uid: e.value,
         },
       if (autocomplete) 'autocomplete': true,
+      if (fileTypes != null) 'file_types': fileTypes,
     };
   }
 
@@ -244,19 +249,44 @@ final class Option implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
+  /// Creates an attachment option, optionally restricted to [fileTypes].
+  ///
+  /// Each entry is `image`, `video`, `audio` or a dot-prefixed extension, with
+  /// at most 10 entries. Throws an [ArgumentError] otherwise.
   factory Option.attachment({
     required String name,
     required String description,
     bool required = false,
+    List<String>? fileTypes,
     Map<Lang, String>? nameLocalizations,
     Map<Lang, String>? descriptionLocalizations,
-  }) => Option._(
-    name,
-    description,
-    CommandOptionType.attachment,
-    null,
-    required,
-    nameLocalizations: nameLocalizations,
-    descriptionLocalizations: descriptionLocalizations,
-  );
+  }) {
+    if (fileTypes != null) {
+      if (fileTypes.length > 10) {
+        throw ArgumentError(
+          'Option "$name": fileTypes accepts at most 10 entries',
+        );
+      }
+      for (final type in fileTypes) {
+        final isGroup = type == 'image' || type == 'video' || type == 'audio';
+        final isExtension = type.length > 1 && type.startsWith('.');
+        if (!isGroup && !isExtension) {
+          throw ArgumentError(
+            'Option "$name": invalid file type "$type", expected image, '
+            'video, audio or a dot-prefixed extension',
+          );
+        }
+      }
+    }
+    return Option._(
+      name,
+      description,
+      CommandOptionType.attachment,
+      null,
+      required,
+      fileTypes: fileTypes == null ? null : List.unmodifiable(fileTypes),
+      nameLocalizations: nameLocalizations,
+      descriptionLocalizations: descriptionLocalizations,
+    );
+  }
 }

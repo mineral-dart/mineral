@@ -67,7 +67,10 @@ class HttpClient implements HttpClientContract {
       scheme: config.uri.scheme,
       path:
           '${config.uri.path.endsWith('/') ? config.uri.path.substring(0, config.uri.path.length - 1) : config.uri.path}${request.url.path}',
-      queryParameters: request.queryParameters,
+      queryParameters: {
+        ...request.url.queryParametersAll,
+        ...request.queryParameters,
+      },
     );
 
     for (final requestInterceptor in interceptor.request) {

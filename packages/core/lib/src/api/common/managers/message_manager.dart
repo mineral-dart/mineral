@@ -1,5 +1,6 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/message.dart';
+import 'package:mineral/src/api/common/message_pin.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
@@ -27,6 +28,18 @@ final class MessageManager<T extends BaseMessage> {
     around: around,
     before: before,
     after: after,
+    limit: limit,
+  );
+
+  /// Fetches one page of this channel's pins, newest pin first.
+  ///
+  /// Pass the last `pinnedAt` as [before] to read the next page.
+  Future<MessagePinPage<M>> fetchPins<M extends Message>({
+    DateTime? before,
+    int? limit,
+  }) => _datastore.message.fetchPins<M>(
+    _channelId.value,
+    before: before,
     limit: limit,
   );
 }

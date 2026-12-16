@@ -4,12 +4,11 @@ final class MediaGallery implements MessageComponent {
   ComponentType get type => ComponentType.mediaGallery;
   final List<MediaItem> _items;
 
-  MediaGallery({required List<MediaItem> items})
-    : assert(
-        items.isNotEmpty && items.length <= 10,
-        'MediaGallery must contain between 1 and 10 items.',
-      ),
-      _items = items;
+  MediaGallery({required List<MediaItem> items}) : _items = items {
+    if (items.isEmpty || items.length > 10) {
+      throw ArgumentError('MediaGallery must contain between 1 and 10 items.');
+    }
+  }
 
   @override
   Map<String, dynamic> toJson() {

@@ -118,7 +118,7 @@ final class RouteKey {
   }
 
   @override
-  String toString() => '$method $normalizedPath';
+  String toString() => redactedString;
 
   @override
   bool operator ==(Object other) =>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:mineral/src/domains/services/wss/constants/shard_disconnect_error.dart';
 import 'package:mineral/src/infrastructure/internals/wss/dispatchers/shard_network_error.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
+import 'package:mineral/src/infrastructure/io/exceptions/fatal_gateway_exception.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 
@@ -107,6 +108,114 @@ void main() {
       expect(logger.warnings, isEmpty);
       expect(logger.errors, isEmpty);
       expect((shard.client as FakeWebsocketClient).disconnected, isFalse);
+    });
+
+    group('onReconnectError', () {
+      test('a non-fatal error does not throw and triggers exactly one '
+          'reconnect', () async {
+        final fatal = Completer<void>();
+        final fakeClient = FakeWebsocketClient();
+        final shard = _createShard(
+          logger: logger,
+          onFatalDisconnect: () async => fatal.complete(),
+        )..client = fakeClient;
+
+        final uncaughtErrors = <Object>[];
+        Object? thrown;
+        await runZonedGuarded(() async {
+          try {
+            shard.networkError.onReconnectError(
+              StateError('network down'),
+              StackTrace.current,
+            );
+          } on Object catch (e) {
+            thrown = e;
+            return;
+          }
+          expect(fakeClient.disconnectCount, equals(1));
+          expect(shard.authentication.intentionalDisconnect, isTrue);
+          await fatal.future.timeout(const Duration(seconds: 5));
+        }, (e, _) => uncaughtErrors.add(e));
+
+        expect(thrown, isNull);
+        expect(uncaughtErrors, isEmpty);
+        expect(logger.errors, contains(contains('network down')));
+        expect(fakeClient.disconnectCount, equals(2));
+      });
+
+      test(
+        'a fatal error runs the fatal sequence and schedules nothing',
+        () async {
+          var fatalCalls = 0;
+          final fakeClient = FakeWebsocketClient();
+          final shard = _createShard(
+            logger: logger,
+            maxReconnect: 5,
+            onFatalDisconnect: () async => fatalCalls++,
+          )..client = fakeClient;
+
+          shard.networkError.onReconnectError(
+            FatalGatewayException('nope', 4004),
+            StackTrace.current,
+          );
+          await Future<void>.delayed(Duration.zero);
+
+          expect(fatalCalls, equals(1));
+          expect(fakeClient.disconnectCount, equals(1));
+          expect(shard.authentication.intentionalDisconnect, isFalse);
+          expect(logger.warnings, isNot(contains(contains('Reconnecting'))));
+          expect(logger.errors, contains(contains('Fatal gateway error')));
+        },
+      );
+
+      test('schedules nothing while shutting down', () async {
+        final fakeClient = FakeWebsocketClient();
+        final shard = _createShard(logger: logger, maxReconnect: 5)
+          ..client = fakeClient;
+        shard.authentication.shuttingDown = true;
+
+        expect(
+          () => shard.networkError.onReconnectError(
+            StateError('late failure'),
+            StackTrace.current,
+          ),
+          returnsNormally,
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(fakeClient.disconnectCount, equals(0));
+        expect(shard.authentication.intentionalDisconnect, isFalse);
+        expect(logger.errors, contains(contains('late failure')));
+      });
+
+      test('errors that keep recurring stop at the fatal path once the '
+          'attempt cap is reached', () async {
+        final fatal = Completer<void>();
+        final shard = _createShard(
+          logger: logger,
+          maxReconnect: 2,
+          onFatalDisconnect: () async => fatal.complete(),
+        )..client = FakeWebsocketClient();
+
+        final uncaughtErrors = <Object>[];
+        await runZonedGuarded(() async {
+          shard.networkError.onReconnectError(
+            StateError('first'),
+            StackTrace.current,
+          );
+          await fatal.future.timeout(const Duration(seconds: 10));
+        }, (e, _) => uncaughtErrors.add(e));
+
+        expect(uncaughtErrors, isEmpty);
+        expect(
+          logger.errors.where((e) => e.contains('Unexpected reconnect error')),
+          hasLength(greaterThan(1)),
+        );
+        expect(
+          logger.errors,
+          contains(contains('Max reconnect attempts (2) reached')),
+        );
+      });
     });
 
     group('resume codes', () {
