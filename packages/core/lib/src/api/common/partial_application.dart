@@ -9,7 +9,7 @@ final class PartialApplication {
   factory PartialApplication.fromJson(Map<String, dynamic> json) {
     return PartialApplication(
       id: Snowflake.parse(json['id']),
-      flags: json['flags'] as int,
+      flags: int.tryParse('${json['flags_new']}') ?? json['flags'] as int,
     );
   }
 }
