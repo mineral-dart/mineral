@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/user_client.dart';
 import 'package:mineral/src/api/guild/managers/member_voice_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
@@ -120,6 +119,24 @@ final class Member implements UserClient {
         memberId: id.value,
         payload: {'username': value},
         reason: reason,
+      );
+
+  /// Fetch the permissions computed for this member in the guild.
+  /// ```dart
+  /// final permissions = await member.fetchPermissions();
+  /// ```
+  Future<Permissions> fetchPermissions() =>
+      _datastore.member.fetchPermissions(guildId.value, id.value);
+
+  /// Fetch the permissions computed for this member in a channel.
+  /// ```dart
+  /// final permissions = await member.fetchPermissionsIn('1091121140090535956');
+  /// ```
+  Future<Permissions> fetchPermissionsIn(Object channelId, {bool? implicit}) =>
+      _datastore.member.fetchChannelPermissions(
+        channelId,
+        id.value,
+        implicit: implicit,
       );
 
   /// Change the member's nickname.

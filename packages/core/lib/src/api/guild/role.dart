@@ -142,6 +142,24 @@ final class Role {
     );
   }
 
+  /// Fetch the permissions of this role combined with `@everyone`.
+  /// ```dart
+  /// final permissions = await role.fetchPermissions();
+  /// ```
+  Future<Permissions> fetchPermissions() =>
+      _datastore.role.fetchPermissions(guildId.value, id.value);
+
+  /// Fetch the permissions of this role in a channel.
+  /// ```dart
+  /// final permissions = await role.fetchPermissionsIn('1091121140090535956');
+  /// ```
+  Future<Permissions> fetchPermissionsIn(Object channelId, {bool? implicit}) =>
+      _datastore.role.fetchChannelPermissions(
+        channelId,
+        id.value,
+        implicit: implicit,
+      );
+
   /// Delete this role.
   ///
   /// ```dart

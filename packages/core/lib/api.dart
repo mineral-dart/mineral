@@ -90,6 +90,7 @@ export 'package:mineral/src/api/common/monetization/subscription_status.dart';
 export 'package:mineral/src/api/common/partial_application.dart';
 export 'package:mineral/src/api/common/partial_emoji.dart';
 export 'package:mineral/src/api/common/permission.dart';
+export 'package:mineral/src/api/common/permissions.dart';
 export 'package:mineral/src/api/common/polls/poll.dart';
 export 'package:mineral/src/api/common/polls/poll_answer.dart';
 export 'package:mineral/src/api/common/polls/poll_answer_vote.dart';
