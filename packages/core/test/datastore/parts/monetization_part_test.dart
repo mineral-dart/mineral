@@ -383,7 +383,7 @@ void main() {
         final client = FakeHttpClient([
           FakeResponse<Map<String, dynamic>>(
             200,
-            _subscriptionPayload(id: _subscriptionId, status: 1),
+            _subscriptionPayload(id: _subscriptionId, status: 2),
           ),
         ]);
         final (part, restore) = _buildPart(client);

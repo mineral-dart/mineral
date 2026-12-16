@@ -2,8 +2,8 @@ import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
 enum SubscriptionStatus implements EnhancedEnum<int> {
   active(0),
-  ending(1),
-  inactive(2);
+  inactive(1),
+  ending(2);
 
   @override
   final int value;

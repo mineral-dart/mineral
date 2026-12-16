@@ -367,7 +367,7 @@ void main() {
         await packet.listen(
           _subscriptionMessage(
             'SUBSCRIPTION_UPDATE',
-            _subscriptionPayload(status: 1),
+            _subscriptionPayload(status: 2),
           ),
           dispatch,
         );
@@ -420,7 +420,7 @@ void main() {
         await packet.listen(
           _subscriptionMessage(
             'SUBSCRIPTION_DELETE',
-            _subscriptionPayload(status: 2),
+            _subscriptionPayload(status: 1),
           ),
           dispatch,
         );
