@@ -98,6 +98,7 @@ export 'package:mineral/src/api/common/polls/poll_layout.dart';
 export 'package:mineral/src/api/common/polls/poll_question.dart';
 export 'package:mineral/src/api/common/premium_tier.dart';
 export 'package:mineral/src/api/common/presence.dart';
+export 'package:mineral/src/api/common/primary_guild.dart';
 export 'package:mineral/src/api/common/snowflake.dart';
 export 'package:mineral/src/api/common/sticker.dart';
 export 'package:mineral/src/api/common/types/activity_type.dart';

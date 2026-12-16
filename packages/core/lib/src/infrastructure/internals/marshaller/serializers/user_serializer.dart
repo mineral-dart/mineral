@@ -18,6 +18,7 @@ final class UserSerializer implements SerializerContract<User> {
       'discriminator': json['discriminator'],
       'flags': json['flags'],
       'public_flags': json['public_flags'],
+      'primary_guild': json['primary_guild'],
       'avatar': json['avatar'],
       'is_bot': json['bot'],
       'system': json['system'],
@@ -87,6 +88,12 @@ final class UserSerializer implements SerializerContract<User> {
         orElse: () => PremiumTier.none,
       ),
       publicFlags: json['public_flags'] as int?,
+      primaryGuild: Helper.createOrNull(
+        field: json['primary_guild'],
+        fn: () => PrimaryGuild.fromJson(
+          Map<String, dynamic>.from(json['primary_guild'] as Map),
+        ),
+      ),
       assets: assets,
       createdAt: Helper.createOrNull(
         field: json['created_at'],
@@ -104,6 +111,7 @@ final class UserSerializer implements SerializerContract<User> {
       'discriminator': user.discriminator,
       'flags': user.flags,
       'public_flags': user.publicFlags,
+      'primary_guild': user.primaryGuild?.toJson(),
       'avatar': user.avatar,
       'is_bot': user.bot,
       'system': user.system,
