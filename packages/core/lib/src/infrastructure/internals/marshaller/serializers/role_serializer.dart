@@ -20,6 +20,8 @@ final class RoleSerializer implements SerializerContract<Role> {
       'name': json['name'],
       'color': json['color'],
       'hoist': json['hoist'],
+      'icon': json['icon'],
+      'unicode_emoji': json['unicode_emoji'],
       'position': json['position'],
       'permissions': json['permissions'],
       'managed': json['managed'],

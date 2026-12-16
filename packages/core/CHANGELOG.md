@@ -33,6 +33,21 @@ Remediation of the 2026-10 audit (chantier #491).
 - Require `env_guard` `^1.3.3`. With 1.3.2 a variable set in both the process
   environment and the `.env` file made startup throw, and a value containing
   `=` or `:` failed to parse. Process values now win over the file (#549).
+- A 429 `retry_after` that is not a finite number falls back to 1 s, and the
+  wait is capped at 10 minutes instead of sleeping for whatever the body says.
+- A new gateway session no longer identifies with the previous sequence
+  number, and `resume()` without a session id reconnects instead of sending a
+  `RESUME` with a null `session_id`.
+- A non-fatal error during a reconnect, resume or heartbeat was rethrown into
+  an unawaited future and could terminate the process. It is logged and a new
+  attempt is scheduled; the attempt cap still ends in the fatal path.
+- `GUILD_CREATE` is dispatched even when the guild command registration
+  fails; the failure is logged.
+- `MediaGallery` and `Section` throw `ArgumentError` on an invalid
+  composition. The checks were `assert`s, stripped from compiled bots.
+- `RouteKey.toString()` no longer contains the webhook or interaction token.
+- `Role.icon` and `Role.unicodeEmoji` were always null: `normalize` dropped
+  both fields (#481).
 
 ## Performance (chantier #503)
 

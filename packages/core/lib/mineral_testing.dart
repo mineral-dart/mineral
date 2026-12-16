@@ -5,6 +5,9 @@
 /// ```dart
 /// import 'package:mineral/mineral_testing.dart';
 /// ```
+///
+/// For the full in-memory bot harness (TestBot, simulators, recorders), use
+/// `package:mineral_test` (`packages/test` in this repository).
 library;
 
 export 'package:mineral/src/testing/fake_cache_provider.dart';
