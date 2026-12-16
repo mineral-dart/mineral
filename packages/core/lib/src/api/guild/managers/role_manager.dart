@@ -24,6 +24,13 @@ final class RoleManager {
   Future<Role?> get(String id, {bool force = false}) =>
       _datastore.role.get(_guildId.value, id, force);
 
+  /// Fetch the number of members holding each role of the guild.
+  /// ```dart
+  /// final counts = await guild.roles.fetchMemberCounts();
+  /// ```
+  Future<Map<Snowflake, int>> fetchMemberCounts() =>
+      _datastore.role.fetchMemberCounts(_guildId.value);
+
   /// Create a new role.
   /// ```dart
   /// final role = await guild.roles.create('New Role');

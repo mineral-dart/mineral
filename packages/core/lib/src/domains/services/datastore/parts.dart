@@ -264,6 +264,9 @@ abstract interface class RolePartContract implements DataStorePart {
     required String guildId,
     required String? reason,
   });
+
+  /// Fetches the number of members holding each role of [guildId].
+  Future<Map<Snowflake, int>> fetchMemberCounts(Object guildId);
 }
 
 abstract interface class GuildPartContract implements DataStorePart {
