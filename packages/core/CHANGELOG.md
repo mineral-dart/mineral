@@ -2,6 +2,63 @@
 
 Remediation of the 2026-10 audit (chantier #491).
 
+## Added — Discord API parity (changelog 2025-06 to 2026-12)
+
+- `Message.attachments`, with `Attachment` and `AttachmentFlag` (spoiler and
+  content-scan flags); `Message.updateAttachments` edits the description or
+  spoiler state of a kept attachment (#601, #604).
+- `Option.attachment(fileTypes:)` filters the files a user may pick (#602).
+- `Message.actorId`, and the `audio` and `components` embed types (#603).
+- Modal components `RadioGroup`, `CheckboxGroup`, `Checkbox` and `FileUpload`,
+  through `ModalBuilder.addRadioGroup`, `addCheckboxGroup`, `addCheckbox` and
+  `addFileUpload`; `addSelectMenu(isRequired:)` makes a select optional
+  (#311, #599, #600).
+- `MessageManager.fetchPins` lists the pins of a channel page by page (#597).
+- `Guild.searchMessages` searches the messages of a guild (#605).
+- Invites accept `roleIds` and `targetUserIds`; `Invite` manages its target
+  users (#613).
+- `Role.colors` and `RoleColors` for gradient and holographic roles, on read,
+  create and update (#609).
+- `RoleManager.fetchMemberCounts` (#610).
+- `User.primaryGuild`, the guild tag of a user (#611).
+- `MemberManager.updateCurrent` sets the bot's own nickname, avatar, banner
+  and bio in a guild (#612).
+- `Member.fetchPermissions`, `Member.fetchPermissionsIn`,
+  `Role.fetchPermissions` and `Role.fetchPermissionsIn` return the permissions
+  Discord computes (#607).
+- Voice channel status: `GuildVoiceChannel.setStatus`,
+  `Permission.setVoiceChannelStatus`, the `voiceChannelStatusUpdate`,
+  `voiceChannelStartTimeUpdate` and `guildChannelInfo` events, and
+  `Guild.requestChannelInfo` (#606).
+- `ChannelFlag`, `ChannelProperties.channelFlags` and
+  `GuildChannel.isObfuscated` (#598).
+- Audit log types `channelPositionUpdate`, `rolePositionUpdate`,
+  `voiceChannelStatusCreate` and `voiceChannelStatusDelete` (#614).
+- `ImageExtension.avif` and `ImageAsset.makeUrl(animated:)` (#615).
+- `Activity.stateUrl`, `detailsUrl`, `statusDisplayType` and `assets` (#617).
+
+## Fixed — Discord API parity
+
+- `SubscriptionStatus.inactive` and `ending` were swapped; Discord returns
+  `INACTIVE = 1` and `ENDING = 2` (#596).
+- A query string written in an endpoint was dropped by the HTTP client, so
+  `messages.fetch(limit:, before:, after:, around:)` returned the default
+  page (#618).
+- Pin and unpin call `/channels/{id}/messages/pins/{id}`; the previous routes
+  are deprecated (#597).
+- A channel the bot cannot view arrives named `___hidden___`; it is now
+  detectable, and guild channels keep `flags` through the cache (#598).
+- An `ATTACHMENT` command option handed the handler a bare id; it now hands
+  the resolved `Attachment` (#602).
+- A select submitted without values in a modal reached the handler as `''`;
+  it is now an empty list (#600).
+- An audit log entry with no typed action lost its type and was dispatched as
+  `AuditLogType.unknown` (#614).
+- `ImageAsset.makeUrl` never built a valid CDN url (#615).
+- The application flags are read from `flags_new` when Discord sends it
+  (#616).
+- `Activity.emoji` was built from the activity's own name and id (#617).
+
 ## Fixed
 
 - A thrown HTTP transport error (timeout, socket error past the retry cap)
