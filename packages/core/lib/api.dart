@@ -56,6 +56,7 @@ export 'package:mineral/src/api/common/components/button.dart';
 export 'package:mineral/src/api/common/components/checkbox.dart';
 export 'package:mineral/src/api/common/components/checkbox_group.dart';
 export 'package:mineral/src/api/common/components/component.dart';
+export 'package:mineral/src/api/common/components/file_upload.dart';
 export 'package:mineral/src/api/common/components/media_gallery.dart';
 export 'package:mineral/src/api/common/components/media_item.dart';
 export 'package:mineral/src/api/common/components/message_component.dart';
