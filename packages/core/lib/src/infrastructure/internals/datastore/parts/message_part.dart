@@ -130,14 +130,58 @@ final class MessagePart extends BasePart implements MessagePartContract {
   }
 
   @override
+  Future<MessagePinPage<T>> fetchPins<T extends Message>(
+    Object channelId, {
+    DateTime? before,
+    int? limit,
+  }) async {
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/pins',
+      queryParameters: {
+        if (before != null) 'before': before.toUtc().toIso8601String(),
+        if (limit != null) 'limit': limit.toString(),
+      },
+    );
+    final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    final items = await Future.wait(
+      (body['items'] as List<dynamic>).map((e) async {
+        final pin = e as Map<String, dynamic>;
+        final raw = await marshaller.serializers.message.normalize(
+          pin['message'] as Map<String, dynamic>,
+        );
+        final message = await marshaller.serializers.message.serialize(raw);
+        if (message is! T) {
+          throw SerializationException(
+            'Expected $T but got ${message.runtimeType}',
+          );
+        }
+        return MessagePin<T>(
+          message: message,
+          pinnedAt: DateTime.parse(pin['pinned_at'] as String),
+        );
+      }),
+    );
+
+    return MessagePinPage<T>(
+      items: items,
+      hasMore: body['has_more'] as bool? ?? false,
+    );
+  }
+
+  @override
   Future<void> pin(Snowflake channelId, Snowflake id) async {
-    final req = Request.json(endpoint: '/channels/$channelId/pins/$id');
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/pins/$id',
+    );
     await dataStore.requestBucket.put<Map<String, dynamic>>(req);
   }
 
   @override
   Future<void> unpin(Snowflake channelId, Snowflake id) async {
-    final req = Request.json(endpoint: '/channels/$channelId/pins/$id');
+    final req = Request.json(
+      endpoint: '/channels/$channelId/messages/pins/$id',
+    );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
 
