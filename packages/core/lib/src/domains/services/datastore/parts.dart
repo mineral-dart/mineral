@@ -163,6 +163,13 @@ abstract interface class MessagePartContract implements DataStorePart {
     required MessageBuilder builder,
   });
 
+  /// Fetches one page of the pins of [channelId], newest pin first.
+  Future<MessagePinPage<T>> fetchPins<T extends Message>(
+    Object channelId, {
+    DateTime? before,
+    int? limit,
+  });
+
   Future<void> pin(Snowflake channelId, Snowflake id);
 
   Future<void> unpin(Snowflake channelId, Snowflake id);

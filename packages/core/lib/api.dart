@@ -76,6 +76,7 @@ export 'package:mineral/src/api/common/lang.dart';
 export 'package:mineral/src/api/common/managers/application_emoji_manager.dart';
 export 'package:mineral/src/api/common/managers/monetization_manager.dart';
 export 'package:mineral/src/api/common/message.dart';
+export 'package:mineral/src/api/common/message_pin.dart';
 export 'package:mineral/src/api/common/message_properties.dart';
 export 'package:mineral/src/api/common/message_reaction.dart';
 export 'package:mineral/src/api/common/message_snapshot.dart';
