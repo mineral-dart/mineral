@@ -133,6 +133,16 @@ abstract interface class MemberPartContract implements DataStorePart {
   });
 
   Future<VoiceState?> getVoiceState(Object guildId, String userId, bool force);
+
+  /// Updates the current member of [guildId] (nickname, avatar, banner, bio).
+  Future<Member> updateCurrent({
+    required Object guildId,
+    String? nickname,
+    Image? avatar,
+    Image? banner,
+    String? bio,
+    String? reason,
+  });
 }
 
 abstract interface class MessagePartContract implements DataStorePart {
