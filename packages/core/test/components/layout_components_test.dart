@@ -67,6 +67,43 @@ void main() {
   });
 
   group('Section', () {
+    test('rejects a button and a thumbnail together', () {
+      expect(
+        () => Section(
+          builder: MessageBuilder()..addText('x'),
+          button: Button.primary('a', label: 'A'),
+          thumbnail: Thumbnail(MediaItem.fromNetwork('https://example.com/t')),
+        ),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            'Accessory must be either a button or a thumbnail, not both.',
+          ),
+        ),
+      );
+    });
+
+    test('accepts a button only, a thumbnail only, or neither', () {
+      final builder = MessageBuilder()..addText('x');
+
+      expect(
+        () => Section(
+          builder: builder,
+          button: Button.primary('a', label: 'A'),
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => Section(
+          builder: builder,
+          thumbnail: Thumbnail(MediaItem.fromNetwork('https://example.com/t')),
+        ),
+        returnsNormally,
+      );
+      expect(() => Section(builder: builder), returnsNormally);
+    });
+
     test('generates valid Discord API JSON with button accessory', () {
       final builder = MessageBuilder()..addText('Important notice');
       final section = Section(
@@ -185,6 +222,37 @@ void main() {
   });
 
   group('MediaGallery', () {
+    List<MediaItem> items(int count) => [
+      for (var i = 0; i < count; i++)
+        MediaItem.fromNetwork('https://example.com/$i.png'),
+    ];
+
+    test('rejects 0 and 11 items with an ArgumentError', () {
+      for (final count in [0, 11]) {
+        expect(
+          () => MediaGallery(items: items(count)),
+          throwsA(
+            isA<ArgumentError>().having(
+              (e) => e.message,
+              'message',
+              'MediaGallery must contain between 1 and 10 items.',
+            ),
+          ),
+          reason: '$count items',
+        );
+      }
+    });
+
+    test('accepts 1 and 10 items', () {
+      for (final count in [1, 10]) {
+        expect(
+          () => MediaGallery(items: items(count)),
+          returnsNormally,
+          reason: '$count items',
+        );
+      }
+    });
+
     test('generates valid Discord API JSON', () {
       final gallery = MediaGallery(
         items: [

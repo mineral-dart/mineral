@@ -17,6 +17,10 @@ enum ComponentType implements EnhancedEnum<int> {
   separator(14),
   container(17),
   label(18),
+  fileUpload(19),
+  radioGroup(21),
+  checkboxGroup(22),
+  checkbox(23),
   unknown(-1);
 
   static const selectMenus = [

@@ -68,6 +68,11 @@ final class ResponseImpl<T> implements Response<T> {
         return null as T;
       }
 
+      final text = bodyString;
+      if (text is T) {
+        return text as T;
+      }
+
       final safeUri = _redactedUri(uri);
       throw HttpException(
         'Could not decode response body as JSON for $method $safeUri '

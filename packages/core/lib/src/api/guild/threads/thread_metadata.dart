@@ -15,9 +15,9 @@ final class ThreadMetadata {
 
   factory ThreadMetadata.fromMap(Map<String, dynamic> json) {
     return ThreadMetadata(
-      archived: bool.parse(json['archived'] as String? ?? 'false'),
+      archived: json['archived'] as bool? ?? false,
       autoArchiveDuration: json['auto_archive_duration'] as int?,
-      locked: bool.parse(json['locked'] as String? ?? 'false'),
+      locked: json['locked'] as bool? ?? false,
       archiveTimestamp: json['archive_timestamp'] != null
           ? DateTime.parse(json['archive_timestamp'] as String)
           : null,

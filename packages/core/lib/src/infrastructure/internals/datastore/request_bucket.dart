@@ -11,6 +11,20 @@ import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
 typedef RequestAction<T> =
     Future<Response<T>> Function(RequestContract request);
 
+const Duration _maxRetryAfter = Duration(minutes: 10);
+
+Duration resolveRetryAfter(Object? raw) {
+  final parsed = raw is num ? raw.toDouble() : double.tryParse('${raw ?? ''}');
+  final seconds = parsed != null && parsed.isFinite && parsed >= 0
+      ? parsed
+      : 1.0;
+  final milliseconds = seconds * 1000 + 50;
+  if (milliseconds >= _maxRetryAfter.inMilliseconds) {
+    return _maxRetryAfter;
+  }
+  return Duration(milliseconds: milliseconds.round());
+}
+
 enum QueueableRequestStatus { init, success, error, rateLimit, pending }
 
 final class QueueableRequest<T> {
@@ -98,12 +112,14 @@ final class QueueableRequest<T> {
           final body = response.body;
           final isGlobal = body is Map && body['global'] == true;
           final retryAfter = body is Map ? body['retry_after'] : null;
-          final seconds = retryAfter is num
-              ? retryAfter.toDouble()
-              : double.tryParse(retryAfter?.toString() ?? '') ?? 1.0;
-          final retryDelay = Duration(
-            milliseconds: (seconds * 1000).round() + 50,
-          );
+          final retryDelay = resolveRetryAfter(retryAfter);
+
+          if (retryDelay >= _maxRetryAfter) {
+            _logger.warn(
+              'Rate limit retry_after on ${route.redactedString} '
+              'clamped from $retryAfter to ${_maxRetryAfter.inSeconds}s',
+            );
+          }
 
           if (isGlobal) {
             bucket.registry.lockGlobal(retryDelay);

@@ -14,9 +14,15 @@ abstract interface class BaseMessage {
 
   List<MessageEmbed> get embeds;
 
+  /// The files attached to the message.
+  List<Attachment> get attachments;
+
   Snowflake get channelId;
 
   Snowflake? get authorId;
+
+  /// The user who triggered the message when it is not the author.
+  Snowflake? get actorId;
 
   DateTime get createdAt;
 
@@ -103,6 +109,9 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   List<MessageEmbed> get embeds => _properties.embeds;
 
   @override
+  final List<Attachment> attachments;
+
+  @override
   Snowflake get channelId => _properties.channelId;
 
   @override
@@ -126,13 +135,22 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   @override
   bool get isForwarded => referenceType == MessageReferenceType.forward;
 
-  Message(this._properties, {required EntityContext ctx})
-    : _ctx = ctx,
-      reactions = ReactionManger(
-        _properties.id.value,
-        _properties.channelId.value,
-        ctx: ctx,
-      );
+  /// The user who triggered this message when it is not the author, e.g. the
+  /// user who added the bot for a bot join message.
+  @override
+  final Snowflake? actorId;
+
+  Message(
+    this._properties, {
+    required EntityContext ctx,
+    this.attachments = const [],
+    this.actorId,
+  }) : _ctx = ctx,
+       reactions = ReactionManger(
+         _properties.id.value,
+         _properties.channelId.value,
+         ctx: ctx,
+       );
 
   @override
   Future<void> edit(MessageBuilder builder) async {
@@ -221,6 +239,22 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   /// await message.delete();
   /// ```
   Future<void> delete() => _datastore.message.delete(channelId, id);
+
+  /// Keep only [attachments] on the message and apply their new description
+  /// or spoiler state. An attachment left out of the list is removed.
+  ///
+  /// ```dart
+  /// await message.updateAttachments([
+  ///   AttachmentUpdate(attachment.id, isSpoiler: true),
+  /// ]);
+  /// ```
+  Future<T> updateAttachments<T extends Message>(
+    List<AttachmentUpdate> attachments,
+  ) => _datastore.message.updateAttachments<T>(
+    id: id.value,
+    channelId: channelId.value,
+    attachments: attachments,
+  );
 
   /// Create a thread from the message.
   /// ```dart

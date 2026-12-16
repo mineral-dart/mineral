@@ -4,6 +4,7 @@ import 'package:mineral/src/api/common/permission.dart';
 import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
+import 'package:mineral/src/api/guild/role_colors.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
@@ -14,6 +15,7 @@ final class Role {
   final Snowflake id;
   final String name;
   final Color color;
+  final RoleColors colors;
   final bool hoist;
   final int position;
   final bool managed;
@@ -38,7 +40,9 @@ final class Role {
     required this.icon,
     required this.unicodeEmoji,
     required this.guildId,
-  }) : _ctx = ctx;
+    RoleColors? colors,
+  }) : _ctx = ctx,
+       colors = colors ?? RoleColors(primary: color);
 
   /// Set the role's name.
   ///
@@ -65,6 +69,20 @@ final class Role {
       guildId: guildId.value,
       reason: reason,
       payload: {'color': color.toInt()},
+    );
+  }
+
+  /// Set the role's colors, including gradient and holographic styles.
+  ///
+  /// ```dart
+  /// await role.setColors(RoleColors(primary: Color.blue_400), reason: 'Testing');
+  /// ```
+  Future<void> setColors(RoleColors colors, {String? reason}) async {
+    await _datastore.role.update(
+      id: id.value,
+      guildId: guildId.value,
+      reason: reason,
+      payload: {'colors': colors.toJson()},
     );
   }
 
@@ -120,6 +138,7 @@ final class Role {
   Future<void> update({
     String? name,
     Color? color,
+    RoleColors? colors,
     bool? hoist,
     String? emoji,
     bool? mentionable,
@@ -133,6 +152,7 @@ final class Role {
       payload: {
         if (name != null) 'name': name,
         if (color != null) 'color': color.toInt(),
+        if (colors != null) 'colors': colors.toJson(),
         if (hoist != null) 'hoist': hoist,
         if (emoji != null) 'unicode_emoji': emoji,
         if (mentionable != null) 'mentionable': mentionable,

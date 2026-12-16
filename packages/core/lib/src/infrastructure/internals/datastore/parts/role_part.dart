@@ -92,8 +92,9 @@ final class RolePart extends BasePart implements RolePartContract {
     Color color,
     bool hoist,
     bool mentionable,
-    String? reason,
-  ) async {
+    String? reason, {
+    RoleColors? colors,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/$parsedGuildId/roles',
@@ -103,6 +104,7 @@ final class RolePart extends BasePart implements RolePartContract {
         'color': color.toInt(),
         'hoist': hoist,
         'mentionable': mentionable,
+        if (colors != null) 'colors': colors.toJson(),
       },
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -214,5 +216,18 @@ final class RolePart extends BasePart implements RolePartContract {
     );
 
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
+  }
+
+  @override
+  Future<Map<Snowflake, int>> fetchMemberCounts(Object guildId) async {
+    final parsedGuildId = Snowflake.parse(guildId);
+    final req = Request.json(
+      endpoint: '/guilds/$parsedGuildId/roles/member-counts',
+    );
+    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+
+    return result.map(
+      (key, value) => MapEntry(Snowflake.parse(key), value as int),
+    );
   }
 }

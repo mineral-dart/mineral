@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 
 import '../../helpers/fake_entity_context.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/serializer_round_trip.dart';
 
 void main() {
   group('MessageReactionSerializer', () {
@@ -135,6 +136,75 @@ void main() {
         final result = await serializer.deserialize(reaction);
 
         expect(result['message_id'], equals(Snowflake('777888999').value));
+      });
+    });
+    group('round-trip (normalize -> serialize)', () {
+      Map<String, dynamic> wireReaction() => {
+        'user_id': '444555666',
+        'channel_id': '111222333',
+        'message_id': '777888999',
+        'guild_id': '987654321',
+        'member': {
+          'user': {'id': '444555666', 'username': 'nelly'},
+          'roles': <String>[],
+        },
+        'emoji': {'id': '100200300', 'name': 'party', 'animated': true},
+        'message_author_id': '555666777',
+        'burst': true,
+        'burst_colors': ['#ff0000'],
+        'type': 1,
+      };
+
+      test('custom emoji reaction in a guild keeps every field', () async {
+        await expectRoundTrip<MessageReaction>(serializer, wireReaction(), {
+          'MessageReaction.guildId': (r) =>
+              expect(r.guildId?.value, '987654321'),
+          'MessageReaction.channelId': (r) =>
+              expect(r.channelId.value, '111222333'),
+          'MessageReaction.userId': (r) => expect(r.userId.value, '444555666'),
+          'MessageReaction.messageId': (r) =>
+              expect(r.messageId.value, '777888999'),
+          'MessageReaction.emoji.id': (r) =>
+              expect(r.emoji.id?.value, '100200300'),
+          'MessageReaction.emoji.name': (r) => expect(r.emoji.name, 'party'),
+          'MessageReaction.emoji.animated': (r) =>
+              expect(r.emoji.animated, isTrue),
+          'MessageReaction.isBurst': (r) => expect(r.isBurst, isTrue),
+          'MessageReaction.type': (r) =>
+              expect(r.type, MessageReactionType.burst),
+        });
+      });
+
+      test(
+        'unicode emoji in a DM omits guild_id and has a null emoji id',
+        () async {
+          final raw = wireReaction()
+            ..remove('guild_id')
+            ..remove('member')
+            ..['emoji'] = {'id': null, 'name': '👍'}
+            ..['burst'] = false
+            ..['type'] = 0;
+
+          await expectRoundTrip<MessageReaction>(serializer, raw, {
+            'MessageReaction.guildId': (r) => expect(r.guildId, isNull),
+            'MessageReaction.emoji.id': (r) => expect(r.emoji.id, isNull),
+            'MessageReaction.emoji.name': (r) => expect(r.emoji.name, '👍'),
+            'MessageReaction.emoji.animated': (r) =>
+                expect(r.emoji.animated, isFalse),
+            'MessageReaction.isBurst': (r) => expect(r.isBurst, isFalse),
+            'MessageReaction.type': (r) =>
+                expect(r.type, MessageReactionType.normal),
+          });
+        },
+      );
+
+      test('optional reaction fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireReaction(), {
+          'guild_id',
+          'member',
+          'message_author_id',
+          'burst_colors',
+        });
       });
     });
   });

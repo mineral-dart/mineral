@@ -27,6 +27,10 @@ abstract class GuildChannel implements Channel {
 
   Snowflake? get categoryId => properties.categoryId;
 
+  /// Whether the channel is hidden from the bot, its [name] then being
+  /// `___hidden___`.
+  bool get isObfuscated => properties.isObfuscated;
+
   /// Resolves the [Guild] the channel belongs to.
   Future<Guild> resolveServer({bool force = true}) =>
       _dataStore.guild.get(guildId.value, force);

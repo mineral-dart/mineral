@@ -9,33 +9,46 @@ final class ThreadMemberUpdatePacket implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.threadMemberUpdate;
 
+  final LoggerContract _logger;
   final DataStoreContract _dataStore;
 
-  ThreadMemberUpdatePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  ThreadMemberUpdatePacket({
+    required LoggerContract logger,
+    required DataStoreContract dataStore,
+  }) : _logger = logger,
+       _dataStore = dataStore;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
+    final threadId = payload['id'];
+    final userId = payload['user_id'];
+
+    if (threadId is! String || userId is! String) {
+      _logger.warn(
+        'THREAD_MEMBER_UPDATE ignored: payload carries no thread id or user id.',
+      );
+      return;
+    }
+
     final guild = await _dataStore.guild.get(
       payload['guild_id'] as Object,
       false,
     );
-    final thread = await _dataStore.channel.get(payload['id'] as Object, false);
+    final thread = await _dataStore.channel.get<ThreadChannel>(threadId, false);
+    final member = await _dataStore.member.get(guild.id.value, userId, false);
 
-    final member = await _dataStore.member.get(
-      guild.id.value,
-      payload['user_id'] as Object,
-      false,
-    );
+    if (thread == null || member == null) {
+      _logger.warn(
+        'THREAD_MEMBER_UPDATE ignored: thread $threadId or member $userId '
+        'could not be resolved.',
+      );
+      return;
+    }
 
     dispatch<GuildThreadMemberArgs>(
       event: Event.guildThreadMemberUpdate,
-      payload: (
-        thread: thread! as ThreadChannel,
-        guild: guild,
-        member: member!,
-      ),
+      payload: (thread: thread, guild: guild, member: member),
     );
   }
 }

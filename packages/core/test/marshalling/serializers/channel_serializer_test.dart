@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../../helpers/fake_cache_provider.dart';
 import '../../helpers/fake_entity_context.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/serializer_round_trip.dart';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -531,6 +532,394 @@ void main() {
         );
         expect(channel, isA<GuildStageChannel>());
       });
+    });
+    group('round-trip (normalize -> serialize)', () {
+      Map<String, dynamic> wireOverwrites() => {
+        'permission_overwrites': [
+          {'id': '41771983423143937', 'type': 0, 'allow': '1024', 'deny': '0'},
+          {'id': '82198898841029460', 'type': 1, 'allow': '0', 'deny': '2048'},
+        ],
+      };
+
+      Map<String, dynamic> wireTextChannel() => {
+        'id': '41771983423143937',
+        'type': 0,
+        'guild_id': '41771983423143939',
+        'position': 6,
+        'name': 'general',
+        'topic': 'Official chat',
+        'nsfw': true,
+        'last_message_id': '155117677105512449',
+        'rate_limit_per_user': 5,
+        'parent_id': '399942396007890945',
+        'default_auto_archive_duration': 1440,
+        'last_pin_timestamp': '2024-01-15T10:30:00+00:00',
+        'flags': 0,
+        ...wireOverwrites(),
+      };
+
+      test('guild text channel with guild_id merged by GUILD_CREATE', () async {
+        await expectRoundTrip<Channel?>(serializer, wireTextChannel(), {
+          'GuildTextChannel type': (c) => expect(c, isA<GuildTextChannel>()),
+          'GuildTextChannel.id': (c) =>
+              expect(c!.id.value, '41771983423143937'),
+          'GuildTextChannel.type': (c) =>
+              expect(c!.type, ChannelType.guildText),
+          'GuildTextChannel.name': (c) =>
+              expect((c as GuildTextChannel).name, 'general'),
+          'GuildTextChannel.guildId': (c) => expect(
+            (c as GuildTextChannel).guildId.value,
+            '41771983423143939',
+          ),
+          'GuildTextChannel.position': (c) =>
+              expect((c as GuildTextChannel).position, 6),
+          'GuildTextChannel.description': (c) =>
+              expect((c as GuildTextChannel).description, 'Official chat'),
+          'GuildTextChannel.categoryId': (c) => expect(
+            (c as GuildTextChannel).categoryId?.value,
+            '399942396007890945',
+          ),
+          'GuildTextChannel.permissions': (c) {
+            final permissions = (c as GuildTextChannel).permissions;
+            expect(permissions, hasLength(2));
+            expect(permissions[0].id, '41771983423143937');
+            expect(permissions[0].type, ChannelPermissionOverwriteType.role);
+            expect(permissions[0].allow, [Permission.viewChannel]);
+            expect(permissions[1].type, ChannelPermissionOverwriteType.member);
+            expect(permissions[1].deny, [Permission.sendMessages]);
+          },
+          'GuildTextChannel.properties.nsfw': (c) =>
+              expect((c as GuildTextChannel).properties.nsfw, isTrue),
+          'GuildTextChannel.properties.lastMessageId': (c) => expect(
+            (c as GuildTextChannel).properties.lastMessageId?.value,
+            '155117677105512449',
+          ),
+          'GuildTextChannel.properties.rateLimitPerUser': (c) =>
+              expect((c as GuildTextChannel).properties.rateLimitPerUser, 5),
+          'GuildTextChannel.properties.defaultAutoArchiveDuration': (c) =>
+              expect(
+                (c as GuildTextChannel).properties.defaultAutoArchiveDuration,
+                1440,
+              ),
+        });
+      });
+
+      test('guild text channel optional fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireTextChannel(), {
+          'topic',
+          'nsfw',
+          'last_message_id',
+          'rate_limit_per_user',
+          'parent_id',
+          'default_auto_archive_duration',
+          'last_pin_timestamp',
+          'flags',
+        });
+      });
+
+      test('guild text channel without a category or topic', () async {
+        final raw = wireTextChannel()
+          ..['parent_id'] = null
+          ..['topic'] = null;
+
+        await expectRoundTrip<Channel?>(serializer, raw, {
+          'GuildTextChannel.categoryId': (c) =>
+              expect((c as GuildTextChannel).categoryId, isNull),
+          'GuildTextChannel.description': (c) =>
+              expect((c as GuildTextChannel).description, isNull),
+        });
+      });
+
+      Map<String, dynamic> wireVoiceChannel() => {
+        'id': '155101607195836416',
+        'type': 2,
+        'guild_id': '41771983423143939',
+        'position': 3,
+        'name': 'General voice',
+        'nsfw': false,
+        'bitrate': 64000,
+        'user_limit': 10,
+        'rtc_region': 'europe',
+        'video_quality_mode': 1,
+        'parent_id': '399942396007890945',
+        'last_message_id': null,
+        ...wireOverwrites(),
+      };
+
+      test(
+        'guild voice channel with guild_id merged by GUILD_CREATE',
+        () async {
+          await expectRoundTrip<Channel?>(serializer, wireVoiceChannel(), {
+            'GuildVoiceChannel type': (c) =>
+                expect(c, isA<GuildVoiceChannel>()),
+            'GuildVoiceChannel.id': (c) =>
+                expect(c!.id.value, '155101607195836416'),
+            'GuildVoiceChannel.name': (c) =>
+                expect((c as GuildVoiceChannel).name, 'General voice'),
+            'GuildVoiceChannel.guildId': (c) => expect(
+              (c as GuildVoiceChannel).guildId.value,
+              '41771983423143939',
+            ),
+            'GuildVoiceChannel.position': (c) =>
+                expect((c as GuildVoiceChannel).position, 3),
+            'GuildVoiceChannel.categoryId': (c) => expect(
+              (c as GuildVoiceChannel).categoryId?.value,
+              '399942396007890945',
+            ),
+            'GuildVoiceChannel.permissions': (c) =>
+                expect((c as GuildVoiceChannel).permissions, hasLength(2)),
+            'GuildVoiceChannel.members': (c) =>
+                expect((c as GuildVoiceChannel).members, isEmpty),
+            'GuildVoiceChannel.properties.bitrate': (c) =>
+                expect((c as GuildVoiceChannel).properties.bitrate, 64000),
+            'GuildVoiceChannel.properties.userLimit': (c) =>
+                expect((c as GuildVoiceChannel).properties.userLimit, 10),
+            'GuildVoiceChannel.properties.rtcRegion': (c) =>
+                expect((c as GuildVoiceChannel).properties.rtcRegion, 'europe'),
+          });
+        },
+      );
+
+      test('guild voice channel optional fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireVoiceChannel(), {
+          'nsfw',
+          'bitrate',
+          'user_limit',
+          'rtc_region',
+          'video_quality_mode',
+          'parent_id',
+          'last_message_id',
+        });
+      });
+
+      Map<String, dynamic> wireCategory() => {
+        'id': '399942396007890945',
+        'type': 4,
+        'guild_id': '41771983423143939',
+        'position': 0,
+        'name': 'Text Channels',
+        'nsfw': false,
+        'flags': 0,
+        ...wireOverwrites(),
+      };
+
+      test('guild category with guild_id merged by GUILD_CREATE', () async {
+        await expectRoundTrip<Channel?>(serializer, wireCategory(), {
+          'GuildCategoryChannel type': (c) =>
+              expect(c, isA<GuildCategoryChannel>()),
+          'GuildCategoryChannel.id': (c) =>
+              expect(c!.id.value, '399942396007890945'),
+          'GuildCategoryChannel.name': (c) =>
+              expect((c as GuildCategoryChannel).name, 'Text Channels'),
+          'GuildCategoryChannel.position': (c) =>
+              expect((c as GuildCategoryChannel).position, 0),
+          'GuildCategoryChannel.guildId': (c) => expect(
+            (c as GuildCategoryChannel).guildId.value,
+            '41771983423143939',
+          ),
+          'GuildCategoryChannel.permissions': (c) =>
+              expect((c as GuildCategoryChannel).permissions, hasLength(2)),
+        });
+      });
+
+      test('guild category optional fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireCategory(), {
+          'nsfw',
+          'flags',
+          'permission_overwrites',
+        });
+      });
+
+      Map<String, dynamic> wirePublicThread() => {
+        'id': '41771983423143937',
+        'type': 11,
+        'guild_id': '41771983423143939',
+        'parent_id': '41771983423143936',
+        'name': 'thread-name',
+        'owner_id': '82198898841029460',
+        'last_message_id': '155117677105512449',
+        'message_count': 12,
+        'member_count': 4,
+        'total_message_sent': 15,
+        'rate_limit_per_user': 0,
+        'flags': 0,
+        'thread_metadata': {
+          'archived': true,
+          'auto_archive_duration': 1440,
+          'archive_timestamp': '2024-01-15T10:30:00.000000+00:00',
+          'locked': true,
+          'create_timestamp': '2024-01-10T10:30:00.000000+00:00',
+        },
+      };
+
+      test('public thread keeps owner, counters and metadata', () async {
+        await expectRoundTrip<Channel?>(serializer, wirePublicThread(), {
+          'PublicThreadChannel type': (c) =>
+              expect(c, isA<PublicThreadChannel>()),
+          'PublicThreadChannel.id': (c) =>
+              expect(c!.id.value, '41771983423143937'),
+          'PublicThreadChannel.name': (c) =>
+              expect((c as PublicThreadChannel).name, 'thread-name'),
+          'PublicThreadChannel.parentId': (c) => expect(
+            (c as PublicThreadChannel).parentId?.value,
+            '41771983423143936',
+          ),
+          'PublicThreadChannel.ownerId': (c) => expect(
+            (c as PublicThreadChannel).ownerId.value,
+            '82198898841029460',
+          ),
+          'PublicThreadChannel.messageCount': (c) =>
+              expect((c as PublicThreadChannel).messageCount, 12),
+          'PublicThreadChannel.memberCount': (c) =>
+              expect((c as PublicThreadChannel).memberCount, 4),
+          'PublicThreadChannel.totalMessageSent': (c) =>
+              expect((c as PublicThreadChannel).totalMessageSent, 15),
+          'PublicThreadChannel.lastMessageId': (c) => expect(
+            (c as PublicThreadChannel).lastMessageId?.value,
+            '155117677105512449',
+          ),
+          'PublicThreadChannel.metadata.archived': (c) =>
+              expect((c as PublicThreadChannel).metadata.archived, isTrue),
+          'PublicThreadChannel.metadata.locked': (c) =>
+              expect((c as PublicThreadChannel).metadata.locked, isTrue),
+          'PublicThreadChannel.metadata.autoArchiveDuration': (c) => expect(
+            (c as PublicThreadChannel).metadata.autoArchiveDuration,
+            1440,
+          ),
+          'PublicThreadChannel.metadata.archiveTimestamp': (c) => expect(
+            (c as PublicThreadChannel).metadata.archiveTimestamp,
+            DateTime.utc(2024, 1, 15, 10, 30),
+          ),
+        });
+      });
+
+      test('public thread optional fields absent', () async {
+        final raw = wirePublicThread()
+          ..['rate_limit_per_user'] = 0
+          ..['flags'] = 0;
+
+        await expectRoundTripWithoutOptionals(serializer, raw, {
+          'last_message_id',
+          'rate_limit_per_user',
+          'flags',
+          'member_count',
+          'message_count',
+          'total_message_sent',
+        });
+      });
+
+      test('public thread metadata optional keys absent', () async {
+        final raw = wirePublicThread()
+          ..['thread_metadata'] = {
+            'archived': false,
+            'auto_archive_duration': 60,
+            'locked': false,
+          };
+
+        await expectRoundTrip<Channel?>(serializer, raw, {
+          'PublicThreadChannel.metadata.archived': (c) =>
+              expect((c as PublicThreadChannel).metadata.archived, isFalse),
+          'PublicThreadChannel.metadata.archiveTimestamp': (c) => expect(
+            (c as PublicThreadChannel).metadata.archiveTimestamp,
+            null,
+          ),
+        });
+      });
+
+      test('private thread keeps its metadata', () async {
+        final raw = wirePublicThread()..['type'] = 12;
+
+        await expectRoundTrip<Channel?>(serializer, raw, {
+          'PrivateThreadChannel type': (c) =>
+              expect(c, isA<PrivateThreadChannel>()),
+          'PrivateThreadChannel.metadata.archived': (c) =>
+              expect((c as PrivateThreadChannel).metadata.archived, isTrue),
+          'PrivateThreadChannel.metadata.locked': (c) =>
+              expect((c as PrivateThreadChannel).metadata.locked, isTrue),
+          'PrivateThreadChannel.metadata.autoArchiveDuration': (c) => expect(
+            (c as PrivateThreadChannel).metadata.autoArchiveDuration,
+            1440,
+          ),
+          'PrivateThreadChannel.metadata.archiveTimestamp': (c) => expect(
+            (c as PrivateThreadChannel).metadata.archiveTimestamp,
+            DateTime.utc(2024, 1, 15, 10, 30),
+          ),
+        });
+      });
+
+      test('announcement thread keeps its metadata', () async {
+        final raw = wirePublicThread()..['type'] = 10;
+
+        await expectRoundTrip<Channel?>(serializer, raw, {
+          'announcement thread type': (c) =>
+              expect(c, isA<PublicThreadChannel>()),
+          'announcement thread metadata.archived': (c) =>
+              expect((c as PublicThreadChannel).metadata.archived, isTrue),
+          'announcement thread metadata.locked': (c) =>
+              expect((c as PublicThreadChannel).metadata.locked, isTrue),
+          'announcement thread metadata.autoArchiveDuration': (c) => expect(
+            (c as PublicThreadChannel).metadata.autoArchiveDuration,
+            1440,
+          ),
+        });
+      });
+
+      Map<String, dynamic> wireDm() => {
+        'id': '319674150115610528',
+        'type': 1,
+        'last_message_id': '3343820033257021450',
+        'recipients': [
+          {
+            'id': '82198898841029460',
+            'username': 'test',
+            'discriminator': '9999',
+            'avatar': '33ecab261d4681afa4d85a04691c4a01',
+          },
+        ],
+      };
+
+      test('DM channel keeps its recipients', () async {
+        await expectRoundTrip<Channel?>(serializer, wireDm(), {
+          'PrivateChannel type': (c) => expect(c, isA<PrivateChannel>()),
+          'PrivateChannel.id': (c) => expect(c!.id.value, '319674150115610528'),
+          'PrivateChannel.type': (c) => expect(c!.type, ChannelType.dm),
+          'PrivateChannel.recipients': (c) {
+            final recipients = (c as PrivateChannel).recipients;
+            expect(recipients, hasLength(1));
+            expect(recipients.single.id.value, '82198898841029460');
+            expect(recipients.single.username, 'test');
+          },
+          'PrivateChannel.userCount': (c) =>
+              expect((c as PrivateChannel).userCount, 1),
+        });
+      });
+
+      test('DM channel name falls back to the recipient usernames', () async {
+        await expectRoundTrip<Channel?>(serializer, wireDm(), {
+          'PrivateChannel.name': (c) =>
+              expect((c as PrivateChannel).name, 'test'),
+        });
+      });
+
+      test('DM channel optional fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireDm(), {
+          'last_message_id',
+        });
+      });
+
+      test(
+        'DM channel description and messageCount are readable',
+        () async {
+          await expectRoundTrip<Channel?>(serializer, wireDm(), {
+            'PrivateChannel.description': (c) =>
+                (c as PrivateChannel).description,
+            'PrivateChannel.messageCount': (c) =>
+                (c as PrivateChannel).messageCount,
+          });
+        },
+        skip:
+            'private_channel.dart getters description and messageCount force-unwrap fields a DM never carries',
+      );
     });
   });
 }

@@ -256,6 +256,13 @@ final class GuildBucket {
     (GuildThreadDeleteArgs p) => handle(p.thread, p.guild),
   );
 
+  void threadListSync(
+    FutureOr<void> Function(List<ThreadChannel> threads, Guild guild) handle,
+  ) => _events.make(
+    Event.guildThreadListSync,
+    (GuildThreadListSyncArgs p) => handle(p.threads, p.guild),
+  );
+
   void threadMemberUpdate(
     FutureOr<void> Function(ThreadChannel thread, Guild guild, Member member)
     handle,

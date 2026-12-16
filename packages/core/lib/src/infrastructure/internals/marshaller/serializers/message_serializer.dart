@@ -19,6 +19,7 @@ final class MessageSerializer<T extends Message>
       'author_id': author?['id'],
       'content': json['content'],
       'embeds': json['embeds'] ?? [],
+      'attachments': json['attachments'] ?? [],
       'channel_id': json['channel_id'],
       'guild_id': json['guild_id'],
       'author_is_bot': author?['bot'],
@@ -26,6 +27,7 @@ final class MessageSerializer<T extends Message>
       'edited_timestamp': json['edited_timestamp'],
       'message_reference': json['message_reference'],
       'message_snapshots': json['message_snapshots'],
+      'actor_id': (json['actor'] as Map<String, dynamic>?)?['id'],
     };
 
     final cacheKey = _marshaller.cacheKey.message(
@@ -71,7 +73,13 @@ final class MessageSerializer<T extends Message>
       referenceType: referenceType,
       snapshots: snapshots,
     );
-    return Message(messageProperties, ctx: _ctx) as T;
+    return Message(
+          messageProperties,
+          ctx: _ctx,
+          attachments: Attachment.listFromJson(json['attachments']),
+          actorId: Snowflake.nullable(json['actor_id']),
+        )
+        as T;
   }
 
   @override
@@ -84,12 +92,14 @@ final class MessageSerializer<T extends Message>
       'id': object.id.value,
       'content': object.content,
       'embeds': embeds.toList(),
+      'attachments': object.attachments.map((e) => e.toJson()).toList(),
       'author_id': object.authorId?.value,
       'channel_id': object.channelId.value,
       'guild_id': object.guildId?.value,
       'author_is_bot': object.authorIsBot,
       'timestamp': object.createdAt.toIso8601String(),
       'edited_timestamp': object.updatedAt?.toIso8601String(),
+      'actor_id': object.actorId?.value,
     };
   }
 }

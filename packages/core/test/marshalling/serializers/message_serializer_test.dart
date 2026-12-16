@@ -1,5 +1,6 @@
 import 'package:mineral/src/api/common/message.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/api/common/types/message_reference_type.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/cache_key.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/message_serializer.dart';
 import 'package:test/test.dart';
@@ -7,6 +8,7 @@ import 'package:test/test.dart';
 import '../../helpers/fake_cache_provider.dart';
 import '../../helpers/fake_entity_context.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/serializer_round_trip.dart';
 
 void main() {
   group('MessageSerializer', () {
@@ -168,6 +170,152 @@ void main() {
         expect(result['channel_id'], equals(json['channel_id']));
         expect(result['author_id'], equals(json['author_id']));
         expect(result['author_is_bot'], equals(json['author_is_bot']));
+      });
+    });
+    group('round-trip (normalize -> serialize)', () {
+      Map<String, dynamic> wireMessage() => {
+        'id': '777888999',
+        'channel_id': '111222333',
+        'guild_id': '987654321',
+        'author': {
+          'id': '444555666',
+          'username': 'nelly',
+          'discriminator': '0',
+          'avatar': null,
+          'bot': true,
+        },
+        'content': 'Hello world!',
+        'timestamp': '2024-01-15T10:30:00.000000+00:00',
+        'edited_timestamp': '2024-01-15T10:35:00.000000+00:00',
+        'tts': false,
+        'mention_everyone': false,
+        'mentions': <dynamic>[],
+        'mention_roles': <dynamic>[],
+        'attachments': <dynamic>[],
+        'embeds': [
+          {
+            'title': 'Embed title',
+            'type': 'rich',
+            'description': 'Embed description',
+            'footer': {'text': 'foot'},
+            'fields': [
+              {'name': 'n', 'value': 'v', 'inline': true},
+            ],
+          },
+        ],
+        'pinned': false,
+        'type': 19,
+        'flags': 0,
+        'message_reference': {
+          'type': 0,
+          'message_id': '777888000',
+          'channel_id': '111222333',
+          'guild_id': '987654321',
+        },
+      };
+
+      test('guild message with every commonly present field', () async {
+        await expectRoundTrip<Message>(serializer, wireMessage(), {
+          'Message.id': (m) => expect(m.id.value, '777888999'),
+          'Message.channelId': (m) => expect(m.channelId.value, '111222333'),
+          'Message.guildId': (m) => expect(m.guildId.value, '987654321'),
+          'Message.authorId': (m) => expect(m.authorId?.value, '444555666'),
+          'Message.authorIsBot': (m) => expect(m.authorIsBot, isTrue),
+          'Message.content': (m) => expect(m.content, 'Hello world!'),
+          'Message.createdAt': (m) =>
+              expect(m.createdAt, DateTime.utc(2024, 1, 15, 10, 30)),
+          'Message.updatedAt': (m) =>
+              expect(m.updatedAt, DateTime.utc(2024, 1, 15, 10, 35)),
+          'Message.embeds': (m) {
+            expect(m.embeds, hasLength(1));
+            expect(m.embeds.single.title, 'Embed title');
+            expect(m.embeds.single.assets?.footer?.text, 'foot');
+            expect(m.embeds.single.fields?.single.inline, isTrue);
+          },
+          'Message.referenceType': (m) =>
+              expect(m.referenceType, MessageReferenceType.default_),
+          'Message.isForwarded': (m) => expect(m.isForwarded, isFalse),
+          'Message.snapshots': (m) => expect(m.snapshots, isEmpty),
+        });
+      });
+
+      test('forwarded message exposes its snapshots', () async {
+        final raw = wireMessage()
+          ..['content'] = ''
+          ..['embeds'] = <dynamic>[]
+          ..['message_reference'] = {
+            'type': 1,
+            'message_id': '777888000',
+            'channel_id': '111222334',
+          }
+          ..['message_snapshots'] = [
+            {
+              'message': {
+                'type': 0,
+                'content': 'original text',
+                'embeds': [
+                  {'title': 'snap embed', 'type': 'rich'},
+                ],
+                'timestamp': '2024-01-14T08:00:00.000000+00:00',
+                'edited_timestamp': null,
+                'flags': 0,
+              },
+            },
+          ];
+
+        await expectRoundTrip<Message>(serializer, raw, {
+          'Message.isForwarded': (m) => expect(m.isForwarded, isTrue),
+          'Message.snapshots': (m) {
+            expect(m.snapshots, hasLength(1));
+            expect(m.snapshots.single.content, 'original text');
+            expect(m.snapshots.single.embeds.single.title, 'snap embed');
+            expect(m.snapshots.single.timestamp, DateTime.utc(2024, 1, 14, 8));
+          },
+        });
+      });
+
+      test('DM message omits guild_id and edited_timestamp', () async {
+        final raw = wireMessage()
+          ..remove('guild_id')
+          ..['edited_timestamp'] = null
+          ..remove('message_reference');
+
+        await expectRoundTrip<Message>(serializer, raw, {
+          'Message.updatedAt': (m) => expect(m.updatedAt, isNull),
+          'Message.referenceType': (m) => expect(m.referenceType, isNull),
+          'Message.snapshots': (m) => expect(m.snapshots, isEmpty),
+          'Message.content': (m) => expect(m.content, 'Hello world!'),
+        });
+      });
+
+      test('optional message fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireMessage(), {
+          'guild_id',
+          'edited_timestamp',
+          'message_reference',
+          'message_snapshots',
+          'mentions',
+          'mention_roles',
+          'attachments',
+          'flags',
+        });
+      });
+
+      test('absent embeds array is accepted', () async {
+        final raw = wireMessage()..remove('embeds');
+
+        await expectRoundTrip<Message>(serializer, raw, {
+          'Message.embeds': (m) => expect(m.embeds, isEmpty),
+        });
+      });
+
+      test('author absent (webhook-less partial update)', () async {
+        final raw = wireMessage()..remove('author');
+
+        await expectRoundTrip<Message>(serializer, raw, {
+          'Message.authorId': (m) => expect(m.authorId, isNull),
+          'Message.authorIsBot': (m) => expect(m.authorIsBot, isFalse),
+        });
       });
     });
   });

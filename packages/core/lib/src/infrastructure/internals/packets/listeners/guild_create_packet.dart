@@ -80,7 +80,13 @@ final class GuildCreatePacket implements ListenablePacket {
           'GUILD_CREATE received before READY; bot identity not set.',
         ));
 
-    await _commandManager.registerServer(bot, guild);
+    try {
+      await _commandManager.registerServer(bot, guild);
+    } on Exception catch (e) {
+      _marshaller.logger.error(
+        'Command registration failed for guild ${guild.id}: $e',
+      );
+    }
 
     dispatch<GuildCreateArgs>(
       event: Event.guildCreate,

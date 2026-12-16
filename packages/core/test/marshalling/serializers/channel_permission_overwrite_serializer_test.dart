@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 
 import '../../helpers/fake_cache_provider.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/serializer_round_trip.dart';
 
 void main() {
   group('ChannelPermissionOverwriteSerializer', () {
@@ -103,6 +104,58 @@ void main() {
         expect(result['type'], equals(0));
         expect(result['allow'], equals('8'));
         expect(result['deny'], equals('0'));
+      });
+    });
+    group('round-trip (normalize -> serialize)', () {
+      Map<String, dynamic> wireOverwrite() => {
+        'id': '41771983423143937',
+        'type': 1,
+        'allow': '3072',
+        'deny': '2048',
+      };
+
+      test('role and member overwrites keep type and bitfields', () async {
+        await expectRoundTrip<ChannelPermissionOverwrite>(
+          serializer,
+          wireOverwrite(),
+          {
+            'id': (o) => expect(o.id, '41771983423143937'),
+            'type': (o) =>
+                expect(o.type, ChannelPermissionOverwriteType.member),
+            'allow': (o) => expect(
+              o.allow,
+              unorderedEquals([
+                Permission.viewChannel,
+                Permission.sendMessages,
+              ]),
+            ),
+            'deny': (o) => expect(o.deny, [Permission.sendMessages]),
+          },
+        );
+      });
+
+      test('role overwrite type 0 resolves to role', () async {
+        final raw = wireOverwrite()..['type'] = 0;
+
+        await expectRoundTrip<ChannelPermissionOverwrite>(serializer, raw, {
+          'type': (o) => expect(o.type, ChannelPermissionOverwriteType.role),
+        });
+      });
+
+      test('guild_id injected by the caller is accepted', () async {
+        final raw = wireOverwrite()..['guild_id'] = '41771983423143938';
+
+        await expectRoundTrip<ChannelPermissionOverwrite>(serializer, raw, {
+          'id': (o) => expect(o.id, '41771983423143937'),
+        });
+      });
+
+      test('Discord documents no optional overwrite field', () async {
+        await expectRoundTripWithoutOptionals(
+          serializer,
+          wireOverwrite(),
+          <String>{},
+        );
       });
     });
   });

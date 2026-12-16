@@ -150,6 +150,10 @@ final class CommandInteractionDispatcher
             ),
             null => null,
           },
+          CommandOptionType.attachment => _resolveAttachment(
+            dataData['resolved'],
+            opt['value'],
+          ),
           _ => opt['value'],
         };
       }
@@ -166,6 +170,22 @@ final class CommandInteractionDispatcher
     }
 
     await _invokeHandler(registration, commandContext, optionValues);
+  }
+
+  Object? _resolveAttachment(Object? resolved, Object? id) {
+    final attachments = resolved is Map<String, dynamic>
+        ? resolved['attachments']
+        : null;
+    final raw = attachments is Map<String, dynamic> ? attachments['$id'] : null;
+
+    if (raw is! Map<String, dynamic>) {
+      _marshaller.logger.warn(
+        'Attachment option "$id" is missing from the resolved data',
+      );
+      return id;
+    }
+
+    return Attachment.fromJson(raw);
   }
 
   Future<void> _handleContextMenu(

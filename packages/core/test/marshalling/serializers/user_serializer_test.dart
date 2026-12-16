@@ -7,6 +7,7 @@ import 'package:test/test.dart';
 import '../../helpers/fake_cache_provider.dart';
 import '../../helpers/fake_entity_context.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/serializer_round_trip.dart';
 
 void main() {
   group('UserSerializer', () {
@@ -172,6 +173,87 @@ void main() {
         expect(result['flags'], equals(json['flags']));
         expect(result['is_bot'], equals(json['is_bot']));
         expect(result['locale'], equals(json['locale']));
+      });
+    });
+    group('round-trip (normalize -> serialize)', () {
+      Map<String, dynamic> wireUser() => {
+        'id': '80351110224678912',
+        'username': 'Nelly',
+        'discriminator': '0',
+        'global_name': 'Nelly',
+        'avatar': '8342729096ea3675442027381ff50dfe',
+        'bot': true,
+        'system': false,
+        'mfa_enabled': true,
+        'banner': '06c16474723fe537c283b8efa61a30c8',
+        'accent_color': 16711680,
+        'locale': 'en-US',
+        'verified': true,
+        'email': 'nelly@discord.com',
+        'flags': 64,
+        'premium_type': 2,
+        'public_flags': 64,
+        'avatar_decoration_data': {
+          'asset': 'a_deco_hash',
+          'sku_id': '1144058844004233369',
+        },
+      };
+
+      test('every commonly present field survives', () async {
+        await expectRoundTrip<User>(serializer, wireUser(), {
+          'User.id': (u) => expect(u.id.value, '80351110224678912'),
+          'User.username': (u) => expect(u.username, 'Nelly'),
+          'User.discriminator': (u) => expect(u.discriminator, '0'),
+          'User.avatar': (u) =>
+              expect(u.avatar, '8342729096ea3675442027381ff50dfe'),
+          'User.bot': (u) => expect(u.bot, isTrue),
+          'User.system': (u) => expect(u.system, isFalse),
+          'User.mfaEnabled': (u) => expect(u.mfaEnabled, isTrue),
+          'User.locale': (u) => expect(u.locale, 'en-US'),
+          'User.verified': (u) => expect(u.verified, isTrue),
+          'User.email': (u) => expect(u.email, 'nelly@discord.com'),
+          'User.flags': (u) => expect(u.flags, 64),
+          'User.publicFlags': (u) => expect(u.publicFlags, 64),
+          'User.premiumType': (u) => expect(u.premiumType, PremiumTier.game),
+          'User.assets.avatar': (u) =>
+              expect(u.assets.avatar?.hash, '8342729096ea3675442027381ff50dfe'),
+          'User.assets.banner': (u) =>
+              expect(u.assets.banner?.hash, '06c16474723fe537c283b8efa61a30c8'),
+          'User.assets.avatarDecoration': (u) =>
+              expect(u.assets.avatarDecoration?.hash, 'a_deco_hash'),
+        });
+      });
+
+      test('optional fields absent', () async {
+        await expectRoundTripWithoutOptionals(serializer, wireUser(), {
+          'bot',
+          'system',
+          'mfa_enabled',
+          'banner',
+          'accent_color',
+          'locale',
+          'verified',
+          'email',
+          'flags',
+          'premium_type',
+          'public_flags',
+          'avatar_decoration_data',
+          'global_name',
+        });
+      });
+
+      test('absent optionals leave assets and premium defaults', () async {
+        final raw = wireUser()
+          ..remove('banner')
+          ..remove('premium_type')
+          ..remove('avatar_decoration_data');
+
+        await expectRoundTrip<User>(serializer, raw, {
+          'User.assets.banner': (u) => expect(u.assets.banner, isNull),
+          'User.assets.avatarDecoration': (u) =>
+              expect(u.assets.avatarDecoration, isNull),
+          'User.premiumType': (u) => expect(u.premiumType, PremiumTier.none),
+        });
       });
     });
   });

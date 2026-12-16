@@ -30,9 +30,27 @@ Remediation of the 2026-10 audit (chantier #491).
 - A modal submitted in a DM never reached `PrivateModalSubmitEvent`: the
   packet ignored the bot-DM interaction context, and `PrivateModalContext`
   read the raw `user` object as an already normalized one.
+- `guild.assets.setIcon`, `setBanner`, `setSplash` and `setDiscoverySplash`
+  sent a made-up CDN URL instead of the image. They now send the file as a
+  base64 data URI, as Discord requires.
 - Require `env_guard` `^1.3.3`. With 1.3.2 a variable set in both the process
   environment and the `.env` file made startup throw, and a value containing
   `=` or `:` failed to parse. Process values now win over the file (#549).
+- A 429 `retry_after` that is not a finite number falls back to 1 s, and the
+  wait is capped at 10 minutes instead of sleeping for whatever the body says.
+- A new gateway session no longer identifies with the previous sequence
+  number, and `resume()` without a session id reconnects instead of sending a
+  `RESUME` with a null `session_id`.
+- A non-fatal error during a reconnect, resume or heartbeat was rethrown into
+  an unawaited future and could terminate the process. It is logged and a new
+  attempt is scheduled; the attempt cap still ends in the fatal path.
+- `GUILD_CREATE` is dispatched even when the guild command registration
+  fails; the failure is logged.
+- `MediaGallery` and `Section` throw `ArgumentError` on an invalid
+  composition. The checks were `assert`s, stripped from compiled bots.
+- `RouteKey.toString()` no longer contains the webhook or interaction token.
+- `Role.icon` and `Role.unicodeEmoji` were always null: `normalize` dropped
+  both fields (#481).
 
 ## Performance (chantier #503)
 
@@ -52,10 +70,34 @@ Remediation of the 2026-10 audit (chantier #491).
   hanging `disconnect()`; typed packet listener calls; throttled rate-limit
   eviction; `int` shard math (#510).
 
+## Fixed — gateway events that never fired
+
+- `THREAD_LIST_SYNC` and `THREAD_MEMBER_UPDATE` had a packet class but were
+  never subscribed, so `GuildThreadListSyncEvent` and
+  `GuildThreadMemberUpdateEvent` never fired. Both are subscribed, read the
+  payload Discord sends, and `events.guild.threadListSync` is added (#208).
+
 ## Removed
 
 - `RequestExecutor`, `HttpEndpoint` and `RateLimitRegistry.delayFor` (no
   callers).
+
+## Fixed — found by serializer round-trip tests (#483)
+
+Every serializer now has a `normalize -> serialize` test fed with the payload
+Discord sends. The tests surfaced these defects:
+
+- `User.premiumType` was always `none`, and the avatar decoration URL was
+  built from the SKU id instead of the asset hash.
+- An embed without an `id` (every embed Discord sends) threw in `normalize`;
+  `MessageEmbed.assets` was always null; a field without `inline` threw.
+- `PollSerializer` read answers at the wrong depth, could not serialize its
+  own `normalize` output, and threw on a poll without `message_id`.
+- Thread metadata (`archived`, `locked`, duration, timestamp) was always the
+  default for public, private and announcement threads.
+- Text and voice channels dropped `nsfw`, `last_message_id`, slowmode,
+  bitrate, user limit, region and video quality on the way to the cache.
+- A DM channel without a name was named after the recipients' raw maps.
 
 # 5.1.0
 

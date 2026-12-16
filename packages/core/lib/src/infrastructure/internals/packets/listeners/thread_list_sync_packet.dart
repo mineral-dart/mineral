@@ -26,18 +26,21 @@ final class ThreadListSyncPacket implements ListenablePacket {
       payload['guild_id'] as Object,
       false,
     );
-    final threadChannels = payload['threads'] as List<Map<String, dynamic>>;
+    final threadChannels = payload['threads'] as List<dynamic>? ?? const [];
 
     final threads = await threadChannels.map((element) async {
       final threadRaw = await _marshaller.serializers.channels.normalize(
-        element,
+        element as Map<String, dynamic>,
       );
       return _marshaller.serializers.channels.serialize(threadRaw);
     }).wait;
 
     dispatch<GuildThreadListSyncArgs>(
       event: Event.guildThreadListSync,
-      payload: (threads: threads.cast<ThreadChannel>(), guild: guild),
+      payload: (
+        threads: threads.whereType<ThreadChannel>().toList(),
+        guild: guild,
+      ),
     );
   }
 }

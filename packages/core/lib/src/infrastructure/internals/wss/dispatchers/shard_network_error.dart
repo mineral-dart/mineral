@@ -35,15 +35,24 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
   /// [FatalGatewayException] → routes to [_handleFatal] (swallowed after
   /// the shutdown sequence so the error does not escape the zone).
   ///
-  /// Any other error is logged and rethrown so that unexpected programming
-  /// errors are not silently discarded.
+  /// Any other error is logged and never rethrown, so a recoverable failure
+  /// cannot become an unhandled async error. Unless the shard is shutting
+  /// down, a new reconnect attempt is scheduled; the attempt cap in
+  /// `_reconnectWithStrategy` ends the loop with a [FatalGatewayException].
   void onReconnectError(Object error, StackTrace stack) {
     if (error is FatalGatewayException) {
       _handleFatal(error);
       return; // handled — do not propagate
     }
     shard.logger.error('Unexpected reconnect error: $error\n$stack');
-    Error.throwWithStackTrace(error, stack);
+    if (shard.authentication.shuttingDown) {
+      return;
+    }
+    unawaited(
+      Future.sync(
+        () => shard.authentication.reconnect(),
+      ).catchError(onReconnectError),
+    );
   }
 
   // ── Public dispatch ────────────────────────────────────────────────────────

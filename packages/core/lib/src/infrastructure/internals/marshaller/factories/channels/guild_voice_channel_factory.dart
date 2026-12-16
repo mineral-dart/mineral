@@ -18,9 +18,16 @@ final class GuildVoiceChannelFactory
       'type': json['type'],
       'position': json['position'],
       'name': json['name'],
+      'nsfw': json['nsfw'],
+      'bitrate': json['bitrate'],
+      'user_limit': json['user_limit'],
+      'rtc_region': json['rtc_region'],
+      'video_quality_mode': json['video_quality_mode'],
+      'last_message_id': json['last_message_id'],
       'guild_id': json['guild_id'],
       'parent_id': json['parent_id'],
       'permission_overwrites': json['permission_overwrites'],
+      'flags': json['flags'],
     };
 
     final cacheKey = marshaller.cacheKey.channel(json['id'] as String);
@@ -79,6 +86,7 @@ final class GuildVoiceChannelFactory
       'guild_id': channel.guildId,
       'permission_overwrites': permissions,
       'parent_id': channel.categoryId,
+      'flags': channel.properties.flags,
     };
   }
 }

@@ -1,5 +1,6 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/api/common/image_asset.dart';
 import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
@@ -198,5 +199,38 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final voice = await marshaller.serializers.voice.serialize(raw);
 
     return voice;
+  }
+
+  @override
+  Future<Member> updateCurrent({
+    required Object guildId,
+    String? nickname,
+    Image? avatar,
+    Image? banner,
+    String? bio,
+    String? reason,
+  }) async {
+    final parsedGuildId = Snowflake.parse(guildId);
+    final req = Request.json(
+      endpoint: '/guilds/$parsedGuildId/members/@me',
+      body: {
+        if (nickname != null) 'nick': nickname,
+        if (avatar != null) 'avatar': avatar.base64,
+        if (banner != null) 'banner': banner.base64,
+        if (bio != null) 'bio': bio,
+      },
+      headers: {DiscordHeader.auditLogReason(reason)},
+    );
+    final result = await dataStore.requestBucket.patch<Map<String, dynamic>>(
+      req,
+    );
+
+    final raw = await marshaller.serializers.member.normalize({
+      ...result,
+      'guild_id': parsedGuildId,
+    });
+    final member = await marshaller.serializers.member.serialize(raw);
+
+    return member;
   }
 }

@@ -46,6 +46,13 @@ final class _NoopCommandManager implements CommandInteractionManagerContract {
   Future<void> handleAutocomplete(Map<String, dynamic> payload) async {}
 }
 
+final class _ThrowingCommandManager extends _NoopCommandManager {
+  @override
+  Future<void> registerServer(Bot bot, Guild guild) async {
+    throw InvalidCommandException('registration refused');
+  }
+}
+
 // ── Minimal GUILD_CREATE payload ──────────────────────────────────────────────
 
 Map<String, dynamic> _guildPayload() => {
@@ -234,6 +241,50 @@ void main() {
       final cached = await cache.get(guildCacheKey);
       expect(cached, isNotNull);
       expect(cached!['name'], equals('Test Guild'));
+    });
+
+    test('still dispatches guildCreate and logs an error when registerServer '
+        'throws', () async {
+      final packet = GuildCreatePacket(
+        marshaller: marshaller,
+        commandManager: _ThrowingCommandManager(),
+        runtimeState: runtimeState,
+      );
+
+      final events = <Event>[];
+
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        events.add(event);
+      }
+
+      await packet.listen(_buildMessage(), dispatch);
+
+      expect(events, equals([Event.guildCreate]));
+      expect(logger.errors, hasLength(1));
+      expect(logger.errors.single, contains(_guildId));
+      expect(logger.errors.single, contains('registration refused'));
+    });
+
+    test('logs no error when registerServer succeeds', () async {
+      final packet = GuildCreatePacket(
+        marshaller: marshaller,
+        commandManager: commandManager,
+        runtimeState: runtimeState,
+      );
+
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {}
+
+      await packet.listen(_buildMessage(), dispatch);
+
+      expect(logger.errors, isEmpty);
     });
 
     test('throws StateError when bot is not set in runtimeState', () async {
