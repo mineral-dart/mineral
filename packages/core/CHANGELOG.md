@@ -1,4 +1,4 @@
-# Unreleased
+# 5.2.0
 
 Remediation of the 2026-10 audit (chantier #491).
 
