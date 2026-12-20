@@ -1,6 +1,15 @@
-# Unreleased
+# 5.2.0
 
-Remediation of the 2026-10 audit (chantier #491).
+Minor release on top of 5.1.0. It brings the framework back in line with the
+Discord API changelog (June 2025 to December 2026): message attachments,
+the new modal components, gradient role colors, voice channel status, guild
+message search, invite targets and computed permissions. It also fixes a
+large batch of defects found by the 2026-10 audit (chantier #491) and by
+serializer round-trip tests: broken thread, pin, member and interaction
+routes, gateway events that never fired, DM handling, reconnection and
+rate-limit edge cases. The gateway and voice hot paths are cheaper. Nothing
+here is breaking for code that worked on 5.1.0; the only removals are
+internals that had no callers (see "Removed").
 
 ## Added — Discord API parity (changelog 2025-06 to 2026-12)
 
@@ -37,6 +46,14 @@ Remediation of the 2026-10 audit (chantier #491).
 - `ImageExtension.avif` and `ImageAsset.makeUrl(animated:)` (#615).
 - `Activity.stateUrl`, `detailsUrl`, `statusDisplayType` and `assets` (#617).
 
+## Added — other
+
+- `User.createDm` and `PrivateChannel.send` (#583).
+- Role permissions can be updated (#584).
+- Discord permission bits 41 to 52 (#586).
+- `mineral_test` simulators run the bot's real handlers (#591).
+- `resolveCategory` on channels (#576).
+
 ## Fixed — Discord API parity
 
 - `SubscriptionStatus.inactive` and `ending` were swapped; Discord returns
@@ -58,6 +75,26 @@ Remediation of the 2026-10 audit (chantier #491).
 - The application flags are read from `flags_new` when Discord sends it
   (#616).
 - `Activity.emoji` was built from the activity's own name and id (#617).
+
+## Fixed — REST routes and managers
+
+- Threads: listing reads the `threads` key, archived threads use the
+  `threads/archived` routes, creation sends `auto_archive_duration`, and
+  private and announcement threads serialize (#577, #578, #579, #580).
+- Polls are created with their duration in hours (#581).
+- `members.fetch` paginates with `limit=1000` (#573); `members.edit` sends
+  the builder nickname (#574); the ban reason is forwarded (#575).
+- `messages.fetch` forwards its filters to the datastore (#572).
+- A category channel no longer throws (#576).
+- Guild select menus resolve their message by channel id (#570); mentionable
+  select menus have typed defaults (#568).
+- The thread, audit log, poll vote and moderation types are exported from
+  `api.dart` (#582).
+- `wait` and `noReply` are sent to the interaction callback route (#569);
+  buttons nested in containers and sections are routed, and string-only modal
+  data reaches the handler as `Map<String, String>` (#567, #566).
+- `RedisProvider` scopes its keys and `clear()` to a key prefix, and
+  `REDIS_PASSWORD` is optional in `fromEnvironment` (#589, #588).
 
 ## Fixed
 
