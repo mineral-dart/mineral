@@ -1,4 +1,4 @@
-## Unreleased
+## 3.0.0
 
 - **Breaking:** `RedisProvider` stores every key under a prefix (`keyPrefix`,
   `REDIS_KEY_PREFIX`, default `mineral:`) and `clear()` deletes only those keys
