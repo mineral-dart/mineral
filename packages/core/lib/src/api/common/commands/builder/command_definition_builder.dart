@@ -260,8 +260,9 @@ final class CommandDefinitionBuilder implements CommandBuilder {
         );
 
         if (elementValue['group'] case final String group) {
+          final groupName = group.toLowerCase();
           final currentGroup =
-              command.groups.firstWhere((element) => element.name == group)
+              command.groups.firstWhere((element) => element.name == groupName)
                 ..addSubCommand((command) {
                   command
                     ..setName(

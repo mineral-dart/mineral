@@ -51,6 +51,31 @@ void main() {
         expect(group['name_localizations'], {'fr': 'administrateur'});
         expect(group['description_localizations'], {'fr': 'Outils admin'});
       });
+
+      test('resolves a mixed-case group name for its sub-commands', () {
+        final file = write('mixed_group.json', '''
+{
+  "groups": {
+    "admin": {
+      "name": {"_default": "Admin"},
+      "description": {"_default": "Admin tools"}
+    }
+  },
+  "commands": {
+    "admin.ban": {
+      "group": "Admin",
+      "name": {"_default": "ban"},
+      "description": {"_default": "Bans"}
+    }
+  }
+}
+''');
+
+        final builder = CommandDefinitionBuilder()..using(file);
+
+        expect(builder.command.groups.single.name, 'admin');
+        expect(builder.command.groups.single.commands.single.name, 'ban');
+      });
     });
 
     group('options', () {

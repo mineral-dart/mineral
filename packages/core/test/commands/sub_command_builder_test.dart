@@ -4,6 +4,7 @@ import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/api/common/commands/command_option_type.dart';
 import 'package:mineral/src/api/common/commands/command_type.dart';
 import 'package:mineral/src/api/common/lang.dart';
+import 'package:mineral/src/infrastructure/io/exceptions/command_name_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
 import 'package:test/test.dart';
 
@@ -19,6 +20,62 @@ void main() {
       test('stores the name', () {
         builder.setName('ban');
         expect(builder.name, 'ban');
+      });
+
+      test('rejects a name with accents, uppercase symbols and spaces', () {
+        expect(
+          () => builder.setName('Échanger Garde!'),
+          throwsA(isA<CommandNameException>()),
+        );
+      });
+
+      test('rejects a name longer than 32 characters', () {
+        expect(
+          () => builder.setName('a' * 33),
+          throwsA(isA<CommandNameException>()),
+        );
+      });
+
+      test('rejects an empty name', () {
+        expect(() => builder.setName(''), throwsA(isA<CommandNameException>()));
+      });
+
+      test('lowercases a valid name', () {
+        builder.setName('Echanger');
+        expect(builder.name, 'echanger');
+      });
+
+      test('rejects an invalid localized name', () {
+        final translation = Translation({
+          'name': {Lang.fr: 'Échanger Garde!'},
+        });
+
+        expect(
+          () => builder.setName('swap', translation: translation),
+          throwsA(isA<CommandNameException>()),
+        );
+      });
+
+      test('accepts a translation without name localizations', () {
+        final translation = Translation({
+          'description': {Lang.fr: 'Description'},
+        });
+
+        expect(
+          () => builder.setName('ban', translation: translation),
+          returnsNormally,
+        );
+      });
+
+      test('lowercases localized names', () {
+        final translation = Translation({
+          'name': {Lang.fr: 'Echanger'},
+        });
+
+        builder
+          ..setName('ban', translation: translation)
+          ..setDescription('x');
+        expect(builder.toJson()['name_localizations'], {'fr': 'echanger'});
       });
 
       test('returns self for chaining', () {

@@ -16,9 +16,20 @@ final class CommandGroupBuilder {
   CommandGroupBuilder();
 
   CommandGroupBuilder setName(String name, {Translation? translation}) {
-    this.name = name;
+    _helper.verifyName(name);
+
+    this.name = name.toLowerCase();
+
     if (translation != null) {
-      _nameLocalizations = _helper.extractTranslations('name', translation);
+      final localizations = _helper.extractTranslations('name', translation);
+
+      for (final nameTranslation in localizations?.values ?? <String>[]) {
+        _helper.verifyName(nameTranslation);
+      }
+
+      _nameLocalizations = localizations?.map(
+        (key, value) => MapEntry(key, value.toLowerCase()),
+      );
     }
 
     return this;
