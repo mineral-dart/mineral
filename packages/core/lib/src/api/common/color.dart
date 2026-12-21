@@ -220,7 +220,7 @@ final class Color {
   String toString() => _color;
 
   factory Color.of(int color) {
-    final hex = color.toRadixString(16);
+    final hex = color.toRadixString(16).padLeft(6, '0');
     return Color('#$hex');
   }
 }

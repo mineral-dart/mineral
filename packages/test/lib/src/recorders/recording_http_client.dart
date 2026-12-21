@@ -285,6 +285,7 @@ final class RecordingHttpClient implements HttpClientContract {
         'bot': true,
       },
       'embeds': const [],
+      'components': body['components'] ?? const [],
       'timestamp': DateTime.now().toIso8601String(),
     };
   }

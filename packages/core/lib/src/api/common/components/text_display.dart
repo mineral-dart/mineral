@@ -7,6 +7,9 @@ final class TextDisplay implements MessageComponent, ModalComponent {
 
   TextDisplay(this._content);
 
+  /// The markdown text displayed by the component.
+  String get content => _content;
+
   @override
   Map<String, dynamic> toJson() {
     return {'type': type.value, 'content': _content};

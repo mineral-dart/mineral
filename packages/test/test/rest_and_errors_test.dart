@@ -133,6 +133,21 @@ void main() {
       expect(response.statusCode, 200);
       expect(response.body, isEmpty);
     });
+
+    test('a sent message echoes its components', () async {
+      final components = MessageBuilder.text('hello').build();
+      final response = await ioc
+          .resolve<DataStoreContract>()
+          .client
+          .post<Map<String, dynamic>>(
+            Request.json(
+              endpoint: '/channels/${channel.id}/messages',
+              body: {'components': components},
+            ),
+          );
+
+      expect(response.body['components'], components);
+    });
   });
 
   group('recorded actions update the seeded data', () {

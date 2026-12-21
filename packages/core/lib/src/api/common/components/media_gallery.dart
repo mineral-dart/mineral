@@ -10,6 +10,9 @@ final class MediaGallery implements MessageComponent {
     }
   }
 
+  /// The media items of the gallery.
+  List<MediaItem> get items => List.unmodifiable(_items);
+
   @override
   Map<String, dynamic> toJson() {
     return {

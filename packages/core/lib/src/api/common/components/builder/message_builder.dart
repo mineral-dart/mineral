@@ -1,6 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/components/container.dart';
-import 'package:mineral/src/api/common/components/text_display.dart';
 
 /// A builder for constructing Discord messages using message components v2.
 ///
@@ -104,6 +102,20 @@ final class MessageBuilder {
 
   /// Creates an empty [MessageBuilder].
   MessageBuilder();
+
+  /// Creates a builder holding [components], such as the components of a
+  /// fetched message.
+  /// ```dart
+  /// final builder = MessageBuilder.fromComponents(message.components)
+  ///   ..addText('Edited');
+  /// await message.edit(builder);
+  /// ```
+  factory MessageBuilder.fromComponents(Iterable<MessageComponent> components) {
+    return MessageBuilder().._components.addAll(components);
+  }
+
+  /// The components added to this builder.
+  List<MessageComponent> get components => List.unmodifiable(_components);
 
   /// Creates a [MessageBuilder] with initial text content.
   ///
