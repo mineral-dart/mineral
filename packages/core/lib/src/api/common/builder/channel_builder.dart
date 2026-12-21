@@ -82,6 +82,13 @@ abstract interface class ThreadChannelBuilder extends ChannelBuilderContract {
   void setDefaultAutoArchiveDuration(Duration value);
 
   void setDefaultThreadRateLimitPerUser(Duration value);
+
+  /// Archives or unarchives the thread.
+  void setArchived(bool value);
+
+  /// Locks or unlocks the thread. A locked thread can only be unarchived by
+  /// members with the `MANAGE_THREADS` permission.
+  void setLocked(bool value);
 }
 
 abstract interface class CategoryChannelBuilder
@@ -113,6 +120,8 @@ final class ChannelBuilder
   PartialEmoji? _defaultReactionEmoji;
   int? _defaultSortOrder;
   Duration? _defaultThreadRateLimitPerUser;
+  bool? _archived;
+  bool? _locked;
 
   ChannelBuilder(this._type);
 
@@ -174,6 +183,12 @@ final class ChannelBuilder
   @override
   void setDefaultThreadRateLimitPerUser(Duration value) =>
       _defaultThreadRateLimitPerUser = value;
+
+  @override
+  void setArchived(bool value) => _archived = value;
+
+  @override
+  void setLocked(bool value) => _locked = value;
 
   /// Build text channel.
   /// ```dart
@@ -276,6 +291,8 @@ final class ChannelBuilder
       if (_defaultThreadRateLimitPerUser != null)
         'default_thread_rate_limit_per_user':
             _defaultThreadRateLimitPerUser!.inSeconds,
+      if (_archived != null) 'archived': _archived,
+      if (_locked != null) 'locked': _locked,
     };
   }
 }
