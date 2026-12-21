@@ -164,10 +164,12 @@ final class WebhookPart extends BasePart implements WebhookPartContract {
     bool wait = true,
   }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     final body = <String, dynamic>{
       'flags': MessageFlagType.isComponentV2.value,
       'components': components,
+      if (mentions != null) 'allowed_mentions': mentions.toJson(),
     };
 
     final query = <String, String>{
@@ -227,10 +229,12 @@ final class WebhookPart extends BasePart implements WebhookPartContract {
     Object? threadId,
   }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     final body = <String, dynamic>{
       'flags': MessageFlagType.isComponentV2.value,
       'components': components,
+      if (mentions != null) 'allowed_mentions': mentions.toJson(),
     };
 
     final query = <String, String>{

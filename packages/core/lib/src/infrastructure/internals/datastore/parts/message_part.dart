@@ -100,10 +100,12 @@ final class MessagePart extends BasePart implements MessagePartContract {
   }) async {
     final messageId = Snowflake.parse(id);
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,
       'components': components,
+      if (mentions != null) 'allowed_mentions': mentions.toJson(),
     };
     final req = switch (files.isEmpty) {
       true => Request.json(
@@ -230,10 +232,12 @@ final class MessagePart extends BasePart implements MessagePartContract {
     MessageBuilder builder,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,
       'components': components,
+      if (mentions != null) 'allowed_mentions': mentions.toJson(),
     };
     final req = switch (files.isEmpty) {
       true => Request.json(
@@ -266,11 +270,13 @@ final class MessagePart extends BasePart implements MessagePartContract {
     MessageBuilder builder,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,
       'components': components,
       'message_reference': {'message_id': id, 'channel_id': channelId},
+      if (mentions != null) 'allowed_mentions': mentions.toJson(),
     };
 
     final req = Request.auto(

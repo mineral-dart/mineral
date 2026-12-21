@@ -13,6 +13,7 @@ export 'package:env_guard/env_guard.dart'
 export 'package:mineral/src/api/common/activity.dart';
 export 'package:mineral/src/api/common/activity_assets.dart';
 export 'package:mineral/src/api/common/activity_emoji.dart';
+export 'package:mineral/src/api/common/allowed_mentions.dart';
 export 'package:mineral/src/api/common/attachment.dart';
 export 'package:mineral/src/api/common/attachment_update.dart';
 export 'package:mineral/src/api/common/bot/bot.dart';
@@ -113,6 +114,7 @@ export 'package:mineral/src/api/common/snowflake.dart';
 export 'package:mineral/src/api/common/sticker.dart';
 export 'package:mineral/src/api/common/types/activity_status_display_type.dart';
 export 'package:mineral/src/api/common/types/activity_type.dart';
+export 'package:mineral/src/api/common/types/allowed_mention_type.dart';
 export 'package:mineral/src/api/common/types/channel_type.dart';
 export 'package:mineral/src/api/common/types/enhanced_enum.dart';
 export 'package:mineral/src/api/common/types/format_type.dart';
