@@ -10,6 +10,7 @@ import '../helpers/fake_marshaller.dart';
 import '../helpers/fake_websocket_orchestrator.dart';
 import '../helpers/ioc_test_helper.dart';
 import '../helpers/mocks.dart';
+import '../packets/helpers/packet_test_helpers.dart';
 
 // ── Fake interaction part that captures sendAutocompleteResult calls ──────────
 
@@ -97,6 +98,72 @@ CommandInteractionManager _buildManager({
       logger: marshaller.logger,
       runtimeState: RuntimeState(),
     ),
+  );
+}
+
+final class _RecordingMemberPart extends Mock implements MemberPartContract {
+  final Member? _member;
+  final Exception? error;
+  final List<String> calls = [];
+  _RecordingMemberPart(this._member, {this.error});
+
+  @override
+  Future<Member?> get(Object guildId, Object id, bool force) async {
+    calls.add('$guildId/$id/$force');
+    if (error != null) {
+      throw error!;
+    }
+    return _member;
+  }
+}
+
+Member _buildMember(EntityContext ctx, String guildId, String userId) {
+  final memberId = Snowflake.parse(userId);
+  final parsedGuildId = Snowflake.parse(guildId);
+  return Member(
+    ctx: ctx,
+    id: memberId,
+    username: 'nelly',
+    nickname: null,
+    globalName: 'Nelly',
+    discriminator: null,
+    assets: MemberAssets(avatar: null, avatarDecoration: null, banner: null),
+    flags: MemberFlagsManager([], ctx: ctx),
+    premiumSince: null,
+    publicFlags: null,
+    roles: MemberRoleManager([], parsedGuildId, memberId, ctx: ctx),
+    isBot: false,
+    isPending: false,
+    timeout: MemberTimeout(duration: null),
+    mfaEnabled: false,
+    locale: null,
+    premiumType: PremiumTier.none,
+    joinedAt: null,
+    permissions: Permissions.fromInt(0),
+    accentColor: null,
+    guildId: parsedGuildId,
+  );
+}
+
+User _buildUser(EntityContext ctx, String userId) {
+  return User(
+    ctx: ctx,
+    id: Snowflake.parse(userId),
+    username: 'nelly',
+    discriminator: '0',
+    avatar: null,
+    bot: false,
+    system: false,
+    mfaEnabled: false,
+    locale: 'en-US',
+    verified: true,
+    email: null,
+    flags: 0,
+    premiumType: PremiumTier.none,
+    publicFlags: 0,
+    assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
+    createdAt: DateTime.now(),
+    presence: null,
   );
 }
 
@@ -357,6 +424,160 @@ void main() {
         expect(capturedCtx!.options['limit'], 10);
         // focused option itself should not be in options map
         expect(capturedCtx!.options.containsKey('query'), isFalse);
+      });
+    });
+
+    group('AutocompleteContext invoker', () {
+      const guildId = '41771983423143937';
+      const userId = '80351110224678912';
+
+      Map<String, dynamic> userJson() => {
+        'id': userId,
+        'username': 'nelly',
+        'discriminator': '0',
+        'global_name': 'Nelly',
+        'avatar': '8342729096ea3675442027381ff50dfe',
+      };
+
+      Map<String, dynamic> autocompletePayload(Map<String, dynamic> extra) => {
+        'id': '786008729715212338',
+        'application_id': '775799577604522054',
+        'type': 4,
+        'token': 'A_UNIQUE_TOKEN',
+        'version': 1,
+        'channel_id': '645027906669510667',
+        'locale': 'en-US',
+        'data': {
+          'id': '771825006014889984',
+          'name': 'search',
+          'type': 1,
+          'options': [
+            {'name': 'query', 'type': 3, 'value': 'hel', 'focused': true},
+          ],
+        },
+        ...extra,
+      };
+
+      Future<AutocompleteContext?> run(Map<String, dynamic> payload) async {
+        AutocompleteContext? captured;
+        manager.addCommand(
+          CommandDeclarationBuilder()
+            ..setName('search')
+            ..setDescription('Search something')
+            ..addOption(
+              Option.string(
+                name: 'query',
+                description: 'The search query',
+                autocomplete: true,
+                onAutocomplete: (ctx) {
+                  captured = ctx;
+                  return [];
+                },
+              ),
+            )
+            ..setHandle((ctx, opts) {}),
+        );
+        await manager.handleAutocomplete(payload);
+        return captured;
+      }
+
+      test('exposes the member and the guild in a guild', () async {
+        final ctx = buildCtx(dataStore: fakeDataStore);
+        final guild = buildMinimalGuild(guildId, ctx);
+        final member = _buildMember(ctx, guildId, userId);
+        final memberPart = _RecordingMemberPart(member);
+        when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
+        when(() => fakeDataStore.member).thenReturn(memberPart);
+
+        final captured = await run(
+          autocompletePayload({
+            'guild_id': guildId,
+            'member': {
+              'user': userJson(),
+              'roles': ['1'],
+              'premium_since': null,
+              'permissions': '2147483647',
+              'pending': false,
+              'nick': null,
+              'joined_at': '2015-04-26T06:26:56.936000+00:00',
+              'deaf': false,
+              'mute': false,
+            },
+          }),
+        );
+
+        expect(captured!.interactionId?.value, '786008729715212338');
+        expect(captured.userId?.value, userId);
+        expect(captured.member, same(member));
+        expect(captured.guild, same(guild));
+        expect(captured.user, isNull);
+        expect(memberPart.calls, ['$guildId/$userId/false']);
+      });
+
+      Map<String, dynamic> guildPayload() => {
+        'guild_id': guildId,
+        'member': {
+          'user': userJson(),
+          'roles': ['1'],
+          'permissions': '2147483647',
+          'joined_at': '2015-04-26T06:26:56.936000+00:00',
+        },
+      };
+
+      test('leaves the member null on a cache miss', () async {
+        final ctx = buildCtx(dataStore: fakeDataStore);
+        final guild = buildMinimalGuild(guildId, ctx);
+        when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
+        when(() => fakeDataStore.member).thenReturn(_RecordingMemberPart(null));
+
+        final captured = await run(autocompletePayload(guildPayload()));
+
+        expect(captured!.member, isNull);
+        expect(captured.guild, same(guild));
+        expect(captured.userId?.value, userId);
+      });
+
+      test('still calls the handler when a lookup throws', () async {
+        final ctx = buildCtx(dataStore: fakeDataStore);
+        final guild = buildMinimalGuild(guildId, ctx);
+        when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
+        when(() => fakeDataStore.member).thenReturn(
+          _RecordingMemberPart(null, error: Exception('rate limited')),
+        );
+
+        final captured = await run(autocompletePayload(guildPayload()));
+
+        expect(captured!.value, 'hel');
+        expect(captured.member, isNull);
+        expect(captured.guild, same(guild));
+        expect(fakePart.autocompleteResults, hasLength(1));
+        expect(
+          logger.warnings,
+          contains(contains('could not resolve member $userId')),
+        );
+      });
+
+      test('exposes the user and no guild in a DM', () async {
+        final user = _buildUser(buildCtx(dataStore: fakeDataStore), userId);
+        when(() => fakeDataStore.user).thenReturn(FakeUserPart(user));
+        when(() => fakeDataStore.guild).thenThrow(StateError('no guild'));
+
+        final captured = await run(autocompletePayload({'user': userJson()}));
+
+        expect(captured!.userId?.value, userId);
+        expect(captured.user, same(user));
+        expect(captured.member, isNull);
+        expect(captured.guild, isNull);
+      });
+
+      test('stays usable when the payload carries no invoker', () async {
+        final captured = await run(autocompletePayload({}));
+
+        expect(captured!.value, 'hel');
+        expect(captured.userId, isNull);
+        expect(captured.member, isNull);
+        expect(captured.user, isNull);
+        expect(captured.guild, isNull);
       });
     });
 

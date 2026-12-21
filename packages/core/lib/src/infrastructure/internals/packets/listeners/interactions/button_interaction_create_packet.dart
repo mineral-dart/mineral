@@ -13,14 +13,17 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
   PacketType get packetType => PacketType.interactionCreate;
 
   final LoggerContract _logger;
+  final DataStoreContract _dataStore;
   final InteractiveComponentManagerContract _interactiveComponentManager;
   final EntityContext _ctx;
 
   ButtonInteractionCreatePacket({
     required LoggerContract logger,
+    required DataStoreContract dataStore,
     required InteractiveComponentManagerContract interactiveComponent,
     required EntityContext ctx,
   }) : _logger = logger,
+       _dataStore = dataStore,
        _interactiveComponentManager = interactiveComponent,
        _ctx = ctx;
 
@@ -70,6 +73,14 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       return;
     }
 
+    final memberMap = payload['member'] as Map<String, dynamic>;
+    final memberUser = memberMap['user'] as Map<String, dynamic>;
+    final member = (await _dataStore.member.get(
+      payload['guild_id'] as String,
+      memberUser['id'] as String,
+      false,
+    ))!;
+
     final ctx = GuildButtonContext(
       ctx: _ctx,
       id: Snowflake.parse(payload['id']),
@@ -84,6 +95,7 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       messageId: Snowflake.parse(
         (payload['message'] as Map<String, dynamic>)['id'],
       ),
+      member: member,
     );
 
     await _dispatchButtonClick(

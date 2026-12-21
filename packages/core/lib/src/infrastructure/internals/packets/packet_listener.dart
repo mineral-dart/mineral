@@ -186,6 +186,7 @@ final class PacketListener implements PacketListenerContract {
     subscribe(
       ButtonInteractionCreatePacket(
         logger: logger,
+        dataStore: ds,
         interactiveComponent: ic,
         ctx: entityContext,
       ),
