@@ -16,6 +16,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -26,7 +27,11 @@ final class InteractionPart extends BasePart
       endpoint: '/interactions/$id/$token/callback',
       body: {
         'type': InteractionCallbackType.channelMessageWithSource.value,
-        'data': {'flags': flags, 'components': components},
+        'data': {
+          'flags': flags,
+          'components': components,
+          if (mentions != null) 'allowed_mentions': mentions.toJson(),
+        },
       },
       files: files,
     );
@@ -42,6 +47,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -50,7 +56,11 @@ final class InteractionPart extends BasePart
 
     final req = Request.auto(
       endpoint: '/webhooks/$id/$token/messages/@original',
-      body: {'flags': flags, 'components': components},
+      body: {
+        'flags': flags,
+        'components': components,
+        if (mentions != null) 'allowed_mentions': mentions.toJson(),
+      },
       files: files,
     );
 
@@ -90,6 +100,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -98,7 +109,11 @@ final class InteractionPart extends BasePart
 
     final req = Request.auto(
       endpoint: '/webhooks/$id/$token',
-      body: {'flags': flags, 'components': components},
+      body: {
+        'flags': flags,
+        'components': components,
+        if (mentions != null) 'allowed_mentions': mentions.toJson(),
+      },
       files: files,
     );
 
@@ -115,6 +130,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
+    final mentions = builder.allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -123,7 +139,11 @@ final class InteractionPart extends BasePart
 
     final req = Request.auto(
       endpoint: '/webhooks/$botId/$token/messages/$messageId',
-      body: {'flags': flags, 'components': components},
+      body: {
+        'flags': flags,
+        'components': components,
+        if (mentions != null) 'allowed_mentions': mentions.toJson(),
+      },
       files: files,
     );
 

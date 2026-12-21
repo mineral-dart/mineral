@@ -96,6 +96,12 @@ import 'package:mineral/src/api/common/components/text_display.dart';
 final class MessageBuilder {
   final List<MessageComponent> _components = [];
 
+  /// The mentions allowed to ping when the message is sent.
+  ///
+  /// Discord defaults apply when left `null`. Only the top-level builder of a
+  /// message is read, the one of nested builders is ignored.
+  AllowedMentions? allowedMentions;
+
   /// Creates an empty [MessageBuilder].
   MessageBuilder();
 
@@ -482,14 +488,17 @@ final class MessageBuilder {
   /// See also:
   /// - [copyWith] to create a copy combined with another builder
   MessageBuilder copy() {
-    return MessageBuilder().._components.addAll(_components);
+    return MessageBuilder()
+      .._components.addAll(_components)
+      ..allowedMentions = allowedMentions;
   }
 
   /// Creates a new builder combining this builder's components with another's.
   ///
   /// The returned builder contains all components from this builder followed
   /// by all components from the provided [builder]. Neither original builder
-  /// is modified.
+  /// is modified. The allowed mentions of this builder are kept, falling back
+  /// to those of [builder] when this builder has none.
   ///
   /// Example:
   /// ```dart
@@ -507,7 +516,8 @@ final class MessageBuilder {
   MessageBuilder copyWith(MessageBuilder builder) {
     return MessageBuilder()
       .._components.addAll(_components)
-      .._components.addAll(builder._components);
+      .._components.addAll(builder._components)
+      ..allowedMentions = allowedMentions ?? builder.allowedMentions;
   }
 
   /// Prepends all components from another builder to the beginning of this one.
