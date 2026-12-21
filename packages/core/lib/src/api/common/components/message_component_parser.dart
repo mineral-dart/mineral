@@ -51,9 +51,14 @@ final class MessageComponentParser {
   }
 
   static Button? _button(Map<String, dynamic> json) {
-    if (json['style'] case final int style) {
+    final style = findInEnum(
+      ButtonType.values,
+      _int(json['style']),
+      orElse: ButtonType.unknown,
+    );
+    if (style != ButtonType.unknown) {
       return Button(
-        type: findInEnum(ButtonType.values, style, orElse: ButtonType.unknown),
+        type: style,
         customId: _string(json['custom_id']),
         label: _string(json['label']),
         url: _string(json['url']),
@@ -79,6 +84,15 @@ final class MessageComponentParser {
           if (value is Map && value['id'] is String)
             (id: Snowflake.parse(value['id']), type: _string(value['type'])),
       ];
+
+      final channelTypes = [
+        for (final value in _list(json['channel_types']))
+          if (value is int)
+            findInEnum(ChannelType.values, value, orElse: ChannelType.unknown),
+      ];
+      if (channelTypes.contains(ChannelType.unknown)) {
+        return null;
+      }
 
       if (type == ComponentType.mentionableSelectMenu) {
         return SelectMenu.mentionable(
@@ -119,15 +133,7 @@ final class MessageComponentParser {
               ),
         ],
         defaultValues: [for (final d in defaults) d.id],
-        channelTypes: [
-          for (final value in _list(json['channel_types']))
-            if (value is int)
-              findInEnum(
-                ChannelType.values,
-                value,
-                orElse: ChannelType.unknown,
-              ),
-        ],
+        channelTypes: channelTypes,
       );
     }
     return null;
@@ -161,6 +167,9 @@ final class MessageComponentParser {
   }
 
   static Thumbnail? _thumbnail(Map<String, dynamic> json) {
+    if (json['size'] case final Object size when size != 0) {
+      return null;
+    }
     final media = _mediaItem(json['media'], json);
     return media == null ? null : Thumbnail(media);
   }

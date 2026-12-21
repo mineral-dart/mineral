@@ -13,7 +13,10 @@ final class UnknownComponent implements MessageComponent {
   Map<String, dynamic> get raw => _raw;
 
   /// The raw `type` of the component.
-  int? get type => _raw['type'] as int?;
+  int? get type => switch (_raw['type']) {
+    final int type => type,
+    _ => null,
+  };
 
   @override
   Map<String, dynamic> toJson() => Map.of(_raw);

@@ -63,6 +63,11 @@ void main() {
 
       expect((c as Container).color, isNull);
       expect(c.spoiler, isTrue);
+      expect(
+        (_parse({'type': 17, 'accent_color': 0x00ff00}) as Container).color
+            .toString(),
+        '#00ff00',
+      );
       expect(c.components, isEmpty);
     });
 
@@ -176,6 +181,45 @@ void main() {
       expect(no.emoji?.animated, isFalse);
       expect(premium.style, ButtonType.premium);
       expect(premium.skuId, '999');
+    });
+
+    test('button with an unknown style is unknown and re-sent as is', () {
+      final raw = {
+        'type': 2,
+        'id': 1,
+        'style': 7,
+        'custom_id': 'x',
+        'label': 'L',
+      };
+
+      final c = _parse(raw);
+
+      expect(c, isA<UnknownComponent>());
+      expect(MessageBuilder.fromComponents([c]).build().single, raw);
+    });
+
+    test('thumbnail with a non-default size is unknown', () {
+      final raw = {
+        'type': 11,
+        'id': 1,
+        'media': _media('https://cdn.discordapp.com/a.png'),
+        'size': 4,
+      };
+
+      expect(_parse(raw), isA<UnknownComponent>());
+      expect(_parse({...raw, 'size': 0}), isA<Thumbnail>());
+    });
+
+    test('channel select menu with an unknown channel type is unknown', () {
+      expect(
+        _parse({
+          'type': 8,
+          'id': 1,
+          'custom_id': 'c',
+          'channel_types': [0, 999],
+        }),
+        isA<UnknownComponent>(),
+      );
     });
 
     test('text select menu', () {
@@ -343,6 +387,7 @@ void main() {
       final c = _parse(raw) as UnknownComponent;
 
       expect(c.type, 99);
+      expect(UnknownComponent({'type': '10'}).type, isNull);
       expect(c.raw, raw);
       expect(c.toJson(), raw);
       expect(() => c.raw['x'] = 1, throwsUnsupportedError);
