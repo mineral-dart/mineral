@@ -17,6 +17,12 @@ abstract interface class BaseMessage {
   /// The files attached to the message.
   List<Attachment> get attachments;
 
+  /// The raw component payloads of the message, as Discord returns them.
+  ///
+  /// A message sent with Components V2 has an empty [content] and carries
+  /// its text in these components.
+  List<Map<String, dynamic>> get components;
+
   Snowflake get channelId;
 
   Snowflake? get authorId;
@@ -110,6 +116,9 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
 
   @override
   final List<Attachment> attachments;
+
+  @override
+  List<Map<String, dynamic>> get components => _properties.components;
 
   @override
   Snowflake get channelId => _properties.channelId;

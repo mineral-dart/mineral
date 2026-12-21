@@ -18,6 +18,7 @@ final class MessageProperties<T extends Channel> {
   final DateTime? updatedAt;
   final MessageReferenceType? referenceType;
   final List<MessageSnapshot> snapshots;
+  final List<Map<String, dynamic>> components;
 
   MessageProperties({
     required this.id,
@@ -31,6 +32,7 @@ final class MessageProperties<T extends Channel> {
     required this.updatedAt,
     this.referenceType,
     this.snapshots = const [],
+    this.components = const [],
   });
 
   factory MessageProperties.fromJson(
@@ -44,6 +46,12 @@ final class MessageProperties<T extends Channel> {
         (element) =>
             embedSerializer.serialize(element as Map<String, dynamic>)
                 as MessageEmbed,
+      ),
+    );
+
+    final components = List<Map<String, dynamic>>.unmodifiable(
+      (json['components'] as Iterable<dynamic>? ?? const []).map(
+        (element) => Map<String, dynamic>.from(element as Map),
       ),
     );
 
@@ -62,6 +70,7 @@ final class MessageProperties<T extends Channel> {
       ),
       referenceType: referenceType,
       snapshots: snapshots,
+      components: components,
     );
   }
 }
