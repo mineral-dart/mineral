@@ -83,7 +83,7 @@ final class InteractionPart extends BasePart
   }
 
   @override
-  Future<void> createFollowup(
+  Future<Snowflake> createFollowup(
     Snowflake id,
     String token,
     MessageBuilder builder,
@@ -98,14 +98,12 @@ final class InteractionPart extends BasePart
 
     final req = Request.auto(
       endpoint: '/webhooks/$id/$token',
-      body: {
-        'type': InteractionCallbackType.channelMessageWithSource.value,
-        'data': {'flags': flags, 'components': components},
-      },
+      body: {'flags': flags, 'components': components},
       files: files,
     );
 
-    await dataStore.requestBucket.post<Map>(req);
+    final body = await dataStore.requestBucket.post<Map<String, dynamic>>(req);
+    return Snowflake.parse(body['id']);
   }
 
   @override

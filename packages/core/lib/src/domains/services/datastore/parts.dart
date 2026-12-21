@@ -78,7 +78,7 @@ abstract interface class InteractionPartContract implements DataStorePart {
 
   Future<void> noReplyInteraction(Snowflake id, String token, bool ephemeral);
 
-  Future<void> createFollowup(
+  Future<Snowflake> createFollowup(
     Snowflake botId,
     String token,
     MessageBuilder builder,

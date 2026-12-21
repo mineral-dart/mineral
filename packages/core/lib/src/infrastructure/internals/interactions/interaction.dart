@@ -5,6 +5,7 @@ import 'package:mineral/src/domains/common/runtime_state.dart';
 final class Interaction implements InteractionContract {
   final String _token;
   final Snowflake _id;
+  Snowflake? _followupId;
 
   final DataStoreContract _datastore;
   final RuntimeState _runtimeState;
@@ -22,6 +23,12 @@ final class Interaction implements InteractionContract {
     required RuntimeState runtimeState,
   }) : _datastore = datastore,
        _runtimeState = runtimeState;
+
+  Snowflake get _followupMessageId =>
+      _followupId ??
+      (throw StateError(
+        'No followup message was created for this interaction.',
+      ));
 
   @override
   DateTime get createdAt => _id.createdAt;
@@ -70,7 +77,7 @@ final class Interaction implements InteractionContract {
     required MessageBuilder builder,
     bool ephemeral = false,
   }) async {
-    await _datastore.interaction.createFollowup(
+    _followupId = await _datastore.interaction.createFollowup(
       _botId,
       _token,
       builder,
@@ -87,7 +94,7 @@ final class Interaction implements InteractionContract {
     await _datastore.interaction.editFollowup(
       _botId,
       _token,
-      _id,
+      _followupMessageId,
       builder,
       ephemeral,
     );
@@ -96,7 +103,11 @@ final class Interaction implements InteractionContract {
 
   @override
   Future<void> deleteFollowup() async {
-    await _datastore.interaction.deleteFollowup(_botId, _token, _id);
+    await _datastore.interaction.deleteFollowup(
+      _botId,
+      _token,
+      _followupMessageId,
+    );
   }
 
   @override
