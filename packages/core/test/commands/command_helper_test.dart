@@ -49,6 +49,53 @@ void main() {
         );
       });
 
+      test('accepts accented Latin letters', () {
+        expect(() => helper.verifyName('échanger'), returnsNormally);
+        expect(() => helper.verifyName('über'), returnsNormally);
+        expect(() => helper.verifyName('straße'), returnsNormally);
+        expect(() => helper.verifyName('año'), returnsNormally);
+      });
+
+      test('accepts Cyrillic and CJK letters', () {
+        expect(() => helper.verifyName('привет'), returnsNormally);
+        expect(() => helper.verifyName('你好'), returnsNormally);
+        expect(() => helper.verifyName('コマンド'), returnsNormally);
+        expect(() => helper.verifyName('명령어'), returnsNormally);
+      });
+
+      test('accepts digits from other scripts', () {
+        expect(() => helper.verifyName('cmd\u0663'), returnsNormally);
+        expect(() => helper.verifyName('\uFF11\uFF12'), returnsNormally);
+      });
+
+      test('accepts 32 accented characters and rejects 33', () {
+        expect(() => helper.verifyName('é' * 32), returnsNormally);
+        expect(
+          () => helper.verifyName('é' * 33),
+          throwsA(isA<CommandNameException>()),
+        );
+      });
+
+      test('rejects spaces and punctuation next to accented letters', () {
+        expect(
+          () => helper.verifyName('échanger tout'),
+          throwsA(isA<CommandNameException>()),
+        );
+        expect(
+          () => helper.verifyName('échanger!'),
+          throwsA(isA<CommandNameException>()),
+        );
+        expect(
+          () => helper.verifyName('\u{1F600}'),
+          throwsA(isA<CommandNameException>()),
+        );
+      });
+
+      test('accepts uppercase names that are lowercased by the builder', () {
+        expect(() => helper.verifyName('Ping'), returnsNormally);
+        expect(() => helper.verifyName('ÉCHANGER'), returnsNormally);
+      });
+
       test('rejects names with spaces', () {
         expect(
           () => helper.verifyName('my command'),
