@@ -7,6 +7,11 @@ import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class UserCommandContext extends CommandContext {
+  /// The user who invoked the command.
+  final User user;
+
+  /// The invoking member, or `null` outside a guild.
+  final Member? member;
   final User target;
   final Member? targetMember;
   final Guild? guild;
@@ -17,7 +22,9 @@ final class UserCommandContext extends CommandContext {
     required super.token,
     required super.version,
     required super.ctx,
+    required this.user,
     required this.target,
+    this.member,
     this.targetMember,
     this.guild,
     super.channel,
@@ -29,6 +36,28 @@ final class UserCommandContext extends CommandContext {
     EntityContext ctx,
     Map<String, dynamic> payload,
   ) async {
+    final memberMap = payload['member'] as Map<String, dynamic>?;
+    final invokerMap =
+        payload['user'] as Map<String, dynamic>? ??
+        memberMap?['user'] as Map<String, dynamic>?;
+    if (invokerMap == null) {
+      throw StateError(
+        'Cannot build UserCommandContext: interaction has neither '
+        '`user` nor `member.user`',
+      );
+    }
+    final invokerId = invokerMap['id'] as String;
+    final user = await datastore.user.get(invokerId, false);
+    if (user == null) {
+      throw StateError(
+        'Cannot build UserCommandContext: user $invokerId not found in cache',
+      );
+    }
+    final invokerGuildId = payload['guild_id'] as String?;
+    final member = invokerGuildId != null
+        ? await datastore.member.get(invokerGuildId, invokerId, false)
+        : null;
+
     final data = payload['data'] as Map<String, dynamic>;
     final targetId = data['target_id'] as String;
     final resolved = data['resolved'] as Map<String, dynamic>?;
@@ -63,6 +92,8 @@ final class UserCommandContext extends CommandContext {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      user: user,
+      member: member,
       target: target,
       targetMember: targetMember,
       guild: guild,
