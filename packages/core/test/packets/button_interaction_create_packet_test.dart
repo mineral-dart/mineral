@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -53,6 +54,61 @@ final class _RecordingInteractiveComponent
   T get<T extends InteractiveComponent>(String customId) =>
       throw UnimplementedError();
 }
+
+final class _MemberPart implements MemberPartContract {
+  final EntityContext ctx;
+  final List<({Object guildId, Object id, bool force})> requested = [];
+
+  _MemberPart(this.ctx);
+
+  @override
+  Future<Member?> get(Object guildId, Object id, bool force) async {
+    requested.add((guildId: guildId, id: id, force: force));
+    final memberId = Snowflake.parse(id);
+    final guild = Snowflake.parse(guildId);
+    return Member(
+      ctx: ctx,
+      id: memberId,
+      username: 'someuser',
+      nickname: null,
+      globalName: null,
+      discriminator: null,
+      assets: MemberAssets(avatar: null, avatarDecoration: null, banner: null),
+      flags: MemberFlagsManager([], ctx: ctx),
+      premiumSince: null,
+      publicFlags: null,
+      roles: MemberRoleManager([], guild, memberId, ctx: ctx),
+      isBot: false,
+      isPending: false,
+      timeout: MemberTimeout(duration: null),
+      mfaEnabled: false,
+      locale: null,
+      premiumType: PremiumTier.none,
+      joinedAt: null,
+      permissions: Permissions.fromInt(0),
+      accentColor: null,
+      guildId: guild,
+    );
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _MemberDataStore implements DataStoreContract {
+  @override
+  final _MemberPart member;
+
+  _MemberDataStore(this.member);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+_MemberDataStore _memberDataStore() =>
+    _MemberDataStore(_MemberPart(fakeEntityContext()));
 
 /// A realistic DM MESSAGE_COMPONENT (button) interaction payload.
 ///
@@ -109,6 +165,7 @@ void main() {
     setUp(() {
       packet = ButtonInteractionCreatePacket(
         logger: FakeLogger(),
+        dataStore: _memberDataStore(),
         interactiveComponent: _NoopInteractiveComponent(),
         ctx: fakeEntityContext(),
       );
@@ -212,6 +269,7 @@ void main() {
     setUp(() {
       packet = ButtonInteractionCreatePacket(
         logger: FakeLogger(),
+        dataStore: _memberDataStore(),
         interactiveComponent: _NoopInteractiveComponent(),
         ctx: fakeEntityContext(),
       );
@@ -293,6 +351,7 @@ void main() {
         componentManager = _RecordingInteractiveComponent();
         packet = ButtonInteractionCreatePacket(
           logger: FakeLogger(),
+          dataStore: _memberDataStore(),
           interactiveComponent: componentManager,
           ctx: fakeEntityContext(),
         );
@@ -396,7 +455,24 @@ void main() {
           'component_type': ComponentType.button.value,
           'custom_id': customId,
         },
-        'guild': {'id': '2100000000000000003'},
+        'guild': {'id': '2100000000000000003', 'features': []},
+        'guild_id': '2100000000000000003',
+        'channel_id': '2100000000000000005',
+        'member': {
+          'user': {
+            'id': '2100000000000000007',
+            'username': 'someuser',
+            'discriminator': '0',
+            'global_name': 'Some User',
+            'avatar': null,
+          },
+          'roles': ['2100000000000000008'],
+          'joined_at': '2024-01-15T10:20:30.000000+00:00',
+          'deaf': false,
+          'mute': false,
+          'flags': 0,
+          'permissions': '1071698660929',
+        },
         'token': 'interaction-token',
         'version': 1,
         'message': {
@@ -426,6 +502,7 @@ void main() {
         final componentManager = _RecordingInteractiveComponent();
         final packet = ButtonInteractionCreatePacket(
           logger: FakeLogger(),
+          dataStore: _memberDataStore(),
           interactiveComponent: componentManager,
           ctx: fakeEntityContext(),
         );
@@ -457,17 +534,71 @@ void main() {
     );
   });
 
+  group('ButtonInteractionCreatePacket.listen - guild click member', () {
+    test('exposes the member who clicked, resolved from the payload', () async {
+      final store = _memberDataStore();
+      final packet = ButtonInteractionCreatePacket(
+        logger: FakeLogger(),
+        dataStore: store,
+        interactiveComponent: _NoopInteractiveComponent(),
+        ctx: fakeEntityContext(),
+      );
+
+      GuildButtonContext? capturedCtx;
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        capturedCtx = (payload as GuildButtonClickArgs).ctx;
+      }
+
+      final payload = _dmButtonPayload()
+        ..remove('user')
+        ..addAll({
+          'guild': {'id': '2100000000000000003'},
+          'guild_id': '2100000000000000003',
+          'member': {
+            'user': {'id': '2100000000000000007', 'username': 'someuser'},
+            'roles': ['2100000000000000008'],
+            'joined_at': '2024-01-15T10:20:30.000000+00:00',
+            'deaf': false,
+            'mute': false,
+            'flags': 0,
+          },
+        });
+
+      await packet.listen(_dmMsg(payload), dispatch);
+
+      expect(capturedCtx, isNotNull);
+      expect(capturedCtx!.member.id, equals(Snowflake('2100000000000000007')));
+      expect(store.member.requested, hasLength(1));
+      expect(
+        store.member.requested.single.guildId,
+        equals('2100000000000000003'),
+      );
+      expect(store.member.requested.single.id, equals('2100000000000000007'));
+    });
+  });
+
   group('ButtonInteractionCreatePacket constraint', () {
     for (final guild in [true, false]) {
       test('accepts a null customId filter (guild: $guild)', () async {
         final packet = ButtonInteractionCreatePacket(
           logger: FakeLogger(),
+          dataStore: _memberDataStore(),
           interactiveComponent: _NoopInteractiveComponent(),
           ctx: fakeEntityContext(),
         );
         final payload = _dmButtonPayload();
         if (guild) {
           payload['guild'] = {'id': '2100000000000000003'};
+          payload['guild_id'] = '2100000000000000003';
+          payload['member'] = {
+            'user': {'id': '2100000000000000007', 'username': 'someuser'},
+            'roles': <String>[],
+            'joined_at': '2024-01-15T10:20:30.000000+00:00',
+          };
         }
 
         bool Function(String?)? captured;
