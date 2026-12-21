@@ -52,6 +52,23 @@ final class _FakeMessagePart implements MessagePartContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
+final class _FakeUserPart implements UserPartContract {
+  Object? id;
+  bool? force;
+  User? result;
+
+  @override
+  Future<User?> get(Object id, bool force) async {
+    this.id = id;
+    this.force = force;
+    return result;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
 final class _FakeDataStore implements DataStoreContract {
   @override
   final ChannelPartContract channel;
@@ -59,7 +76,10 @@ final class _FakeDataStore implements DataStoreContract {
   @override
   final MessagePartContract message;
 
-  _FakeDataStore(this.channel, this.message);
+  @override
+  final UserPartContract user;
+
+  _FakeDataStore(this.channel, this.message, this.user);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -123,17 +143,43 @@ User _user(EntityContext ctx) => User(
   presence: null,
 );
 
+Member _member(EntityContext ctx) => Member(
+  ctx: ctx,
+  id: Snowflake('42'),
+  username: 'bob',
+  nickname: null,
+  globalName: null,
+  discriminator: '0',
+  assets: MemberAssets(avatar: null, avatarDecoration: null, banner: null),
+  flags: MemberFlagsManager([], ctx: ctx),
+  premiumSince: null,
+  publicFlags: 0,
+  roles: MemberRoleManager([], Snowflake('7'), Snowflake('42'), ctx: ctx),
+  isBot: false,
+  isPending: false,
+  timeout: MemberTimeout(duration: null),
+  mfaEnabled: false,
+  locale: null,
+  premiumType: PremiumTier.none,
+  joinedAt: null,
+  permissions: Permissions.fromInt(0),
+  accentColor: null,
+  guildId: Snowflake('7'),
+);
+
 void main() {
   group('direct messages', () {
     late _FakeChannelPart channelPart;
     late _FakeMessagePart messagePart;
+    late _FakeUserPart userPart;
     late EntityContext ctx;
 
     setUp(() {
       channelPart = _FakeChannelPart();
       messagePart = _FakeMessagePart();
+      userPart = _FakeUserPart();
       ctx = EntityContext(
-        datastore: _FakeDataStore(channelPart, messagePart),
+        datastore: _FakeDataStore(channelPart, messagePart, userPart),
         wss: FakeWebsocketOrchestrator(),
         logger: FakeLogger(),
         runtimeState: RuntimeState(),
@@ -165,6 +211,43 @@ void main() {
 
     test('User.createDm throws when the channel cannot be opened', () async {
       await expectLater(_user(ctx).createDm(), throwsA(isA<StateError>()));
+    });
+
+    test('Member.createDm opens the private channel for the member', () async {
+      final dm = _privateChannel(ctx);
+      channelPart.result = dm;
+
+      final result = await _member(ctx).createDm();
+
+      expect(result, same(dm));
+      expect(channelPart.recipientId, equals('42'));
+    });
+
+    test('Member.createDm throws when the channel cannot be opened', () async {
+      await expectLater(_member(ctx).createDm(), throwsA(isA<StateError>()));
+    });
+
+    test('Member.resolveUser returns the user with the member id', () async {
+      final user = _user(ctx);
+      userPart.result = user;
+
+      final result = await _member(ctx).resolveUser();
+
+      expect(result, same(user));
+      expect(userPart.id, equals('42'));
+      expect(userPart.force, isFalse);
+    });
+
+    test('Member.resolveUser forwards force', () async {
+      userPart.result = _user(ctx);
+
+      await _member(ctx).resolveUser(force: true);
+
+      expect(userPart.force, isTrue);
+    });
+
+    test('Member.resolveUser throws when the user is unknown', () async {
+      await expectLater(_member(ctx).resolveUser(), throwsA(isA<StateError>()));
     });
   });
 }

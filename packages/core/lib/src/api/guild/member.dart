@@ -67,6 +67,33 @@ final class Member implements UserClient {
   Future<Presence> resolvePresence() =>
       _wss.getMemberPresence(guildId.value, id.value);
 
+  /// Get the [User] behind this member.
+  /// ```dart
+  /// final user = await member.resolveUser();
+  /// ```
+  /// You can `force` the update by setting the `force` parameter to `true` to override [CacheProviderContract] by the Discord APi Response.
+  /// ```dart
+  /// final user = await member.resolveUser(force: true);
+  /// ```
+  Future<User> resolveUser({bool force = false}) async {
+    final user = await _datastore.user.get(id.value, force);
+    return user ?? (throw StateError('Unable to resolve the user $id.'));
+  }
+
+  /// Opens (or retrieves) the direct message channel with this member.
+  /// ```dart
+  /// final dm = await member.createDm();
+  /// await dm.send(MessageBuilder.text('Hello'));
+  /// ```
+  Future<PrivateChannel> createDm() async {
+    final channel = await _datastore.channel.createPrivateChannel(
+      id.value,
+      id.value,
+    );
+
+    return channel ?? (throw StateError('Unable to open a DM with $id.'));
+  }
+
   DateTime get createdAt => id.createdAt;
 
   /// Check if the member can bypass verification.
