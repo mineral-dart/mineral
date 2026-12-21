@@ -31,7 +31,7 @@ final class PrivateMessageFactory implements MessageFactory<PrivateMessage> {
       'embeds': message.embeds
           .map(_marshaller.serializers.embed.deserialize)
           .toList(),
-      'components': message.components,
+      'components': message.rawComponents,
       'channel_id': message.channelId,
       'created_at': message.createdAt.toIso8601String(),
       'updated_at': message.updatedAt?.toIso8601String(),

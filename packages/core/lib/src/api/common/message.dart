@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/components/message_component_parser.dart';
 import 'package:mineral/src/api/common/managers/reaction_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
@@ -17,11 +18,19 @@ abstract interface class BaseMessage {
   /// The files attached to the message.
   List<Attachment> get attachments;
 
-  /// The raw component payloads of the message, as Discord returns them.
+  /// The components of the message, typed like what [MessageBuilder] builds.
   ///
   /// A message sent with Components V2 has an empty [content] and carries
-  /// its text in these components.
-  List<Map<String, dynamic>> get components;
+  /// its text in these components. A component Mineral cannot represent is
+  /// an [UnknownComponent].
+  /// ```dart
+  /// final texts = message.components.whereType<TextDisplay>();
+  /// final builder = MessageBuilder.fromComponents(message.components);
+  /// ```
+  List<MessageComponent> get components;
+
+  /// The components of the message, as Discord sent them.
+  List<Map<String, dynamic>> get rawComponents;
 
   Snowflake get channelId;
 
@@ -118,7 +127,11 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   final List<Attachment> attachments;
 
   @override
-  List<Map<String, dynamic>> get components => _properties.components;
+  late final List<MessageComponent> components =
+      MessageComponentParser.parseAll(_properties.rawComponents);
+
+  @override
+  List<Map<String, dynamic>> get rawComponents => _properties.rawComponents;
 
   @override
   Snowflake get channelId => _properties.channelId;

@@ -31,7 +31,7 @@ final class GuildMessageFactory implements MessageFactory<GuildMessage> {
       'embeds': message.embeds
           .map(_marshaller.serializers.embed.deserialize)
           .toList(),
-      'components': message.components,
+      'components': message.rawComponents,
       'channel_id': message.channelId.value,
       'author_id': message.authorId?.value,
       'guild_id': message.guildId.value,

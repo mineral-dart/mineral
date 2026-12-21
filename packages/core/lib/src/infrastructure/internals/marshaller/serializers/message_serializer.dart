@@ -94,7 +94,7 @@ final class MessageSerializer<T extends Message>
       'content': object.content,
       'embeds': embeds.toList(),
       'attachments': object.attachments.map((e) => e.toJson()).toList(),
-      'components': object.components,
+      'components': object.rawComponents,
       'author_id': object.authorId?.value,
       'channel_id': object.channelId.value,
       'guild_id': object.guildId?.value,

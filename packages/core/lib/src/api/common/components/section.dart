@@ -17,6 +17,15 @@ final class Section implements MessageComponent {
     }
   }
 
+  /// The text components of the section.
+  List<MessageComponent> get components => builder.components;
+
+  /// The button accessory, if any.
+  Button? get button => _button;
+
+  /// The thumbnail accessory, if any.
+  Thumbnail? get thumbnail => _thumbnail;
+
   @override
   Map<String, dynamic> toJson() {
     return {

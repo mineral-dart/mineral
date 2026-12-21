@@ -40,6 +40,27 @@ final class Button implements MessageComponent {
        _emoji = emoji,
        _disabled = disabled ?? false;
 
+  /// The style of the button.
+  ButtonType get style => _type;
+
+  /// The custom id sent back on click, for non-link and non-premium buttons.
+  String? get customId => _customId;
+
+  /// The text of the button.
+  String? get label => _label;
+
+  /// The URL opened by a link button.
+  String? get url => _url;
+
+  /// The SKU of a premium button.
+  String? get skuId => _skuId;
+
+  /// The emoji of the button.
+  PartialEmoji? get emoji => _emoji;
+
+  /// Whether the button is disabled.
+  bool get disabled => _disabled;
+
   factory Button.primary(
     String customId, {
     String? label,

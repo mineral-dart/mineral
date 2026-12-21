@@ -10,6 +10,10 @@ final class AttachedFile implements MessageComponent {
 
   AttachedFile._(this.item);
 
+  /// Wraps a [MediaItem] that already references a file, such as the file
+  /// component of a fetched message.
+  AttachedFile(this.item);
+
   /// Creates an [AttachedFile] from a local file.
   ///
   /// Example:
@@ -130,6 +134,10 @@ final class AttachedFile implements MessageComponent {
 
   @override
   Map<String, dynamic> toJson() {
-    return {'type': type.value, ...item.toJson()};
+    return {
+      'type': type.value,
+      ...item.toJson(),
+      'file': {'url': item.url},
+    };
   }
 }

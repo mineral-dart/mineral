@@ -57,6 +57,36 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
        _typedDefaultValues = typedDefaultValues,
        _channelTypes = [];
 
+  /// The kind of select menu.
+  ComponentType get type => _type;
+
+  /// The custom id sent back on selection.
+  String get customId => _customId;
+
+  /// The placeholder text shown when nothing is selected.
+  String? get placeholder => _placeholder;
+
+  /// The minimum number of values to select.
+  int? get minValues => _minValues;
+
+  /// The maximum number of values to select.
+  int? get maxValues => _maxValues;
+
+  /// Whether the select menu is disabled.
+  bool? get disabled => _disabled;
+
+  /// The options of a text select menu.
+  List<SelectMenuOption<T>> get options => List.unmodifiable(_options);
+
+  /// The ids selected by default, whatever their kind.
+  List<Snowflake> get defaultValues => List.unmodifiable([
+    ..._defaultValues,
+    ..._typedDefaultValues.map((e) => e.id),
+  ]);
+
+  /// The channel types a channel select menu accepts.
+  List<ChannelType> get channelTypes => List.unmodifiable(_channelTypes);
+
   static SelectMenu text(
     String customId,
     List<SelectMenuOption<String>> options, {

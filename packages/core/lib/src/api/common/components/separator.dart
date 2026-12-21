@@ -16,6 +16,12 @@ final class Separator implements MessageComponent {
 
   Separator(this._show, this._spacing);
 
+  /// Whether a visual divider is displayed.
+  bool get divider => _show;
+
+  /// The padding around the separator.
+  SeparatorSize get spacing => _spacing;
+
   @override
   Map<String, dynamic> toJson() {
     return {'type': type.value, 'divider': _show, 'spacing': _spacing.value};
