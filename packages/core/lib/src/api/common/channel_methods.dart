@@ -62,6 +62,26 @@ final class ChannelMethods {
     );
   }
 
+  Future<void> setArchived(bool value, String? reason) async {
+    final builder = ChannelBuilder(null)..setArchived(value);
+    await _datastore.channel.update(
+      id.value,
+      builder,
+      guildId: _guildId?.value,
+      reason: reason,
+    );
+  }
+
+  Future<void> setLocked(bool value, String? reason) async {
+    final builder = ChannelBuilder(null)..setLocked(value);
+    await _datastore.channel.update(
+      id.value,
+      builder,
+      guildId: _guildId?.value,
+      reason: reason,
+    );
+  }
+
   Future<void> setRateLimitPerUser(Duration value, String? reason) async {
     final builder = ChannelBuilder(null)..setRateLimitPerUser(value);
     await _datastore.channel.update(

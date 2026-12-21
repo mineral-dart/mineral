@@ -87,6 +87,20 @@ class PrivateThreadChannel extends GuildChannel implements ThreadChannel {
   Future<void> setNsfw(bool nsfw, {String? reason}) =>
       methods.setNsfw(nsfw, reason);
 
+  /// Archives or unarchives the thread.
+  /// ```dart
+  /// await thread.setArchived(true, reason: 'Incident resolved');
+  /// ```
+  Future<void> setArchived(bool archived, {String? reason}) =>
+      methods.setArchived(archived, reason);
+
+  /// Locks or unlocks the thread.
+  /// ```dart
+  /// await thread.setLocked(true, reason: 'Incident resolved');
+  /// ```
+  Future<void> setLocked(bool locked, {String? reason}) =>
+      methods.setLocked(locked, reason);
+
   Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
       methods.setRateLimitPerUser(value, reason);
 
