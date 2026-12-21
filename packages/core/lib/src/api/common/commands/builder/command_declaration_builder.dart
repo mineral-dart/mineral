@@ -39,11 +39,15 @@ final class CommandDeclarationBuilder implements CommandBuilder {
     this.name = name.toLowerCase();
 
     if (translation != null) {
-      _nameLocalizations = _helper.extractTranslations('name', translation);
+      final localizations = _helper.extractTranslations('name', translation);
 
-      for (final nameTranslation in _nameLocalizations!.values) {
+      for (final nameTranslation in localizations?.values ?? <String>[]) {
         _helper.verifyName(nameTranslation);
       }
+
+      _nameLocalizations = localizations?.map(
+        (key, value) => MapEntry(key, value.toLowerCase()),
+      );
     }
 
     return this;

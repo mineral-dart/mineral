@@ -258,6 +258,19 @@ void main() {
         expect(json['name_localizations']['fr'], 'ping');
       });
 
+      test('lowercases name localizations', () {
+        final translation = Translation({
+          'name': {Lang.fr: 'ÉCHANGER'},
+        });
+
+        builder
+          ..setName('exchange', translation: translation)
+          ..setDescription('Exchange')
+          ..setHandle((ctx, options) {});
+
+        expect(builder.toJson()['name_localizations']['fr'], 'échanger');
+      });
+
       test('includes description localizations when set', () {
         final translation = Translation({
           'description': {Lang.fr: 'Pong !'},
