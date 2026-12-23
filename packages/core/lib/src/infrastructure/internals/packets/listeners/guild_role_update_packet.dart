@@ -4,9 +4,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildRoleUpdatePacket implements ListenablePacket {
+final class GuildRoleUpdatePacket implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.guildRoleUpdate;
+
+  @override
+  Set<Event> get events => const {Event.guildRoleUpdate};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -18,25 +21,19 @@ final class GuildRoleUpdatePacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    CacheChange change,
+    DispatchEvent dispatch,
+  ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
       false,
     );
-    final roleCacheKey = _marshaller.cacheKey.guildRole(
-      guild.id.value,
-      (message.payload['role'] as Map<String, dynamic>)['id'] as Object,
-    );
-
-    final rawBefore = await _marshaller.cache?.get(roleCacheKey);
+    final (before: rawBefore, after: rawRole) = change;
     final before = rawBefore != null
         ? await _marshaller.serializers.role.serialize(rawBefore)
         : null;
-
-    final rawRole = await _marshaller.serializers.role.normalize({
-      'guild_id': guild.id,
-      ...(message.payload['role'] as Map<String, dynamic>),
-    });
 
     final role = await _marshaller.serializers.role.serialize(rawRole);
 

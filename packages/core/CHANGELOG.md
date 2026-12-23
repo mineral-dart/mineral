@@ -2,16 +2,25 @@
 
 ## Performance
 
-- A gateway packet that only feeds an event is skipped when no handler listens
-  to that event. Without a handler, 40 packet types (presence updates, poll
-  votes, soundboard, stage, integrations and others) no longer send REST
+- A gateway packet is no longer turned into an event when no handler listens to
+  it. Without a handler, 72 packet types (presence updates, member and role
+  updates, message deletions, poll votes and others) no longer send REST
   requests or build entities. Handlers added or removed at runtime count from
   the next packet.
+- The cache is kept up to date by dedicated listeners that read only the gateway
+  payload and the cache. They run without a handler when a cache is configured.
 
 ## Changed
 
-- The skipped packets no longer fill the cache through those REST lookups, and
+- A packet without a handler no longer fills the cache through REST lookups, and
   a malformed payload on a skipped packet is no longer logged.
+- The cache is updated even when the REST lookup needed by the event fails.
+
+## Fixed
+
+- With a cache, `guildThreadUpdate` and `guildThreadDelete` were never emitted
+  for a thread missing from the cache. They now carry `null` as the previous
+  thread.
 
 # 5.2.0
 

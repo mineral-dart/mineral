@@ -6,9 +6,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class AutoModerationRuleUpdatePacket implements ListenablePacket {
+final class AutoModerationRuleUpdatePacket
+    implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.autoModerationRuleUpdate;
+
+  @override
+  Set<Event> get events => const {Event.guildRuleUpdate};
 
   final MarshallerContract _marshaller;
 
@@ -16,22 +20,18 @@ final class AutoModerationRuleUpdatePacket implements ListenablePacket {
     : _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
-    final ruleId = Snowflake.parse(message.payload['id']);
-    final ruleCacheKey = _marshaller.cacheKey.guildRules(
-      message.payload['guild_id'] as Object,
-      ruleId.value,
-    );
-    final rawBeforeRule = await _marshaller.cache?.get(ruleCacheKey);
+  Future<void> listen(
+    ShardMessage message,
+    CacheChange change,
+    DispatchEvent dispatch,
+  ) async {
+    final (before: rawBeforeRule, after: rawAfterRule) = change;
     final before = await Helper.createOrNullAsync<AutoModerationRule>(
       field: rawBeforeRule,
       fn: () async =>
           await _marshaller.serializers.rules.serialize(rawBeforeRule!),
     );
 
-    final rawAfterRule = await _marshaller.serializers.rules.normalize(
-      message.payload as Map<String, dynamic>,
-    );
     final after = await _marshaller.serializers.rules.serialize(rawAfterRule);
 
     dispatch<GuildRuleUpdateArgs>(

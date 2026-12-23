@@ -6,6 +6,8 @@ import 'package:mineral/events.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/invite_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/invite_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/invite_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -88,13 +90,19 @@ void main() {
 
   group('InviteCreatePacket', () {
     test('packetType is PacketType.inviteCreate', () {
-      final packet = InviteCreatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        InviteCreateCacheListener(marshaller: marshaller),
+        InviteCreatePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.inviteCreate));
       expect(packet.packetType.name, equals('INVITE_CREATE'));
     });
 
     test('dispatches Event.inviteCreate', () async {
-      final packet = InviteCreatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        InviteCreateCacheListener(marshaller: marshaller),
+        InviteCreatePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -111,7 +119,10 @@ void main() {
     });
 
     test('payload is InviteCreateArgs with correct invite', () async {
-      final packet = InviteCreatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        InviteCreateCacheListener(marshaller: marshaller),
+        InviteCreatePacket(marshaller: marshaller),
+      );
       InviteCreateArgs? args;
 
       void dispatch<T extends Object>({

@@ -4,9 +4,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ChannelCreatePacket implements ListenablePacket {
+final class ChannelCreatePacket implements ChangePacket<Map<String, dynamic>> {
   @override
   PacketType get packetType => PacketType.channelCreate;
+
+  @override
+  Set<Event> get events => const {
+    Event.guildChannelCreate,
+    Event.privateChannelCreate,
+  };
 
   final LoggerContract _logger;
   final MarshallerContract _marshaller;
@@ -18,10 +24,11 @@ final class ChannelCreatePacket implements ListenablePacket {
        _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
-    final rawChannel = await _marshaller.serializers.channels.normalize(
-      message.payload as Map<String, dynamic>,
-    );
+  Future<void> listen(
+    ShardMessage message,
+    Map<String, dynamic> rawChannel,
+    DispatchEvent dispatch,
+  ) async {
     final channel = await _marshaller.serializers.channels.serialize(
       rawChannel,
     );

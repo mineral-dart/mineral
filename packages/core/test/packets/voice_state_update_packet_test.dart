@@ -1,6 +1,8 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/voice_state_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -45,7 +47,7 @@ void main() {
   late FakeCacheProvider fake;
   late _SpyCache cache;
   late FakeMarshaller marshaller;
-  late VoiceStateUpdatePacket packet;
+  late EventPacket packet;
   late String key;
   late List<(Event, Object)> events;
 
@@ -81,7 +83,10 @@ void main() {
       cache: cache,
       entityContext: buildCtx(dataStore: dataStore, wss: wss),
     );
-    packet = VoiceStateUpdatePacket(marshaller: marshaller);
+    packet = CachedEventPacket(
+      VoiceStateUpdateCacheListener(marshaller: marshaller),
+      VoiceStateUpdatePacket(marshaller: marshaller),
+    );
     key = marshaller.cacheKey.voiceState(_guildId, _userId);
     events = [];
   });

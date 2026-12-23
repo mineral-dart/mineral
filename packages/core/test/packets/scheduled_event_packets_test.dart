@@ -1,6 +1,10 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_scheduled_event_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_scheduled_event_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_scheduled_event_update_packet.dart';
@@ -191,9 +195,9 @@ void main() {
     });
 
     test('dispatches Event.guildScheduledEventCreate', () async {
-      final packet = GuildScheduledEventCreatePacket(
-        marshaller: marshaller,
-        dataStore: ds,
+      final packet = CachedEventPacket(
+        GuildScheduledEventCreateCacheListener(marshaller: marshaller),
+        GuildScheduledEventCreatePacket(marshaller: marshaller, dataStore: ds),
       );
       Event? capturedEvent;
 
@@ -212,9 +216,12 @@ void main() {
     test(
       'payload carries guild and correctly serialized GuildScheduledEvent',
       () async {
-        final packet = GuildScheduledEventCreatePacket(
-          marshaller: marshaller,
-          dataStore: ds,
+        final packet = CachedEventPacket(
+          GuildScheduledEventCreateCacheListener(marshaller: marshaller),
+          GuildScheduledEventCreatePacket(
+            marshaller: marshaller,
+            dataStore: ds,
+          ),
         );
         GuildScheduledEventCreateArgs? args;
 
@@ -272,9 +279,9 @@ void main() {
     });
 
     test('dispatches Event.guildScheduledEventUpdate', () async {
-      final packet = GuildScheduledEventUpdatePacket(
-        marshaller: marshaller,
-        dataStore: ds,
+      final packet = CachedEventPacket(
+        GuildScheduledEventUpdateCacheListener(marshaller: marshaller),
+        GuildScheduledEventUpdatePacket(marshaller: marshaller, dataStore: ds),
       );
       Event? capturedEvent;
 
@@ -291,9 +298,9 @@ void main() {
     });
 
     test('before is null when no cache entry exists', () async {
-      final packet = GuildScheduledEventUpdatePacket(
-        marshaller: marshaller,
-        dataStore: ds,
+      final packet = CachedEventPacket(
+        GuildScheduledEventUpdateCacheListener(marshaller: marshaller),
+        GuildScheduledEventUpdatePacket(marshaller: marshaller, dataStore: ds),
       );
       GuildScheduledEventUpdateArgs? args;
 
@@ -320,9 +327,9 @@ void main() {
         ..['name'] = 'Old Event Name';
       await cache.put(cacheKey, beforePayload);
 
-      final packet = GuildScheduledEventUpdatePacket(
-        marshaller: marshaller,
-        dataStore: ds,
+      final packet = CachedEventPacket(
+        GuildScheduledEventUpdateCacheListener(marshaller: marshaller),
+        GuildScheduledEventUpdatePacket(marshaller: marshaller, dataStore: ds),
       );
       GuildScheduledEventUpdateArgs? args;
 
@@ -368,9 +375,9 @@ void main() {
     });
 
     test('dispatches Event.guildScheduledEventDelete', () async {
-      final packet = GuildScheduledEventDeletePacket(
-        marshaller: marshaller,
-        dataStore: ds,
+      final packet = CachedEventPacket(
+        GuildScheduledEventDeleteCacheListener(marshaller: marshaller),
+        GuildScheduledEventDeletePacket(marshaller: marshaller, dataStore: ds),
       );
       Event? capturedEvent;
 
@@ -389,9 +396,12 @@ void main() {
     test(
       'payload carries guild and correctly serialized GuildScheduledEvent',
       () async {
-        final packet = GuildScheduledEventDeletePacket(
-          marshaller: marshaller,
-          dataStore: ds,
+        final packet = CachedEventPacket(
+          GuildScheduledEventDeleteCacheListener(marshaller: marshaller),
+          GuildScheduledEventDeletePacket(
+            marshaller: marshaller,
+            dataStore: ds,
+          ),
         );
         GuildScheduledEventDeleteArgs? args;
 

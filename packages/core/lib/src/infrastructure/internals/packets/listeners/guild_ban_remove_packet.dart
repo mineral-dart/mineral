@@ -1,26 +1,27 @@
-import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildBanRemovePacket implements ListenablePacket {
+final class GuildBanRemovePacket implements ChangePacket<void> {
   @override
   PacketType get packetType => PacketType.guildBanRemove;
 
-  final MarshallerContract _marshaller;
+  @override
+  Set<Event> get events => const {Event.guildBanRemove};
+
   final DataStoreContract _dataStore;
 
-  GuildBanRemovePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+  GuildBanRemovePacket({required DataStoreContract dataStore})
+    : _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    void _,
+    DispatchEvent dispatch,
+  ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
       false,
@@ -30,13 +31,7 @@ final class GuildBanRemovePacket implements ListenablePacket {
       false,
     );
 
-    if (user case User(:final id)) {
-      final memberCacheKey = _marshaller.cacheKey.member(
-        guild.id.value,
-        id.value,
-      );
-      await _marshaller.cache.invalidate(memberCacheKey);
-
+    if (user != null) {
       dispatch<GuildBanRemoveArgs>(
         event: Event.guildBanRemove,
         payload: (user: user, guild: guild),

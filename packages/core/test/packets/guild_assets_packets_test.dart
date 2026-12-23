@@ -4,6 +4,9 @@ library;
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_emojis_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_stickers_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_emojis_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_stickers_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -95,18 +98,18 @@ void main() {
 
   group('GuildEmojisUpdatePacket', () {
     test('packetType is PacketType.guildEmojisUpdate', () {
-      final packet = GuildEmojisUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildEmojisUpdateCacheListener(marshaller: marshaller),
+        GuildEmojisUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildEmojisUpdate));
       expect(packet.packetType.name, equals('GUILD_EMOJIS_UPDATE'));
     });
 
     test('dispatches Event.guildEmojisUpdate', () async {
-      final packet = GuildEmojisUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildEmojisUpdateCacheListener(marshaller: marshaller),
+        GuildEmojisUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -127,9 +130,9 @@ void main() {
     });
 
     test('payload carries guild and emojis map', () async {
-      final packet = GuildEmojisUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildEmojisUpdateCacheListener(marshaller: marshaller),
+        GuildEmojisUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildEmojisUpdateArgs? args;
 
@@ -159,18 +162,18 @@ void main() {
 
   group('GuildStickersUpdatePacket', () {
     test('packetType is PacketType.guildStickersUpdate', () {
-      final packet = GuildStickersUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildStickersUpdateCacheListener(marshaller: marshaller),
+        GuildStickersUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildStickersUpdate));
       expect(packet.packetType.name, equals('GUILD_STICKERS_UPDATE'));
     });
 
     test('dispatches Event.guildStickersUpdate', () async {
-      final packet = GuildStickersUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildStickersUpdateCacheListener(marshaller: marshaller),
+        GuildStickersUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -191,9 +194,9 @@ void main() {
     });
 
     test('payload carries guild and stickers map', () async {
-      final packet = GuildStickersUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildStickersUpdateCacheListener(marshaller: marshaller),
+        GuildStickersUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildStickersUpdateArgs? args;
 

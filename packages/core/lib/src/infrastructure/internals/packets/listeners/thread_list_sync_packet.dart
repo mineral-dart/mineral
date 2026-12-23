@@ -5,9 +5,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ThreadListSyncPacket implements ListenablePacket {
+final class ThreadListSyncPacket
+    implements ChangePacket<List<Map<String, dynamic>>> {
   @override
   PacketType get packetType => PacketType.threadListSync;
+
+  @override
+  Set<Event> get events => const {Event.guildThreadListSync};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -19,19 +23,18 @@ final class ThreadListSyncPacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    List<Map<String, dynamic>> threadsRaw,
+    DispatchEvent dispatch,
+  ) async {
     final payload = message.payload as Map<String, dynamic>;
 
     final guild = await _dataStore.guild.get(
       payload['guild_id'] as Object,
       false,
     );
-    final threadChannels = payload['threads'] as List<dynamic>? ?? const [];
-
-    final threads = await threadChannels.map((element) async {
-      final threadRaw = await _marshaller.serializers.channels.normalize(
-        element as Map<String, dynamic>,
-      );
+    final threads = await threadsRaw.map((threadRaw) async {
       return _marshaller.serializers.channels.serialize(threadRaw);
     }).wait;
 

@@ -1,6 +1,9 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_ban_add_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_ban_remove_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_ban_add_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_ban_remove_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -84,18 +87,18 @@ void main() {
 
   group('GuildBanAddPacket', () {
     test('packetType is PacketType.guildBanAdd', () {
-      final packet = GuildBanAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanAddCacheListener(marshaller: marshaller),
+        GuildBanAddPacket(dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildBanAdd));
       expect(packet.packetType.name, equals('GUILD_BAN_ADD'));
     });
 
     test('dispatches Event.guildBanAdd', () async {
-      final packet = GuildBanAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanAddCacheListener(marshaller: marshaller),
+        GuildBanAddPacket(dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -113,9 +116,9 @@ void main() {
     });
 
     test('payload carries guild and user', () async {
-      final packet = GuildBanAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanAddCacheListener(marshaller: marshaller),
+        GuildBanAddPacket(dataStore: dataStore),
       );
       GuildBanAddArgs? args;
 
@@ -140,9 +143,9 @@ void main() {
       final memberKey = marshaller.cacheKey.member(_guildId, _userId);
       await cache.put(memberKey, {'id': _userId});
 
-      final packet = GuildBanAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanAddCacheListener(marshaller: marshaller),
+        GuildBanAddPacket(dataStore: dataStore),
       );
 
       void dispatch<T extends Object>({
@@ -162,18 +165,18 @@ void main() {
 
   group('GuildBanRemovePacket', () {
     test('packetType is PacketType.guildBanRemove', () {
-      final packet = GuildBanRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanRemoveCacheListener(marshaller: marshaller),
+        GuildBanRemovePacket(dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildBanRemove));
       expect(packet.packetType.name, equals('GUILD_BAN_REMOVE'));
     });
 
     test('dispatches Event.guildBanRemove', () async {
-      final packet = GuildBanRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanRemoveCacheListener(marshaller: marshaller),
+        GuildBanRemovePacket(dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -191,9 +194,9 @@ void main() {
     });
 
     test('payload carries guild and user', () async {
-      final packet = GuildBanRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildBanRemoveCacheListener(marshaller: marshaller),
+        GuildBanRemovePacket(dataStore: dataStore),
       );
       GuildBanRemoveArgs? args;
 

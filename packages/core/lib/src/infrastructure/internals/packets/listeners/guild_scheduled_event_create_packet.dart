@@ -4,9 +4,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildScheduledEventCreatePacket implements ListenablePacket {
+final class GuildScheduledEventCreatePacket
+    implements ChangePacket<Map<String, dynamic>> {
   @override
   PacketType get packetType => PacketType.guildScheduledEventCreate;
+
+  @override
+  Set<Event> get events => const {Event.guildScheduledEventCreate};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -18,15 +22,16 @@ final class GuildScheduledEventCreatePacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    Map<String, dynamic> raw,
+    DispatchEvent dispatch,
+  ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
       false,
     );
 
-    final raw = await _marshaller.serializers.scheduledEvent.normalize(
-      message.payload as Map<String, dynamic>,
-    );
     final event = await _marshaller.serializers.scheduledEvent.serialize(raw);
 
     dispatch<GuildScheduledEventCreateArgs>(

@@ -1,13 +1,15 @@
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildDeletePacket implements ListenablePacket {
+final class GuildDeletePacket implements ChangePacket<Map<String, dynamic>?> {
   @override
   PacketType get packetType => PacketType.guildDelete;
+
+  @override
+  Set<Event> get events => const {Event.guildDelete};
 
   final MarshallerContract _marshaller;
 
@@ -15,16 +17,14 @@ final class GuildDeletePacket implements ListenablePacket {
     : _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
-    final cacheKey = _marshaller.cacheKey.guild(
-      message.payload['id'] as Object,
-    );
-    final rawServer = await _marshaller.cache?.get(cacheKey);
+  Future<void> listen(
+    ShardMessage message,
+    Map<String, dynamic>? rawServer,
+    DispatchEvent dispatch,
+  ) async {
     final guild = rawServer != null
         ? await _marshaller.serializers.guild.serialize(rawServer)
         : null;
-
-    await _marshaller.cache.invalidate(cacheKey);
 
     dispatch<GuildDeleteArgs>(
       event: Event.guildDelete,

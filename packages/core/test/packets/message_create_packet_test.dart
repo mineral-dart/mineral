@@ -1,6 +1,8 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/message_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -100,12 +102,15 @@ void main() {
   group('MessageCreatePacket', () {
     late FakeCacheProvider cache;
     late FakeMarshaller marshaller;
-    late MessageCreatePacket packet;
+    late EventPacket packet;
 
     setUp(() {
       cache = FakeCacheProvider();
       marshaller = FakeMarshaller(cache: cache);
-      packet = MessageCreatePacket(marshaller: marshaller);
+      packet = CachedEventPacket(
+        MessageCreateCacheListener(marshaller: marshaller),
+        MessageCreatePacket(marshaller: marshaller),
+      );
     });
 
     // ── packetType identity ────────────────────────────────────────────────────

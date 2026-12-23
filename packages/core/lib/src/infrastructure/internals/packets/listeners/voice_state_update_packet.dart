@@ -1,14 +1,13 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 /// Single listener for `VOICE_STATE_UPDATE`.
 ///
-/// Reads the previous voice state once, writes the new one at most once, and
-/// derives every voice event from that single transition. It replaces the
+/// Derives every voice event from the single transition computed by
+/// `VoiceStateUpdateCacheListener`. It replaces the
 /// former connect, join, move, leave and disconnect listeners.
 ///
 /// `b` is the cached previous state, `b.ch` its channel, `ch` the channel of
@@ -32,9 +31,19 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 /// Intentional difference: the former leave listener invalidated the entry on
 /// a channel move, racing with the write of the new state. The entry is now
 /// only invalidated on disconnect.
-final class VoiceStateUpdatePacket implements ListenablePacket {
+final class VoiceStateUpdatePacket implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.voiceStateUpdate;
+
+  @override
+  Set<Event> get events => const {
+    Event.voiceDisconnect,
+    Event.voiceLeave,
+    Event.voiceStateUpdate,
+    Event.voiceConnect,
+    Event.voiceJoin,
+    Event.voiceMove,
+  };
 
   final MarshallerContract _marshaller;
 
@@ -42,31 +51,21 @@ final class VoiceStateUpdatePacket implements ListenablePacket {
     : _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    CacheChange change,
+    DispatchEvent dispatch,
+  ) async {
     final payload = message.payload as Map<String, dynamic>;
     final serializer = _marshaller.serializers.voice;
-    final cacheKey = _marshaller.cacheKey.voiceState(
-      payload['guild_id'] as Object,
-      payload['user_id'] as Object,
-    );
-
-    final rawBefore = await _marshaller.cache?.get(cacheKey);
+    final (before: rawBefore, after: rawAfter) = change;
     final before = rawBefore != null
         ? await serializer.serialize(rawBefore)
         : null;
+    final after = await serializer.serialize(rawAfter);
     final channelId = payload['channel_id'];
 
     if (channelId == null) {
-      final after = await serializer.serialize(payload);
-      await _marshaller.cache.invalidate(cacheKey);
-      final guildId = payload['guild_id'];
-      if (guildId != null) {
-        await _marshaller.serializers.voiceStateIndex.remove(
-          guildId.toString(),
-          payload['user_id'].toString(),
-        );
-      }
-
       if (before != null) {
         dispatch<VoiceDisconnectArgs>(
           event: Event.voiceDisconnect,
@@ -87,9 +86,6 @@ final class VoiceStateUpdatePacket implements ListenablePacket {
       return;
     }
 
-    final after = await serializer.serialize(
-      await serializer.normalize(payload),
-    );
     final hadChannel = before != null && before.channelId != null;
     final changedChannel =
         rawBefore == null || rawBefore['channel_id'] != channelId;

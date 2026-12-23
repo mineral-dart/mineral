@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:test/test.dart';
 
 const _listenersDir = 'lib/src/infrastructure/internals/packets/listeners';
+const _cacheListenersDir =
+    'lib/src/infrastructure/internals/packets/cache_listeners';
 const _packetListenerFile =
     'lib/src/infrastructure/internals/packets/packet_listener.dart';
 
 final _classPattern = RegExp(
-  r'final class (\w+)\s+implements (ListenablePacket|EventPacket|CachedEventPacket)\b',
+  r'final class (\w+)\s+implements (ListenablePacket|EventPacket|ChangePacket)\b',
 );
 final _eventsPattern = RegExp(r'Set<Event> get events =>\s+const \{([^}]*)\}');
 final _eventPattern = RegExp(r'Event\.(\w+)');
@@ -55,15 +57,75 @@ void main() {
 
     final unsubscribed = packets
         .map((packet) => packet.name)
-        .where(
-          (name) => !RegExp(r'subscribe\(\s*' + name + r'\(').hasMatch(source),
-        )
+        .where((name) => !RegExp(r'\b' + name + r'\(').hasMatch(source))
         .toList();
 
     expect(
       unsubscribed,
       isEmpty,
       reason: 'Packet classes never passed to subscribe(): $unsubscribed',
+    );
+  });
+
+  group('cache listeners', () {
+    final files = Directory(_cacheListenersDir).listSync().whereType<File>();
+
+    test('each one is paired with a change packet', () {
+      final source = File(_packetListenerFile).readAsStringSync();
+      final changePackets = packets.where((p) => p.contract == 'ChangePacket');
+
+      expect(files, hasLength(changePackets.length));
+      for (final packet in changePackets) {
+        final cacheListener = packet.name.replaceFirst(
+          RegExp(r'Packet$'),
+          'CacheListener',
+        );
+        expect(
+          source,
+          matches(
+            RegExp(
+              r'CachedEventPacket\(\s*' +
+                  cacheListener +
+                  r'\(marshaller: m\),\s*' +
+                  packet.name +
+                  r'\(',
+            ),
+          ),
+          reason: packet.name,
+        );
+      }
+    });
+
+    test('none of them can reach the datastore or build an entity', () {
+      for (final file in files) {
+        expect(
+          file.readAsStringSync(),
+          isNot(
+            matches(RegExp(r'datastore|\.serialize\(', caseSensitive: false)),
+          ),
+          reason: file.path,
+        );
+      }
+    });
+  });
+
+  test('only packets with other effects run without a handler', () {
+    final names = [
+      for (final packet in packets)
+        if (packet.contract == 'ListenablePacket') packet.name,
+    ];
+
+    expect(
+      names,
+      unorderedEquals([
+        'ReadyPacket',
+        'GuildCreatePacket',
+        'GuildMemberChunkPacket',
+        'CommandInteractionCreatePacket',
+        'ButtonInteractionCreatePacket',
+        'SelectInteractionCreatePacket',
+        'ModalInteractionCreatePacket',
+      ]),
     );
   });
 

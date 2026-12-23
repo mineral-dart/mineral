@@ -4,6 +4,10 @@ library;
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/automoderation_rule_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/automoderation_rule_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/automoderation_rule_update_packet.dart';
@@ -76,13 +80,19 @@ void main() {
 
   group('AutomoderationRuleCreatePacket', () {
     test('packetType is PacketType.autoModerationRuleCreate', () {
-      final packet = AutomoderationRuleCreatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutomoderationRuleCreateCacheListener(marshaller: marshaller),
+        AutomoderationRuleCreatePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.autoModerationRuleCreate));
       expect(packet.packetType.name, equals('AUTO_MODERATION_RULE_CREATE'));
     });
 
     test('dispatches Event.guildRuleCreate', () async {
-      final packet = AutomoderationRuleCreatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutomoderationRuleCreateCacheListener(marshaller: marshaller),
+        AutomoderationRuleCreatePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -102,7 +112,10 @@ void main() {
     });
 
     test('payload is GuildRuleCreateArgs with correct rule', () async {
-      final packet = AutomoderationRuleCreatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutomoderationRuleCreateCacheListener(marshaller: marshaller),
+        AutomoderationRuleCreatePacket(marshaller: marshaller),
+      );
       GuildRuleCreateArgs? args;
 
       void dispatch<T extends Object>({
@@ -130,13 +143,19 @@ void main() {
 
   group('AutoModerationRuleUpdatePacket', () {
     test('packetType is PacketType.autoModerationRuleUpdate', () {
-      final packet = AutoModerationRuleUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutoModerationRuleUpdateCacheListener(marshaller: marshaller),
+        AutoModerationRuleUpdatePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.autoModerationRuleUpdate));
       expect(packet.packetType.name, equals('AUTO_MODERATION_RULE_UPDATE'));
     });
 
     test('dispatches Event.guildRuleUpdate', () async {
-      final packet = AutoModerationRuleUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutoModerationRuleUpdateCacheListener(marshaller: marshaller),
+        AutoModerationRuleUpdatePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -156,7 +175,10 @@ void main() {
     });
 
     test('before is null when rule not in cache', () async {
-      final packet = AutoModerationRuleUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutoModerationRuleUpdateCacheListener(marshaller: marshaller),
+        AutoModerationRuleUpdatePacket(marshaller: marshaller),
+      );
       GuildRuleUpdateArgs? args;
 
       void dispatch<T extends Object>({
@@ -187,7 +209,10 @@ void main() {
       );
       await cache.put(ruleCacheKey, oldNormalized);
 
-      final packet = AutoModerationRuleUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutoModerationRuleUpdateCacheListener(marshaller: marshaller),
+        AutoModerationRuleUpdatePacket(marshaller: marshaller),
+      );
       GuildRuleUpdateArgs? args;
 
       void dispatch<T extends Object>({
@@ -216,13 +241,19 @@ void main() {
 
   group('AutomoderationRuleDeletePacket', () {
     test('packetType is PacketType.autoModerationRuleDelete', () {
-      final packet = AutomoderationRuleDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutomoderationRuleDeleteCacheListener(marshaller: marshaller),
+        AutomoderationRuleDeletePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.autoModerationRuleDelete));
       expect(packet.packetType.name, equals('AUTO_MODERATION_RULE_DELETE'));
     });
 
     test('dispatches Event.guildRuleDelete', () async {
-      final packet = AutomoderationRuleDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutomoderationRuleDeleteCacheListener(marshaller: marshaller),
+        AutomoderationRuleDeletePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -242,7 +273,10 @@ void main() {
     });
 
     test('payload is GuildRuleDeleteArgs with correct rule', () async {
-      final packet = AutomoderationRuleDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        AutomoderationRuleDeleteCacheListener(marshaller: marshaller),
+        AutomoderationRuleDeletePacket(marshaller: marshaller),
+      );
       GuildRuleDeleteArgs? args;
 
       void dispatch<T extends Object>({

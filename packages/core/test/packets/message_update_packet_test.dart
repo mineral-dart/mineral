@@ -1,6 +1,8 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/message_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -13,7 +15,7 @@ void main() {
   group('MessageUpdatePacket', () {
     late FakeCacheProvider cache;
     late FakeMarshaller marshaller;
-    late MessageUpdatePacket packet;
+    late EventPacket packet;
 
     /// A minimal raw Discord MESSAGE_UPDATE payload for a guild (guild) message.
     Map<String, dynamic> rawServerPayload() => {
@@ -50,7 +52,10 @@ void main() {
     setUp(() {
       cache = FakeCacheProvider();
       marshaller = FakeMarshaller(cache: cache);
-      packet = MessageUpdatePacket(marshaller: marshaller);
+      packet = CachedEventPacket(
+        MessageUpdateCacheListener(marshaller: marshaller),
+        MessageUpdatePacket(marshaller: marshaller),
+      );
     });
 
     // ── packetType identity ──────────────────────────────────────────────────
