@@ -8,6 +8,8 @@
   the interaction simulators and `users:` on `dataStore.seed`
 - REST `GET` calls for guilds, members, roles, channels and users are answered
   from the seeded data; an unknown id answers `404`
+- `TestBot.simulateGateway` no longer reports a failure for an event-only packet
+  that no handler listens to, because `mineral` now skips it
 - Rename the builders to `TestUserBuilder`, `TestGuildBuilder`,
   `TestRoleBuilder`, `TestChannelBuilder` and `TestMemberBuilder`.
   `ChannelBuilder` and `MemberBuilder` clashed with `package:mineral/api.dart`.

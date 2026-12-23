@@ -4,6 +4,8 @@ import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/internal_event_params.dart';
 
 abstract interface class EventDispatcherContract {
+  bool hasListener(Event event);
+
   void dispatch<T extends Object>({
     required Event event,
     required T payload,
@@ -24,14 +26,16 @@ final class EventDispatcher implements EventDispatcherContract {
   }
 
   @override
+  bool hasListener(Event event) => _controllers[event]?.hasListener ?? false;
+
+  @override
   void dispatch<T extends Object>({
     required Event event,
     required T payload,
     bool Function(String?)? constraint,
   }) {
-    final controller = _controllers[event];
-    if (controller != null && controller.hasListener) {
-      controller.add(InternalEventParams(event, payload, constraint));
+    if (hasListener(event)) {
+      _controllers[event]!.add(InternalEventParams(event, payload, constraint));
     }
   }
 

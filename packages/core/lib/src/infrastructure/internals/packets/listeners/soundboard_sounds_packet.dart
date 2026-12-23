@@ -5,9 +5,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class SoundboardSoundsPacket implements ListenablePacket {
+final class SoundboardSoundsPacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.soundboardSounds;
+
+  @override
+  Set<Event> get events => const {Event.guildSoundboardSounds};
 
   final DataStoreContract _dataStore;
 

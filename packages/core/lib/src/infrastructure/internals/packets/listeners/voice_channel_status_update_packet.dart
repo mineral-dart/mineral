@@ -6,9 +6,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class VoiceChannelStatusUpdatePacket implements ListenablePacket {
+final class VoiceChannelStatusUpdatePacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.voiceChannelStatusUpdate;
+
+  @override
+  Set<Event> get events => const {Event.voiceChannelStatusUpdate};
 
   final DataStoreContract _dataStore;
   final LoggerContract _logger;

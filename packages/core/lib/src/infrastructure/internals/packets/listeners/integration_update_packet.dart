@@ -5,9 +5,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class IntegrationUpdatePacket implements ListenablePacket {
+final class IntegrationUpdatePacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.integrationUpdate;
+
+  @override
+  Set<Event> get events => const {Event.guildIntegrationUpdate};
 
   final DataStoreContract _dataStore;
 

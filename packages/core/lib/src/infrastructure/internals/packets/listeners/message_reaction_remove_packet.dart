@@ -5,9 +5,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageReactionRemovePacket implements ListenablePacket {
+final class MessageReactionRemovePacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.messageReactionRemove;
+
+  @override
+  Set<Event> get events => const {
+    Event.guildMessageReactionRemove,
+    Event.privateMessageReactionRemove,
+  };
 
   final MarshallerContract _marshaller;
 

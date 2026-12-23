@@ -62,6 +62,8 @@ final class _FakeHttpClient implements HttpClientContract {
 
 final class _FakeEventDispatcher implements EventDispatcherContract {
   @override
+  bool hasListener(Event event) => false;
+  @override
   @override
   void dispatch<T extends Object>({
     required Event event,
