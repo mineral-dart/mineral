@@ -5,3 +5,8 @@ abstract interface class SerializerContract<T> {
   FutureOr<T> serialize(Map<String, dynamic> json);
   FutureOr<Map<String, dynamic>> deserialize(T object);
 }
+
+abstract interface class PayloadSerializerContract<T>
+    implements SerializerContract<T> {
+  Map<String, dynamic> convert(Map<String, dynamic> json);
+}

@@ -44,11 +44,11 @@ final class SerializerBucket {
 
   final SerializerContract<Guild> guild;
 
-  final SerializerContract<Member> member;
+  final PayloadSerializerContract<Member> member;
 
-  final SerializerContract<User> user;
+  final PayloadSerializerContract<User> user;
 
-  final SerializerContract<Role> role;
+  final PayloadSerializerContract<Role> role;
 
   final SerializerContract<Emoji> emojis;
 

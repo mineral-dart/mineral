@@ -101,71 +101,7 @@ CommandInteractionManager _buildManager({
   );
 }
 
-final class _RecordingMemberPart extends Mock implements MemberPartContract {
-  final Member? _member;
-  final Exception? error;
-  final List<String> calls = [];
-  _RecordingMemberPart(this._member, {this.error});
-
-  @override
-  Future<Member?> get(Object guildId, Object id, bool force) async {
-    calls.add('$guildId/$id/$force');
-    if (error != null) {
-      throw error!;
-    }
-    return _member;
-  }
-}
-
-Member _buildMember(EntityContext ctx, String guildId, String userId) {
-  final memberId = Snowflake.parse(userId);
-  final parsedGuildId = Snowflake.parse(guildId);
-  return Member(
-    ctx: ctx,
-    id: memberId,
-    username: 'nelly',
-    nickname: null,
-    globalName: 'Nelly',
-    discriminator: null,
-    assets: MemberAssets(avatar: null, avatarDecoration: null, banner: null),
-    flags: MemberFlagsManager([], ctx: ctx),
-    premiumSince: null,
-    publicFlags: null,
-    roles: MemberRoleManager([], parsedGuildId, memberId, ctx: ctx),
-    isBot: false,
-    isPending: false,
-    timeout: MemberTimeout(duration: null),
-    mfaEnabled: false,
-    locale: null,
-    premiumType: PremiumTier.none,
-    joinedAt: null,
-    permissions: Permissions.fromInt(0),
-    accentColor: null,
-    guildId: parsedGuildId,
-  );
-}
-
-User _buildUser(EntityContext ctx, String userId) {
-  return User(
-    ctx: ctx,
-    id: Snowflake.parse(userId),
-    username: 'nelly',
-    discriminator: '0',
-    avatar: null,
-    bot: false,
-    system: false,
-    mfaEnabled: false,
-    locale: 'en-US',
-    verified: true,
-    email: null,
-    flags: 0,
-    premiumType: PremiumTier.none,
-    publicFlags: 0,
-    assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
-    createdAt: DateTime.now(),
-    presence: null,
-  );
-}
+final class _MockGuildPart extends Mock implements GuildPartContract {}
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -484,10 +420,7 @@ void main() {
       test('exposes the member and the guild in a guild', () async {
         final ctx = buildCtx(dataStore: fakeDataStore);
         final guild = buildMinimalGuild(guildId, ctx);
-        final member = _buildMember(ctx, guildId, userId);
-        final memberPart = _RecordingMemberPart(member);
         when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
-        when(() => fakeDataStore.member).thenReturn(memberPart);
 
         final captured = await run(
           autocompletePayload({
@@ -508,10 +441,11 @@ void main() {
 
         expect(captured!.interactionId?.value, '786008729715212338');
         expect(captured.userId?.value, userId);
-        expect(captured.member, same(member));
+        expect(captured.member?.id.value, userId);
+        expect(captured.member?.guildId.value, guildId);
         expect(captured.guild, same(guild));
         expect(captured.user, isNull);
-        expect(memberPart.calls, ['$guildId/$userId/false']);
+        verifyNever(() => fakeDataStore.member);
       });
 
       Map<String, dynamic> guildPayload() => {
@@ -524,48 +458,33 @@ void main() {
         },
       };
 
-      test('leaves the member null on a cache miss', () async {
-        final ctx = buildCtx(dataStore: fakeDataStore);
-        final guild = buildMinimalGuild(guildId, ctx);
-        when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
-        when(() => fakeDataStore.member).thenReturn(_RecordingMemberPart(null));
-
-        final captured = await run(autocompletePayload(guildPayload()));
-
-        expect(captured!.member, isNull);
-        expect(captured.guild, same(guild));
-        expect(captured.userId?.value, userId);
-      });
-
       test('still calls the handler when a lookup throws', () async {
-        final ctx = buildCtx(dataStore: fakeDataStore);
-        final guild = buildMinimalGuild(guildId, ctx);
-        when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
-        when(() => fakeDataStore.member).thenReturn(
-          _RecordingMemberPart(null, error: Exception('rate limited')),
-        );
+        final guildPart = _MockGuildPart();
+        when(
+          () => guildPart.get(any(), any()),
+        ).thenAnswer((_) async => throw Exception('rate limited'));
+        when(() => fakeDataStore.guild).thenReturn(guildPart);
 
         final captured = await run(autocompletePayload(guildPayload()));
 
         expect(captured!.value, 'hel');
-        expect(captured.member, isNull);
-        expect(captured.guild, same(guild));
+        expect(captured.member?.id.value, userId);
+        expect(captured.guild, isNull);
         expect(fakePart.autocompleteResults, hasLength(1));
         expect(
           logger.warnings,
-          contains(contains('could not resolve member $userId')),
+          contains(contains('could not resolve guild $guildId')),
         );
       });
 
       test('exposes the user and no guild in a DM', () async {
-        final user = _buildUser(buildCtx(dataStore: fakeDataStore), userId);
-        when(() => fakeDataStore.user).thenReturn(FakeUserPart(user));
         when(() => fakeDataStore.guild).thenThrow(StateError('no guild'));
 
         final captured = await run(autocompletePayload({'user': userJson()}));
 
         expect(captured!.userId?.value, userId);
-        expect(captured.user, same(user));
+        expect(captured.user?.id.value, userId);
+        verifyNever(() => fakeDataStore.user);
         expect(captured.member, isNull);
         expect(captured.guild, isNull);
       });

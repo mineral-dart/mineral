@@ -3,6 +3,7 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/private/user.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 /// Context passed to an autocomplete handler when Discord sends an
 /// INTERACTION_CREATE event with type=4 (APPLICATION_COMMAND_AUTOCOMPLETE).
@@ -30,9 +31,9 @@ final class AutocompleteContext {
 
   /// The id of the user who is typing, read straight from the payload.
   ///
-  /// `null` only when the payload carries no invoker. [member], [user] and
-  /// [guild] are resolved best-effort from the cache and are `null` when the
-  /// lookup fails.
+  /// `null` only when the payload carries no invoker. [member] and [user] are
+  /// built from the payload. [guild] comes from the cache, or from a request,
+  /// and is `null` when the lookup fails.
   final Snowflake? userId;
 
   /// The member who is typing, `null` outside a guild.
@@ -56,36 +57,22 @@ final class AutocompleteContext {
   });
 
   static Future<AutocompleteContext> fromMap(
+    MarshallerContract marshaller,
     DataStoreContract datastore,
     Map<String, dynamic> payload, {
     required String name,
     required String value,
     required Map<String, dynamic> options,
-    required LoggerContract logger,
   }) async {
-    final guildId = payload['guild_id'] as String?;
-    final memberMap = payload['member'] as Map<String, dynamic>?;
-    final invoker =
-        payload['user'] as Map<String, dynamic>? ??
-        memberMap?['user'] as Map<String, dynamic>?;
-    final invokerId = invoker?['id'] as String?;
+    final logger = marshaller.logger;
+    final interaction = InteractionPayload(marshaller, datastore, payload);
+    final guildId = interaction.guildId;
+    final invokerId = interaction.invokerId;
     final rawId = payload['id'];
 
     final (member, user, guild) = await (
-      guildId != null && invokerId != null
-          ? _lookup(
-              () => datastore.member.get(guildId, invokerId, false),
-              logger,
-              'member $invokerId',
-            )
-          : Future<Member?>.value(),
-      guildId == null && invokerId != null
-          ? _lookup(
-              () => datastore.user.get(invokerId, false),
-              logger,
-              'user $invokerId',
-            )
-          : Future<User?>.value(),
+      interaction.member,
+      guildId == null ? interaction.user : Future<User?>.value(),
       guildId != null
           ? _lookup(
               () => datastore.guild.get(guildId, false),

@@ -25,9 +25,8 @@ final class PrivateModalContext extends ComponentContextBase
     Map<String, dynamic> payload,
   ) async {
     final data = payload['data'] as Map<String, dynamic>;
-    final rawUser = await marshaller.serializers.user.normalize(
-      payload['user'] as Map<String, dynamic>,
-    );
+    final serializer = marshaller.serializers.user;
+    final rawUser = serializer.convert(payload['user'] as Map<String, dynamic>);
     return PrivateModalContext(
       ctx: ctx,
       customId: data['custom_id'] as String,
@@ -35,7 +34,7 @@ final class PrivateModalContext extends ComponentContextBase
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
-      user: await marshaller.serializers.user.serialize(rawUser),
+      user: await serializer.serialize(rawUser),
     );
   }
 }

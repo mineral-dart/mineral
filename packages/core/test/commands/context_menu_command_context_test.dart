@@ -185,8 +185,8 @@ void main() {
       expect(context.member?.id.value, _invokerId);
       expect(context.target.id.value, _targetId);
       expect(context.targetMember?.id.value, _targetId);
-      verify(() => userPart.get(_invokerId, false)).called(1);
-      verify(() => memberPart.get(_guildId, _invokerId, false)).called(1);
+      verifyNever(() => userPart.get(any(), any()));
+      verifyNever(() => memberPart.get(_guildId, _invokerId, any()));
     });
 
     test('DM payload exposes the invoking user without a member', () async {
@@ -219,7 +219,7 @@ void main() {
       expect(context.user.id.value, _invokerId);
       expect(context.member?.id.value, _invokerId);
       expect(context.target.id.value, _targetId);
-      verify(() => memberPart.get(_guildId, _invokerId, false)).called(1);
+      verifyNever(() => memberPart.get(any(), any(), any()));
     });
 
     test('DM payload exposes the invoking user without a member', () async {

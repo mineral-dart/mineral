@@ -6,6 +6,7 @@ import 'package:test/test.dart';
 import '../helpers/fake_entity_context.dart';
 import '../helpers/fake_marshaller.dart';
 import '../helpers/mocks.dart';
+import '../helpers/raw_payloads.dart';
 
 final class _UserPart implements UserPartContract {
   final List<String> calls = [];
@@ -69,21 +70,17 @@ void main() {
 
   test('DM payload with top-level user and no member builds', () async {
     final context = await build(
-      _payload({
-        'user': {'id': '444444444444444444'},
-      }),
+      _payload({'user': rawUser('444444444444444444')}),
     );
 
     expect(context.user.id.value, '444444444444444444');
-    expect(userPart.calls, ['444444444444444444']);
+    expect(userPart.calls, isEmpty);
   });
 
   test('payload with member only still builds', () async {
     final context = await build(
       _payload({
-        'member': {
-          'user': {'id': '555555555555555555'},
-        },
+        'member': {'user': rawUser('555555555555555555')},
       }),
     );
 

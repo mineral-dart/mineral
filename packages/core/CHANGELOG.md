@@ -9,12 +9,23 @@
   the next packet.
 - The cache is kept up to date by dedicated listeners that read only the gateway
   payload and the cache. They run without a handler when a cache is configured.
+- Commands, autocomplete, buttons, modals and select menus build their members,
+  users and roles from the interaction payload. Without a cache, a slash command
+  sends 2 requests at once instead of 3 to 4 in a row, and a button or a modal
+  sends none. With a filled cache, `ctx.guild` no longer costs a request.
 
 ## Changed
 
 - A packet without a handler no longer fills the cache through REST lookups, and
   a malformed payload on a skipped packet is no longer logged.
 - The cache is updated even when the REST lookup needed by the event fails.
+- The member of an interaction has the roles and permissions sent by Discord,
+  even when the cache holds an older version. `permissions` was always empty.
+- `ctx.guild` of a slash command comes from the cache when it is there.
+- Members and users read from an interaction are not written to the cache. Their
+  `assets.banner` can be `null`, since Discord may leave it out.
+- `AutocompleteContext.fromMap` and `GuildModalContext.fromMap`, called by the
+  framework, take the marshaller as first argument.
 
 ## Fixed
 

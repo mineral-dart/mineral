@@ -5,6 +5,7 @@ import 'package:mineral/src/api/common/attachment.dart';
 import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/types/interaction_type.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/modal/contexts/guild_modal_context.dart';
 import 'package:mineral/src/domains/components/modal/contexts/private_modal_context.dart';
 import 'package:mineral/src/domains/events/event.dart';
@@ -50,7 +51,8 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
       final data = payload['data'] as Map<String, dynamic>;
       final components = List.from(data['components'] as Iterable<dynamic>);
       final resolved = data['resolved'];
-      final guildId = payload['guild_id'] as String?;
+      final interaction = InteractionPayload(_marshaller, _dataStore, payload);
+      final guildId = interaction.guildId;
       for (final row in components) {
         final rowMap = row as Map<String, dynamic>;
         if (rowMap['component'] == null) {
@@ -85,16 +87,16 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
             if (guildId != null) {
               // Resolve to Members in guild context (match native select behavior)
               parameters[customId] = await Future.wait(
-                values.map((id) => _dataStore.member.get(guildId, id, false)),
+                values.map((id) => interaction.resolveMember(guildId, id)),
               );
             } else {
               parameters[customId] = await Future.wait(
-                values.map((id) => _dataStore.user.get(id, false)),
+                values.map(interaction.resolveUser),
               );
             }
           } else if (customId.contains('role_select')) {
             parameters[customId] = await Future.wait(
-              values.map((id) => _dataStore.role.get(guildId!, id, false)),
+              values.map((id) => interaction.resolveRole(guildId!, id)),
             );
           } else if (customId.contains('mentionable_select')) {
             final List<dynamic> mentionables = [];
@@ -111,22 +113,18 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
 
               if (isUser) {
                 if (guildId != null) {
-                  final member = await _dataStore.member.get(
-                    guildId,
-                    id,
-                    false,
-                  );
+                  final member = await interaction.resolveMember(guildId, id);
                   if (member != null) {
                     mentionables.add(member);
                   }
                 } else {
-                  final user = await _dataStore.user.get(id, false);
+                  final user = await interaction.resolveUser(id);
                   if (user != null) {
                     mentionables.add(user);
                   }
                 }
               } else if (isRole && guildId != null) {
-                final role = await _dataStore.role.get(guildId, id, false);
+                final role = await interaction.resolveRole(guildId, id);
                 if (role != null) {
                   mentionables.add(role);
                 }
@@ -156,6 +154,7 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
 
       final ctx = await switch (interactionContext) {
         InteractionContextType.guild => GuildModalContext.fromMap(
+          _marshaller,
           _dataStore,
           _entityContext,
           payload,

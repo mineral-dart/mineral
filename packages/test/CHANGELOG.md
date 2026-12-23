@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Simulated commands carry the chosen users, members, roles and channels in
+  `data.resolved`, like Discord
 - Simulators run the bot's real handlers. `TestBot` boots the production
   Mineral graph and feeds each simulated event through the packet pipeline, so
   commands, event classes and components registered on `bot.client` are

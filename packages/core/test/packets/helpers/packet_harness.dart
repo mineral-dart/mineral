@@ -23,6 +23,8 @@ final class PacketHarness {
   final MarshallerContract marshaller;
   final FakeHttpClient http;
   final FakeLogger logger;
+  final CommandInteractionManagerContract commands;
+  final InteractiveComponentManagerContract components;
 
   PacketHarness._(
     this.packets,
@@ -30,9 +32,11 @@ final class PacketHarness {
     this.marshaller,
     this.http,
     this.logger,
+    this.commands,
+    this.components,
   );
 
-  factory PacketHarness({CacheProviderContract? cache}) {
+  factory PacketHarness({CacheProviderContract? cache, FakeHttpClient? http}) {
     final root = Directory.systemTemp.createTempSync('unlistened');
     addTearDown(() => root.deleteSync(recursive: true));
     File('${root.path}/.env').writeAsStringSync(
@@ -48,29 +52,42 @@ final class PacketHarness {
       env: Env()..defineOf(AppEnv.new, root: root, includeDartEnv: false),
       logger: logger,
     );
-    final http = FakeHttpClient();
+    final client = http ?? FakeHttpClient();
     final data = composeDataLayer(
       marshallerLogger: logger,
       dataStoreLogger: logger,
       httpLogger: logger,
       cache: cache,
-      httpClient: http,
+      httpClient: client,
       wss: FakeWebsocketOrchestrator(),
       runtimeState: app.kernel.runtimeState,
+    );
+    final commands = CommandInteractionManager(
+      dataStore: data.dataStore,
+      marshaller: data.marshaller,
+      ctx: data.entityContext,
     );
     final packets =
         PacketListener(
             marshaller: data.marshaller,
             dataStore: data.dataStore,
             interactiveComponent: app.appState.interactiveComponent,
-            commandManager: app.appState.commandManager,
+            commandManager: commands,
             entityContext: data.entityContext,
             runtimeState: app.kernel.runtimeState,
           )
           ..kernel = app.kernel
           ..init();
     addTearDown(packets.dispose);
-    return PacketHarness._(packets, app.kernel, data.marshaller, http, logger);
+    return PacketHarness._(
+      packets,
+      app.kernel,
+      data.marshaller,
+      client,
+      logger,
+      commands,
+      app.appState.interactiveComponent,
+    );
   }
 
   StreamSubscription<dynamic> on(Event event, [Function? handle]) => kernel
