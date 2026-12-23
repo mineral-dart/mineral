@@ -1,3 +1,18 @@
+# Unreleased
+
+## Performance
+
+- A gateway packet that only feeds an event is skipped when no handler listens
+  to that event. Without a handler, 40 packet types (presence updates, poll
+  votes, soundboard, stage, integrations and others) no longer send REST
+  requests or build entities. Handlers added or removed at runtime count from
+  the next packet.
+
+## Changed
+
+- The skipped packets no longer fill the cache through those REST lookups, and
+  a malformed payload on a skipped packet is no longer logged.
+
 # 5.2.0
 
 Minor release on top of 5.1.0. It brings the framework back in line with the

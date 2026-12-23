@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
@@ -84,6 +86,7 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_cha
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/webhooks_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_dispatcher.dart';
+import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 final class PacketListener implements PacketListenerContract {
   @override
@@ -115,7 +118,25 @@ final class PacketListener implements PacketListenerContract {
   });
 
   void subscribe(ListenablePacket packet) {
-    dispatcher.listen(packet.packetType, packet.listen);
+    dispatcher.listen(
+      packet.packetType,
+      (message, dispatch) => _route(packet, message, dispatch),
+    );
+  }
+
+  FutureOr<void> _route(
+    ListenablePacket packet,
+    ShardMessage message,
+    DispatchEvent dispatch,
+  ) {
+    if (packet is! EventPacket ||
+        packet.events.any(kernel.eventListener.dispatcher.hasListener)) {
+      return packet.listen(message, dispatch);
+    }
+
+    if (packet is CachedEventPacket && marshaller.cache != null) {
+      return packet.updateCache(message);
+    }
   }
 
   @override

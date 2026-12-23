@@ -25,7 +25,7 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/audit_log
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildAuditLogEntryCreatePacket implements ListenablePacket {
+final class GuildAuditLogEntryCreatePacket implements EventPacket {
   final LoggerContract logger;
   final EntityContext _ctx;
 
@@ -36,6 +36,9 @@ final class GuildAuditLogEntryCreatePacket implements ListenablePacket {
 
   @override
   PacketType get packetType => PacketType.guildAuditLogEntryCreate;
+
+  @override
+  Set<Event> get events => const {Event.guildAuditLog};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

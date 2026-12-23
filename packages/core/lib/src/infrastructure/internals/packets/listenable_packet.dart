@@ -16,3 +16,11 @@ abstract interface class ListenablePacket<T> {
 
   FutureOr<void> listen(ShardMessage message, DispatchEvent dispatch);
 }
+
+abstract interface class EventPacket implements ListenablePacket {
+  Set<Event> get events;
+}
+
+abstract interface class CachedEventPacket implements EventPacket {
+  FutureOr<void> updateCache(ShardMessage message);
+}

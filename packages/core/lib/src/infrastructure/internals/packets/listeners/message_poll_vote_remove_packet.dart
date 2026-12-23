@@ -5,9 +5,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessagePollVoteRemovePacket implements ListenablePacket {
+final class MessagePollVoteRemovePacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.messagePollVoteRemove;
+
+  @override
+  Set<Event> get events => const {
+    Event.guildPollVoteRemove,
+    Event.privatePollVoteRemove,
+  };
 
   final DataStoreContract _dataStore;
 

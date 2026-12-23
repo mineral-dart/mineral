@@ -5,9 +5,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageReactionRemoveEmojiPacket implements ListenablePacket {
+final class MessageReactionRemoveEmojiPacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.messageReactionRemoveEmoji;
+
+  @override
+  Set<Event> get events => const {
+    Event.guildMessageReactionRemoveEmoji,
+    Event.privateMessageReactionRemoveEmoji,
+  };
 
   final DataStoreContract _dataStore;
 

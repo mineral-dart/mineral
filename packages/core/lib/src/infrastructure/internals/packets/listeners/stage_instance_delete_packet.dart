@@ -5,9 +5,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class StageInstanceDeletePacket implements ListenablePacket {
+final class StageInstanceDeletePacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.stageInstanceDelete;
+
+  @override
+  Set<Event> get events => const {Event.guildStageInstanceDelete};
 
   final DataStoreContract _dataStore;
 

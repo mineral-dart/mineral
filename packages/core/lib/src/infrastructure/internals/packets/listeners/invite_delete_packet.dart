@@ -4,9 +4,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class InviteDeletePacket implements ListenablePacket {
+final class InviteDeletePacket implements EventPacket {
   @override
   PacketType get packetType => PacketType.inviteDelete;
+
+  @override
+  Set<Event> get events => const {Event.inviteDelete};
 
   final DataStoreContract _datastore;
 
