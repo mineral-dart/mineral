@@ -3,6 +3,10 @@ import 'package:mineral/events.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_pins_update_packet.dart';
@@ -81,9 +85,9 @@ void main() {
 
   group('ChannelCreatePacket', () {
     test('packetType is PacketType.channelCreate', () {
-      final packet = ChannelCreatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelCreateCacheListener(marshaller: marshaller),
+        ChannelCreatePacket(logger: logger, marshaller: marshaller),
       );
       expect(packet.packetType, equals(PacketType.channelCreate));
       expect(packet.packetType.name, equals('CHANNEL_CREATE'));
@@ -92,9 +96,9 @@ void main() {
     test(
       'dispatches Event.guildChannelCreate for guild text channel',
       () async {
-        final packet = ChannelCreatePacket(
-          logger: logger,
-          marshaller: marshaller,
+        final packet = CachedEventPacket(
+          ChannelCreateCacheListener(marshaller: marshaller),
+          ChannelCreatePacket(logger: logger, marshaller: marshaller),
         );
         Event? capturedEvent;
 
@@ -116,9 +120,9 @@ void main() {
     );
 
     test('payload is GuildChannelCreateArgs with correct channel', () async {
-      final packet = ChannelCreatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelCreateCacheListener(marshaller: marshaller),
+        ChannelCreatePacket(logger: logger, marshaller: marshaller),
       );
       GuildChannelCreateArgs? args;
 
@@ -143,9 +147,9 @@ void main() {
     });
 
     test('channel is cached after dispatch', () async {
-      final packet = ChannelCreatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelCreateCacheListener(marshaller: marshaller),
+        ChannelCreatePacket(logger: logger, marshaller: marshaller),
       );
 
       void dispatch<T extends Object>({
@@ -169,18 +173,18 @@ void main() {
 
   group('ChannelUpdatePacket', () {
     test('packetType is PacketType.channelUpdate', () {
-      final packet = ChannelUpdatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelUpdateCacheListener(marshaller: marshaller),
+        ChannelUpdatePacket(logger: logger, marshaller: marshaller),
       );
       expect(packet.packetType, equals(PacketType.channelUpdate));
       expect(packet.packetType.name, equals('CHANNEL_UPDATE'));
     });
 
     test('dispatches Event.guildChannelUpdate', () async {
-      final packet = ChannelUpdatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelUpdateCacheListener(marshaller: marshaller),
+        ChannelUpdatePacket(logger: logger, marshaller: marshaller),
       );
       Event? capturedEvent;
 
@@ -201,9 +205,9 @@ void main() {
     });
 
     test('before is null when channel not in cache', () async {
-      final packet = ChannelUpdatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelUpdateCacheListener(marshaller: marshaller),
+        ChannelUpdatePacket(logger: logger, marshaller: marshaller),
       );
       GuildChannelUpdateArgs? args;
 
@@ -234,9 +238,9 @@ void main() {
       );
       await cache.put(_channelId, normalized);
 
-      final packet = ChannelUpdatePacket(
-        logger: logger,
-        marshaller: marshaller,
+      final packet = CachedEventPacket(
+        ChannelUpdateCacheListener(marshaller: marshaller),
+        ChannelUpdatePacket(logger: logger, marshaller: marshaller),
       );
       GuildChannelUpdateArgs? args;
 
@@ -266,13 +270,19 @@ void main() {
 
   group('ChannelDeletePacket', () {
     test('packetType is PacketType.channelDelete', () {
-      final packet = ChannelDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        ChannelDeleteCacheListener(marshaller: marshaller),
+        ChannelDeletePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.channelDelete));
       expect(packet.packetType.name, equals('CHANNEL_DELETE'));
     });
 
     test('dispatches Event.guildChannelDelete', () async {
-      final packet = ChannelDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        ChannelDeleteCacheListener(marshaller: marshaller),
+        ChannelDeletePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -292,7 +302,10 @@ void main() {
     });
 
     test('dispatches Event.privateChannelDelete for a DM channel', () async {
-      final packet = ChannelDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        ChannelDeleteCacheListener(marshaller: marshaller),
+        ChannelDeletePacket(marshaller: marshaller),
+      );
       final events = <Event>[];
       PrivateChannelDeleteArgs? args;
 
@@ -325,7 +338,10 @@ void main() {
       final channelCacheKey = marshaller.cacheKey.channel(_channelId);
       await cache.put(channelCacheKey, {'id': _channelId, 'type': 0});
 
-      final packet = ChannelDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        ChannelDeleteCacheListener(marshaller: marshaller),
+        ChannelDeletePacket(marshaller: marshaller),
+      );
 
       void dispatch<T extends Object>({
         required Event event,
@@ -343,7 +359,10 @@ void main() {
     });
 
     test('payload carries the deleted channel', () async {
-      final packet = ChannelDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        ChannelDeleteCacheListener(marshaller: marshaller),
+        ChannelDeletePacket(marshaller: marshaller),
+      );
       GuildChannelDeleteArgs? args;
 
       void dispatch<T extends Object>({

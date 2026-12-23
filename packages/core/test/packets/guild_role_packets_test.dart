@@ -1,6 +1,10 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_role_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_role_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_role_update_packet.dart';
@@ -73,18 +77,18 @@ void main() {
 
   group('GuildRoleCreatePacket', () {
     test('packetType is PacketType.guildRoleCreate', () {
-      final packet = GuildRoleCreatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleCreateCacheListener(marshaller: marshaller),
+        GuildRoleCreatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildRoleCreate));
       expect(packet.packetType.name, equals('GUILD_ROLE_CREATE'));
     });
 
     test('dispatches Event.guildRoleCreate', () async {
-      final packet = GuildRoleCreatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleCreateCacheListener(marshaller: marshaller),
+        GuildRoleCreatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -108,9 +112,9 @@ void main() {
     });
 
     test('payload carries guild and role', () async {
-      final packet = GuildRoleCreatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleCreateCacheListener(marshaller: marshaller),
+        GuildRoleCreatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildRoleCreateArgs? args;
 
@@ -143,18 +147,18 @@ void main() {
 
   group('GuildRoleUpdatePacket', () {
     test('packetType is PacketType.guildRoleUpdate', () {
-      final packet = GuildRoleUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleUpdateCacheListener(marshaller: marshaller),
+        GuildRoleUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildRoleUpdate));
       expect(packet.packetType.name, equals('GUILD_ROLE_UPDATE'));
     });
 
     test('dispatches Event.guildRoleUpdate', () async {
-      final packet = GuildRoleUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleUpdateCacheListener(marshaller: marshaller),
+        GuildRoleUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -178,9 +182,9 @@ void main() {
     });
 
     test('before is null when role not in cache', () async {
-      final packet = GuildRoleUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleUpdateCacheListener(marshaller: marshaller),
+        GuildRoleUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildRoleUpdateArgs? args;
 
@@ -214,9 +218,9 @@ void main() {
         ..['name'] = 'OldRoleName';
       await cache.put(roleCacheKey, oldRole);
 
-      final packet = GuildRoleUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleUpdateCacheListener(marshaller: marshaller),
+        GuildRoleUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildRoleUpdateArgs? args;
 
@@ -249,18 +253,18 @@ void main() {
 
   group('GuildRoleDeletePacket', () {
     test('packetType is PacketType.guildRoleDelete', () {
-      final packet = GuildRoleDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleDeleteCacheListener(marshaller: marshaller),
+        GuildRoleDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildRoleDelete));
       expect(packet.packetType.name, equals('GUILD_ROLE_DELETE'));
     });
 
     test('dispatches Event.guildRoleDelete', () async {
-      final packet = GuildRoleDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleDeleteCacheListener(marshaller: marshaller),
+        GuildRoleDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -284,9 +288,9 @@ void main() {
       final roleCacheKey = marshaller.cacheKey.guildRole(_guildId, _roleId);
       await cache.put(roleCacheKey, _rolePayload());
 
-      final packet = GuildRoleDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleDeleteCacheListener(marshaller: marshaller),
+        GuildRoleDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
 
       void dispatch<T extends Object>({
@@ -308,9 +312,9 @@ void main() {
       final roleCacheKey = marshaller.cacheKey.guildRole(_guildId, _roleId);
       await cache.put(roleCacheKey, _rolePayload());
 
-      final packet = GuildRoleDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleDeleteCacheListener(marshaller: marshaller),
+        GuildRoleDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildRoleDeleteArgs? args;
 
@@ -335,9 +339,9 @@ void main() {
     });
 
     test('role is null in payload on cache miss', () async {
-      final packet = GuildRoleDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildRoleDeleteCacheListener(marshaller: marshaller),
+        GuildRoleDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildRoleDeleteArgs? args;
 

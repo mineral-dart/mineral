@@ -4,6 +4,10 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_member_add_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_member_remove_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_member_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_member_add_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_member_chunk_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_member_remove_packet.dart';
@@ -158,18 +162,18 @@ void main() {
 
   group('GuildMemberAddPacket', () {
     test('packetType is PacketType.guildMemberAdd', () {
-      final packet = GuildMemberAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberAddCacheListener(marshaller: marshaller),
+        GuildMemberAddPacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildMemberAdd));
       expect(packet.packetType.name, equals('GUILD_MEMBER_ADD'));
     });
 
     test('dispatches Event.guildMemberAdd', () async {
-      final packet = GuildMemberAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberAddCacheListener(marshaller: marshaller),
+        GuildMemberAddPacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -187,9 +191,9 @@ void main() {
     });
 
     test('payload carries guild and member', () async {
-      final packet = GuildMemberAddPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberAddCacheListener(marshaller: marshaller),
+        GuildMemberAddPacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildMemberAddArgs? args;
 
@@ -215,18 +219,18 @@ void main() {
 
   group('GuildMemberRemovePacket', () {
     test('packetType is PacketType.guildMemberRemove', () {
-      final packet = GuildMemberRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberRemoveCacheListener(marshaller: marshaller),
+        GuildMemberRemovePacket(dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildMemberRemove));
       expect(packet.packetType.name, equals('GUILD_MEMBER_REMOVE'));
     });
 
     test('dispatches Event.guildMemberRemove', () async {
-      final packet = GuildMemberRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberRemoveCacheListener(marshaller: marshaller),
+        GuildMemberRemovePacket(dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -247,9 +251,9 @@ void main() {
     });
 
     test('payload carries guild and user', () async {
-      final packet = GuildMemberRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberRemoveCacheListener(marshaller: marshaller),
+        GuildMemberRemovePacket(dataStore: dataStore),
       );
       GuildMemberRemoveArgs? args;
 
@@ -277,9 +281,9 @@ void main() {
       final memberKey = marshaller.cacheKey.member(_guildId, _userId);
       await cache.put(memberKey, {'id': _userId, 'username': 'TestMember'});
 
-      final packet = GuildMemberRemovePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberRemoveCacheListener(marshaller: marshaller),
+        GuildMemberRemovePacket(dataStore: dataStore),
       );
 
       void dispatch<T extends Object>({
@@ -302,18 +306,18 @@ void main() {
 
   group('GuildMemberUpdatePacket', () {
     test('packetType is PacketType.guildMemberUpdate', () {
-      final packet = GuildMemberUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberUpdateCacheListener(marshaller: marshaller),
+        GuildMemberUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.guildMemberUpdate));
       expect(packet.packetType.name, equals('GUILD_MEMBER_UPDATE'));
     });
 
     test('dispatches Event.guildMemberUpdate', () async {
-      final packet = GuildMemberUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberUpdateCacheListener(marshaller: marshaller),
+        GuildMemberUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -334,9 +338,9 @@ void main() {
     });
 
     test('payload carries guild, before and after member', () async {
-      final packet = GuildMemberUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        GuildMemberUpdateCacheListener(marshaller: marshaller),
+        GuildMemberUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildMemberUpdateArgs? args;
 

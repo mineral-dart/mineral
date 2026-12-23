@@ -4,9 +4,12 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class UserUpdatePacket implements ListenablePacket {
+final class UserUpdatePacket implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.userUpdate;
+
+  @override
+  Set<Event> get events => const {Event.userUpdate};
 
   final MarshallerContract _marshaller;
 
@@ -14,17 +17,16 @@ final class UserUpdatePacket implements ListenablePacket {
     : _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
-    final payload = message.payload as Map<String, dynamic>;
-    final userId = payload['id'] as String;
-
-    final userCacheKey = _marshaller.cacheKey.user(userId);
-    final rawUser = await _marshaller.cache?.get(userCacheKey);
+  Future<void> listen(
+    ShardMessage message,
+    CacheChange change,
+    DispatchEvent dispatch,
+  ) async {
+    final (before: rawUser, after: rawAfter) = change;
     final before = rawUser != null
         ? await _marshaller.serializers.user.serialize(rawUser)
         : null;
 
-    final rawAfter = await _marshaller.serializers.user.normalize(payload);
     final after = await _marshaller.serializers.user.serialize(rawAfter);
 
     dispatch<UserUpdateArgs>(

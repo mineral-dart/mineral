@@ -4,9 +4,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class AutomoderationRuleCreatePacket implements ListenablePacket {
+final class AutomoderationRuleCreatePacket
+    implements ChangePacket<Map<String, dynamic>> {
   @override
   PacketType get packetType => PacketType.autoModerationRuleCreate;
+
+  @override
+  Set<Event> get events => const {Event.guildRuleCreate};
 
   final MarshallerContract _marshaller;
 
@@ -14,10 +18,11 @@ final class AutomoderationRuleCreatePacket implements ListenablePacket {
     : _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
-    final rawRule = await _marshaller.serializers.rules.normalize(
-      message.payload as Map<String, dynamic>,
-    );
+  Future<void> listen(
+    ShardMessage message,
+    Map<String, dynamic> rawRule,
+    DispatchEvent dispatch,
+  ) async {
     final rule = await _marshaller.serializers.rules.serialize(rawRule);
 
     dispatch<GuildRuleCreateArgs>(

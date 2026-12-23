@@ -5,9 +5,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageUpdatePacket implements ListenablePacket {
+final class MessageUpdatePacket implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.messageUpdate;
+
+  @override
+  Set<Event> get events => const {
+    Event.guildMessageUpdate,
+    Event.privateMessageUpdate,
+  };
 
   final MarshallerContract _marshaller;
 
@@ -15,20 +21,18 @@ final class MessageUpdatePacket implements ListenablePacket {
     : _marshaller = marshaller;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    CacheChange change,
+    DispatchEvent dispatch,
+  ) async {
     final payload = message.payload as Map<String, dynamic>;
-    final messageId = payload['id'] as String;
-    final channelId = payload['channel_id'] as String;
+    final (before: rawBefore, after: rawAfter) = change;
 
-    // Read cached message as `before` (nullable — cache miss is expected)
-    final messageCacheKey = _marshaller.cacheKey.message(channelId, messageId);
-    final rawBefore = await _marshaller.cache?.get(messageCacheKey);
     final before = rawBefore != null
         ? await _marshaller.serializers.message.serialize(rawBefore)
         : null;
 
-    // Normalize + serialize the incoming payload as `after`
-    final rawAfter = await _marshaller.serializers.message.normalize(payload);
     final after = await _marshaller.serializers.message.serialize(rawAfter);
 
     final guildId = Snowflake.nullable(payload['guild_id']);

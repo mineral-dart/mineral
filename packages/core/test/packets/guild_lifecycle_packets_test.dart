@@ -4,6 +4,9 @@ library;
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -83,13 +86,19 @@ void main() {
 
   group('GuildUpdatePacket', () {
     test('packetType is PacketType.guildUpdate', () {
-      final packet = GuildUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildUpdateCacheListener(marshaller: marshaller),
+        GuildUpdatePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.guildUpdate));
       expect(packet.packetType.name, equals('GUILD_UPDATE'));
     });
 
     test('dispatches Event.guildUpdate', () async {
-      final packet = GuildUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildUpdateCacheListener(marshaller: marshaller),
+        GuildUpdatePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -106,7 +115,10 @@ void main() {
     });
 
     test('before is null when guild not in cache', () async {
-      final packet = GuildUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildUpdateCacheListener(marshaller: marshaller),
+        GuildUpdatePacket(marshaller: marshaller),
+      );
       GuildUpdateArgs? args;
 
       void dispatch<T extends Object>({
@@ -134,7 +146,10 @@ void main() {
       );
       await cache.put(guildCacheKey, oldPayload);
 
-      final packet = GuildUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildUpdateCacheListener(marshaller: marshaller),
+        GuildUpdatePacket(marshaller: marshaller),
+      );
       GuildUpdateArgs? args;
 
       void dispatch<T extends Object>({
@@ -159,7 +174,10 @@ void main() {
     });
 
     test('guild cache is updated after dispatch', () async {
-      final packet = GuildUpdatePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildUpdateCacheListener(marshaller: marshaller),
+        GuildUpdatePacket(marshaller: marshaller),
+      );
 
       void dispatch<T extends Object>({
         required Event event,
@@ -180,13 +198,19 @@ void main() {
 
   group('GuildDeletePacket', () {
     test('packetType is PacketType.guildDelete', () {
-      final packet = GuildDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: marshaller),
+        GuildDeletePacket(marshaller: marshaller),
+      );
       expect(packet.packetType, equals(PacketType.guildDelete));
       expect(packet.packetType.name, equals('GUILD_DELETE'));
     });
 
     test('dispatches Event.guildDelete', () async {
-      final packet = GuildDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: marshaller),
+        GuildDeletePacket(marshaller: marshaller),
+      );
       Event? capturedEvent;
 
       void dispatch<T extends Object>({
@@ -206,7 +230,10 @@ void main() {
     });
 
     test('guild is null in payload when not cached', () async {
-      final packet = GuildDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: marshaller),
+        GuildDeletePacket(marshaller: marshaller),
+      );
       GuildDeleteArgs? args;
 
       void dispatch<T extends Object>({
@@ -236,7 +263,10 @@ void main() {
       );
       await cache.put(guildCacheKey, normalized);
 
-      final packet = GuildDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: marshaller),
+        GuildDeletePacket(marshaller: marshaller),
+      );
       GuildDeleteArgs? args;
 
       void dispatch<T extends Object>({
@@ -266,7 +296,10 @@ void main() {
       );
       await cache.put(guildCacheKey, normalized);
 
-      final packet = GuildDeletePacket(marshaller: marshaller);
+      final packet = CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: marshaller),
+        GuildDeletePacket(marshaller: marshaller),
+      );
 
       void dispatch<T extends Object>({
         required Event event,

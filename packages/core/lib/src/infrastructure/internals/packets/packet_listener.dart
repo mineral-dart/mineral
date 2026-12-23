@@ -5,6 +5,38 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_ban_add_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_ban_remove_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_emojis_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_member_add_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_member_remove_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_member_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_stickers_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/invite_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_delete_bulk_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_list_sync_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/user_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/voice_state_update_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/application_command_permissions_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/automoderation_action_execution_packet.dart';
@@ -163,8 +195,18 @@ final class PacketListener implements PacketListenerContract {
         cacheConfig: cacheConfig,
       ),
     );
-    subscribe(MessageCreatePacket(marshaller: m));
-    subscribe(MessageUpdatePacket(marshaller: m));
+    subscribe(
+      CachedEventPacket(
+        MessageCreateCacheListener(marshaller: m),
+        MessageCreatePacket(marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        MessageUpdateCacheListener(marshaller: m),
+        MessageUpdatePacket(marshaller: m),
+      ),
+    );
     subscribe(
       GuildCreatePacket(
         marshaller: m,
@@ -172,32 +214,122 @@ final class PacketListener implements PacketListenerContract {
         runtimeState: runtimeState,
       ),
     );
-    subscribe(GuildUpdatePacket(marshaller: m));
-    subscribe(GuildDeletePacket(marshaller: m));
-    subscribe(UserUpdatePacket(marshaller: m));
-    subscribe(ChannelCreatePacket(logger: logger, marshaller: m));
-    subscribe(ChannelUpdatePacket(logger: logger, marshaller: m));
-    subscribe(ChannelDeletePacket(marshaller: m));
+    subscribe(
+      CachedEventPacket(
+        GuildUpdateCacheListener(marshaller: m),
+        GuildUpdatePacket(marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: m),
+        GuildDeletePacket(marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        UserUpdateCacheListener(marshaller: m),
+        UserUpdatePacket(marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        ChannelCreateCacheListener(marshaller: m),
+        ChannelCreatePacket(logger: logger, marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        ChannelUpdateCacheListener(marshaller: m),
+        ChannelUpdatePacket(logger: logger, marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        ChannelDeleteCacheListener(marshaller: m),
+        ChannelDeletePacket(marshaller: m),
+      ),
+    );
     subscribe(ChannelPinsUpdatePacket(logger: logger, dataStore: ds));
     subscribe(WebhooksUpdatePacket(dataStore: ds));
-    subscribe(GuildMemberAddPacket(marshaller: m, dataStore: ds));
-    subscribe(GuildMemberRemovePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildMemberUpdatePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildRoleCreatePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildRoleUpdatePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildRoleDeletePacket(marshaller: m, dataStore: ds));
+    subscribe(
+      CachedEventPacket(
+        GuildMemberAddCacheListener(marshaller: m),
+        GuildMemberAddPacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildMemberRemoveCacheListener(marshaller: m),
+        GuildMemberRemovePacket(dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildMemberUpdateCacheListener(marshaller: m),
+        GuildMemberUpdatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildRoleCreateCacheListener(marshaller: m),
+        GuildRoleCreatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildRoleUpdateCacheListener(marshaller: m),
+        GuildRoleUpdatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildRoleDeleteCacheListener(marshaller: m),
+        GuildRoleDeletePacket(marshaller: m, dataStore: ds),
+      ),
+    );
     subscribe(GuildMemberChunkPacket(marshaller: m, dataStore: ds, wss: wss));
     subscribe(PresenceUpdatePacket(dataStore: ds));
-    subscribe(GuildBanAddPacket(marshaller: m, dataStore: ds));
-    subscribe(GuildBanRemovePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildEmojisUpdatePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildStickersUpdatePacket(marshaller: m, dataStore: ds));
+    subscribe(
+      CachedEventPacket(
+        GuildBanAddCacheListener(marshaller: m),
+        GuildBanAddPacket(dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildBanRemoveCacheListener(marshaller: m),
+        GuildBanRemovePacket(dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildEmojisUpdateCacheListener(marshaller: m),
+        GuildEmojisUpdatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildStickersUpdateCacheListener(marshaller: m),
+        GuildStickersUpdatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
     subscribe(
       GuildAuditLogEntryCreatePacket(logger: logger, ctx: entityContext),
     );
 
-    subscribe(MessageDeletePacket(marshaller: m, dataStore: ds));
-    subscribe(MessageDeleteBulkPacket(marshaller: m, dataStore: ds));
+    subscribe(
+      CachedEventPacket(
+        MessageDeleteCacheListener(marshaller: m),
+        MessageDeletePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        MessageDeleteBulkCacheListener(marshaller: m),
+        MessageDeleteBulkPacket(marshaller: m, dataStore: ds),
+      ),
+    );
 
     subscribe(MessageReactionAddPacket(marshaller: m));
     subscribe(MessageReactionRemovePacket(marshaller: m));
@@ -232,17 +364,47 @@ final class PacketListener implements PacketListenerContract {
       ),
     );
 
-    subscribe(ThreadCreatePacket(marshaller: m, dataStore: ds));
-    subscribe(ThreadUpdatePacket(marshaller: m, dataStore: ds));
-    subscribe(ThreadDeletePacket(marshaller: m, dataStore: ds));
+    subscribe(
+      CachedEventPacket(
+        ThreadCreateCacheListener(marshaller: m),
+        ThreadCreatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        ThreadUpdateCacheListener(marshaller: m),
+        ThreadUpdatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        ThreadDeleteCacheListener(marshaller: m),
+        ThreadDeletePacket(marshaller: m, dataStore: ds),
+      ),
+    );
     subscribe(ThreadMembersUpdatePacket(marshaller: m, dataStore: ds));
-    subscribe(ThreadListSyncPacket(marshaller: m, dataStore: ds));
+    subscribe(
+      CachedEventPacket(
+        ThreadListSyncCacheListener(marshaller: m),
+        ThreadListSyncPacket(marshaller: m, dataStore: ds),
+      ),
+    );
     subscribe(ThreadMemberUpdatePacket(logger: logger, dataStore: ds));
 
-    subscribe(VoiceStateUpdatePacket(marshaller: m));
+    subscribe(
+      CachedEventPacket(
+        VoiceStateUpdateCacheListener(marshaller: m),
+        VoiceStateUpdatePacket(marshaller: m),
+      ),
+    );
     subscribe(VoiceChannelEffectSendPacket(dataStore: ds));
 
-    subscribe(InviteCreatePacket(marshaller: m));
+    subscribe(
+      CachedEventPacket(
+        InviteCreateCacheListener(marshaller: m),
+        InviteCreatePacket(marshaller: m),
+      ),
+    );
     subscribe(InviteDeletePacket(dataStore: ds));
     subscribe(TypingPacket(ctx: entityContext));
 
@@ -256,14 +418,44 @@ final class PacketListener implements PacketListenerContract {
     subscribe(IntegrationUpdatePacket(dataStore: ds));
     subscribe(IntegrationDeletePacket(dataStore: ds));
 
-    subscribe(AutomoderationRuleCreatePacket(marshaller: m));
-    subscribe(AutoModerationRuleUpdatePacket(marshaller: m));
-    subscribe(AutomoderationRuleDeletePacket(marshaller: m));
+    subscribe(
+      CachedEventPacket(
+        AutomoderationRuleCreateCacheListener(marshaller: m),
+        AutomoderationRuleCreatePacket(marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        AutoModerationRuleUpdateCacheListener(marshaller: m),
+        AutoModerationRuleUpdatePacket(marshaller: m),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        AutomoderationRuleDeleteCacheListener(marshaller: m),
+        AutomoderationRuleDeletePacket(marshaller: m),
+      ),
+    );
     subscribe(AutomoderationActionExecutionPacket(dataStore: ds));
 
-    subscribe(GuildScheduledEventCreatePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildScheduledEventUpdatePacket(marshaller: m, dataStore: ds));
-    subscribe(GuildScheduledEventDeletePacket(marshaller: m, dataStore: ds));
+    subscribe(
+      CachedEventPacket(
+        GuildScheduledEventCreateCacheListener(marshaller: m),
+        GuildScheduledEventCreatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildScheduledEventUpdateCacheListener(marshaller: m),
+        GuildScheduledEventUpdatePacket(marshaller: m, dataStore: ds),
+      ),
+    );
+    subscribe(
+      CachedEventPacket(
+        GuildScheduledEventDeleteCacheListener(marshaller: m),
+        GuildScheduledEventDeletePacket(marshaller: m, dataStore: ds),
+      ),
+    );
     subscribe(GuildScheduledEventUserAddPacket(dataStore: ds));
     subscribe(GuildScheduledEventUserRemovePacket(dataStore: ds));
 

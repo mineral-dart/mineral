@@ -6,6 +6,9 @@ import 'package:mineral/events.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_delete_bulk_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/message_delete_bulk_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/message_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -80,18 +83,18 @@ void main() {
 
   group('MessageDeletePacket', () {
     test('packetType is PacketType.messageDelete', () {
-      final packet = MessageDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteCacheListener(marshaller: marshaller),
+        MessageDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.messageDelete));
       expect(packet.packetType.name, equals('MESSAGE_DELETE'));
     });
 
     test('dispatches Event.guildMessageDelete for guild message', () async {
-      final packet = MessageDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteCacheListener(marshaller: marshaller),
+        MessageDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -114,9 +117,9 @@ void main() {
     test(
       'payload carries guild, channel and messageId for guild delete',
       () async {
-        final packet = MessageDeletePacket(
-          marshaller: marshaller,
-          dataStore: dataStore,
+        final packet = CachedEventPacket(
+          MessageDeleteCacheListener(marshaller: marshaller),
+          MessageDeletePacket(marshaller: marshaller, dataStore: dataStore),
         );
         GuildMessageDeleteArgs? args;
 
@@ -143,9 +146,9 @@ void main() {
     );
 
     test('message is null in payload on cache miss', () async {
-      final packet = MessageDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteCacheListener(marshaller: marshaller),
+        MessageDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildMessageDeleteArgs? args;
 
@@ -184,9 +187,9 @@ void main() {
         'edited_timestamp': null,
       });
 
-      final packet = MessageDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteCacheListener(marshaller: marshaller),
+        MessageDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
 
       void dispatch<T extends Object>({
@@ -209,18 +212,18 @@ void main() {
 
   group('MessageDeleteBulkPacket', () {
     test('packetType is PacketType.messageDeleteBulk', () {
-      final packet = MessageDeleteBulkPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteBulkCacheListener(marshaller: marshaller),
+        MessageDeleteBulkPacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.messageDeleteBulk));
       expect(packet.packetType.name, equals('MESSAGE_DELETE_BULK'));
     });
 
     test('dispatches Event.guildMessageDeleteBulk', () async {
-      final packet = MessageDeleteBulkPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteBulkCacheListener(marshaller: marshaller),
+        MessageDeleteBulkPacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -241,9 +244,9 @@ void main() {
     });
 
     test('payload carries correct number of messageIds', () async {
-      final packet = MessageDeleteBulkPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteBulkCacheListener(marshaller: marshaller),
+        MessageDeleteBulkPacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildMessageDeleteBulkArgs? args;
 
@@ -269,9 +272,9 @@ void main() {
     });
 
     test('does not dispatch when no guild_id in payload', () async {
-      final packet = MessageDeleteBulkPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        MessageDeleteBulkCacheListener(marshaller: marshaller),
+        MessageDeleteBulkPacket(marshaller: marshaller, dataStore: dataStore),
       );
       bool dispatched = false;
 

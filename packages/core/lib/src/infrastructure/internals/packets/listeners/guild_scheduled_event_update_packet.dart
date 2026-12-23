@@ -6,9 +6,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildScheduledEventUpdatePacket implements ListenablePacket {
+final class GuildScheduledEventUpdatePacket
+    implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.guildScheduledEventUpdate;
+
+  @override
+  Set<Event> get events => const {Event.guildScheduledEventUpdate};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -20,26 +24,21 @@ final class GuildScheduledEventUpdatePacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    CacheChange change,
+    DispatchEvent dispatch,
+  ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
       false,
     );
 
-    // Retrieve the cached version as "before"
-    final cacheKey = _marshaller.cacheKey.scheduledEvent(
-      message.payload['guild_id'] as Object,
-      message.payload['id'] as Object,
-    );
-    final rawBefore = await _marshaller.cache?.get(cacheKey);
+    final (before: rawBefore, after: rawAfter) = change;
     final GuildScheduledEvent? before = rawBefore != null
         ? await _marshaller.serializers.scheduledEvent.serialize(rawBefore)
         : null;
 
-    // Serialize the incoming payload as "after"
-    final rawAfter = await _marshaller.serializers.scheduledEvent.normalize(
-      message.payload as Map<String, dynamic>,
-    );
     final after = await _marshaller.serializers.scheduledEvent.serialize(
       rawAfter,
     );

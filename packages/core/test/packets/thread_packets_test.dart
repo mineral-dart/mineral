@@ -11,6 +11,11 @@ import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_create_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_delete_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_list_sync_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/thread_list_sync_packet.dart';
@@ -159,18 +164,18 @@ void main() {
 
   group('ThreadCreatePacket', () {
     test('packetType is PacketType.threadCreate', () {
-      final packet = ThreadCreatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadCreateCacheListener(marshaller: marshaller),
+        ThreadCreatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.threadCreate));
       expect(packet.packetType.name, equals('THREAD_CREATE'));
     });
 
     test('dispatches Event.guildThreadCreate', () async {
-      final packet = ThreadCreatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadCreateCacheListener(marshaller: marshaller),
+        ThreadCreatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -188,9 +193,9 @@ void main() {
     });
 
     test('payload carries guild and thread channel', () async {
-      final packet = ThreadCreatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadCreateCacheListener(marshaller: marshaller),
+        ThreadCreatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildThreadCreateArgs? args;
 
@@ -217,25 +222,25 @@ void main() {
 
   group('ThreadUpdatePacket', () {
     test('packetType is PacketType.threadUpdate', () {
-      final packet = ThreadUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadUpdateCacheListener(marshaller: marshaller),
+        ThreadUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.threadUpdate));
       expect(packet.packetType.name, equals('THREAD_UPDATE'));
     });
 
     test('dispatches Event.guildThreadUpdate', () async {
-      // Pre-seed thread in cache so getOrFail doesn't throw.
+      // Pre-seed thread in cache.
       final threadCacheKey = marshaller.cacheKey.thread(_threadId);
       final normalized = await marshaller.serializers.channels.normalize(
         _threadPayload(),
       );
       await cache.put(threadCacheKey, normalized);
 
-      final packet = ThreadUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadUpdateCacheListener(marshaller: marshaller),
+        ThreadUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -253,14 +258,14 @@ void main() {
     });
 
     test('before is null when no cache is configured', () async {
-      // Use a marshaller WITHOUT cache so getOrFail? returns null.
+      // Use a marshaller WITHOUT cache.
       final noCache = FakeMarshaller(
         entityContext: buildCtx(dataStore: dataStore, wss: wss),
       );
 
-      final packet = ThreadUpdatePacket(
-        marshaller: noCache,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadUpdateCacheListener(marshaller: noCache),
+        ThreadUpdatePacket(marshaller: noCache, dataStore: dataStore),
       );
       GuildThreadUpdateArgs? args;
 
@@ -288,9 +293,9 @@ void main() {
       );
       await cache.put(threadCacheKey, oldNormalized);
 
-      final packet = ThreadUpdatePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadUpdateCacheListener(marshaller: marshaller),
+        ThreadUpdatePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildThreadUpdateArgs? args;
 
@@ -319,25 +324,25 @@ void main() {
 
   group('ThreadDeletePacket', () {
     test('packetType is PacketType.threadDelete', () {
-      final packet = ThreadDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadDeleteCacheListener(marshaller: marshaller),
+        ThreadDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.threadDelete));
       expect(packet.packetType.name, equals('THREAD_DELETE'));
     });
 
     test('dispatches Event.guildThreadDelete', () async {
-      // Pre-seed so getOrFail doesn't throw.
+      // Pre-seed thread in cache.
       final threadCacheKey = marshaller.cacheKey.thread(_threadId);
       final normalized = await marshaller.serializers.channels.normalize(
         _threadPayload(),
       );
       await cache.put(threadCacheKey, normalized);
 
-      final packet = ThreadDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadDeleteCacheListener(marshaller: marshaller),
+        ThreadDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
 
@@ -362,9 +367,9 @@ void main() {
       );
       await cache.put(threadCacheKey, normalized);
 
-      final packet = ThreadDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadDeleteCacheListener(marshaller: marshaller),
+        ThreadDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildThreadDeleteArgs? args;
 
@@ -393,9 +398,9 @@ void main() {
       await cache.put(threadCacheKey, normalized);
       expect(cache.store.containsKey(threadCacheKey), isTrue);
 
-      final packet = ThreadDeletePacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadDeleteCacheListener(marshaller: marshaller),
+        ThreadDeletePacket(marshaller: marshaller, dataStore: dataStore),
       );
 
       void dispatch<T extends Object>({
@@ -415,18 +420,18 @@ void main() {
 
   group('ThreadListSyncPacket', () {
     test('packetType is PacketType.threadListSync', () {
-      final packet = ThreadListSyncPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadListSyncCacheListener(marshaller: marshaller),
+        ThreadListSyncPacket(marshaller: marshaller, dataStore: dataStore),
       );
       expect(packet.packetType, equals(PacketType.threadListSync));
       expect(packet.packetType.name, equals('THREAD_LIST_SYNC'));
     });
 
     test('dispatches the synced threads and the guild', () async {
-      final packet = ThreadListSyncPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadListSyncCacheListener(marshaller: marshaller),
+        ThreadListSyncPacket(marshaller: marshaller, dataStore: dataStore),
       );
       Event? capturedEvent;
       GuildThreadListSyncArgs? args;
@@ -463,9 +468,9 @@ void main() {
     });
 
     test('dispatches an empty list when there are no threads', () async {
-      final packet = ThreadListSyncPacket(
-        marshaller: marshaller,
-        dataStore: dataStore,
+      final packet = CachedEventPacket(
+        ThreadListSyncCacheListener(marshaller: marshaller),
+        ThreadListSyncPacket(marshaller: marshaller, dataStore: dataStore),
       );
       GuildThreadListSyncArgs? args;
 

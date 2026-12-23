@@ -463,6 +463,8 @@ void main() {
   });
 
   test('13. a failing packet listener throws StateError', () async {
+    bot.client.register<_RecordingWelcome>(_RecordingWelcome.new);
+
     await expectLater(
       bot.simulateGateway(
         'GUILD_MEMBER_ADD',
@@ -480,6 +482,19 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('a packet whose event has no handler is skipped', () async {
+    await bot.simulateGateway(
+      'GUILD_MEMBER_ADD',
+      _rawJoin(
+        guildId: '1300000000000000001',
+        userId: '1200000000000000001',
+        username: 'ghost',
+      ),
+    );
+
+    expect(bot.errors, isEmpty);
   });
 
   group('14. lightweight listeners', () {

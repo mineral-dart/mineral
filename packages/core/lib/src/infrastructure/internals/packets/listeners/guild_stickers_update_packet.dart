@@ -1,13 +1,16 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildStickersUpdatePacket implements ListenablePacket {
+final class GuildStickersUpdatePacket
+    implements ChangePacket<List<Map<String, dynamic>>> {
   @override
   PacketType get packetType => PacketType.guildStickersUpdate;
+
+  @override
+  Set<Event> get events => const {Event.guildStickersUpdate};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -19,35 +22,19 @@ final class GuildStickersUpdatePacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    List<Map<String, dynamic>> raws,
+    DispatchEvent dispatch,
+  ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
       false,
     );
 
-    final stickers =
-        await List.from(message.payload['stickers'] as Iterable<dynamic>).map((
-          element,
-        ) async {
-          final raw = await _marshaller.serializers.sticker.normalize({
-            'guild_id': guild.id,
-            ...(element as Map<String, dynamic>),
-          });
-
-          return _marshaller.serializers.sticker.serialize(raw);
-        }).wait;
-
-    final freshKeys = stickers
-        .map((s) => _marshaller.cacheKey.sticker(guild.id.value, s.id.value))
-        .toSet();
-    final cachedKeys =
-        (await _marshaller.cache?.whereKeyStartsWith(
-          '${_marshaller.cacheKey.guild(guild.id.value)}/stickers/',
-        ))?.keys.toSet() ??
-        const <String>{};
-    for (final key in cachedKeys.difference(freshKeys)) {
-      await _marshaller.cache.invalidate(key);
-    }
+    final stickers = await raws.map((raw) async {
+      return _marshaller.serializers.sticker.serialize(raw);
+    }).wait;
 
     dispatch<GuildStickersUpdateArgs>(
       event: Event.guildStickersUpdate,

@@ -1,5 +1,7 @@
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
+import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/user_update_cache_listener.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/user_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:test/test.dart';
@@ -11,7 +13,7 @@ void main() {
   group('UserUpdatePacket', () {
     late FakeCacheProvider cache;
     late FakeMarshaller marshaller;
-    late UserUpdatePacket packet;
+    late EventPacket packet;
 
     /// A minimal raw Discord USER_UPDATE payload.
     Map<String, dynamic> rawPayload() => {
@@ -43,7 +45,10 @@ void main() {
     setUp(() {
       cache = FakeCacheProvider();
       marshaller = FakeMarshaller(cache: cache);
-      packet = UserUpdatePacket(marshaller: marshaller);
+      packet = CachedEventPacket(
+        UserUpdateCacheListener(marshaller: marshaller),
+        UserUpdatePacket(marshaller: marshaller),
+      );
     });
 
     test('packetType is PacketType.userUpdate', () {

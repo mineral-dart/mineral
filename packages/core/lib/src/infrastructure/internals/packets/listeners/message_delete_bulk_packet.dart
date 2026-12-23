@@ -1,14 +1,17 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageDeleteBulkPacket implements ListenablePacket {
+final class MessageDeleteBulkPacket
+    implements ChangePacket<List<Map<String, dynamic>>> {
   @override
   PacketType get packetType => PacketType.messageDeleteBulk;
+
+  @override
+  Set<Event> get events => const {Event.guildMessageDeleteBulk};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -20,7 +23,11 @@ final class MessageDeleteBulkPacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    List<Map<String, dynamic>> rawMessages,
+    DispatchEvent dispatch,
+  ) async {
     final payload = message.payload as Map<String, dynamic>;
     final guildId = Snowflake.nullable(payload['guild_id']);
     if (guildId == null) {
@@ -33,19 +40,11 @@ final class MessageDeleteBulkPacket implements ListenablePacket {
         .toList();
 
     final messages = <Snowflake, Message>{};
-    for (final messageId in messageIds) {
-      final messageCacheKey = _marshaller.cacheKey.message(
-        channelId.value,
-        messageId.value,
-      );
-      final rawMessage = await _marshaller.cache?.get(messageCacheKey);
-      if (rawMessage != null) {
-        final cachedMessage = await _marshaller.serializers.message.serialize(
-          rawMessage,
-        );
-        messages[messageId] = cachedMessage;
-      }
-      await _marshaller.cache.invalidate(messageCacheKey);
+    for (final raw in rawMessages) {
+      messages[Snowflake.parse(raw['id'])] = await _marshaller
+          .serializers
+          .message
+          .serialize(raw);
     }
 
     final guild = await _dataStore.guild.get(guildId.value, false);

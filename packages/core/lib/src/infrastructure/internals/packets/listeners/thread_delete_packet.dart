@@ -1,14 +1,16 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ThreadDeletePacket implements ListenablePacket {
+final class ThreadDeletePacket implements ChangePacket<Map<String, dynamic>?> {
   @override
   PacketType get packetType => PacketType.threadDelete;
+
+  @override
+  Set<Event> get events => const {Event.guildThreadDelete};
 
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
@@ -20,7 +22,11 @@ final class ThreadDeletePacket implements ListenablePacket {
        _dataStore = dataStore;
 
   @override
-  Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
+  Future<void> listen(
+    ShardMessage message,
+    Map<String, dynamic>? threadRaw,
+    DispatchEvent dispatch,
+  ) async {
     final payload = message.payload as Map<String, dynamic>;
 
     final guild = await _dataStore.guild.get(
@@ -28,13 +34,9 @@ final class ThreadDeletePacket implements ListenablePacket {
       false,
     );
 
-    final threadCacheKey = _marshaller.cacheKey.thread(payload['id'] as Object);
-    final threadRaw = await _marshaller.cache?.getOrFail(threadCacheKey);
     final thread = threadRaw != null
         ? await _marshaller.serializers.channels.serialize(threadRaw)
         : null;
-
-    await _marshaller.cache.invalidate(threadCacheKey);
 
     dispatch<GuildThreadDeleteArgs>(
       event: Event.guildThreadDelete,
