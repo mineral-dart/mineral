@@ -30,8 +30,15 @@
 ## Fixed
 
 - `member.edit` only sends the values set on the builder. It sent `nick: null`
-  on every call. `MemberBuilder.isExcluded` never had an effect and is
-  deprecated: use `member.exclude` or `member.unExclude`.
+  on every call.
+- `member.edit` can exclude a member or end the exclusion:
+  `MemberBuilder(exclude: Exclusion.set(duration: ...))` and
+  `MemberBuilder(exclude: Exclusion.remove)`. `MemberBuilder.isExcluded` and
+  `MemberBuilder.exclude()` never had an effect and are deprecated.
+- `member.isExcluded` and `member.excludedUntil` tell whether a member is
+  excluded. They replace `member.timeout`, now deprecated, which still reported
+  an exclusion after its end.
+- `member.exclude()` without a duration excludes for 28 days. It had no effect.
 - `member.flags.allowBypassVerification`, `disallowBypassVerification` and
   `sync` threw on every call. The first two now keep the other flags.
 - `channel.messages.getOrFail` threw on every call.

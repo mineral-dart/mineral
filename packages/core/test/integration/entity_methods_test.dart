@@ -126,9 +126,10 @@ void main() {
   });
 
   group('member', () {
-    Future<Member> member({int flags = 0}) async {
+    Future<Member> member({int flags = 0, DateTime? excludedUntil}) async {
       final raw = await marshaller.serializers.member.normalize({
         ..._rawMember(flags: flags),
+        'communication_disabled_until': excludedUntil?.toIso8601String(),
         'guild_id': _guild,
       });
       http.respond = (_) => _rawMember();
@@ -186,6 +187,80 @@ void main() {
         expect(http.requests.single.body, body);
       });
     }
+
+    for (final (name, act, duration) in [
+      (
+        'edit excludes for the given duration',
+        (Member m) => m.edit(
+          MemberBuilder(
+            exclude: const Exclusion.set(duration: Duration(hours: 1)),
+          ),
+        ),
+        const Duration(hours: 1),
+      ),
+      (
+        'exclude uses the given duration',
+        (Member m) => m.exclude(duration: const Duration(hours: 1)),
+        const Duration(hours: 1),
+      ),
+      (
+        'exclude without a duration uses the longest one Discord accepts',
+        (Member m) => m.exclude(),
+        const Duration(days: 28),
+      ),
+    ]) {
+      test(name, () async {
+        await act(await member());
+
+        final body = http.requests.single.body as Map<String, dynamic>;
+        expect(body.keys, ['communication_disabled_until']);
+        final remaining = DateTime.parse(
+          body['communication_disabled_until'] as String,
+        ).difference(DateTime.now());
+        expect(remaining, lessThan(duration));
+        expect(remaining, greaterThan(duration - const Duration(minutes: 2)));
+      });
+    }
+
+    for (final (name, act) in [
+      (
+        'edit removes the exclusion',
+        (Member m) => m.edit(MemberBuilder(exclude: Exclusion.remove)),
+      ),
+      ('unExclude removes the exclusion', (Member m) => m.unExclude()),
+    ]) {
+      test(name, () async {
+        await act(await member());
+
+        expect(http.requests.single.body, {
+          'communication_disabled_until': null,
+        });
+      });
+    }
+
+    test('is excluded until the end date', () async {
+      final end = DateTime.now().toUtc().add(const Duration(hours: 1));
+
+      final excluded = await member(excludedUntil: end);
+
+      expect(excluded.isExcluded, isTrue);
+      expect(excluded.excludedUntil, end);
+    });
+
+    test('is no longer excluded once the end date has passed', () async {
+      final end = DateTime.now().toUtc().subtract(const Duration(hours: 1));
+
+      final released = await member(excludedUntil: end);
+
+      expect(released.isExcluded, isFalse);
+      expect(released.excludedUntil, isNull);
+      // ignore: deprecated_member_use_from_same_package
+      expect(released.timeout.isTimeout, isFalse);
+    });
+
+    test('is not excluded without an end date', () async {
+      expect((await member()).isExcluded, isFalse);
+    });
   });
 
   test('a cached emoji keeps its roles', () async {

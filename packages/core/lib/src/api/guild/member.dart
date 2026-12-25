@@ -5,6 +5,10 @@ import 'package:mineral/src/api/guild/managers/member_voice_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
+/// One minute short of the 28 days Discord accepts, so a clock slightly ahead
+/// does not make the request fail.
+const _longestExclusion = Duration(days: 27, hours: 23, minutes: 59);
+
 final class Member implements UserClient {
   final EntityContext _ctx;
 
@@ -22,6 +26,8 @@ final class Member implements UserClient {
   final MemberRoleManager roles;
   final bool isBot;
   final bool isPending;
+
+  @Deprecated('Use isExcluded and excludedUntil instead.')
   final MemberTimeout timeout;
   final bool mfaEnabled;
   final String? locale;
@@ -95,6 +101,19 @@ final class Member implements UserClient {
   }
 
   DateTime get createdAt => id.createdAt;
+
+  /// Whether the member is excluded right now.
+  ///
+  /// ```dart
+  /// if (member.isExcluded) {
+  ///   await member.unExclude();
+  /// }
+  /// ```
+  bool get isExcluded => excludedUntil != null;
+
+  /// The end of the current exclusion, or `null` when the member is not
+  /// excluded.
+  DateTime? get excludedUntil => timeout.isTimeout ? timeout.duration : null;
 
   /// Check if the member can bypass verification.
   ///
@@ -203,35 +222,26 @@ final class Member implements UserClient {
     reason: reason,
   );
 
-  /// Exclude the member.
+  /// Exclude the member. Without a [duration], the exclusion lasts 28 days, the
+  /// longest Discord accepts.
   ///
   /// ```dart
   /// await member.exclude(duration: Duration(days: 7), reason: 'Testing');
   /// ```
-  Future<void> exclude({Duration? duration, String? reason}) {
-    final timeout = duration != null
-        ? DateTime.now().add(duration)
-        : DateTime.now();
-
-    return _datastore.member.update(
-      guildId: guildId.value,
-      memberId: id.value,
-      reason: reason,
-      payload: {'communication_disabled_until': toDiscordTimestamp(timeout)},
-    );
-  }
+  Future<void> exclude({Duration? duration, String? reason}) => edit(
+    MemberBuilder(
+      exclude: Exclusion.set(duration: duration ?? _longestExclusion),
+    ),
+    reason: reason,
+  );
 
   /// Unexclude the member.
   ///
   /// ```dart
   /// await member.unExclude(reason: 'Testing');
   /// ```
-  Future<void> unExclude({String? reason}) => _datastore.member.update(
-    guildId: guildId.value,
-    memberId: id.value,
-    reason: reason,
-    payload: {'communication_disabled_until': null},
-  );
+  Future<void> unExclude({String? reason}) =>
+      edit(MemberBuilder(exclude: Exclusion.remove), reason: reason);
 
   /// Enable the member's MFA. This member will be required to verify their account for accessing the guild.
   ///
@@ -282,6 +292,13 @@ final class Member implements UserClient {
           'nick': ?builder.nickname,
           'mute': ?builder.isMuted,
           'deaf': ?builder.isDeafened,
+          if (builder.exclusion case final exclusion?)
+            'communication_disabled_until': switch (exclusion) {
+              ExclusionSet(:final duration) => toDiscordTimestamp(
+                DateTime.now().add(duration),
+              ),
+              ExclusionRemove() => null,
+            },
         },
       );
 
