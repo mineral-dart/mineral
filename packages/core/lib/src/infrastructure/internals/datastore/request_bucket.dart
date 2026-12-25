@@ -82,13 +82,9 @@ final class QueueableRequest<T> {
         try {
           response = await request(query);
         } on http.ClientException catch (e) {
-          throw HttpException(
-            '${e.message} for $method ${route.redactedString}',
-          );
+          throw HttpException('${e.message} for ${route.redactedString}');
         } on SocketException catch (e) {
-          throw HttpException(
-            '${e.message} for $method ${route.redactedString}',
-          );
+          throw HttpException('${e.message} for ${route.redactedString}');
         }
 
         bucket.registry.updateFromHeaders(route, response.headers);
@@ -146,7 +142,7 @@ final class QueueableRequest<T> {
               _onError?.call(response) ??
               HttpException(
                 'Request failed with status ${response.statusCode} '
-                'for $method ${route.redactedString}: ${response.bodyString}',
+                'for ${route.redactedString}: ${response.bodyString}',
               );
           completer.completeError(exception);
           return;
@@ -159,7 +155,7 @@ final class QueueableRequest<T> {
           completer.completeError(
             HttpException(
               'Unclassified response status ${response.statusCode} '
-              'for $method ${route.redactedString}: ${response.bodyString}',
+              'for ${route.redactedString}: ${response.bodyString}',
             ),
           );
           return;
@@ -181,7 +177,7 @@ final class QueueableRequest<T> {
         status = QueueableRequestStatus.error;
         completer.completeError(
           HttpException(
-            'Request for $method ${route.redactedString} terminated '
+            'Request for ${route.redactedString} terminated '
             'without completing',
           ),
         );

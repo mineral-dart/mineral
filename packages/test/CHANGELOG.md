@@ -12,6 +12,10 @@
   from the seeded data; an unknown id answers `404`
 - `TestBot.simulateGateway` no longer reports a failure for a packet whose event
   has no handler, because `mineral` now skips it
+- `member.edit`, `member.exclude`, `member.unExclude` and the other methods that
+  change a member work in a test. They threw on every call. They show up in
+  `bot.actions.memberEdits` and update the seeded member, which now exposes
+  `isExcluded`, `excludedUntil`, `isMuted`, `isDeafened` and `flags`
 - Rename the builders to `TestUserBuilder`, `TestGuildBuilder`,
   `TestRoleBuilder`, `TestChannelBuilder` and `TestMemberBuilder`.
   `ChannelBuilder` and `MemberBuilder` clashed with `package:mineral/api.dart`.

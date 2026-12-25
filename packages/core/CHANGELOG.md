@@ -53,6 +53,8 @@
   excluded. They replace `member.timeout`, now deprecated, which still reported
   an exclusion after its end.
 - `member.exclude()` without a duration excludes for 28 days. It had no effect.
+- The message of a failed request names the method once: `PATCH /guilds/...`
+  instead of `PATCH PATCH /guilds/...`.
 - `member.flags.allowBypassVerification`, `disallowBypassVerification` and
   `sync` threw on every call. The first two now keep the other flags.
 - `channel.messages.getOrFail` threw on every call.

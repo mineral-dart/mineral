@@ -75,6 +75,20 @@ final class RecordingHttpClient implements HttpClientContract {
       }
     }
 
+    if (segments case [
+      'guilds',
+      final guildId,
+      'members',
+      final memberId,
+    ] when method == 'PATCH' && memberId != '@me') {
+      return _editMember(
+        guildId,
+        memberId,
+        body,
+        reason,
+      ).toResponse<T>(method, r.url);
+    }
+
     final Object responseBody = _interpret(method, segments, body, reason);
     final fitsMap = responseBody is T;
     return _StubResponse<T>(
@@ -83,6 +97,26 @@ final class RecordingHttpClient implements HttpClientContract {
       200,
       fitsMap || const <dynamic>[] is! T ? responseBody : const <dynamic>[],
     );
+  }
+
+  _Answer _editMember(
+    String guildId,
+    String memberId,
+    Object? body,
+    String? reason,
+  ) {
+    if (_data.member(guildId, memberId) == null) {
+      return _Answer.notFound('Unknown Member', 10007);
+    }
+    _actions.record(
+      MemberEdited(
+        guildId: guildId,
+        memberId: memberId,
+        changes: body is Map<String, dynamic> ? body : const {},
+        reason: reason,
+      ),
+    );
+    return _Answer.ok(_data.member(guildId, memberId)!.toRawJson());
   }
 
   _Answer? _answerGet(List<String> segments) {

@@ -161,8 +161,16 @@ final class TestMember {
   final TestUser user;
   final List<TestRole> roles;
   final String? nickname;
+  final bool isMuted;
+  final bool isDeafened;
+  final int flags;
+
+  /// The end of the exclusion, or `null` when the member is not excluded.
+  final DateTime? excludedUntil;
 
   final String _joinedAt = DateTime.now().toUtc().toIso8601String();
+
+  bool get isExcluded => excludedUntil?.isAfter(DateTime.now()) ?? false;
 
   TestMember({
     required this.id,
@@ -170,21 +178,55 @@ final class TestMember {
     required this.user,
     required this.roles,
     required this.nickname,
+    this.isMuted = false,
+    this.isDeafened = false,
+    this.flags = 0,
+    this.excludedUntil,
   });
+
+  TestMember withRoles(List<TestRole> roles) => TestMember(
+    id: id,
+    guildId: guildId,
+    user: user,
+    roles: roles,
+    nickname: nickname,
+    isMuted: isMuted,
+    isDeafened: isDeafened,
+    flags: flags,
+    excludedUntil: excludedUntil,
+  );
+
+  /// Applies the body of a `PATCH /guilds/:id/members/:id` request.
+  TestMember withChanges(Map<String, dynamic> changes) {
+    final updated = {...toRawJson(), ...changes};
+    final end = updated['communication_disabled_until'] as String?;
+
+    return TestMember(
+      id: id,
+      guildId: guildId,
+      user: user,
+      roles: roles,
+      nickname: updated['nick'] as String?,
+      isMuted: updated['mute'] as bool,
+      isDeafened: updated['deaf'] as bool,
+      flags: updated['flags'] as int,
+      excludedUntil: end == null ? null : DateTime.parse(end),
+    );
+  }
 
   Map<String, dynamic> toRawJson() => {
     'user': user.toRawJson(),
     'nick': nickname,
     'guild_id': guildId,
     'roles': roles.map((r) => r.id).toList(),
-    'flags': 0,
+    'flags': flags,
     'avatar': null,
     'banner': null,
     'pending': false,
-    'deaf': false,
-    'mute': false,
+    'deaf': isDeafened,
+    'mute': isMuted,
     'premium_since': null,
-    'communication_disabled_until': null,
+    'communication_disabled_until': excludedUntil?.toIso8601String(),
     'joined_at': _joinedAt,
   };
 
