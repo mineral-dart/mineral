@@ -158,6 +158,8 @@ abstract interface class MemberPartContract implements DataStorePart {
   });
 }
 
+/// Discord leaves the guild out of the messages it returns: pass `guildId` when
+/// it is known, so that the message knows its guild.
 abstract interface class MessagePartContract implements DataStorePart {
   Future<Map<Snowflake, T>> fetch<T extends BaseMessage>(
     Object channelId, {
@@ -165,13 +167,15 @@ abstract interface class MessagePartContract implements DataStorePart {
     Snowflake? before,
     Snowflake? after,
     int? limit,
+    Object? guildId,
   });
 
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
     Object id,
-    bool force,
-  );
+    bool force, {
+    Object? guildId,
+  });
 
   Future<PollAnswerVote> getPollVotes(
     Snowflake? guildId,
@@ -184,6 +188,7 @@ abstract interface class MessagePartContract implements DataStorePart {
     required Object id,
     required Object channelId,
     required MessageBuilder builder,
+    Object? guildId,
   });
 
   /// Fetches one page of the pins of [channelId], newest pin first.
@@ -191,6 +196,7 @@ abstract interface class MessagePartContract implements DataStorePart {
     Object channelId, {
     DateTime? before,
     int? limit,
+    Object? guildId,
   });
 
   Future<void> pin(Snowflake channelId, Snowflake id);
@@ -206,6 +212,7 @@ abstract interface class MessagePartContract implements DataStorePart {
     required Object id,
     required Object channelId,
     required List<AttachmentUpdate> attachments,
+    Object? guildId,
   });
 
   Future<T> send<T extends Message>(
@@ -214,13 +221,18 @@ abstract interface class MessagePartContract implements DataStorePart {
     MessageBuilder builder,
   );
 
-  Future<T> sendPoll<T extends Message>(String channelId, Poll poll);
+  Future<T> sendPoll<T extends Message>(
+    String channelId,
+    Poll poll, {
+    Object? guildId,
+  });
 
   Future<R> reply<T extends Channel, R extends Message>(
     Snowflake id,
     Snowflake channelId,
-    MessageBuilder builder,
-  );
+    MessageBuilder builder, {
+    Object? guildId,
+  });
 
   /// Forward a message to another channel.
   ///

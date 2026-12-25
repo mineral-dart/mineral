@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:mineral/api.dart' hide InteractionContextType;
+import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
@@ -65,7 +65,7 @@ final class _RecordingComponents
 
 Map<String, dynamic> _payload(
   List<Map<String, dynamic>> components, {
-  InteractionContextType context = InteractionContextType.botPrivate,
+  InteractionContextType context = InteractionContextType.botDm,
 }) => {
   'id': '1100000000000000001',
   'application_id': '1100000000000000002',
@@ -132,7 +132,7 @@ void main() {
 
   Future<void> submit(
     List<Map<String, dynamic>> rows, {
-    InteractionContextType context = InteractionContextType.botPrivate,
+    InteractionContextType context = InteractionContextType.botDm,
   }) async {
     await packet.listen(
       _msg(_payload(rows, context: context)),
@@ -142,7 +142,7 @@ void main() {
   }
 
   for (final context in [
-    InteractionContextType.botPrivate,
+    InteractionContextType.botDm,
     InteractionContextType.privateChannel,
   ]) {
     test('a submit outside a guild (context ${context.name}) reaches '

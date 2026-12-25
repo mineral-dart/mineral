@@ -7,6 +7,7 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/services/datastore/request_bucket_contract.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/rate_limit_registry.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
+import 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
 
 typedef RequestAction<T> =
     Future<Response<T>> Function(RequestContract request);
@@ -140,9 +141,12 @@ final class QueueableRequest<T> {
           status = QueueableRequestStatus.error;
           final exception =
               _onError?.call(response) ??
-              HttpException(
-                'Request failed with status ${response.statusCode} '
-                'for ${route.redactedString}: ${response.bodyString}',
+              HttpStatusException(
+                response.statusCode,
+                response.bodyString,
+                message:
+                    'Request failed with status ${response.statusCode} '
+                    'for ${route.redactedString}: ${response.bodyString}',
               );
           completer.completeError(exception);
           return;

@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class RoleManager {
   final EntityContext _ctx;
@@ -17,12 +18,12 @@ final class RoleManager {
   Future<Map<Snowflake, Role>> fetch({bool force = false}) =>
       _datastore.role.fetch(_guildId.value, force);
 
-  /// Get a channel by its id.
+  /// Get a role by its id, or `null` when it does not exist.
   /// ```dart
-  /// final channel = await guild.channels.get('1091121140090535956');
+  /// final role = await guild.roles.get('1091121140090535956');
   /// ```
   Future<Role?> get(String id, {bool force = false}) =>
-      _datastore.role.get(_guildId.value, id, force);
+      _datastore.role.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Fetch the number of members holding each role of the guild.
   /// ```dart

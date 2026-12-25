@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/guild/moderation/trigger_metadata.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class RulesManager {
   final EntityContext _ctx;
@@ -18,12 +19,12 @@ final class RulesManager {
   Future<Map<Snowflake, AutoModerationRule>> fetch({bool force = false}) =>
       _datastore.rules.fetch(_guildId.value, force);
 
-  /// Get a channel by its id.
+  /// Get an auto moderation rule by its id, or `null` when it does not exist.
   /// ```dart
   /// final channel = await guild.channels.get('1091121140090535956');
   /// ```
   Future<AutoModerationRule?> get(String id, {bool force = false}) =>
-      _datastore.rules.get(_guildId.value, id, force);
+      _datastore.rules.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Create a new emoji.
   /// ```dart

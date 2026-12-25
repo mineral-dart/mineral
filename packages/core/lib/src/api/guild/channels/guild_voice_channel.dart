@@ -1,14 +1,14 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 
-final class GuildVoiceChannel extends GuildChannel {
+final class GuildVoiceChannel extends GuildChannel implements MessageChannel {
   @override
   final ChannelProperties properties;
 
   @override
   late final ChannelMethods methods;
 
+  @override
   late final MessageManager<GuildMessage> messages;
 
   ThreadsManager get threads => properties.threads;
@@ -27,7 +27,11 @@ final class GuildVoiceChannel extends GuildChannel {
       properties.id,
       ctx: properties.ctx,
     );
-    messages = MessageManager(properties.id, ctx: properties.ctx);
+    messages = MessageManager(
+      properties.id,
+      guildId: properties.guildId,
+      ctx: properties.ctx,
+    );
   }
 
   Future<void> setCategory(String categoryId, {String? reason}) =>
@@ -78,4 +82,8 @@ final class GuildVoiceChannel extends GuildChannel {
     soundId: soundId.value,
     sourceGuildId: sourceGuildId?.value,
   );
+
+  @override
+  Future<T> send<T extends Message>(MessageBuilder builder) =>
+      methods.send(guildId: properties.guildId, builder: builder);
 }

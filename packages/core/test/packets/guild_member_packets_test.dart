@@ -362,7 +362,7 @@ void main() {
       expect(args, isNotNull);
       expect(args!.guild.id, equals(Snowflake.parse(_guildId)));
       expect(args!.after.id, equals(Snowflake.parse(_userId)));
-      expect(args!.before.id, equals(Snowflake.parse(_userId)));
+      expect(args!.before!.id, equals(Snowflake.parse(_userId)));
     });
   });
 

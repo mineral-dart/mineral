@@ -1,4 +1,4 @@
-import 'package:mineral/src/infrastructure/services/http/header.dart';
+import 'package:mineral/src/domains/services/http/http.dart';
 
 abstract interface class HttpRequestOption {
   Set<Header> get headers;

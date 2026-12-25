@@ -3,6 +3,7 @@ import 'package:mineral/src/api/common/image_asset.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class MemberManager {
   final EntityContext _ctx;
@@ -23,12 +24,12 @@ final class MemberManager {
     return MemberRecord(members);
   }
 
-  /// Get a channel by its id.
+  /// Get a member by its id, or `null` when it does not exist.
   /// ```dart
-  /// final members = await guild.members.get('1091121140090535956');
+  /// final member = await guild.members.get('1091121140090535956');
   /// ```
   Future<Member?> get(String id, {bool force = false}) =>
-      _datastore.member.get(_guildId.value, id, force);
+      _datastore.member.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Update the current member of the guild.
   /// ```dart

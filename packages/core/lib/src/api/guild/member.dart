@@ -157,9 +157,9 @@ final class Member implements UserClient {
   /// Change the member's username.
   ///
   /// ```dart
-  /// await member.setUsername('new-username', 'Testing');
+  /// await member.setUsername('new-username', reason: 'Testing');
   /// ```
-  Future<void> setUsername(String value, String? reason) =>
+  Future<void> setUsername(String value, {String? reason}) =>
       _datastore.member.update(
         guildId: guildId.value,
         memberId: id.value,
@@ -188,9 +188,9 @@ final class Member implements UserClient {
   /// Change the member's nickname.
   ///
   /// ```dart
-  /// await member.setNickname('new-nickname', 'Testing');
+  /// await member.setNickname('new-nickname', reason: 'Testing');
   /// ```
-  Future<void> setNickname(String value, String? reason) =>
+  Future<void> setNickname(String value, {String? reason}) =>
       _datastore.member.update(
         guildId: guildId.value,
         memberId: id.value,

@@ -1,14 +1,15 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 
-final class GuildAnnouncementChannel extends GuildChannel {
+final class GuildAnnouncementChannel extends GuildChannel
+    implements MessageChannel {
   @override
   final ChannelProperties properties;
 
   @override
   late final ChannelMethods methods;
 
+  @override
   late final MessageManager<GuildMessage> messages;
 
   String? get description => properties.description;
@@ -29,7 +30,11 @@ final class GuildAnnouncementChannel extends GuildChannel {
       properties.id,
       ctx: properties.ctx,
     );
-    messages = MessageManager(properties.id, ctx: properties.ctx);
+    messages = MessageManager(
+      properties.id,
+      guildId: properties.guildId,
+      ctx: properties.ctx,
+    );
   }
 
   Future<void> setDescription(String description, {String? reason}) =>
@@ -41,6 +46,7 @@ final class GuildAnnouncementChannel extends GuildChannel {
   Future<void> setNsfw(bool nsfw, {String? reason}) =>
       methods.setNsfw(nsfw, reason);
 
+  @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>
       methods.send(guildId: properties.guildId, builder: builder);
 

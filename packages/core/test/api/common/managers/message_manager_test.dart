@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:test/test.dart';
@@ -22,6 +21,7 @@ final class _RecordingMessagePart implements MessagePartContract {
     Snowflake? before,
     Snowflake? after,
     int? limit,
+    Object? guildId,
   }) async {
     this.channelId = channelId;
     this.around = around;

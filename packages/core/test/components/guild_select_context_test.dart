@@ -11,8 +11,9 @@ final class _MessagePart implements MessagePartContract {
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
     Object id,
-    bool force,
-  ) async {
+    bool force, {
+    Object? guildId,
+  }) async {
     requests.add((channelId: channelId, id: id));
     return null;
   }

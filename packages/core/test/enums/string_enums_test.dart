@@ -1,9 +1,9 @@
+import 'package:mineral/src/api/common/commands/interaction_context_type.dart';
 import 'package:mineral/src/api/common/embed/message_embed_type.dart';
 import 'package:mineral/src/api/common/image_asset.dart';
 import 'package:mineral/src/api/common/permission.dart';
 import 'package:mineral/src/api/common/types/status_type.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
-import 'package:mineral/src/domains/services/interactions/interaction_context_type.dart';
 import 'package:mineral/src/domains/services/logger/log_level.dart';
 import 'package:test/test.dart';
 
@@ -232,7 +232,7 @@ void main() {
       );
       expect(
         findInEnum(InteractionContextType.values, 1),
-        InteractionContextType.botPrivate,
+        InteractionContextType.botDm,
       );
       expect(
         findInEnum(InteractionContextType.values, 2),

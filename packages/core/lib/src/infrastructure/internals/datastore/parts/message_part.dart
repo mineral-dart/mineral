@@ -7,6 +7,43 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 final class MessagePart extends BasePart implements MessagePartContract {
   MessagePart(super.marshaller, super.dataStore);
 
+  /// Discord leaves `guild_id` out of the messages it returns over REST, so the
+  /// caller provides it when it knows the guild.
+  Future<T> _toMessage<T extends BaseMessage>(
+    Map<String, dynamic> body,
+    Object? guildId,
+  ) async {
+    final raw = await marshaller.serializers.message.normalize({
+      ...body,
+      'guild_id': body['guild_id'] ?? guildId?.toString(),
+    });
+    return _serialize<T>(raw);
+  }
+
+  Future<T> _serialize<T extends BaseMessage>(Map<String, dynamic> raw) async {
+    final BaseMessage message = await marshaller.serializers.message.serialize(
+      raw,
+    );
+    if (message is! T) {
+      throw SerializationException(
+        'Expected $T but got ${message.runtimeType}',
+      );
+    }
+    return message;
+  }
+
+  Future<Snowflake?> _guildOf(Snowflake channelId) async {
+    try {
+      final channel = await dataStore.channel.get<Channel>(
+        channelId.value,
+        false,
+      );
+      return channel is GuildChannel ? channel.guildId : null;
+    } on HttpStatusException {
+      return null;
+    }
+  }
+
   @override
   Future<Map<Snowflake, T>> fetch<T extends BaseMessage>(
     Object channelId, {
@@ -14,6 +51,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Snowflake? before,
     Snowflake? after,
     int? limit,
+    Object? guildId,
   }) async {
     final query = {
       if (around != null) 'around': around.value,
@@ -30,51 +68,27 @@ final class MessagePart extends BasePart implements MessagePartContract {
     final body = await dataStore.requestBucket.get<List<dynamic>>(req);
 
     final messages = await Future.wait(
-      body.map(
-        (e) async =>
-            marshaller.serializers.message.normalize(e as Map<String, dynamic>),
-      ),
+      body.map((e) => _toMessage<T>(e as Map<String, dynamic>, guildId)),
     );
 
-    final serializedMessages = await Future.wait(
-      messages.map((e) async {
-        final msg = await marshaller.serializers.message.serialize(e);
-        if (msg is! T) {
-          throw SerializationException(
-            'Expected $T but got ${msg.runtimeType}',
-          );
-        }
-        return msg as T;
-      }),
-    );
-
-    final Map<Snowflake, T> results = serializedMessages.fold(
-      {},
-      (previousValue, element) => {...previousValue, element.id: element},
-    );
-
-    return results;
+    return {for (final message in messages) message.id: message};
   }
 
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
     Object id,
-    bool force,
-  ) async {
+    bool force, {
+    Object? guildId,
+  }) async {
     final messageId = Snowflake.parse(id);
     final cacheKey = marshaller.cacheKey.message(channelId, messageId.value);
     final cachedMessage = await marshaller.cache?.get(cacheKey);
     if (!force && cachedMessage != null) {
-      final message = await marshaller.serializers.message.serialize(
-        cachedMessage,
-      );
-      if (message is! T) {
-        throw SerializationException(
-          'Expected $T but got ${message.runtimeType}',
-        );
-      }
-      return message as T;
+      return _serialize<T>({
+        ...cachedMessage,
+        'guild_id': cachedMessage['guild_id'] ?? guildId?.toString(),
+      });
     }
 
     final req = Request.json(
@@ -82,14 +96,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     );
     final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
-    final message = await marshaller.serializers.message.normalize(body);
-    final serialized = await marshaller.serializers.message.serialize(message);
-    if (serialized is! T) {
-      throw SerializationException(
-        'Expected $T but got ${serialized.runtimeType}',
-      );
-    }
-    return serialized as T;
+    return _toMessage<T>(body, guildId);
   }
 
   @override
@@ -97,6 +104,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     required Object id,
     required Object channelId,
     required MessageBuilder builder,
+    Object? guildId,
   }) async {
     final messageId = Snowflake.parse(id);
     final (components, files) = makeAttachmentFromBuilder(builder);
@@ -121,14 +129,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     final body = await dataStore.requestBucket.patch<Map<String, dynamic>>(req);
 
-    final rawMessage = await marshaller.serializers.message.normalize(body);
-    final message = await marshaller.serializers.message.serialize(rawMessage);
-    if (message is! T) {
-      throw SerializationException(
-        'Expected $T but got ${message.runtimeType}',
-      );
-    }
-    return message;
+    return _toMessage<T>(body, guildId);
   }
 
   @override
@@ -136,6 +137,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Object channelId, {
     DateTime? before,
     int? limit,
+    Object? guildId,
   }) async {
     final req = Request.json(
       endpoint: '/channels/$channelId/messages/pins',
@@ -149,15 +151,10 @@ final class MessagePart extends BasePart implements MessagePartContract {
     final items = await Future.wait(
       (body['items'] as List<dynamic>).map((e) async {
         final pin = e as Map<String, dynamic>;
-        final raw = await marshaller.serializers.message.normalize(
+        final message = await _toMessage<T>(
           pin['message'] as Map<String, dynamic>,
+          guildId,
         );
-        final message = await marshaller.serializers.message.serialize(raw);
-        if (message is! T) {
-          throw SerializationException(
-            'Expected $T but got ${message.runtimeType}',
-          );
-        }
         return MessagePin<T>(
           message: message,
           pinnedAt: DateTime.parse(pin['pinned_at'] as String),
@@ -206,6 +203,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     required Object id,
     required Object channelId,
     required List<AttachmentUpdate> attachments,
+    Object? guildId,
   }) async {
     final req = Request.json(
       endpoint: '/channels/$channelId/messages/$id',
@@ -215,14 +213,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     );
     final body = await dataStore.requestBucket.patch<Map<String, dynamic>>(req);
 
-    final raw = await marshaller.serializers.message.normalize(body);
-    final message = await marshaller.serializers.message.serialize(raw);
-    if (message is! T) {
-      throw SerializationException(
-        'Expected $T but got ${message.runtimeType}',
-      );
-    }
-    return message;
+    return _toMessage<T>(body, guildId);
   }
 
   @override
@@ -253,25 +244,16 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     final body = await dataStore.requestBucket.post<Map<String, dynamic>>(req);
 
-    final message = await marshaller.serializers.message.normalize({
-      ...body,
-      'guild_id': body['guild_id'] ?? guildId,
-    });
-    final serialized = await marshaller.serializers.message.serialize(message);
-    if (serialized is! T) {
-      throw SerializationException(
-        'Expected $T but got ${serialized.runtimeType}',
-      );
-    }
-    return serialized;
+    return _toMessage<T>(body, guildId);
   }
 
   @override
   Future<R> reply<T extends Channel, R extends Message>(
     Snowflake id,
     Snowflake channelId,
-    MessageBuilder builder,
-  ) async {
+    MessageBuilder builder, {
+    Object? guildId,
+  }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
     final mentions = builder.allowedMentions;
 
@@ -292,14 +274,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
       req,
     );
 
-    final raw = await marshaller.serializers.message.normalize(result);
-    final serialized = await marshaller.serializers.message.serialize(raw);
-    if (serialized is! R) {
-      throw SerializationException(
-        'Expected $R but got ${serialized.runtimeType}',
-      );
-    }
-    return serialized;
+    return _toMessage<R>(result, guildId);
   }
 
   @override
@@ -323,35 +298,25 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     final body = await dataStore.requestBucket.post<Map<String, dynamic>>(req);
 
-    final raw = await marshaller.serializers.message.normalize(body);
-    final serialized = await marshaller.serializers.message.serialize(raw);
-    if (serialized is! T) {
-      throw SerializationException(
-        'Expected $T but got ${serialized.runtimeType}',
-      );
-    }
-    return serialized;
+    return _toMessage<T>(
+      body,
+      body['guild_id'] ?? await _guildOf(targetChannelId),
+    );
   }
 
   @override
-  Future<T> sendPoll<T extends Message>(String channelId, Poll poll) async {
+  Future<T> sendPoll<T extends Message>(
+    String channelId,
+    Poll poll, {
+    Object? guildId,
+  }) async {
     final req = Request.json(
       endpoint: '/channels/$channelId/messages',
       body: {'poll': marshaller.serializers.poll.deserialize(poll)},
     );
     final body = await dataStore.requestBucket.post<Map<String, dynamic>>(req);
 
-    final message = await marshaller.serializers.message.normalize(body);
-    final serializedMessage = await marshaller.serializers.message.serialize(
-      message,
-    );
-
-    if (serializedMessage is! T) {
-      throw SerializationException(
-        'Expected $T but got ${serializedMessage.runtimeType}',
-      );
-    }
-    return serializedMessage;
+    return _toMessage<T>(body, guildId);
   }
 
   @override
@@ -407,12 +372,9 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     final groups = body['messages'] as List<dynamic>? ?? const [];
     final messages = await Future.wait(
-      groups.expand((group) => group as List<dynamic>).map((e) async {
-        final raw = await marshaller.serializers.message.normalize(
-          e as Map<String, dynamic>,
-        );
-        return marshaller.serializers.message.serialize(raw);
-      }),
+      groups
+          .expand((group) => group as List<dynamic>)
+          .map((e) => _toMessage<Message>(e as Map<String, dynamic>, guildId)),
     );
 
     return MessageSearchResult(

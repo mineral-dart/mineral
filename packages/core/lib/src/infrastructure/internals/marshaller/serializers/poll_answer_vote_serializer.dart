@@ -32,6 +32,7 @@ final class PollAnswerVoteSerializer
       json['channel_id'] as Object,
       json['message_id'] as Object,
       false,
+      guildId: json['guild_id'],
     );
     Guild? guild;
     for (final voter in json['users'] as Iterable<dynamic>) {

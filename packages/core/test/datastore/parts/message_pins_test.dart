@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/message_part.dart';
@@ -49,6 +48,7 @@ final class _RecordingMessagePart implements MessagePartContract {
     Object channelId, {
     DateTime? before,
     int? limit,
+    Object? guildId,
   }) async {
     this.channelId = channelId;
     this.before = before;

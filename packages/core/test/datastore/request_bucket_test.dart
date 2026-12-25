@@ -7,10 +7,10 @@ import 'package:http/http.dart' as http;
 // concrete `infrastructure/services/http/header.dart` one this file needs
 // to build `X-RateLimit-*` headers for [RateLimitRegistry.updateFromHeaders].
 import 'package:mineral/services.dart' hide Header;
+import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/rate_limit_registry.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/request_bucket.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
-import 'package:mineral/src/infrastructure/services/http/header.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 

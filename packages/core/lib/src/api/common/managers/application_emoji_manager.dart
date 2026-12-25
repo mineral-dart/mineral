@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ApplicationEmojiManager {
   final EntityContext _ctx;
@@ -18,12 +19,13 @@ final class ApplicationEmojiManager {
   Future<Map<Snowflake, Emoji>> fetch() =>
       _datastore.applicationEmoji.fetch(_applicationId.value);
 
-  /// Get a single application emoji by its id.
+  /// Get an emoji by its id, or `null` when it does not exist.
   /// ```dart
   /// final emoji = await bot.emojis.get('1234567890');
   /// ```
-  Future<Emoji?> get(String id) =>
-      _datastore.applicationEmoji.get(_applicationId.value, id);
+  Future<Emoji?> get(String id) => _datastore.applicationEmoji
+      .get(_applicationId.value, id)
+      .nullIfNotFound();
 
   /// Create a new application emoji.
   /// ```dart

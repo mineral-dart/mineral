@@ -41,6 +41,7 @@ final class GuildSelectContext extends SelectContextBase {
       channelId!.value,
       messageId!.value,
       force,
+      guildId: guildId.value,
     );
   }
 

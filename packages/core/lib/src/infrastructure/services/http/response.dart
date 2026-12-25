@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
-import 'package:mineral/src/infrastructure/services/http/header.dart';
+import 'package:mineral/src/domains/services/http/http.dart';
 
 abstract interface class Response<T> {
   abstract final int statusCode;

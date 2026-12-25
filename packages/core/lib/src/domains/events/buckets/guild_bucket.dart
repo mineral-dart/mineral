@@ -111,10 +111,10 @@ final class GuildBucket {
       );
 
   void memberUpdate(
-    FutureOr<void> Function(Guild guild, Member after, Member before) handle,
+    FutureOr<void> Function(Guild guild, Member? before, Member after) handle,
   ) => _events.make(
     Event.guildMemberUpdate,
-    (GuildMemberUpdateArgs p) => handle(p.guild, p.after, p.before),
+    (GuildMemberUpdateArgs p) => handle(p.guild, p.before, p.after),
   );
 
   void memberChunk(

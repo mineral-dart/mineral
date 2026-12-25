@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ScheduledEventManager {
   final EntityContext _ctx;
@@ -21,7 +22,7 @@ final class ScheduledEventManager {
         withUserCount: withUserCount,
       );
 
-  /// Get a scheduled event by its id.
+  /// Get a scheduled event by its id, or `null` when it does not exist.
   /// ```dart
   /// final event = await guild.scheduledEvents.get('1234567890');
   /// ```
@@ -29,12 +30,9 @@ final class ScheduledEventManager {
     Object id, {
     bool force = false,
     bool? withUserCount,
-  }) => _datastore.scheduledEvent.get(
-    _guildId.value,
-    id,
-    force,
-    withUserCount: withUserCount,
-  );
+  }) => _datastore.scheduledEvent
+      .get(_guildId.value, id, force, withUserCount: withUserCount)
+      .nullIfNotFound();
 
   /// Create a new scheduled event.
   /// ```dart
