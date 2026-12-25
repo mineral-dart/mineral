@@ -383,7 +383,7 @@ final class PacketListener implements PacketListenerContract {
         ThreadDeletePacket(marshaller: m, dataStore: ds),
       ),
     );
-    subscribe(ThreadMembersUpdatePacket(marshaller: m, dataStore: ds));
+    subscribe(ThreadMembersUpdatePacket(logger: logger, dataStore: ds));
     subscribe(
       CachedEventPacket(
         ThreadListSyncCacheListener(marshaller: m),
