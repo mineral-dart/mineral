@@ -12,7 +12,7 @@ final class ThreadDeleteCacheListener
 
   @override
   Future<Map<String, dynamic>?> update(ShardMessage message) async {
-    final cacheKey = _marshaller.cacheKey.thread(
+    final cacheKey = _marshaller.cacheKey.channel(
       message.payload['id'] as Object,
     );
     final raw = await _marshaller.cache?.get(cacheKey);
