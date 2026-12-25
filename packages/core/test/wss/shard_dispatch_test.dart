@@ -563,9 +563,8 @@ void main() {
       shard.authentication.cancelHeartbeat();
     });
 
-    test('OpCode.heartbeat: a FatalGatewayException from '
-        "heartbeat()'s resetConnection() (3 failed attempts) is routed to "
-        'the fatal-shutdown handler', () async {
+    test('a FatalGatewayException from an unacknowledged heartbeat is routed '
+        'to the fatal-shutdown handler', () async {
       var fatalCalled = false;
       final shard = fatalShard(
         logger: FakeLogger(),
@@ -573,20 +572,11 @@ void main() {
           fatalCalled = true;
         },
       );
-      shard.authentication.attempts = 3;
+      shard.authentication.attempts = 1;
 
       final uncaughtErrors = <Object>[];
       await runZonedGuarded(() async {
-        shard.handleGatewayMessage(
-          _message(
-            ShardMessage(
-              type: null,
-              opCode: OpCode.heartbeat,
-              sequence: null,
-              payload: null,
-            ),
-          ),
-        );
+        shard.authentication.createHeartbeatTimer(1);
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }, (e, _) => uncaughtErrors.add(e));
 

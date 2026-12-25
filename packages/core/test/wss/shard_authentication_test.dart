@@ -118,33 +118,34 @@ void main() {
         },
       );
 
-      test('increments attempts on each call', () async {
-        expect(auth.attempts, equals(0));
-
+      test('waits for an acknowledgement once sent', () async {
         await auth.heartbeat();
+
         expect(auth.attempts, equals(1));
-
-        await auth.heartbeat();
-        expect(auth.attempts, equals(2));
       });
 
-      test('calls resetConnection when attempts >= 3', () async {
-        auth.attempts = 3; // >= 3 triggers resetConnection
+      test('resets the connection when the previous one was not '
+          'acknowledged', () async {
+        await auth.heartbeat();
+        fakeClient.sentMessages.clear();
 
-        // heartbeat checks attempts >= 3 BEFORE sending, so it
-        // logs the error and calls resetConnection() instead of sending.
-        // resetConnection is async and will eventually try shard.init(),
-        // so we absorb the async error.
         runZonedGuarded(() {
           auth.heartbeat();
         }, (_, _) {});
-
-        // Give a tick for the async error log
         await Future<void>.delayed(Duration.zero);
 
-        expect(logger.errors, contains(contains('Heartbeat failed 3 times')));
-        // Should not have sent a heartbeat message (returned early)
+        expect(logger.errors, contains(contains('not acknowledged')));
         expect(fakeClient.sentMessages, isEmpty);
+        expect(fakeClient.lastDisconnectCode, equals(4900));
+      });
+
+      test('always answers a heartbeat requested by Discord', () async {
+        await auth.heartbeat();
+        await auth.heartbeat(requested: true);
+
+        expect(fakeClient.sentMessages, hasLength(2));
+        expect(auth.attempts, equals(1));
+        expect(fakeClient.disconnected, isFalse);
       });
     });
 

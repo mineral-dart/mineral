@@ -372,27 +372,19 @@ void main() {
         );
       });
 
-      test('code 1006 invalidates session and triggers reconnect', () {
+      test('code 1006 keeps the session so it can be resumed', () {
         final shard = _createShard(logger: logger)
           ..client = FakeWebsocketClient();
         shard.authentication.setupRequirements({
-          'session_id': 'stale-session',
-          'resume_gateway_url': 'wss://old-url',
+          'session_id': 'session',
+          'resume_gateway_url': 'wss://resume',
         });
         final networkError = ShardNetworkError(shard);
 
         _dispatchSilently(() => networkError.dispatch(1006));
 
-        expect(
-          shard.authentication.sessionId,
-          isNull,
-          reason: 'Session must be invalidated on connect failure',
-        );
-        expect(
-          shard.authentication.resumeUrl,
-          isNull,
-          reason: 'Resume URL must be cleared on connect failure',
-        );
+        expect(shard.authentication.sessionId, 'session');
+        expect(shard.authentication.resumeUrl, 'wss://resume');
       });
 
       test('code 1006 disconnects the client before reconnecting', () {
@@ -592,30 +584,6 @@ void main() {
   });
 
   group('ShardDisconnectError enum', () {
-    test('resume codes include all expected Discord resume codes', () {
-      final resumeCodes = ShardDisconnectError.values
-          .where((e) => e.action == DisconnectAction.resume)
-          .map((e) => e.code)
-          .toList();
-
-      expect(
-        resumeCodes,
-        containsAll([4000, 4001, 4002, 4003, 4007, 4008, 4009]),
-      );
-    });
-
-    test('reconnect codes include all expected Discord reconnect codes', () {
-      final reconnectCodes = ShardDisconnectError.values
-          .where((e) => e.action == DisconnectAction.reconnect)
-          .map((e) => e.code)
-          .toList();
-
-      expect(
-        reconnectCodes,
-        containsAll([1000, 1001, 1002, 1003, 1005, 1006, 4005]),
-      );
-    });
-
     test('fatal codes include all expected Discord fatal codes', () {
       final fatalCodes = ShardDisconnectError.values
           .where((e) => e.action == DisconnectAction.fatal)

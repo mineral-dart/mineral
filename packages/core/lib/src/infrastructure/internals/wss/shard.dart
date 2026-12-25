@@ -30,7 +30,12 @@ final class Shard implements ShardContract {
 
   final LoggerContract logger;
 
+  /// The url of the current connection. Differs from [gatewayUrl] while a
+  /// session is resumed.
   String url;
+
+  /// The url Discord gave for new sessions.
+  final String gatewayUrl;
 
   late final ShardData dispatchEvent;
 
@@ -44,7 +49,7 @@ final class Shard implements ShardContract {
     required this.wss,
     required this.logger,
     required RunningStrategy strategy,
-  }) {
+  }) : gatewayUrl = url {
     authentication = ShardAuthentication(this);
     networkError = ShardNetworkError(this);
     dispatchEvent = ShardData(this, strategy);
@@ -139,7 +144,7 @@ final class Shard implements ShardContract {
           case OpCode.reconnect:
             unawaited(
               Future.sync(
-                () => authentication.reconnect(),
+                () => authentication.resume(),
               ).catchError(networkError.onReconnectError),
             );
           case OpCode.invalidSession:
@@ -161,7 +166,7 @@ final class Shard implements ShardContract {
           case OpCode.heartbeat:
             unawaited(
               Future.sync(
-                () => authentication.heartbeat(),
+                () => authentication.heartbeat(requested: true),
               ).catchError(networkError.onReconnectError),
             );
           default:

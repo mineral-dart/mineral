@@ -12,35 +12,12 @@ void main() {
       expect(error, ShardDisconnectError.noStatusReceived);
     });
 
-    test('all standard WebSocket codes (1xxx) have reconnect action', () {
-      final standardCodes = ShardDisconnectError.values.where(
-        (e) => e.code >= 1000 && e.code < 2000,
-      );
+    test('only codes that end the session start a new one', () {
+      final newSession = ShardDisconnectError.values
+          .where((e) => e.action == DisconnectAction.reconnect)
+          .map((e) => e.code);
 
-      expect(standardCodes, isNotEmpty);
-      for (final error in standardCodes) {
-        expect(
-          error.action,
-          DisconnectAction.reconnect,
-          reason: '${error.name} (${error.code}) should be reconnect',
-        );
-      }
-    });
-
-    test('resumable Discord codes have resume action', () {
-      const resumableCodes = [4000, 4001, 4002, 4003, 4007, 4008, 4009];
-
-      for (final code in resumableCodes) {
-        final error = ShardDisconnectError.values
-            .where((e) => e.code == code)
-            .first;
-
-        expect(
-          error.action,
-          DisconnectAction.resume,
-          reason: '${error.name} ($code) should be resume',
-        );
-      }
+      expect(newSession, unorderedEquals([1000, 4005, 4007, 4009]));
     });
 
     test('fatal Discord codes have fatal action', () {

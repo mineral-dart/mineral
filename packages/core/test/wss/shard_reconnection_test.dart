@@ -528,12 +528,9 @@ void main() {
           final uncaughtErrors = <Object>[];
           await runZonedGuarded(() async {
             unawaited(testShard.authentication.resume());
-            // Only needs to get past the first backoff delay to reach
-            // shard.init(), which sets shard.url synchronously before ever
-            // attempting to connect — the generous window also lets the
-            // subsequent (harmless) connect failure and follow-up
-            // reconnect play out without racing the assertions below.
-            await Future<void>.delayed(const Duration(seconds: 2));
+            while (testShard.url == 'wss://fake') {
+              await Future<void>.delayed(const Duration(milliseconds: 10));
+            }
           }, (e, _) => uncaughtErrors.add(e));
 
           expect(testShard.url, startsWith('wss://resume-host-does-not-exist'));
