@@ -224,6 +224,45 @@ void main() {
       },
     );
 
+    test('ready is dispatched when registering the commands fails', () async {
+      var failing = true;
+      var calls = 0;
+      final p = ReadyPacket(
+        marshaller: marshaller,
+        commandManager: _CountingCommandManager(
+          onRegisterGlobal: () {
+            calls++;
+            if (failing) {
+              throw HttpStatusException(500, 'Internal Server Error');
+            }
+          },
+        ),
+        wss: wss,
+        runtimeState: runtimeState,
+        entityContext: ctx,
+      );
+      var ready = 0;
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        ready++;
+      }
+
+      await p.listen(_buildMessage(), dispatch);
+
+      expect(ready, 1);
+      expect(logger.errors.single, contains('Internal Server Error'));
+
+      failing = false;
+      await p.listen(_buildMessage(), dispatch);
+      await p.listen(_buildMessage(), dispatch);
+
+      expect(ready, 3);
+      expect(calls, 2);
+    });
+
     // ── Regression tests for #468 ───────────────────────────────────────────
     //
     // One ReadyPacket instance is shared by every shard, and the packet
