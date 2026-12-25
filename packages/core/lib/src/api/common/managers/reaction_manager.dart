@@ -2,15 +2,18 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class ReactionManger {
+final class ReactionManager {
   final EntityContext _ctx;
   DataStoreContract get _datastore => _ctx.datastore;
 
   final String _messageId;
   final String _channelId;
 
-  ReactionManger(this._messageId, this._channelId, {required EntityContext ctx})
-    : _ctx = ctx;
+  ReactionManager(
+    this._messageId,
+    this._channelId, {
+    required EntityContext ctx,
+  }) : _ctx = ctx;
 
   Future<void> add(PartialEmoji emoji) =>
       _datastore.reaction.add(_channelId, _messageId, emoji);
@@ -30,3 +33,6 @@ final class ReactionManger {
   Future<Map<Snowflake, User>> getUsersForEmoji(PartialEmoji emoji) =>
       _datastore.reaction.getUsersForEmoji(_channelId, _messageId, emoji);
 }
+
+@Deprecated('Use ReactionManager instead.')
+typedef ReactionManger = ReactionManager;

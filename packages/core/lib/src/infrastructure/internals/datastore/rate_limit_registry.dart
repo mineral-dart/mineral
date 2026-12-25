@@ -1,5 +1,5 @@
+import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
-import 'package:mineral/src/infrastructure/services/http/header.dart';
 
 /// State of a single Discord rate-limit bucket.
 final class BucketState {

@@ -1,9 +1,9 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 
-final class PrivateChannel extends Channel {
+final class PrivateChannel extends Channel implements MessageChannel {
   final ChannelProperties _properties;
 
+  @override
   late final MessageManager<PrivateMessage> messages;
   late final ChannelMethods methods;
 
@@ -33,6 +33,7 @@ final class PrivateChannel extends Channel {
   /// ```dart
   /// await channel.send(MessageBuilder.text('Hello'));
   /// ```
+  @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>
       methods.send<T>(builder: builder);
 }

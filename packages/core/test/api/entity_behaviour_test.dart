@@ -379,7 +379,7 @@ void main() {
           ),
         ).thenAnswer((_) async => member);
 
-        await member.setNickname('newNick', 'Testing');
+        await member.setNickname('newNick', reason: 'Testing');
 
         final captured = verify(
           () => mockMember.update(
@@ -631,7 +631,7 @@ void main() {
         ),
       ).thenAnswer((_) async => null);
 
-      await role.setName('admin', 'rename reason');
+      await role.setName('admin', reason: 'rename reason');
 
       final captured = verify(
         () => mockRole.update(
@@ -687,7 +687,7 @@ void main() {
         ),
       ).thenAnswer((_) async => null);
 
-      await role.setColor(Color.blue_500, null);
+      await role.setColor(Color.blue_500);
 
       final captured = verify(
         () => mockRole.update(
@@ -713,7 +713,7 @@ void main() {
         ),
       ).thenAnswer((_) async => null);
 
-      await role.setMentionable(false, 'no-mention');
+      await role.setMentionable(false, reason: 'no-mention');
 
       final captured = verify(
         () => mockRole.update(
@@ -970,6 +970,7 @@ void main() {
             id: any(named: 'id'),
             channelId: any(named: 'channelId'),
             builder: any(named: 'builder'),
+            guildId: any(named: 'guildId'),
           ),
         ).thenAnswer((_) async => throw UnimplementedError());
 
@@ -980,6 +981,7 @@ void main() {
             id: '777000777000777000',
             channelId: '555000555000555000',
             builder: any(named: 'builder'),
+            guildId: '222000222000222000',
           ),
         ).called(1);
       });
@@ -1034,7 +1036,12 @@ void main() {
       test('calls message.reply with message id and channelId', () async {
         final builder = MessageBuilder.text('reply!');
         when(
-          () => mockMessage.reply<Channel, Message>(any(), any(), any()),
+          () => mockMessage.reply<Channel, Message>(
+            any(),
+            any(),
+            any(),
+            guildId: any(named: 'guildId'),
+          ),
         ).thenAnswer((_) async => throw UnimplementedError());
 
         expect(
@@ -1047,6 +1054,7 @@ void main() {
             Snowflake('777000777000777000'),
             Snowflake('555000555000555000'),
             any(),
+            guildId: '222000222000222000',
           ),
         ).called(1);
       });

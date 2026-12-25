@@ -43,7 +43,7 @@ final class MessageReactionRemoveAllPacket implements EventPacket {
       channelId.value,
       false,
     );
-    final message = await channel?.messages.get(messageId);
+    final message = await channel?.messages.getOrFail(messageId);
     final guild = await _dataStore.guild.get(guildId.value, false);
 
     dispatch<GuildMessageReactionRemoveAllArgs>(
@@ -61,7 +61,7 @@ final class MessageReactionRemoveAllPacket implements EventPacket {
       channelId.value,
       false,
     );
-    final message = await channel?.messages.get(messageId);
+    final message = await channel?.messages.getOrFail(messageId);
 
     dispatch<PrivateMessageReactionRemoveAllArgs>(
       event: Event.privateMessageReactionRemoveAll,

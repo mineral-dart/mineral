@@ -45,6 +45,7 @@ final class MessagePollVoteRemovePacket implements EventPacket {
       payload['channel_id'] as String,
       payload['message_id'] as String,
       false,
+      guildId: guild.id.value,
     );
     final answer = await _dataStore.message.getPollVotes(
       guild.id,

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:mineral/api.dart' hide InteractionContextType;
+import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
@@ -65,7 +65,7 @@ final class _RecordingComponents
 
 Map<String, dynamic> _payload(
   List<Map<String, dynamic>> components, {
-  InteractionContextType context = InteractionContextType.botPrivate,
+  InteractionContextType context = InteractionContextType.botDm,
   Map<String, dynamic>? resolved,
 }) => {
   'id': '1100000000000000001',
@@ -133,7 +133,7 @@ void main() {
 
   Future<void> submit(
     List<Map<String, dynamic>> rows, {
-    InteractionContextType context = InteractionContextType.botPrivate,
+    InteractionContextType context = InteractionContextType.botDm,
     Map<String, dynamic>? resolved,
   }) async {
     await packet.listen(

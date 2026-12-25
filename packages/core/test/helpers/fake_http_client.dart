@@ -8,8 +8,8 @@ import 'fake_response.dart';
 ///
 /// Feed it a list of outcomes (status codes, response bodies, or exceptions)
 /// via the constructor. Each call to any HTTP verb pops the next entry.
-/// If the list is exhausted, [respond] provides the body of a 200 response, or
-/// the exception to throw. Without [respond], calls return 200 with `{}`.
+/// If the list is exhausted, [respond] provides the body of a 200 response, a
+/// status code, or the exception to throw. Without [respond], calls return 200 with `{}`.
 ///
 /// All calls are recorded in [calls] so tests can assert on them.
 final class FakeHttpClient implements HttpClientContract {
@@ -47,6 +47,9 @@ final class FakeHttpClient implements HttpClientContract {
       final body = await respond(request);
       if (body is Exception) {
         throw body;
+      }
+      if (body is int) {
+        return FakeResponse<T>(body, <String, dynamic>{} as T);
       }
       return FakeResponse<T>(200, body as T);
     }

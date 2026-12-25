@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class EmojiManager {
   final EntityContext _ctx;
@@ -17,12 +18,12 @@ final class EmojiManager {
   Future<Map<Snowflake, Emoji>> fetch({bool force = false}) =>
       _datastore.emoji.fetch(_guildId.value, force);
 
-  /// Get a channel by its id.
+  /// Get an emoji by its id, or `null` when it does not exist.
   /// ```dart
-  /// final channel = await guild.channels.get('1091121140090535956');
+  /// final emoji = await guild.assets.emojis.get('1091121140090535956');
   /// ```
   Future<Emoji?> get(String id, {bool force = false}) =>
-      _datastore.emoji.get(_guildId.value, id, force);
+      _datastore.emoji.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Create a new emoji.
   /// ```dart

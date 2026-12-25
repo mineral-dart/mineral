@@ -44,9 +44,10 @@ final class MessagePinAuditLog extends AuditLog {
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
     final message = await _datastore.message.get<GuildMessage>(
-      guildId.value,
+      channelId!.value,
       messageId.value,
       force,
+      guildId: guildId.value,
     );
     return message!;
   }
@@ -68,9 +69,10 @@ final class MessageUnpinAuditLog extends AuditLog {
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
     final message = await _datastore.message.get<GuildMessage>(
-      guildId.value,
+      channelId!.value,
       messageId.value,
       force,
+      guildId: guildId.value,
     );
     return message!;
   }

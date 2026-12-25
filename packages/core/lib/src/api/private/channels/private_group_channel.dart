@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 
 final class PrivateGroupChannel extends Channel {
   final ChannelProperties _properties;

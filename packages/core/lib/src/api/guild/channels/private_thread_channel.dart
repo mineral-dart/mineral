@@ -1,15 +1,16 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 import 'package:mineral/src/api/guild/threads/thread_metadata.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-class PrivateThreadChannel extends GuildChannel implements ThreadChannel {
+class PrivateThreadChannel extends GuildChannel
+    implements ThreadChannel, MessageChannel {
   @override
   late final ChannelProperties properties;
 
   @override
   late final ChannelMethods methods;
 
+  @override
   late final MessageManager<GuildMessage> messages;
 
   @override
@@ -75,7 +76,7 @@ class PrivateThreadChannel extends GuildChannel implements ThreadChannel {
       this.properties = properties;
     }
     methods = ChannelMethods(null, id, ctx: ctx);
-    messages = MessageManager(id, ctx: ctx);
+    messages = MessageManager(id, guildId: guildId, ctx: ctx);
   }
 
   Future<void> setDescription(String description, {String? reason}) =>
@@ -114,6 +115,7 @@ class PrivateThreadChannel extends GuildChannel implements ThreadChannel {
     String? reason,
   }) => methods.setDefaultThreadRateLimitPerUser(value, reason);
 
-  Future<void> send(MessageBuilder builder) =>
+  @override
+  Future<T> send<T extends Message>(MessageBuilder builder) =>
       methods.send(guildId: guildId, builder: builder);
 }

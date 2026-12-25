@@ -94,7 +94,7 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   guildMemberUpdate(GuildMemberUpdateEvent, [
     ['Guild', 'guild'],
-    ['GuildMember', 'before'],
+    ['Member?', 'before'],
     ['Member', 'after'],
   ]),
   guildPresenceUpdate(GuildPresenceUpdateEvent, [

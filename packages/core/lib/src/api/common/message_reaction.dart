@@ -114,6 +114,7 @@ final class MessageReaction
       channelId.value,
       messageId.value,
       force,
+      guildId: guildId?.value,
     );
     return message!;
   }

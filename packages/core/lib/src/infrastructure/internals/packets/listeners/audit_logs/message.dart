@@ -35,7 +35,7 @@ Future<AuditLog> messagePinAuditLogHandler(
   return MessagePinAuditLog(
     guildId: Snowflake.parse(json['guild_id']),
     userId: Snowflake.parse(json['user_id']),
-    messageId: Snowflake.parse(json['target_id']),
+    messageId: Snowflake.parse(json['options']?['message_id']),
     channelId: Snowflake.nullable(json['options']?['channel_id']),
     ctx: ctx,
   );
@@ -48,7 +48,7 @@ Future<AuditLog> messageUnpinAuditLogHandler(
   return MessageUnpinAuditLog(
     guildId: Snowflake.parse(json['guild_id']),
     userId: Snowflake.parse(json['user_id']),
-    messageId: Snowflake.parse(json['target_id']),
+    messageId: Snowflake.parse(json['options']?['message_id']),
     channelId: Snowflake.nullable(json['options']?['channel_id']),
     ctx: ctx,
   );

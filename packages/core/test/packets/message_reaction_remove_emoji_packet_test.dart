@@ -30,8 +30,9 @@ class _FakeMessagePart extends Mock implements MessagePartContract {
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
     Object messageId,
-    bool force,
-  ) async => _message as T?;
+    bool force, {
+    Object? guildId,
+  }) async => _message as T?;
 }
 
 // ── Domain object builders ────────────────────────────────────────────────────

@@ -1,9 +1,9 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/common/managers/message_manager.dart';
 import 'package:mineral/src/api/guild/threads/thread_metadata.dart';
 
-class PublicThreadChannel extends GuildChannel implements ThreadChannel {
+class PublicThreadChannel extends GuildChannel
+    implements ThreadChannel, MessageChannel {
   DataStoreContract get _datastore => properties.ctx.datastore;
 
   @override
@@ -12,6 +12,7 @@ class PublicThreadChannel extends GuildChannel implements ThreadChannel {
   @override
   late final ChannelMethods methods;
 
+  @override
   late final MessageManager<GuildMessage> messages;
 
   final ThreadMetadata metadata;
@@ -48,7 +49,11 @@ class PublicThreadChannel extends GuildChannel implements ThreadChannel {
       properties.id,
       ctx: properties.ctx,
     );
-    messages = MessageManager(properties.id, ctx: properties.ctx);
+    messages = MessageManager(
+      properties.id,
+      guildId: properties.guildId,
+      ctx: properties.ctx,
+    );
   }
 
   Future<void> setDescription(String description, {String? reason}) =>
@@ -92,6 +97,7 @@ class PublicThreadChannel extends GuildChannel implements ThreadChannel {
     return user!;
   }
 
-  Future<void> send(MessageBuilder builder) =>
+  @override
+  Future<T> send<T extends Message>(MessageBuilder builder) =>
       methods.send(guildId: guildId, builder: builder);
 }

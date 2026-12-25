@@ -215,7 +215,7 @@ abstract class GuildMemberRemoveEvent extends BaseListenableEvent {
   FutureOr<void> handle(User? user, Guild guild);
 }
 
-typedef GuildMemberUpdateArgs = ({Guild guild, Member after, Member before});
+typedef GuildMemberUpdateArgs = ({Guild guild, Member? before, Member after});
 
 abstract class GuildMemberUpdateEvent extends BaseListenableEvent {
   @override
@@ -223,9 +223,11 @@ abstract class GuildMemberUpdateEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildMemberUpdateArgs p) => handle(p.guild, p.after, p.before);
+      (GuildMemberUpdateArgs p) => handle(p.guild, p.before, p.after);
 
-  FutureOr<void> handle(Guild guild, Member after, Member before);
+  /// [before] is `null` when the member was not cached: Discord only sends the
+  /// new state.
+  FutureOr<void> handle(Guild guild, Member? before, Member after);
 }
 
 typedef GuildMessageCreateArgs = ({GuildMessage message});

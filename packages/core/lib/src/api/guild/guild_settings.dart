@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/managers/rules_manager.dart';
 
 final class GuildSettings {
   final String? bitfieldPermission;

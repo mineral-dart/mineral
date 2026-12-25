@@ -1,11 +1,10 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/components/message_component_parser.dart';
-import 'package:mineral/src/api/common/managers/reaction_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 abstract interface class BaseMessage {
-  ReactionManger get reactions;
+  ReactionManager get reactions;
 
   Snowflake get id;
 
@@ -109,7 +108,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   final MessageProperties _properties;
 
   @override
-  final ReactionManger reactions;
+  final ReactionManager reactions;
 
   @override
   Snowflake get id => _properties.id;
@@ -168,7 +167,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
     this.attachments = const [],
     this.actorId,
   }) : _ctx = ctx,
-       reactions = ReactionManger(
+       reactions = ReactionManager(
          _properties.id.value,
          _properties.channelId.value,
          ctx: ctx,
@@ -180,6 +179,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
       id: id.value,
       channelId: channelId.value,
       builder: builder,
+      guildId: _properties.guildId?.value,
     );
   }
 
@@ -211,7 +211,12 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
 
   @override
   Future<T> reply<T extends Message>(MessageBuilder builder) async {
-    return _datastore.message.reply(id, channelId, builder);
+    return _datastore.message.reply(
+      id,
+      channelId,
+      builder,
+      guildId: _properties.guildId?.value,
+    );
   }
 
   @override
@@ -276,6 +281,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
     id: id.value,
     channelId: channelId.value,
     attachments: attachments,
+    guildId: _properties.guildId?.value,
   );
 
   /// Create a thread from the message.

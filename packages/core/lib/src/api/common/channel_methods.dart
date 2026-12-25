@@ -167,7 +167,11 @@ final class ChannelMethods {
   }
 
   Future<T> sendPoll<T extends Message>(Poll poll) async {
-    return _datastore.message.sendPoll<T>(id.value, poll);
+    return _datastore.message.sendPoll<T>(
+      id.value,
+      poll,
+      guildId: _guildId?.value,
+    );
   }
 
   Future<void> delete(String? reason) async {

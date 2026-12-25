@@ -1,3 +1,4 @@
+export 'package:mineral/src/api/common/commands/interaction_context_type.dart';
 export 'package:mineral/src/domains/commands/command_interaction_manager.dart'
     show CommandInteractionManager, CommandInteractionManagerContract;
 export 'package:mineral/src/domains/components/interactives/components/interactive_button.dart';
@@ -11,7 +12,6 @@ export 'package:mineral/src/domains/services/cache/cache_ttl_policy.dart';
 export 'package:mineral/src/domains/services/datastore/datastore.dart';
 export 'package:mineral/src/domains/services/datastore/parts.dart';
 export 'package:mineral/src/domains/services/interactions/interaction_callback_type.dart';
-export 'package:mineral/src/domains/services/interactions/interaction_context_type.dart';
 export 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 export 'package:mineral/src/domains/services/interactions/interaction_dispatcher_contract.dart';
 export 'package:mineral/src/domains/services/logger/log_level.dart';

@@ -50,7 +50,7 @@ final class MessageReactionRemoveEmojiPacket implements EventPacket {
       channelId.value,
       false,
     );
-    final message = await channel?.messages.get(messageId);
+    final message = await channel?.messages.getOrFail(messageId);
     final guild = await _dataStore.guild.get(guildId.value, false);
 
     dispatch<GuildMessageReactionRemoveEmojiArgs>(
@@ -74,7 +74,7 @@ final class MessageReactionRemoveEmojiPacket implements EventPacket {
       channelId.value,
       false,
     );
-    final message = await channel?.messages.get(messageId);
+    final message = await channel?.messages.getOrFail(messageId);
 
     dispatch<PrivateMessageReactionRemoveEmojiArgs>(
       event: Event.privateMessageReactionRemoveEmoji,

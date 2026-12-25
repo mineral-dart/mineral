@@ -458,6 +458,16 @@ final _cases = [
   ),
 ];
 
+final class _MemberUpdate extends GuildMemberUpdateEvent {
+  final List<String?> nicknames;
+
+  _MemberUpdate(this.nicknames);
+
+  @override
+  void handle(Guild guild, Member? before, Member after) =>
+      nicknames.addAll([before?.nickname, after.nickname]);
+}
+
 Future<void> _seed(PacketHarness bot) async {
   final serializers = bot.marshaller.serializers;
   await serializers.guild.normalize(_guildJson('old'));
@@ -579,9 +589,41 @@ void main() {
 
       await bot.send(PacketType.guildMemberUpdate, _memberJson(_user, 'new'));
 
-      expect(args!.before.nickname, 'old');
+      expect(args!.before!.nickname, 'old');
       expect(args!.after.nickname, 'new');
       expect(bot.http.calls, isEmpty);
+    });
+
+    test('is null when the member was not cached', () async {
+      final bot = PacketHarness(cache: FakeCacheProvider());
+      await _seed(bot);
+      bot.http.respond = (_) => _memberJson(_user, 'new');
+      GuildMemberUpdateArgs? args;
+      bot.on(
+        Event.guildMemberUpdate,
+        (GuildMemberUpdateArgs payload) => args = payload,
+      );
+
+      await bot.send(
+        PacketType.guildMemberUpdate,
+        _memberJson(_newUser, 'new'),
+      );
+
+      expect(args!.before, isNull);
+      expect(args!.after.nickname, 'new');
+      expect(bot.http.calls, isEmpty);
+    });
+
+    test('comes before the updated member in the handlers', () async {
+      final bot = PacketHarness(cache: FakeCacheProvider());
+      await _seed(bot);
+      final nicknames = <String?>[];
+      final event = _MemberUpdate(nicknames);
+      bot.on(Event.guildMemberUpdate, event.handler);
+
+      await bot.send(PacketType.guildMemberUpdate, _memberJson(_user, 'new'));
+
+      expect(nicknames, ['old', 'new']);
     });
 
     test('is the cached channel, read before the cache is updated', () async {

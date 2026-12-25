@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ChannelManager<C extends Channel> {
   final EntityContext _ctx;
@@ -30,12 +31,12 @@ final class ChannelManager<C extends Channel> {
   Future<Map<Snowflake, C>> fetch({bool force = false}) =>
       _datastore.channel.fetch<C>(_guildId.value, force);
 
-  /// Get a channel by its id.
+  /// Get a channel by its id, or `null` when it does not exist.
   /// ```dart
   /// final channel = await guild.channels.get('1091121140090535956');
   /// ```
   Future<T?> get<T extends C>(String id, {bool force = false}) =>
-      _datastore.channel.get<T>(id, force);
+      _datastore.channel.get<T>(id, force).nullIfNotFound();
 
   /// Create a channel.
   /// ```dart

@@ -14,6 +14,9 @@ abstract class ButtonContextBase extends ComponentContextBase
   final Snowflake channelId;
   final Snowflake messageId;
 
+  /// The guild of the button, or `null` in a direct message.
+  Snowflake? get guildId => null;
+
   ButtonContextBase({
     required super.id,
     required super.applicationId,
@@ -38,6 +41,7 @@ abstract class ButtonContextBase extends ComponentContextBase
       channelId.value,
       messageId.value,
       force,
+      guildId: guildId?.value,
     );
     return message!;
   }

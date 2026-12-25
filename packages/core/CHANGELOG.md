@@ -1,5 +1,48 @@
 # Unreleased
 
+## Breaking changes
+
+These changes need an edit in your code. The compiler reports them, except the
+`null` returned by `get` and a `guildMemberUpdate` closure without parameter
+types: check these two by hand.
+
+- `reason` is always a named parameter. It was positional in
+  `member.setNickname`, `member.setUsername`, `role.setName`, `role.setColor`,
+  `role.setHoist`, `role.setUnicodeEmoji` and `role.setMentionable`:
+  `member.setNickname('name', 'reason')` becomes
+  `member.setNickname('name', reason: 'reason')`.
+- `guildMemberUpdate` receives `(guild, before, after)` like every other update
+  event, instead of `(guild, after, before)`. `before` is `null` when the member
+  was not cached: Discord only sends the new state, and `before` used to be a
+  copy of `after`.
+- The `get` method of the managers returns `null` when Discord answers 404,
+  instead of throwing. This covers members, roles, emojis, stickers, rules,
+  channels, scheduled events, messages and application emojis. Other errors
+  still throw. Replace a `catch` used to detect an unknown item with a `null`
+  check.
+- `CommandBuilder` in `package:mineral/api.dart` is now the interface shared by
+  the command builders. The class that had this name could not be registered.
+- A custom `MessagePartContract` takes an optional `guildId` in the methods that
+  return messages.
+
+## Added
+
+- `MessageChannel`, the common type of the channels that have `messages` and
+  `send`: text, announcement, voice and stage channels, threads and direct
+  messages. `message.resolveChannel<MessageChannel>()` works for all of them.
+- `send` on voice and stage channels. `send` on a thread returns the message.
+- `MessageManager`, `ReactionManager` and `RulesManager` are exported.
+- `guildId` on the button contexts, `null` in a direct message.
+- A failed request throws an `HttpStatusException` with its `statusCode`. It is
+  still an `HttpException`.
+
+## Deprecated
+
+- `ReactionManger`, renamed `ReactionManager`.
+- `InteractionContextType.botPrivate`, renamed `botDm`. The two enums with this
+  name are now one, and importing `api.dart` with `contracts.dart` no longer
+  conflicts.
+
 ## Performance
 
 - A gateway packet is no longer turned into an event when no handler listens to
@@ -60,7 +103,13 @@
 - `channel.messages.getOrFail` threw on every call.
 - `reaction.resolveChannel` looked for a channel with the id of the message.
 - Reading an emoji from the cache threw.
-- `guildId` threw on the message returned by `channel.send`.
+- `guildId` threw on the message returned by `send`, `sendPoll`, `reply`,
+  `forward`, `updateAttachments`, `messages.get`, `messages.fetch`,
+  `messages.fetchPins` and the message search, and after a `message.edit` with a
+  cache. `forward` reads the target channel from the cache, or with one more
+  request when it is missing.
+- `resolveMessage` on a pin or unpin audit log used the guild id as the channel
+  id, and the id of the author as the id of the message.
 - Files placed in a container or used as a section thumbnail are uploaded.
 - `EntitlementType` has the eight documented types. Entitlements other than an
   application subscription, such as a one-time purchase, threw.

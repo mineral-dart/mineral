@@ -31,15 +31,14 @@ final class GuildMemberUpdatePacket implements ChangePacket<CacheChange> {
     final guildId = payload['guild_id'] as String;
     final guild = await _dataStore.guild.get(guildId, false);
 
-    final userMap = payload['user'] as Map<String, dynamic>;
     final before = rawBefore != null
         ? await _marshaller.serializers.member.serialize(rawBefore)
-        : await _dataStore.member.get(guildId, userMap['id'] as String, false);
+        : null;
     final member = await _marshaller.serializers.member.serialize(rawMember);
 
     dispatch<GuildMemberUpdateArgs>(
       event: Event.guildMemberUpdate,
-      payload: (guild: guild, before: before!, after: member),
+      payload: (guild: guild, before: before, after: member),
     );
   }
 }
