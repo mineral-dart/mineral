@@ -232,7 +232,7 @@ void main() {
 
     test('dispatches Event.guildThreadUpdate', () async {
       // Pre-seed thread in cache.
-      final threadCacheKey = marshaller.cacheKey.thread(_threadId);
+      final threadCacheKey = marshaller.cacheKey.channel(_threadId);
       final normalized = await marshaller.serializers.channels.normalize(
         _threadPayload(),
       );
@@ -287,7 +287,7 @@ void main() {
     });
 
     test('before is populated when thread is in cache', () async {
-      final threadCacheKey = marshaller.cacheKey.thread(_threadId);
+      final threadCacheKey = marshaller.cacheKey.channel(_threadId);
       final oldNormalized = await marshaller.serializers.channels.normalize(
         _threadPayload(name: 'old-thread'),
       );
@@ -334,7 +334,7 @@ void main() {
 
     test('dispatches Event.guildThreadDelete', () async {
       // Pre-seed thread in cache.
-      final threadCacheKey = marshaller.cacheKey.thread(_threadId);
+      final threadCacheKey = marshaller.cacheKey.channel(_threadId);
       final normalized = await marshaller.serializers.channels.normalize(
         _threadPayload(),
       );
@@ -361,7 +361,7 @@ void main() {
 
     test('payload carries guild on delete', () async {
       // Pre-seed thread in cache so the packet can deserialize before deleting.
-      final threadCacheKey = marshaller.cacheKey.thread(_threadId);
+      final threadCacheKey = marshaller.cacheKey.channel(_threadId);
       final normalized = await marshaller.serializers.channels.normalize(
         _threadPayload(),
       );
@@ -391,7 +391,7 @@ void main() {
     });
 
     test('thread cache is invalidated on delete', () async {
-      final threadCacheKey = marshaller.cacheKey.thread(_threadId);
+      final threadCacheKey = marshaller.cacheKey.channel(_threadId);
       final normalized = await marshaller.serializers.channels.normalize(
         _threadPayload(),
       );

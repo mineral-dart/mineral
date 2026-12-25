@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:test/test.dart';
@@ -335,12 +336,10 @@ final _cases = [
     },
   ),
   _Case(
-    'stores the last state of the deleted scheduled event',
+    'removes the deleted scheduled event',
     PacketType.guildScheduledEventDelete,
-    _eventJson(_event, 'new'),
-    written: {
-      'guild/$_guild/scheduled-events/$_event': {'name': 'new'},
-    },
+    _eventJson(_event, 'old'),
+    removed: {'guild/$_guild/scheduled-events/$_event'},
   ),
   _Case(
     'stores the created invite',
@@ -418,7 +417,7 @@ final _cases = [
     'removes the deleted thread',
     PacketType.threadDelete,
     {'id': _thread, 'guild_id': _guild, 'parent_id': _channel, 'type': 11},
-    removed: {'threads/$_thread'},
+    removed: {'channels/$_thread'},
   ),
   _Case(
     'stores the synced threads',
@@ -459,7 +458,7 @@ final _cases = [
   ),
 ];
 
-Future<void> _seed(PacketHarness bot, FakeCacheProvider cache) async {
+Future<void> _seed(PacketHarness bot) async {
   final serializers = bot.marshaller.serializers;
   await serializers.guild.normalize(_guildJson('old'));
   await serializers.user.normalize(_userJson(_user, 'old'));
@@ -479,10 +478,7 @@ Future<void> _seed(PacketHarness bot, FakeCacheProvider cache) async {
   await serializers.rules.normalize(_ruleJson(_rule, 'old'));
   await serializers.scheduledEvent.normalize(_eventJson(_event, 'old'));
   await serializers.voice.normalize(_voiceJson(_user, _channel));
-  await cache.put(
-    'threads/$_thread',
-    await serializers.channels.normalize(_threadJson('old')),
-  );
+  await serializers.channels.normalize(_threadJson('old'));
 }
 
 _Json _copy(_Json store) => jsonDecode(jsonEncode(store)) as _Json;
@@ -513,7 +509,7 @@ void main() {
       test('without a handler', () async {
         final cache = FakeCacheProvider();
         final bot = PacketHarness(cache: cache);
-        await _seed(bot, cache);
+        await _seed(bot);
         final before = _copy(cache.store);
 
         await bot.send(scenario.type, scenario.payload);
@@ -526,7 +522,7 @@ void main() {
       test('with a handler', () async {
         final cache = FakeCacheProvider();
         final bot = PacketHarness(cache: cache);
-        await _seed(bot, cache);
+        await _seed(bot);
         final before = _copy(cache.store);
         final received = <Event>[];
         for (final event in Event.values) {
@@ -574,7 +570,7 @@ void main() {
     test('is the cached member, read before the cache is updated', () async {
       final cache = FakeCacheProvider();
       final bot = PacketHarness(cache: cache);
-      await _seed(bot, cache);
+      await _seed(bot);
       GuildMemberUpdateArgs? args;
       bot.on(
         Event.guildMemberUpdate,
@@ -588,11 +584,63 @@ void main() {
       expect(bot.http.calls, isEmpty);
     });
 
+    test('is the cached channel, read before the cache is updated', () async {
+      final cache = FakeCacheProvider();
+      final bot = PacketHarness(cache: cache);
+      await _seed(bot);
+      GuildChannelUpdateArgs? args;
+      bot.on(
+        Event.guildChannelUpdate,
+        (GuildChannelUpdateArgs payload) => args = payload,
+      );
+
+      await bot.send(PacketType.channelUpdate, _channelJson(_channel, 'new'));
+
+      expect(args!.before?.name, 'old');
+      expect(args!.after.name, 'new');
+    });
+
+    test('is the cached thread, read before the cache is updated', () async {
+      final cache = FakeCacheProvider();
+      final bot = PacketHarness(cache: cache);
+      await _seed(bot);
+      GuildThreadUpdateArgs? args;
+      bot.on(
+        Event.guildThreadUpdate,
+        (GuildThreadUpdateArgs payload) => args = payload,
+      );
+
+      await bot.send(PacketType.threadUpdate, _threadJson('new'));
+
+      expect((args!.before as PublicThreadChannel?)?.name, 'old');
+      expect((args!.after as PublicThreadChannel).name, 'new');
+    });
+
+    test('is the deleted thread when it was cached', () async {
+      final cache = FakeCacheProvider();
+      final bot = PacketHarness(cache: cache);
+      await _seed(bot);
+      GuildThreadDeleteArgs? args;
+      bot.on(
+        Event.guildThreadDelete,
+        (GuildThreadDeleteArgs payload) => args = payload,
+      );
+
+      await bot.send(PacketType.threadDelete, {
+        'id': _thread,
+        'guild_id': _guild,
+        'parent_id': _channel,
+        'type': 11,
+      });
+
+      expect((args!.thread as PublicThreadChannel?)?.name, 'old');
+    });
+
     test('is null for a thread that is not cached', () async {
       final cache = FakeCacheProvider();
       final bot = PacketHarness(cache: cache);
-      await _seed(bot, cache);
-      cache.store.remove('threads/$_thread');
+      await _seed(bot);
+      cache.store.remove('channels/$_thread');
       GuildThreadUpdateArgs? args;
       bot.on(
         Event.guildThreadUpdate,

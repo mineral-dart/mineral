@@ -11,7 +11,7 @@ final class ThreadUpdateCacheListener implements CacheListener<CacheChange> {
   @override
   Future<CacheChange> update(ShardMessage message) async {
     final rawBefore = await _marshaller.cache?.get(
-      _marshaller.cacheKey.thread(message.payload['id'] as Object),
+      _marshaller.cacheKey.channel(message.payload['id'] as Object),
     );
 
     return (

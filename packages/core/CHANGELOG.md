@@ -32,6 +32,15 @@
 - With a cache, `guildThreadUpdate` and `guildThreadDelete` were never emitted
   for a thread missing from the cache. They now carry `null` as the previous
   thread.
+- With a cache, a deleted thread stayed in the cache, and `guildThreadUpdate`
+  and `guildThreadDelete` never received the cached thread. Threads are stored
+  under `channels/<id>` but were looked up under `threads/<id>`.
+- With a cache, `guildChannelUpdate` always received `null` as the previous
+  channel.
+- A deleted scheduled event was written back to the cache instead of removed.
+- `guildThreadMemberRemove` was never emitted, and `guildThreadMemberAdd`
+  logged an error when the packet had no removed member. A member that Discord
+  does not return is skipped with a warning.
 
 # 5.2.0
 
