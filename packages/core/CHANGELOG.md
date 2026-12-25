@@ -1,4 +1,10 @@
-# Unreleased
+# 5.3.0
+
+Minor release on top of 5.2.0. A shard now resumes its session after a
+disconnection, packets that nobody listens to no longer cost anything, and
+interactions are built from their payload. It also repairs public methods that
+failed on every call and makes the API consistent. That last part breaks some
+code that worked on 5.2.0: read "Breaking changes" before you upgrade.
 
 ## Breaking changes
 
@@ -23,10 +29,27 @@ types: check these two by hand.
 - `CommandBuilder` in `package:mineral/api.dart` is now the interface shared by
   the command builders. The class that had this name could not be registered.
 - A custom `MessagePartContract` takes an optional `guildId` in the methods that
-  return messages.
+  return messages. A custom `InteractionPartContract.createFollowup` returns the
+  id of the created message (#651).
+- The constructors of `GuildButtonContext`, `MessageCommandContext` and
+  `UserCommandContext`, called by the framework, require the member or the user
+  who triggered the interaction (#648, #649).
 
 ## Added
 
+- `message.components` returns typed components (`Container`, `TextDisplay`,
+  `Button`...), and `message.rawComponents` the maps sent by Discord.
+  `MessageBuilder.fromComponents(message.components)` rebuilds a message to edit
+  it (#659).
+- `MessageBuilder.allowedMentions` chooses who a message pings.
+  `AllowedMentions.none()` pings nobody (#652).
+- `setArchived` and `setLocked` on threads and on `ThreadChannelBuilder` (#658).
+- `member.createDm()` and `member.resolveUser()` (#660).
+- `member` on `GuildButtonContext`, the member who clicked (#648).
+- `user` and `member` on `MessageCommandContext` and `UserCommandContext`, the
+  person who ran the command (#649).
+- `interactionId`, `userId`, `member`, `user` and `guild` on
+  `AutocompleteContext` (#650).
 - `MessageChannel`, the common type of the channels that have `messages` and
   `send`: text, announcement, voice and stage channels, threads and direct
   messages. `message.resolveChannel<MessageChannel>()` works for all of them.
@@ -86,6 +109,13 @@ types: check these two by hand.
 
 ## Fixed
 
+- A followup sent its content in the wrong shape, and editing or deleting it
+  targeted the wrong message. Both apply to the last followup, and throw a
+  `StateError` when there is none (#651).
+- Command names accept accented letters, such as `échanger`. Localized names are
+  sent in lowercase (#653).
+- The names of sub-commands and groups are checked and sent in lowercase, like
+  the names of commands (#654).
 - `member.edit` only sends the values set on the builder. It sent `nick: null`
   on every call.
 - `member.edit` can exclude a member or end the exclusion:
