@@ -197,6 +197,7 @@ Everything observable lives under `bot.actions`:
 | `interactionReplies` | `List<InteractionReply>`                      |
 | `modals`             | `List<ModalShown>`                            |
 | `bans`               | `List<MemberBanned>`                          |
+| `memberEdits`        | `List<MemberEdited>`                          |
 | `roleAssignments`    | `List<RoleAssigned>`                          |
 | `roleRemovals`       | `List<RoleRemoved>`                           |
 | `messageEdits`       | `List<MessageEdited>`                         |
@@ -246,7 +247,14 @@ final updated = bot.dataStore.member(member.id, in_: guild);
 expect(updated.roles, contains(memberRole));
 ```
 
-The store auto-applies recorded actions: a `RoleAssigned` adds the role to the seeded member, `MemberBanned` removes them, etc. It only shows what the test seeded, not what a simulator provided on its own.
+The store auto-applies recorded actions: a `RoleAssigned` adds the role to the seeded member, `MemberBanned` removes them, a `MemberEdited` updates their nickname, flags, mute, deafen and exclusion, etc. It only shows what the test seeded, not what a simulator provided on its own.
+
+```dart
+await bot.simulateCommand('exclude', options: {'user': member}, invokedBy: user, in_: guild);
+
+expect(bot.dataStore.member(member.id, in_: guild).isExcluded, isTrue);
+expect(bot.actions.memberEdits.single.reason, 'spam');
+```
 
 ### Fluent DSL
 

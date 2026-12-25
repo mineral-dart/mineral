@@ -134,25 +134,21 @@ final class SeedStore {
         final member = _members[key];
         final role = _roles[action.roleId];
         if (member != null && role != null && !member.roles.contains(role)) {
-          _members[key] = TestMember(
-            id: member.id,
-            guildId: member.guildId,
-            user: member.user,
-            roles: [...member.roles, role],
-            nickname: member.nickname,
-          );
+          _members[key] = member.withRoles([...member.roles, role]);
         }
       case RoleRemoved():
         final key = _memberKey(action.guildId, action.memberId);
         final member = _members[key];
         if (member != null) {
-          _members[key] = TestMember(
-            id: member.id,
-            guildId: member.guildId,
-            user: member.user,
-            roles: member.roles.where((r) => r.id != action.roleId).toList(),
-            nickname: member.nickname,
+          _members[key] = member.withRoles(
+            member.roles.where((r) => r.id != action.roleId).toList(),
           );
+        }
+      case MemberEdited():
+        final key = _memberKey(action.guildId, action.memberId);
+        final member = _members[key];
+        if (member != null) {
+          _members[key] = member.withChanges(action.changes);
         }
       case MemberBanned():
         final key = _memberKey(action.guildId, action.memberId);

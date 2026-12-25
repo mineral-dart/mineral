@@ -79,6 +79,27 @@ final class MemberBanned extends RecordedAction {
   String toString() => 'MemberBanned(member: $memberId, reason: $reason)';
 }
 
+/// A member update produced by `member.edit(...)`, `member.exclude(...)`,
+/// `member.unExclude(...)` and the other methods that change a member.
+final class MemberEdited extends RecordedAction {
+  final String guildId;
+  final String memberId;
+
+  /// The values sent to Discord, under their Discord names.
+  final Map<String, dynamic> changes;
+  final String? reason;
+
+  const MemberEdited({
+    required this.guildId,
+    required this.memberId,
+    required this.changes,
+    required this.reason,
+  });
+
+  @override
+  String toString() => 'MemberEdited(member: $memberId, changes: $changes)';
+}
+
 /// A role assignment produced by `member.roles.add(...)`.
 final class RoleAssigned extends RecordedAction {
   final String guildId;

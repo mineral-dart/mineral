@@ -37,6 +37,9 @@ final class BotActions {
   /// Bans produced by `guild.members.ban(...)`.
   List<MemberBanned> get bans => _all.whereType<MemberBanned>().toList();
 
+  /// Member updates produced by `member.edit(...)`, `member.exclude(...)`, ...
+  List<MemberEdited> get memberEdits => _all.whereType<MemberEdited>().toList();
+
   /// Role assignments produced by `member.roles.add(...)`.
   List<RoleAssigned> get roleAssignments =>
       _all.whereType<RoleAssigned>().toList();
