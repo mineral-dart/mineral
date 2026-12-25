@@ -170,7 +170,7 @@ void main() {
             isA<HttpException>().having(
               (e) => e.message,
               'message',
-              allOf(startsWith('reset'), contains('GET')),
+              'reset for GET /foo',
             ),
           ),
         );
@@ -207,7 +207,7 @@ void main() {
               isA<HttpException>().having(
                 (e) => e.message,
                 'message',
-                allOf(contains('down'), contains('POST')),
+                'down for POST /foo',
               ),
             ),
           );
@@ -421,7 +421,16 @@ void main() {
           bucket.post<Map<String, dynamic>>(
             Request.json(endpoint: '/channels/1/messages'),
           ),
-          throwsA(predicate((e) => e.toString().contains('409'))),
+          throwsA(
+            isA<HttpException>().having(
+              (e) => e.message,
+              'message',
+              startsWith(
+                'Request failed with status 409 '
+                'for POST /channels/1/messages: ',
+              ),
+            ),
+          ),
         );
       });
 
