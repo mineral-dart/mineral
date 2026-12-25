@@ -29,6 +29,25 @@
 
 ## Fixed
 
+- `member.edit` only sends the values set on the builder. It sent `nick: null`
+  on every call.
+- `member.edit` can exclude a member or end the exclusion:
+  `MemberBuilder(exclude: Exclusion.set(duration: ...))` and
+  `MemberBuilder(exclude: Exclusion.remove)`. `MemberBuilder.isExcluded` and
+  `MemberBuilder.exclude()` never had an effect and are deprecated.
+- `member.isExcluded` and `member.excludedUntil` tell whether a member is
+  excluded. They replace `member.timeout`, now deprecated, which still reported
+  an exclusion after its end.
+- `member.exclude()` without a duration excludes for 28 days. It had no effect.
+- `member.flags.allowBypassVerification`, `disallowBypassVerification` and
+  `sync` threw on every call. The first two now keep the other flags.
+- `channel.messages.getOrFail` threw on every call.
+- `reaction.resolveChannel` looked for a channel with the id of the message.
+- Reading an emoji from the cache threw.
+- `guildId` threw on the message returned by `channel.send`.
+- Files placed in a container or used as a section thumbnail are uploaded.
+- `EntitlementType` has the eight documented types. Entitlements other than an
+  application subscription, such as a one-time purchase, threw.
 - With a cache, `guildThreadUpdate` and `guildThreadDelete` were never emitted
   for a thread missing from the cache. They now carry `null` as the previous
   thread.

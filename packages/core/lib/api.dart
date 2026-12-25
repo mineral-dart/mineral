@@ -158,6 +158,7 @@ export 'package:mineral/src/api/guild/enums/sort_order_forum.dart';
 export 'package:mineral/src/api/guild/enums/stage_privacy_level.dart';
 export 'package:mineral/src/api/guild/enums/system_channel_flag.dart';
 export 'package:mineral/src/api/guild/enums/verification_level.dart';
+export 'package:mineral/src/api/guild/exclusion.dart';
 export 'package:mineral/src/api/guild/guild.dart';
 export 'package:mineral/src/api/guild/guild_application_command_permissions.dart';
 export 'package:mineral/src/api/guild/guild_assets.dart';

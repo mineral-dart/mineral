@@ -10,6 +10,7 @@ final class Thumbnail implements MessageComponent {
   Map<String, dynamic> toJson() {
     return {
       'type': type.value,
+      if (media.bytes != null) 'bytes': media.bytes,
       'media': {
         'url': media.url,
         if (media.proxyUrl != null) 'proxy_url': media.proxyUrl,

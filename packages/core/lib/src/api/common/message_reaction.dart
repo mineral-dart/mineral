@@ -100,7 +100,7 @@ final class MessageReaction
   /// ```
   @override
   Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(messageId.value, true);
+    final channel = await _datastore.channel.get<T>(channelId.value, true);
     return channel!;
   }
 

@@ -45,7 +45,7 @@ final class EmojiSerializer implements SerializerContract<Emoji> {
   @override
   Future<Emoji> serialize(Map<String, dynamic> json) async {
     final rawRoles = await _marshaller.cache?.getMany(
-      json['roles'] as List<String>,
+      List<String>.from(json['roles'] as List<dynamic>),
     );
     final roles = await rawRoles?.nonNulls.map((element) async {
       return _marshaller.serializers.role.serialize(element);

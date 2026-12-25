@@ -253,7 +253,10 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     final body = await dataStore.requestBucket.post<Map<String, dynamic>>(req);
 
-    final message = await marshaller.serializers.message.normalize(body);
+    final message = await marshaller.serializers.message.normalize({
+      ...body,
+      'guild_id': body['guild_id'] ?? guildId,
+    });
     final serialized = await marshaller.serializers.message.serialize(message);
     if (serialized is! T) {
       throw SerializationException(

@@ -9,35 +9,34 @@ typedef AttachmentResult = (
 AttachmentResult makeAttachmentFromBuilder(MessageBuilder builder) {
   final components = builder.build();
   final files = <http.MultipartFile>[];
-
-  for (int i = 0; i < components.length; i++) {
-    final comp = components[i];
-
-    if (comp['type'] == ComponentType.file.value) {
-      final file = _prepareAsset(comp, files.length);
-
-      if (file != null) {
-        files.add(file);
-      }
-
-      continue;
-    }
-
-    if (comp['type'] == ComponentType.mediaGallery.value) {
-      final items = comp['items'] as List<dynamic>?;
-      if (items != null) {
-        for (final item in items) {
-          final file = _prepareAsset(item, files.length);
-
-          if (file != null) {
-            files.add(file);
-          }
-        }
-      }
-    }
+  for (final component in components) {
+    _collectFiles(component, files);
   }
 
   return (components, files);
+}
+
+void _collectFiles(
+  Map<String, dynamic> component,
+  List<http.MultipartFile> files,
+) {
+  final type = component['type'];
+  final children = [
+    if (type == ComponentType.mediaGallery.value)
+      ...?component['items'] as List<dynamic>?,
+    if (type == ComponentType.container.value)
+      ...?component['components'] as List<dynamic>?,
+    if (type == ComponentType.section.value) ?component['accessory'],
+  ];
+
+  final file = _prepareAsset(component, files.length);
+  if (file != null) {
+    files.add(file);
+  }
+
+  for (final child in children) {
+    _collectFiles(child as Map<String, dynamic>, files);
+  }
 }
 
 http.MultipartFile? _prepareAsset(dynamic payload, int filesLength) {
