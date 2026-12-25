@@ -9,6 +9,8 @@ import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_entity_context.dart';
+import '../helpers/fake_marshaller.dart';
+import '../helpers/raw_payloads.dart';
 
 final class _NoopInteractiveComponent
     implements InteractiveComponentManagerContract {
@@ -165,6 +167,7 @@ void main() {
     setUp(() {
       packet = ButtonInteractionCreatePacket(
         logger: FakeLogger(),
+        marshaller: FakeMarshaller(),
         dataStore: _memberDataStore(),
         interactiveComponent: _NoopInteractiveComponent(),
         ctx: fakeEntityContext(),
@@ -269,6 +272,7 @@ void main() {
     setUp(() {
       packet = ButtonInteractionCreatePacket(
         logger: FakeLogger(),
+        marshaller: FakeMarshaller(),
         dataStore: _memberDataStore(),
         interactiveComponent: _NoopInteractiveComponent(),
         ctx: fakeEntityContext(),
@@ -351,6 +355,7 @@ void main() {
         componentManager = _RecordingInteractiveComponent();
         packet = ButtonInteractionCreatePacket(
           logger: FakeLogger(),
+          marshaller: FakeMarshaller(),
           dataStore: _memberDataStore(),
           interactiveComponent: componentManager,
           ctx: fakeEntityContext(),
@@ -502,6 +507,7 @@ void main() {
         final componentManager = _RecordingInteractiveComponent();
         final packet = ButtonInteractionCreatePacket(
           logger: FakeLogger(),
+          marshaller: FakeMarshaller(),
           dataStore: _memberDataStore(),
           interactiveComponent: componentManager,
           ctx: fakeEntityContext(),
@@ -539,6 +545,7 @@ void main() {
       final store = _memberDataStore();
       final packet = ButtonInteractionCreatePacket(
         logger: FakeLogger(),
+        marshaller: FakeMarshaller(),
         dataStore: store,
         interactiveComponent: _NoopInteractiveComponent(),
         ctx: fakeEntityContext(),
@@ -559,7 +566,7 @@ void main() {
           'guild': {'id': '2100000000000000003'},
           'guild_id': '2100000000000000003',
           'member': {
-            'user': {'id': '2100000000000000007', 'username': 'someuser'},
+            'user': rawUser('2100000000000000007'),
             'roles': ['2100000000000000008'],
             'joined_at': '2024-01-15T10:20:30.000000+00:00',
             'deaf': false,
@@ -572,12 +579,11 @@ void main() {
 
       expect(capturedCtx, isNotNull);
       expect(capturedCtx!.member.id, equals(Snowflake('2100000000000000007')));
-      expect(store.member.requested, hasLength(1));
       expect(
-        store.member.requested.single.guildId,
-        equals('2100000000000000003'),
+        capturedCtx!.member.guildId,
+        equals(Snowflake('2100000000000000003')),
       );
-      expect(store.member.requested.single.id, equals('2100000000000000007'));
+      expect(store.member.requested, isEmpty);
     });
   });
 
@@ -586,6 +592,7 @@ void main() {
       test('accepts a null customId filter (guild: $guild)', () async {
         final packet = ButtonInteractionCreatePacket(
           logger: FakeLogger(),
+          marshaller: FakeMarshaller(),
           dataStore: _memberDataStore(),
           interactiveComponent: _NoopInteractiveComponent(),
           ctx: fakeEntityContext(),
@@ -595,7 +602,7 @@ void main() {
           payload['guild'] = {'id': '2100000000000000003'};
           payload['guild_id'] = '2100000000000000003';
           payload['member'] = {
-            'user': {'id': '2100000000000000007', 'username': 'someuser'},
+            'user': rawUser('2100000000000000007'),
             'roles': <String>[],
             'joined_at': '2024-01-15T10:20:30.000000+00:00',
           };

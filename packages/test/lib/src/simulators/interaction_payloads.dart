@@ -27,7 +27,7 @@ final class InteractionPayloads {
 
   InteractionPayloads(this._ids);
 
-  List<Map<String, dynamic>> options(Map<String, Object?> options) {
+  List<Map<String, dynamic>> _options(Map<String, Object?> options) {
     return [
       for (final entry in options.entries)
         {
@@ -40,12 +40,15 @@ final class InteractionPayloads {
 
   Map<String, dynamic> command({
     required String path,
-    required List<Map<String, dynamic>> options,
+    required Map<String, Object?> options,
     required TestUser user,
     required TestChannel channel,
+    required TestMember? Function(String id) memberOf,
     TestGuild? guild,
     TestMember? member,
   }) {
+    final rawOptions = _options(options);
+    final resolved = _resolved(options.values, memberOf);
     final segments = path.split('.');
     if (segments.isEmpty ||
         segments.length > 3 ||
@@ -58,9 +61,9 @@ final class InteractionPayloads {
     }
 
     final nested = switch (segments.length) {
-      1 => options,
+      1 => rawOptions,
       2 => [
-        {'name': segments[1], 'type': _optionSubCommand, 'options': options},
+        {'name': segments[1], 'type': _optionSubCommand, 'options': rawOptions},
       ],
       _ => [
         {
@@ -70,7 +73,7 @@ final class InteractionPayloads {
             {
               'name': segments[2],
               'type': _optionSubCommand,
-              'options': options,
+              'options': rawOptions,
             },
           ],
         },
@@ -90,6 +93,7 @@ final class InteractionPayloads {
         'name': segments.first,
         'type': 1,
         if (nested.isNotEmpty) 'options': nested,
+        if (resolved.isNotEmpty) 'resolved': resolved,
       },
     };
   }
@@ -240,6 +244,56 @@ final class InteractionPayloads {
           ..remove('guild_id');
     return {...raw, 'permissions': '0'};
   }
+
+  Map<String, dynamic> _resolved(
+    Iterable<Object?> values,
+    TestMember? Function(String id) memberOf,
+  ) {
+    final users = <String, dynamic>{};
+    final members = <String, dynamic>{};
+    final roles = <String, dynamic>{};
+    final channels = <String, dynamic>{};
+
+    for (final value in values) {
+      switch (value) {
+        case final TestUser user:
+          users[user.id] = user.toRawJson();
+          if (memberOf(user.id) case final member?) {
+            members[user.id] = _partialMember(member);
+          }
+        case final TestMember member:
+          users[member.id] = member.user.toRawJson();
+          if (memberOf(member.id) != null) {
+            members[member.id] = _partialMember(member);
+          }
+        case final TestRole role:
+          roles[role.id] = role.toRawJson()..remove('guild_id');
+        case final TestChannel channel:
+          channels[channel.id] = {
+            ...channel.toRawJson()..remove('permission_overwrites'),
+            'permissions': '0',
+          };
+        default:
+          break;
+      }
+    }
+
+    return {
+      if (users.isNotEmpty) 'users': users,
+      if (members.isNotEmpty) 'members': members,
+      if (roles.isNotEmpty) 'roles': roles,
+      if (channels.isNotEmpty) 'channels': channels,
+    };
+  }
+
+  Map<String, dynamic> _partialMember(TestMember member) => {
+    ...member.toRawJson()
+      ..remove('guild_id')
+      ..remove('user')
+      ..remove('deaf')
+      ..remove('mute'),
+    'permissions': '0',
+  };
 
   int _optionType(Object? value) => switch (value) {
     String() => 3,

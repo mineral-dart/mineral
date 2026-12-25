@@ -3,6 +3,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -126,18 +127,15 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {
-    final guildRoles = await _dataStore.role.fetch(
-      payload['guild_id'] as String,
-      false,
-    );
-
+    final interaction = InteractionPayload(_marshaller, _dataStore, payload);
+    final guildId = payload['guild_id'] as String;
     final data = payload['data'] as Map<String, dynamic>;
     final resolvedData = data['resolved'] as Map<String, dynamic>;
-    final roleIds = Map.from(
-      resolvedData['roles'] as Map<dynamic, dynamic>,
-    ).keys;
+    final roleIds = (resolvedData['roles'] as Map<String, dynamic>).keys;
 
-    final resolvedRoles = roleIds.map((id) => guildRoles[id]);
+    final resolvedRoles = await Future.wait(
+      roleIds.map((id) => interaction.resolveRole(guildId, id)),
+    );
 
     await _interactiveComponentManager.dispatch(ctx.customId, [
       ctx,
@@ -162,9 +160,8 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
   ) async {
     final data = payload['data'] as Map<String, dynamic>;
     final resolvedData = data['resolved'] as Map<String, dynamic>;
-    final userIds = Map.from(
-      resolvedData['users'] as Map<dynamic, dynamic>,
-    ).keys;
+    final userIds = (resolvedData['users'] as Map<String, dynamic>).keys;
+    final interaction = InteractionPayload(_marshaller, _dataStore, payload);
 
     final event = switch (ctx) {
       GuildSelectContext() => Event.guildMemberSelect,
@@ -179,16 +176,12 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
 
     final resolvedResource = await switch (ctx) {
       GuildSelectContext() => Future.wait(
-        userIds.map((id) {
-          return _dataStore.member.get(
-            payload['guild_id'] as String,
-            id as String,
-            false,
-          );
-        }),
+        userIds.map(
+          (id) => interaction.resolveMember(payload['guild_id'] as String, id),
+        ),
       ),
       PrivateSelectContext() => Future.wait(
-        userIds.map((id) => _dataStore.user.get(id as String, false)),
+        userIds.map(interaction.resolveUser),
       ),
       _ => Future.value([]),
     };
@@ -229,18 +222,19 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       data['values'] as Iterable<dynamic>? ?? [],
     );
     final guildId = payload['guild_id'] as String?;
+    final interaction = InteractionPayload(_marshaller, _dataStore, payload);
 
     final List<dynamic> mentionables = [];
     for (final id in values) {
       final users = resolvedData['users'] as Map<String, dynamic>?;
       final roles = resolvedData['roles'] as Map<String, dynamic>?;
       if (users != null && users[id] != null) {
-        final user = await _dataStore.user.get(id, false);
+        final user = await interaction.resolveUser(id);
         if (user != null) {
           mentionables.add(user);
         }
       } else if (guildId != null && roles != null && roles[id] != null) {
-        final role = await _dataStore.role.get(guildId, id, false);
+        final role = await interaction.resolveRole(guildId, id);
         if (role != null) {
           mentionables.add(role);
         }

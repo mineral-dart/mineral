@@ -2,6 +2,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/component_context_base.dart';
 import 'package:mineral/src/domains/components/modal/modal_context.dart';
 
@@ -20,13 +21,17 @@ final class GuildModalContext extends ComponentContextBase
   });
 
   static Future<GuildModalContext> fromMap(
+    MarshallerContract marshaller,
     DataStoreContract datastore,
     EntityContext ctx,
     Map<String, dynamic> payload,
   ) async {
     final data = payload['data'] as Map<String, dynamic>;
-    final memberMap = payload['member'] as Map<String, dynamic>;
-    final memberUser = memberMap['user'] as Map<String, dynamic>;
+    final member = await InteractionPayload(
+      marshaller,
+      datastore,
+      payload,
+    ).member;
     return GuildModalContext(
       ctx: ctx,
       customId: data['custom_id'] as String,
@@ -34,11 +39,7 @@ final class GuildModalContext extends ComponentContextBase
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
-      member: (await datastore.member.get(
-        payload['guild_id'] as String,
-        memberUser['id'] as String,
-        false,
-      ))!,
+      member: member!,
     );
   }
 }

@@ -4,7 +4,7 @@ import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class UserSerializer implements SerializerContract<User> {
+final class UserSerializer implements PayloadSerializerContract<User> {
   final MarshallerContract _marshaller;
   final EntityContext _ctx;
 
@@ -12,7 +12,17 @@ final class UserSerializer implements SerializerContract<User> {
 
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
-    final payload = {
+    final payload = convert(json);
+
+    final cacheKey = _marshaller.cacheKey.user(payload['id'] as String);
+    await _marshaller.cache?.put(cacheKey, payload);
+
+    return payload;
+  }
+
+  @override
+  Map<String, dynamic> convert(Map<String, dynamic> json) {
+    return {
       'id': json['id'],
       'username': json['username'],
       'discriminator': json['discriminator'],
@@ -34,11 +44,6 @@ final class UserSerializer implements SerializerContract<User> {
         'banner': json['banner'],
       },
     };
-
-    final cacheKey = _marshaller.cacheKey.user(json['id'] as String);
-    await _marshaller.cache?.put(cacheKey, payload);
-
-    return payload;
   }
 
   @override

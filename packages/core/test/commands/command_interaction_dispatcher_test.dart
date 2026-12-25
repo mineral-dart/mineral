@@ -11,6 +11,7 @@ import '../helpers/fake_marshaller.dart';
 import '../helpers/fake_websocket_orchestrator.dart';
 import '../helpers/ioc_test_helper.dart';
 import '../helpers/mocks.dart';
+import '../helpers/raw_payloads.dart';
 import '../packets/helpers/packet_test_helpers.dart';
 
 /// Builds a [MockDataStore] pre-stubbed with channel (returns null) and user
@@ -256,9 +257,7 @@ void main() {
           'token': 'fake-token',
           'version': 1,
           'channel_id': '333333333333333333',
-          'member': {
-            'user': {'id': '444444444444444444'},
-          },
+          'member': {'user': rawUser('444444444444444444')},
           'data': {
             'name': 'settings',
             'options': [
@@ -299,9 +298,7 @@ void main() {
           'token': 'fake-token',
           'version': 1,
           'channel_id': '333333333333333333',
-          'member': {
-            'user': {'id': '444444444444444444'},
-          },
+          'member': {'user': rawUser('444444444444444444')},
           'data': {
             'name': 'greet',
             'options': [
@@ -333,9 +330,7 @@ void main() {
           'token': 'fake-token',
           'version': 1,
           'channel_id': '333333333333333333',
-          'member': {
-            'user': {'id': '444444444444444444'},
-          },
+          'member': {'user': rawUser('444444444444444444')},
           'data': {'name': 'ping', 'options': null, 'guild_id': null},
         });
 
@@ -366,9 +361,7 @@ void main() {
           'token': 'fake-token',
           'version': 1,
           'channel_id': '333333333333333333',
-          'member': {
-            'user': {'id': '444444444444444444'},
-          },
+          'member': {'user': rawUser('444444444444444444')},
           'data': {'name': 'fail', 'options': null, 'guild_id': null},
         });
 
@@ -401,9 +394,7 @@ void main() {
             'token': 'fake-token',
             'version': 1,
             'channel_id': '333333333333333333',
-            'member': {
-              'user': {'id': '444444444444444444'},
-            },
+            'member': {'user': rawUser('444444444444444444')},
             'data': {'name': 'boom', 'options': null, 'guild_id': null},
           }),
           completes,
@@ -511,9 +502,7 @@ void main() {
           'token': 'fake-token',
           'version': 1,
           'channel_id': '333333333333333333',
-          'member': {
-            'user': {'id': '444444444444444444'},
-          },
+          'member': {'user': rawUser('444444444444444444')},
           'data': {'name': 'greet', 'options': null, 'guild_id': null},
         });
 
@@ -550,9 +539,7 @@ void main() {
           'token': 'fake-token',
           'version': 1,
           'channel_id': '333333333333333333',
-          'member': {
-            'user': {'id': '444444444444444444'},
-          },
+          'member': {'user': rawUser('444444444444444444')},
           'data': {
             'name': 'greet',
             'options': [
@@ -602,9 +589,7 @@ void main() {
         'version': 1,
         'channel_id': '333333333333333333',
         if (inGuild) 'guild_id': _guildId,
-        'member': {
-          'user': {'id': _memberId},
-        },
+        'member': {'user': rawUser(_memberId)},
         'data': {
           'name': 'whois',
           'options': [

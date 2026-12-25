@@ -8,7 +8,7 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class RoleSerializer implements SerializerContract<Role> {
+final class RoleSerializer implements PayloadSerializerContract<Role> {
   final MarshallerContract _marshaller;
   final EntityContext _ctx;
 
@@ -16,7 +16,20 @@ final class RoleSerializer implements SerializerContract<Role> {
 
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
-    final payload = {
+    final payload = convert(json);
+
+    final cacheKey = _marshaller.cacheKey.guildRole(
+      payload['guild_id'] as String,
+      payload['id'] as String,
+    );
+    await _marshaller.cache?.put(cacheKey, payload);
+
+    return payload;
+  }
+
+  @override
+  Map<String, dynamic> convert(Map<String, dynamic> json) {
+    return {
       'id': json['id'],
       'name': json['name'],
       'color': json['color'],
@@ -31,14 +44,6 @@ final class RoleSerializer implements SerializerContract<Role> {
       'colors': json['colors'],
       'guild_id': json['guild_id'],
     };
-
-    final cacheKey = _marshaller.cacheKey.guildRole(
-      json['guild_id'] as String,
-      json['id'] as String,
-    );
-    await _marshaller.cache?.put(cacheKey, payload);
-
-    return payload;
   }
 
   @override

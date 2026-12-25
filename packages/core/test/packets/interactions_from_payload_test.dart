@@ -1,0 +1,644 @@
+import 'dart:async';
+
+import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
+import 'package:mineral/events.dart';
+import 'package:mineral/services.dart';
+import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
+import 'package:test/test.dart';
+
+import '../helpers/fake_cache_provider.dart';
+import '../helpers/fake_http_client.dart';
+import 'helpers/packet_harness.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+const _guild = '100000000000000001';
+const _invoker = '200000000000000001';
+const _target = '200000000000000002';
+const _channel = '300000000000000001';
+const _otherChannel = '300000000000000002';
+const _dmChannel = '300000000000000003';
+const _role = '500000000000000001';
+const _oldRole = '500000000000000002';
+const _message = '600000000000000001';
+
+const _guildPath = 'guilds/$_guild';
+const _channelPath = 'channels/$_channel';
+
+_Json _userJson(String id, {String? banner}) => {
+  'id': id,
+  'username': 'user$id',
+  'discriminator': '0',
+  'global_name': null,
+  'avatar': null,
+  'public_flags': 0,
+  if (banner != null) 'banner': banner,
+};
+
+_Json _partialMemberJson({List<String> roles = const [_role]}) => {
+  'nick': null,
+  'avatar': null,
+  'roles': roles,
+  'joined_at': '2024-01-15T10:20:30.000000+00:00',
+  'premium_since': null,
+  'communication_disabled_until': null,
+  'pending': false,
+  'flags': 0,
+  'permissions': '4',
+};
+
+_Json _memberJson(String id, {List<String> roles = const [_role]}) => {
+  ..._partialMemberJson(roles: roles),
+  'user': _userJson(id),
+  'deaf': false,
+  'mute': false,
+};
+
+_Json _roleJson(String id) => {
+  'id': id,
+  'name': 'role$id',
+  'color': 0,
+  'hoist': false,
+  'position': 1,
+  'permissions': '0',
+  'managed': false,
+  'mentionable': false,
+  'flags': 0,
+};
+
+_Json _guildJson() => {
+  'id': _guild,
+  'name': 'Mineral',
+  'owner_id': _invoker,
+  'features': <String>[],
+  'verification_level': 0,
+  'default_message_notifications': 0,
+  'explicit_content_filter': 0,
+  'mfa_level': 0,
+  'system_channel_flags': 0,
+  'premium_tier': 0,
+  'premium_progress_bar_enabled': false,
+  'preferred_locale': 'en-US',
+  'nsfw_level': 0,
+};
+
+_Json _channelJson(String id) => {
+  'id': id,
+  'type': 0,
+  'guild_id': _guild,
+  'name': 'general',
+  'position': 0,
+  'permission_overwrites': <dynamic>[],
+};
+
+_Json _dmChannelJson() => {
+  'id': _dmChannel,
+  'type': 1,
+  'recipients': [_userJson(_invoker)],
+};
+
+_Json _messageJson({_Json extra = const {}}) => {
+  'id': _message,
+  'type': 0,
+  'channel_id': _channel,
+  'author': _userJson(_target),
+  'content': 'hello',
+  'timestamp': '2024-01-01T00:00:00.000Z',
+  'edited_timestamp': null,
+  'tts': false,
+  'mention_everyone': false,
+  'mentions': <dynamic>[],
+  'mention_roles': <dynamic>[],
+  'attachments': <dynamic>[],
+  'embeds': <dynamic>[],
+  'pinned': false,
+  ...extra,
+};
+
+Object _discord(RequestContract request) {
+  final path = _path(request);
+  if (path.endsWith('/callback')) {
+    return <String, dynamic>{};
+  }
+  return switch (path.split('/')) {
+    [..., 'members', final id] => _memberJson(id),
+    [..., 'roles', final id] => _roleJson(id),
+    [..., 'roles'] => [_roleJson(_role), _roleJson(_oldRole)],
+    [..., 'users', final id] => _userJson(id),
+    [..., 'channels', _dmChannel] => _dmChannelJson(),
+    [..., 'channels', final id] => _channelJson(id),
+    _ => _guildJson(),
+  };
+}
+
+String _path(RequestContract request) =>
+    request.url.path.replaceFirst(RegExp('^/?(api/v10/)?'), '');
+
+_Json _interaction(
+  InteractionType type,
+  _Json data, {
+  bool dm = false,
+  _Json extra = const {},
+}) => {
+  'id': '786008729715212338',
+  'application_id': '775799577604522054',
+  'type': type.value,
+  'token': 'interaction-token',
+  'version': 1,
+  'data': data,
+  if (dm) ...{
+    'context': 1,
+    'channel_id': _dmChannel,
+    'user': _userJson(_invoker),
+  } else ...{
+    'context': 0,
+    'channel_id': _channel,
+    'guild_id': _guild,
+    'guild': {'id': _guild, 'locale': 'en-US', 'features': <String>[]},
+    'member': _memberJson(_invoker),
+  },
+  ...extra,
+};
+
+final _Json _resolved = {
+  'users': {_target: _userJson(_target)},
+  'members': {_target: _partialMemberJson()},
+  'roles': {_role: _roleJson(_role)},
+};
+
+_Json _command(
+  List<_Json> options, {
+  bool dm = false,
+  bool withResolved = true,
+}) => _interaction(InteractionType.applicationCommand, {
+  'id': '771825006014889984',
+  'name': 'run',
+  'type': 1,
+  'options': options,
+  if (withResolved) 'resolved': _resolved,
+}, dm: dm);
+
+_Json _menuCommand(int type, String target, _Json resolved) =>
+    _interaction(InteractionType.applicationCommand, {
+      'id': '771825006014889984',
+      'name': 'run',
+      'type': type,
+      'target_id': target,
+      'resolved': resolved,
+    });
+
+_Json _autocomplete() =>
+    _interaction(InteractionType.applicationCommandAutocomplete, {
+      'id': '771825006014889984',
+      'name': 'find',
+      'type': 1,
+      'options': [
+        {'name': 'query', 'type': 3, 'value': 'a', 'focused': true},
+      ],
+    });
+
+_Json _component(ComponentType type, _Json data, {bool dm = false}) =>
+    _interaction(
+      InteractionType.messageComponent,
+      {'component_type': type.value, 'custom_id': 'it', ...data},
+      dm: dm,
+      extra: {
+        'message': _messageJson(
+          extra: {
+            'interaction_metadata': {'id': '1', 'type': 2},
+            'components': [
+              {
+                'type': 1,
+                'components': [
+                  {'type': 2, 'style': 1, 'custom_id': 'it', 'label': 'It'},
+                ],
+              },
+            ],
+          },
+        ),
+      },
+    );
+
+_Json _modal(Map<String, List<String>> selects, {bool dm = false}) =>
+    _interaction(InteractionType.modal, {
+      'custom_id': 'it',
+      'resolved': _resolved,
+      'components': [
+        for (final MapEntry(:key, :value) in selects.entries)
+          {
+            'type': 18,
+            'component': {'type': 5, 'custom_id': key, 'values': value},
+          },
+        {
+          'type': 18,
+          'component': {'type': 4, 'custom_id': 'text', 'value': 'hello'},
+        },
+      ],
+    }, dm: dm);
+
+_Json _option(String name, CommandOptionType type, String value) => {
+  'name': name,
+  'type': type.value,
+  'value': value,
+};
+
+final _memberOption = _option('member', CommandOptionType.user, _target);
+final _roleOption = _option('role', CommandOptionType.role, _role);
+final _channelOption = _option(
+  'channel',
+  CommandOptionType.channel,
+  _otherChannel,
+);
+
+final class _Bot {
+  final PacketHarness harness;
+  final List<Object?> received = [];
+
+  _Bot._(this.harness);
+
+  factory _Bot({
+    CacheProviderContract? cache,
+    FutureOr<Object> Function(RequestContract request) respond = _discord,
+  }) {
+    final bot = _Bot._(
+      PacketHarness(cache: cache, http: FakeHttpClient(const [], respond)),
+    );
+    bot.harness.commands.commandsHandler.add(
+      CommandRegistration(
+        name: 'run',
+        handler: (CommandContext ctx, CommandOptions options) =>
+            bot.received.addAll([ctx, options]),
+        declaredOptions: [],
+      ),
+    );
+    bot.harness.commands.addCommand(
+      CommandDeclarationBuilder()
+        ..setName('find')
+        ..setDescription('Find something')
+        ..addOption(
+          Option.string(
+            name: 'query',
+            description: 'The query',
+            autocomplete: true,
+            onAutocomplete: (ctx) {
+              bot.received.add(ctx);
+              return [];
+            },
+          ),
+        )
+        ..setHandle((GuildCommandContext ctx, CommandOptions options) {}),
+    );
+    return bot
+      .._on(Event.guildButtonClick, (GuildButtonClickArgs p) => [p.ctx])
+      .._on(Event.privateButtonClick, (PrivateButtonClickArgs p) => [p.ctx])
+      .._on(
+        Event.guildModalSubmit,
+        (GuildModalSubmitArgs<dynamic> p) => [p.ctx, p.data],
+      )
+      .._on(
+        Event.privateModalSubmit,
+        (PrivateModalSubmitArgs<dynamic> p) => [p.ctx, p.data],
+      )
+      .._on(
+        Event.guildMemberSelect,
+        (GuildMemberSelectArgs p) => [p.ctx, p.members],
+      )
+      .._on(
+        Event.privateUserSelect,
+        (PrivateUserSelectArgs p) => [p.ctx, p.users],
+      )
+      .._on(Event.guildRoleSelect, (GuildRoleSelectArgs p) => [p.ctx, p.roles])
+      .._on(
+        Event.guildMentionableSelect,
+        (GuildMentionableSelectArgs p) => [p.ctx, p.mentionables],
+      );
+  }
+
+  void _on<T>(Event event, List<Object?> Function(T args) read) =>
+      harness.on(event, (T args) => received.addAll(read(args)));
+
+  List<String> get requests => [
+    for (final request in harness.http.requests)
+      if (!_path(request).endsWith('/callback')) _path(request),
+  ];
+
+  Future<void> send(_Json payload) =>
+      harness.send(PacketType.interactionCreate, payload);
+
+  T get<T>() => received.whereType<T>().single;
+}
+
+Future<FakeCacheProvider> _seededCache({
+  List<String> roles = const [_role],
+}) async {
+  final cache = FakeCacheProvider();
+  final serializers = PacketHarness(cache: cache).marshaller.serializers;
+  await serializers.guild.normalize(_guildJson());
+  for (final id in [_channel, _otherChannel]) {
+    await serializers.channels.normalize(_channelJson(id));
+  }
+  await serializers.channels.normalize(_dmChannelJson());
+  for (final id in [_invoker, _target]) {
+    await serializers.user.normalize(_userJson(id, banner: 'banner'));
+    await serializers.member.normalize({
+      ..._memberJson(id, roles: roles),
+      'guild_id': _guild,
+    });
+  }
+  return cache;
+}
+
+final class _Case {
+  final String name;
+  final _Json Function() payload;
+  final Set<String> requests;
+  final void Function(_Bot bot) verify;
+
+  const _Case(this.name, this.payload, this.requests, this.verify);
+}
+
+final _cases = [
+  _Case('slash command', () => _command([]), {_guildPath, _channelPath}, (bot) {
+    final ctx = bot.get<GuildCommandContext>();
+    expect(ctx.member.id.value, _invoker);
+    expect(ctx.member.guildId.value, _guild);
+    expect(ctx.guild.id.value, _guild);
+    expect(ctx.channel?.id.value, _channel);
+  }),
+  _Case(
+    'slash command with user and role options',
+    () => _command([_memberOption, _roleOption]),
+    {_guildPath, _channelPath},
+    (bot) {
+      final options = bot.get<CommandOptions>();
+      final member = options.require<Member>('member');
+      expect(member.id.value, _target);
+      expect(member.username, 'user$_target');
+      expect(member.guildId.value, _guild);
+      final role = options.require<Role>('role');
+      expect(role.id.value, _role);
+      expect(role.name, 'role$_role');
+    },
+  ),
+  _Case(
+    'slash command with a channel option',
+    () => _command([_channelOption]),
+    {_guildPath, _channelPath, 'channels/$_otherChannel'},
+    (bot) => expect(
+      bot.get<CommandOptions>().require<Channel>('channel').id.value,
+      _otherChannel,
+    ),
+  ),
+  _Case(
+    'slash command in a DM',
+    () => _command([_memberOption], dm: true),
+    {'channels/$_dmChannel'},
+    (bot) {
+      expect(bot.get<GlobalCommandContext>().user.id.value, _invoker);
+      expect(
+        bot.get<CommandOptions>().require<User>('member').id.value,
+        _target,
+      );
+    },
+  ),
+  _Case(
+    'user context menu',
+    () => _menuCommand(2, _target, _resolved),
+    {_guildPath, _channelPath},
+    (bot) {
+      final ctx = bot.get<UserCommandContext>();
+      expect(ctx.user.id.value, _invoker);
+      expect(ctx.member?.id.value, _invoker);
+      expect(ctx.target.id.value, _target);
+      expect(ctx.targetMember?.id.value, _target);
+      expect(ctx.guild?.id.value, _guild);
+    },
+  ),
+  _Case(
+    'message context menu',
+    () => _menuCommand(3, _message, {
+      'messages': {_message: _messageJson()},
+    }),
+    {_guildPath, _channelPath},
+    (bot) {
+      final ctx = bot.get<MessageCommandContext>();
+      expect(ctx.user.id.value, _invoker);
+      expect(ctx.member?.id.value, _invoker);
+      expect(ctx.target.id.value, _message);
+      expect(ctx.guild?.id.value, _guild);
+    },
+  ),
+  _Case('autocomplete', _autocomplete, {_guildPath}, (bot) {
+    final ctx = bot.get<AutocompleteContext>();
+    expect(ctx.member?.id.value, _invoker);
+    expect(ctx.guild?.id.value, _guild);
+  }),
+  _Case(
+    'button',
+    () => _component(ComponentType.button, const {}),
+    {},
+    (bot) => expect(bot.get<GuildButtonContext>().member.id.value, _invoker),
+  ),
+  _Case(
+    'button in a DM',
+    () => _component(ComponentType.button, const {}, dm: true),
+    {},
+    (bot) => expect(bot.get<PrivateButtonContext>().authorId?.value, _invoker),
+  ),
+  _Case(
+    'modal',
+    () => _modal({}),
+    {},
+    (bot) => expect(bot.get<GuildModalContext>().member.id.value, _invoker),
+  ),
+  _Case(
+    'modal with user, role and mentionable selects',
+    () => _modal({
+      'user_select': [_target],
+      'role_select': [_role],
+      'mentionable_select': [_target, _role],
+    }),
+    {},
+    (bot) {
+      final data = bot.get<Map<String, dynamic>>();
+      expect(data['user_select'], [isA<Member>()]);
+      expect(data['role_select'], [isA<Role>()]);
+      expect(data['mentionable_select'], [isA<Member>(), isA<Role>()]);
+    },
+  ),
+  _Case(
+    'modal in a DM',
+    () => _modal({
+      'user_select': [_target],
+    }, dm: true),
+    {},
+    (bot) {
+      expect(bot.get<PrivateModalContext>().user.id.value, _invoker);
+      expect(bot.get<Map<String, dynamic>>()['user_select'], [isA<User>()]);
+    },
+  ),
+  _Case(
+    'user select',
+    () => _component(ComponentType.userSelectMenu, {
+      'values': [_target],
+      'resolved': _resolved,
+    }),
+    {},
+    (bot) => expect(bot.get<List<Member>>().single.id.value, _target),
+  ),
+  _Case(
+    'user select in a DM',
+    () => _component(ComponentType.userSelectMenu, {
+      'values': [_target],
+      'resolved': _resolved,
+    }, dm: true),
+    {},
+    (bot) => expect(bot.get<List<User>>().single.id.value, _target),
+  ),
+  _Case(
+    'role select',
+    () => _component(ComponentType.roleSelectMenu, {
+      'values': [_role],
+      'resolved': _resolved,
+    }),
+    {},
+    (bot) => expect(bot.get<List<Role>>().single.id.value, _role),
+  ),
+  _Case(
+    'mentionable select',
+    () => _component(ComponentType.mentionableSelectMenu, {
+      'values': [_target, _role],
+      'resolved': _resolved,
+    }),
+    {},
+    (bot) => expect(bot.received.last, [isA<User>(), isA<Role>()]),
+  ),
+];
+
+void main() {
+  for (final entry in _cases) {
+    test('${entry.name}: requests only what the payload lacks', () async {
+      final bot = _Bot();
+
+      await bot.send(entry.payload());
+
+      expect(bot.harness.logger.errors, isEmpty);
+      entry.verify(bot);
+      expect(bot.requests, unorderedEquals(entry.requests));
+    });
+
+    test('${entry.name}: requests nothing with a filled cache', () async {
+      final bot = _Bot(cache: await _seededCache());
+
+      await bot.send(entry.payload());
+
+      expect(bot.harness.logger.errors, isEmpty);
+      entry.verify(bot);
+      expect(bot.requests, isEmpty);
+    });
+  }
+
+  for (final entry in _cases.where((c) => c.requests.length > 1)) {
+    test('${entry.name}: sends its requests together', () async {
+      final gate = Completer<void>();
+      final bot = _Bot(
+        respond: (request) async {
+          await gate.future;
+          return _discord(request);
+        },
+      );
+
+      await bot.send(entry.payload());
+
+      expect(bot.requests, unorderedEquals(entry.requests));
+      expect(bot.received, isEmpty);
+
+      gate.complete();
+      await pumpEventQueue();
+      entry.verify(bot);
+    });
+  }
+
+  test('the invoking member has the roles and permissions of the payload, not '
+      'of the cache', () async {
+    final bot = _Bot(cache: await _seededCache(roles: [_oldRole]));
+
+    await bot.send(_command([_memberOption]));
+
+    final member = bot.get<GuildCommandContext>().member;
+    expect(member.roles.currentIds, [Snowflake.parse(_role)]);
+    expect(member.permissions.has(Permission.banMembers), isTrue);
+    expect(
+      bot.get<CommandOptions>().require<Member>('member').roles.currentIds,
+      [Snowflake.parse(_role)],
+    );
+  });
+
+  for (final payload in [
+    () => _command([_memberOption, _roleOption]),
+    () => _menuCommand(2, _target, _resolved),
+    () => _modal({
+      'user_select': [_target],
+    }, dm: true),
+  ]) {
+    test('members, users and roles of an interaction are not written to the '
+        'cache', () async {
+      final cache = await _seededCache(roles: [_oldRole]);
+      final before = Map.of(cache.store);
+      final bot = _Bot(cache: cache);
+
+      await bot.send(payload());
+
+      expect(bot.received, isNotEmpty);
+      expect(cache.store, before);
+    });
+  }
+
+  test('an option missing from the resolved data is read from the '
+      'cache', () async {
+    final bot = _Bot(cache: await _seededCache());
+
+    await bot.send(_command([_memberOption], withResolved: false));
+
+    expect(
+      bot.get<CommandOptions>().require<Member>('member').id.value,
+      _target,
+    );
+    expect(bot.requests, isEmpty);
+  });
+
+  test('an option missing from the resolved data and the cache is '
+      'requested', () async {
+    final bot = _Bot();
+
+    await bot.send(_command([_memberOption, _roleOption], withResolved: false));
+
+    final options = bot.get<CommandOptions>();
+    expect(options.require<Member>('member').id.value, _target);
+    expect(options.require<Role>('role').id.value, _role);
+    expect(
+      bot.requests,
+      unorderedEquals([
+        _guildPath,
+        _channelPath,
+        'guilds/$_guild/members/$_target',
+        'guilds/$_guild/roles/$_role',
+      ]),
+    );
+  });
+
+  test('a failed guild request reports the original exception', () async {
+    final failure = Exception('guild unavailable');
+    final bot = _Bot(
+      respond: (request) =>
+          _path(request) == _guildPath ? failure : _discord(request),
+    );
+
+    await expectLater(
+      bot.harness.commands.dispatcher.dispatch(_command([])),
+      throwsA(same(failure)),
+    );
+    expect(bot.received, isEmpty);
+  });
+}

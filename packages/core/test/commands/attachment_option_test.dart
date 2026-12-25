@@ -10,6 +10,7 @@ import '../helpers/fake_logger.dart';
 import '../helpers/fake_marshaller.dart';
 import '../helpers/ioc_test_helper.dart';
 import '../helpers/mocks.dart';
+import '../helpers/raw_payloads.dart';
 
 /// Builds a [MockDataStore] pre-stubbed with channel (returns null) and user
 /// (returns a minimal User) — the only parts exercised by the dispatcher tests.
@@ -76,9 +77,7 @@ Map<String, dynamic> _interaction({required Map<String, dynamic> data}) => {
   'token': 'fake-token',
   'version': 1,
   'channel_id': '333333333333333333',
-  'member': {
-    'user': {'id': '444444444444444444'},
-  },
+  'member': {'user': rawUser('444444444444444444')},
   'data': data,
 };
 

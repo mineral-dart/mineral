@@ -188,12 +188,12 @@ final class CommandInteractionManager
     }
 
     final ctx = await AutocompleteContext.fromMap(
+      _marshaller,
       _dataStore,
       payload,
       name: optionName,
       value: optionValue,
       options: otherOptions,
-      logger: _marshaller.logger,
     );
 
     final choices = await handler(ctx);

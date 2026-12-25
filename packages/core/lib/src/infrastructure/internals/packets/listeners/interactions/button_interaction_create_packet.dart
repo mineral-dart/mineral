@@ -3,6 +3,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/buttons/button_context_base.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -13,16 +14,19 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
   PacketType get packetType => PacketType.interactionCreate;
 
   final LoggerContract _logger;
+  final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
   final InteractiveComponentManagerContract _interactiveComponentManager;
   final EntityContext _ctx;
 
   ButtonInteractionCreatePacket({
     required LoggerContract logger,
+    required MarshallerContract marshaller,
     required DataStoreContract dataStore,
     required InteractiveComponentManagerContract interactiveComponent,
     required EntityContext ctx,
   }) : _logger = logger,
+       _marshaller = marshaller,
        _dataStore = dataStore,
        _interactiveComponentManager = interactiveComponent,
        _ctx = ctx;
@@ -73,13 +77,11 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       return;
     }
 
-    final memberMap = payload['member'] as Map<String, dynamic>;
-    final memberUser = memberMap['user'] as Map<String, dynamic>;
-    final member = (await _dataStore.member.get(
-      payload['guild_id'] as String,
-      memberUser['id'] as String,
-      false,
-    ))!;
+    final member = await InteractionPayload(
+      _marshaller,
+      _dataStore,
+      payload,
+    ).member;
 
     final ctx = GuildButtonContext(
       ctx: _ctx,
@@ -95,7 +97,7 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       messageId: Snowflake.parse(
         (payload['message'] as Map<String, dynamic>)['id'],
       ),
-      member: member,
+      member: member!,
     );
 
     await _dispatchButtonClick(

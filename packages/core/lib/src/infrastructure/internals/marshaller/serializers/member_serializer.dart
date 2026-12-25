@@ -5,7 +5,7 @@ import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class MemberSerializer implements SerializerContract<Member> {
+final class MemberSerializer implements PayloadSerializerContract<Member> {
   final MarshallerContract _marshaller;
   final EntityContext _ctx;
 
@@ -13,6 +13,19 @@ final class MemberSerializer implements SerializerContract<Member> {
 
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
+    final payload = convert(json);
+
+    final cacheKey = _marshaller.cacheKey.member(
+      payload['guild_id'] as String,
+      payload['id'] as String,
+    );
+    await _marshaller.cache?.put(cacheKey, payload);
+
+    return payload;
+  }
+
+  @override
+  Map<String, dynamic> convert(Map<String, dynamic> json) {
     // Handle both nested user object (from GET) and flat structure (from PATCH)
     final user = json['user'] as Map<String, dynamic>?;
     final userId = user?['id'] ?? json['id'];
@@ -28,7 +41,7 @@ final class MemberSerializer implements SerializerContract<Member> {
     final locale = user?['locale'] ?? json['locale'];
     final premiumType = user?['premium_type'] ?? json['premium_type'];
 
-    final payload = {
+    return {
       'id': userId,
       'username': username,
       'nickname': json['nick'],
@@ -56,14 +69,6 @@ final class MemberSerializer implements SerializerContract<Member> {
       'accent_color': json['accent_color'],
       'guild_id': json['guild_id'],
     };
-
-    final cacheKey = _marshaller.cacheKey.member(
-      json['guild_id'] as String,
-      userId as String,
-    );
-    await _marshaller.cache?.put(cacheKey, payload);
-
-    return payload;
   }
 
   @override
@@ -114,7 +119,7 @@ final class MemberSerializer implements SerializerContract<Member> {
       discriminator: json['discriminator'] as String?,
       assets: memberAsset,
       flags: MemberFlagsManager(
-        bitfieldToList(MemberFlag.values, json['flags'] as int),
+        bitfieldToList(MemberFlag.values, json['flags'] as int? ?? 0),
         ctx: _ctx,
       ),
       premiumSince: Helper.createOrNull(

@@ -4,6 +4,7 @@ import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 final class CommandInteractionDispatcher
     implements InteractionDispatcherContract {
@@ -99,7 +100,7 @@ final class CommandInteractionDispatcher
     }
 
     final guildId = Snowflake.nullable(data['guild_id'] as String?);
-    final commandContext = await switch (guildId) {
+    final Future<CommandContext> context = switch (guildId) {
       String() => GuildCommandContext.fromMap(
         _marshaller,
         _dataStore,
@@ -109,7 +110,8 @@ final class CommandInteractionDispatcher
       _ => GlobalCommandContext.fromMap(_marshaller, _dataStore, _ctx, data),
     };
 
-    final Map<String, dynamic> optionValues = {};
+    final interaction = InteractionPayload(_marshaller, _dataStore, data);
+    final Map<String, Future<Object?>> pendingValues = {};
 
     if (dataData['options'] != null) {
       for (final option in dataData['options'] as Iterable<dynamic>) {
@@ -129,35 +131,21 @@ final class CommandInteractionDispatcher
           continue;
         }
 
-        optionValues[opt['name'] as String] = await switch (type) {
-          CommandOptionType.user => switch (commandContext) {
-            GuildCommandContext() => _dataStore.member.get(
-              commandContext.guild.id.value,
-              opt['value'] as String,
-              false,
-            ),
-            _ => _dataStore.user.get(opt['value'] as String, false),
-          },
-          CommandOptionType.channel => _dataStore.channel.get(
-            opt['value'] as String,
-            false,
-          ),
-          CommandOptionType.role => switch (data['guild_id'] as String?) {
-            final String gid => _dataStore.role.get(
-              gid,
-              opt['value'] as String,
-              false,
-            ),
-            null => null,
-          },
-          CommandOptionType.attachment => _resolveAttachment(
-            dataData['resolved'],
-            opt['value'],
-          ),
-          _ => opt['value'],
-        };
+        pendingValues[opt['name'] as String] = _resolveOption(
+          interaction,
+          type,
+          opt['value'],
+          dataData['resolved'],
+        );
       }
     }
+
+    await Future.wait([context, ...pendingValues.values]);
+    final commandContext = await context;
+    final optionValues = <String, dynamic>{
+      for (final MapEntry(:key, :value) in pendingValues.entries)
+        key: await value,
+    };
 
     for (final declared in registration.declaredOptions) {
       if (declared.isRequired && !optionValues.containsKey(declared.name)) {
@@ -170,6 +158,29 @@ final class CommandInteractionDispatcher
     }
 
     await _invokeHandler(registration, commandContext, optionValues);
+  }
+
+  Future<Object?> _resolveOption(
+    InteractionPayload interaction,
+    CommandOptionType type,
+    Object? value,
+    Object? resolved,
+  ) async {
+    final guildId = interaction.guildId;
+    return switch (type) {
+      CommandOptionType.user when guildId != null =>
+        await interaction.resolveMember(guildId, value! as String),
+      CommandOptionType.user => await interaction.resolveUser(value! as String),
+      CommandOptionType.channel => await _dataStore.channel.get(
+        value! as String,
+        false,
+      ),
+      CommandOptionType.role when guildId != null =>
+        await interaction.resolveRole(guildId, value! as String),
+      CommandOptionType.role => null,
+      CommandOptionType.attachment => _resolveAttachment(resolved, value),
+      _ => value,
+    };
   }
 
   Object? _resolveAttachment(Object? resolved, Object? id) {

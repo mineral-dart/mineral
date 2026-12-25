@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mineral/services.dart';
 
 import 'fake_response.dart';
@@ -6,11 +8,14 @@ import 'fake_response.dart';
 ///
 /// Feed it a list of outcomes (status codes, response bodies, or exceptions)
 /// via the constructor. Each call to any HTTP verb pops the next entry.
-/// If the list is exhausted, all subsequent calls return 200 with `{}`.
+/// If the list is exhausted, [respond] provides the body of a 200 response, or
+/// the exception to throw. Without [respond], calls return 200 with `{}`.
 ///
 /// All calls are recorded in [calls] so tests can assert on them.
 final class FakeHttpClient implements HttpClientContract {
   final List<Object> _outcomes;
+
+  FutureOr<Object> Function(RequestContract request)? respond;
 
   /// Records every call: `(method, path)` from the request URL.
   final List<({String method, String path})> calls = [];
@@ -18,7 +23,7 @@ final class FakeHttpClient implements HttpClientContract {
   /// Records the full [RequestContract] for each call.
   final List<RequestContract> requests = [];
 
-  FakeHttpClient([List<Object> outcomes = const []])
+  FakeHttpClient([List<Object> outcomes = const [], this.respond])
     : _outcomes = List.of(outcomes);
 
   @override
@@ -36,6 +41,15 @@ final class FakeHttpClient implements HttpClientContract {
   ) async {
     calls.add((method: method, path: request.url.path));
     requests.add(request);
+
+    final respond = this.respond;
+    if (_outcomes.isEmpty && respond != null) {
+      final body = await respond(request);
+      if (body is Exception) {
+        throw body;
+      }
+      return FakeResponse<T>(200, body as T);
+    }
 
     final outcome = _outcomes.isEmpty ? 200 : _outcomes.removeAt(0);
 

@@ -82,9 +82,10 @@ final class Simulator {
 
     final payload = _payloads.command(
       path: name,
-      options: _payloads.options(options),
+      options: options,
       user: invokedBy,
       channel: scene.channel,
+      memberOf: (id) => guild == null ? null : _data.member(guild.id, id),
       guild: guild,
       member: scene.member,
     );

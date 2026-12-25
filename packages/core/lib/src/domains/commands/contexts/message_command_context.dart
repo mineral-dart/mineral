@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 final class MessageCommandContext extends CommandContext {
   /// The user who invoked the command.
@@ -30,27 +31,14 @@ final class MessageCommandContext extends CommandContext {
     EntityContext ctx,
     Map<String, dynamic> payload,
   ) async {
-    final memberMap = payload['member'] as Map<String, dynamic>?;
-    final invokerMap =
-        payload['user'] as Map<String, dynamic>? ??
-        memberMap?['user'] as Map<String, dynamic>?;
-    if (invokerMap == null) {
+    final interaction = InteractionPayload(marshaller, datastore, payload);
+    final user = await interaction.user;
+    if (user == null) {
       throw StateError(
         'Cannot build MessageCommandContext: interaction has neither '
         '`user` nor `member.user`',
       );
     }
-    final invokerId = invokerMap['id'] as String;
-    final user = await datastore.user.get(invokerId, false);
-    if (user == null) {
-      throw StateError(
-        'Cannot build MessageCommandContext: user $invokerId not found in cache',
-      );
-    }
-    final invokerGuildId = payload['guild_id'] as String?;
-    final member = invokerGuildId != null
-        ? await datastore.member.get(invokerGuildId, invokerId, false)
-        : null;
 
     final data = payload['data'] as Map<String, dynamic>;
     final targetId = data['target_id'] as String;
@@ -81,12 +69,15 @@ final class MessageCommandContext extends CommandContext {
       enrichedMessageJson,
     );
     final target = await marshaller.serializers.message.serialize(raw);
-    Guild? guild;
-    if (guildId != null) {
-      guild = await datastore.guild.get(guildId, false);
-    }
 
     final channelId = payload['channel_id'] as String?;
+    final guild = guildId != null
+        ? datastore.guild.get(guildId, false)
+        : Future<Guild?>.value();
+    final channel = channelId != null
+        ? datastore.channel.get(channelId, false)
+        : Future<Channel?>.value();
+    await Future.wait([guild, channel]);
 
     return MessageCommandContext(
       ctx: ctx,
@@ -95,12 +86,10 @@ final class MessageCommandContext extends CommandContext {
       token: payload['token'] as String,
       version: payload['version'] as int,
       user: user,
-      member: member,
+      member: await interaction.member,
       target: target,
-      guild: guild,
-      channel: channelId != null
-          ? await datastore.channel.get(channelId, false)
-          : null,
+      guild: await guild,
+      channel: await channel,
     );
   }
 }
