@@ -14,6 +14,20 @@
   sends 2 requests at once instead of 3 to 4 in a row, and a button or a modal
   sends none. With a filled cache, `ctx.guild` no longer costs a request.
 
+## Gateway
+
+- A shard resumes its session when Discord asks it to reconnect, when the
+  network drops, and when a heartbeat is not acknowledged. Discord then replays
+  the missed events. It used to open a new session, which lost them, sent every
+  `GUILD_CREATE` again and used one of the 1000 daily `IDENTIFY`.
+- A new session is only opened when Discord ends the previous one: invalid
+  session, or close codes 1000, 4005, 4007 and 4009. It uses the main gateway
+  url again instead of the resume url.
+- A dead connection is detected after one missed heartbeat acknowledgement
+  instead of three.
+- `ready` is emitted even when registering the global commands fails. The error
+  is logged, and the next `READY` tries again.
+
 ## Changed
 
 - A packet without a handler no longer fills the cache through REST lookups, and

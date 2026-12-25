@@ -12,6 +12,9 @@ import 'package:mineral/src/infrastructure/io/exceptions/fatal_gateway_exception
 /// Preserves the Discord session (unlike 1000/1001 which invalidate it).
 const int _internalCloseCode = 4900;
 
+/// Failed connections to the resume url before the main url is used.
+const int _maxResumeUrlAttempts = 3;
+
 final class ShardAuthentication implements ShardAuthenticationContract {
   final Shard shard;
   final Random _random = Random();
@@ -120,19 +123,25 @@ final class ShardAuthentication implements ShardAuthenticationContract {
     });
   }
 
+  /// Sends a heartbeat. When the previous one was never acknowledged, the
+  /// connection is dead: it is closed and the session resumed.
+  ///
+  /// A heartbeat [requested] by Discord is always sent, and does not count as
+  /// waiting for an acknowledgement.
   @override
-  Future<void> heartbeat() async {
-    if (attempts >= 3) {
-      shard.logger.error('Heartbeat failed 3 times');
+  Future<void> heartbeat({bool requested = false}) async {
+    if (!requested && attempts > 0) {
+      shard.logger.error('Heartbeat not acknowledged by Discord');
       return resetConnection();
     }
 
     final message = ShardMessageBuilder()
       ..setOpCode(OpCode.heartbeat)
       ..setPayload(sequence);
+    if (!requested) {
+      attempts++;
+    }
     await shard.client.send(message.build());
-
-    attempts++;
   }
 
   @override
@@ -177,12 +186,14 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       return;
     }
     _reconnecting = true;
+    var released = false;
     try {
       final maxAttempts = shard.wss.config.maxReconnectAttempts;
 
       cancelHeartbeat();
-      if (resume) {
-        _pendingResume = true;
+      _pendingResume = resume;
+      if (!resume) {
+        invalidateSession();
       }
       attempts = 0;
 
@@ -222,24 +233,31 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       await Future<void>.delayed(delay);
 
       _reconnecting = false;
+      released = true;
 
-      // `url` is only ever passed explicitly by `resume()` (the bare
-      // `resume_gateway_url`); `reconnect()`/`resetConnection()` pass none and
-      // fall back to the shard's existing (already fully-qualified) `url`.
+      // `url` is the bare `resume_gateway_url`, only passed by `resume()`.
+      // A new session, or a resume url that keeps failing, uses the main url.
+      final useResumeUrl =
+          url != null && _reconnectAttempts <= _maxResumeUrlAttempts;
       await shard.init(
-        url: url != null ? shard.wss.config.gatewayUrl(url) : null,
+        url: useResumeUrl ? shard.wss.config.gatewayUrl(url) : shard.gatewayUrl,
       );
     } finally {
-      _reconnecting = false;
+      // Once released, the flag may belong to the next attempt.
+      if (!released) {
+        _reconnecting = false;
+      }
     }
   }
 
+  /// Opens a connection with a new session. Events missed meanwhile are lost.
   @override
   Future<void> reconnect() => _reconnectWithStrategy(action: 'Reconnecting');
 
-  Future<void> resetConnection() =>
-      _reconnectWithStrategy(action: 'Resetting connection for');
+  Future<void> resetConnection() => resume();
 
+  /// Opens a connection that continues the current session, so Discord replays
+  /// the missed events. Without a session, starts a new one.
   @override
   Future<void> resume() {
     if (sessionId == null) {

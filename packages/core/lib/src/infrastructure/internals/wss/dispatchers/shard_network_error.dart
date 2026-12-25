@@ -50,7 +50,7 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
     }
     unawaited(
       Future.sync(
-        () => shard.authentication.reconnect(),
+        () => shard.authentication.resume(),
       ).catchError(onReconnectError),
     );
   }
@@ -94,7 +94,6 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
           );
         case DisconnectAction.reconnect:
           logger.trace('Attempting full reconnect');
-          shard.authentication.invalidateSession();
           unawaited(
             Future.sync(
               () => shard.authentication.reconnect(),
@@ -107,12 +106,11 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
     }
 
     logger.warn(
-      'WebSocket closed with unknown code: $payload. Attempting reconnect.',
+      'WebSocket closed with unknown code: $payload. Attempting to resume.',
     );
-    shard.authentication.invalidateSession();
     unawaited(
       Future.sync(
-        () => shard.authentication.reconnect(),
+        () => shard.authentication.resume(),
       ).catchError(onReconnectError),
     );
   }
