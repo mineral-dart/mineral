@@ -15,8 +15,10 @@ final class MessageManager<T extends BaseMessage> {
   Future<T?> get(Snowflake id, {bool force = false}) =>
       _datastore.message.get<T>(_channelId.value, id.value, force);
 
-  Future<T> getOrFail(Snowflake id, {bool force = false}) =>
-      _datastore.message.get<T>(_channelId.value, id.value, force) as Future<T>;
+  Future<T> getOrFail(Snowflake id, {bool force = false}) async {
+    final message = await get(id, force: force);
+    return message ?? (throw StateError('Unable to resolve the message $id.'));
+  }
 
   Future<Map<Snowflake, T>> fetch({
     Snowflake? around,

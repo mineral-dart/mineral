@@ -265,14 +265,13 @@ final class Member implements UserClient {
   Future<void> toggleMfa({String? reason}) =>
       mfaEnabled ? disableMfa(reason: reason) : enableMfa(reason: reason);
 
-  /// Edit the member.
+  /// Edit the member. Only the values set on the builder are sent.
   ///
   /// ```dart
-  /// await member.edit(MemberBuilder({
-  ///   nickname: 'new-nickname',
-  ///   isMuted: true,
-  ///   ...
-  /// }), reason: 'Testing');
+  /// await member.edit(
+  ///   MemberBuilder(nickname: 'new-nickname', isMuted: true),
+  ///   reason: 'Testing',
+  /// );
   /// ```
   Future<void> edit(MemberBuilder builder, {String? reason}) =>
       _datastore.member.update(
@@ -280,10 +279,9 @@ final class Member implements UserClient {
         memberId: id.value,
         reason: reason,
         payload: {
-          'nick': builder.nickname,
-          'mute': builder.isMuted,
-          'deaf': builder.isDeafened,
-          'exclude': builder.isExcluded,
+          'nick': ?builder.nickname,
+          'mute': ?builder.isMuted,
+          'deaf': ?builder.isDeafened,
         },
       );
 
@@ -309,7 +307,9 @@ final class Member implements UserClient {
     required this.permissions,
     required this.accentColor,
     required this.guildId,
-  }) : _ctx = ctx;
+  }) : _ctx = ctx {
+    flags.member = this;
+  }
 
   @override
   String toString() => '<@$id>';

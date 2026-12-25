@@ -29,6 +29,18 @@
 
 ## Fixed
 
+- `member.edit` only sends the values set on the builder. It sent `nick: null`
+  on every call. `MemberBuilder.isExcluded` never had an effect and is
+  deprecated: use `member.exclude` or `member.unExclude`.
+- `member.flags.allowBypassVerification`, `disallowBypassVerification` and
+  `sync` threw on every call. The first two now keep the other flags.
+- `channel.messages.getOrFail` threw on every call.
+- `reaction.resolveChannel` looked for a channel with the id of the message.
+- Reading an emoji from the cache threw.
+- `guildId` threw on the message returned by `channel.send`.
+- Files placed in a container or used as a section thumbnail are uploaded.
+- `EntitlementType` has the eight documented types. Entitlements other than an
+  application subscription, such as a one-time purchase, threw.
 - With a cache, `guildThreadUpdate` and `guildThreadDelete` were never emitted
   for a thread missing from the cache. They now carry `null` as the previous
   thread.
