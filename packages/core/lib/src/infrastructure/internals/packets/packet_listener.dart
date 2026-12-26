@@ -118,6 +118,8 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_cha
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_state_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/webhooks_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_dispatcher.dart';
+import 'package:mineral/src/infrastructure/internals/packets/packet_queue.dart';
+import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 final class PacketListener implements PacketListenerContract {
@@ -139,6 +141,8 @@ final class PacketListener implements PacketListenerContract {
   final RuntimeState runtimeState;
   final CacheConfig? cacheConfig;
 
+  late final PacketQueue _queue = PacketQueue(logger: marshaller.logger);
+
   PacketListener({
     required this.marshaller,
     required this.dataStore,
@@ -152,8 +156,54 @@ final class PacketListener implements PacketListenerContract {
   void subscribe(ListenablePacket packet) {
     dispatcher.listen(
       packet.packetType,
-      (message, dispatch) => _route(packet, message, dispatch),
+      (message, dispatch) =>
+          _inOrder(packet, message, () => _route(packet, message, dispatch)),
     );
+  }
+
+  /// Keeps the packets of a guild, or of a direct message channel, in order,
+  /// so that none of them reads or writes the cache before an older one is
+  /// done.
+  ///
+  /// Only the packets that write to the cache hold the next ones. Interactions
+  /// never wait: they must be answered within three seconds.
+  FutureOr<void> _inOrder(
+    ListenablePacket packet,
+    ShardMessage message,
+    FutureOr<void> Function() handle,
+  ) {
+    final key = _orderKey(packet.packetType, message.payload);
+    if (key == null || marshaller.cache == null) {
+      return handle();
+    }
+
+    return _queue.run(
+      key,
+      handle,
+      holds:
+          packet is CachedEventPacket ||
+          packet.packetType == PacketType.guildCreate ||
+          packet.packetType == PacketType.guildMemberChunk,
+    );
+  }
+
+  String? _orderKey(PacketType type, Object? payload) {
+    if (payload is! Map || type == PacketType.interactionCreate) {
+      return null;
+    }
+
+    final guildId = switch (type) {
+      PacketType.guildCreate ||
+      PacketType.guildUpdate ||
+      PacketType.guildDelete => payload['id'],
+      _ => payload['guild_id'],
+    };
+    if (guildId != null) {
+      return 'guild $guildId';
+    }
+
+    final channelId = payload['channel_id'];
+    return channelId == null ? null : 'channel $channelId';
   }
 
   FutureOr<void> _route(
@@ -173,6 +223,7 @@ final class PacketListener implements PacketListenerContract {
 
   @override
   void dispose() {
+    _queue.dispose();
     dispatcher.dispose();
   }
 
