@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
@@ -52,6 +54,9 @@ final class _RecordingRequestBucket implements RequestBucketContract {
   /// non-success status.
   Response? failWith;
 
+  /// When set, [put] does not answer before this completes.
+  Completer<void>? gate;
+
   @override
   Future<T> put<T>(
     RequestContract request, {
@@ -61,6 +66,7 @@ final class _RecordingRequestBucket implements RequestBucketContract {
   }) async {
     putCalls++;
     lastRequest = request;
+    await gate?.future;
 
     final response = failWith;
     if (response != null) {
@@ -437,6 +443,22 @@ void main() {
       await manager.registerServer(bot, guildOf('333333333333333333'));
 
       expect(bucket.putCalls, equals(2));
+    });
+
+    test('many guilds are registered 25 at a time', () async {
+      manager.addCommand(_guildCommand());
+      final gate = bucket.gate = Completer<void>();
+
+      final registrations = [
+        for (var i = 0; i < 60; i++)
+          manager.registerServer(bot, guildOf('${222222222222222222 + i}')),
+      ];
+      await pumpEventQueue();
+      expect(bucket.putCalls, equals(25));
+
+      gate.complete();
+      await Future.wait(registrations);
+      expect(bucket.putCalls, equals(60));
     });
 
     test('changed commands for a known guild are PUT again', () async {

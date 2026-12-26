@@ -462,4 +462,95 @@ void main() {
       expect(registry.reserve(route), greaterThan(Duration.zero));
     });
   });
+
+  group('RateLimitRegistry — global limit', () {
+    RouteKey guildCommands(int i) => RouteKey(
+      'PUT',
+      '/applications/1/guilds/${111111111111111111 + i}/commands',
+    );
+
+    test('defaults to 50 requests per second, all routes together', () {
+      final registry = RateLimitRegistry();
+
+      for (var i = 0; i < 50; i++) {
+        expect(registry.reserve(guildCommands(i)), Duration.zero);
+      }
+
+      final delay = registry.reserve(RouteKey('GET', '/users/@me'));
+      expect(delay, greaterThan(const Duration(milliseconds: 500)));
+      expect(delay, lessThanOrEqualTo(const Duration(seconds: 1)));
+    });
+
+    test('frees its slots once the window has elapsed', () async {
+      final registry = RateLimitRegistry(
+        globalLimit: 2,
+        globalWindow: const Duration(milliseconds: 40),
+      );
+
+      expect(registry.reserve(guildCommands(1)), Duration.zero);
+      expect(registry.reserve(guildCommands(2)), Duration.zero);
+      expect(registry.reserve(guildCommands(3)), greaterThan(Duration.zero));
+
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+
+      expect(registry.reserve(guildCommands(3)), Duration.zero);
+      expect(registry.reserve(guildCommands(4)), Duration.zero);
+      expect(registry.reserve(guildCommands(5)), greaterThan(Duration.zero));
+    });
+
+    test('interaction and webhook routes neither wait nor count', () {
+      final registry = RateLimitRegistry(globalLimit: 1);
+      final callback = RouteKey(
+        'POST',
+        '/interactions/111111111111111111/token/callback',
+      );
+      final followup = RouteKey('POST', '/webhooks/111111111111111111/token');
+
+      expect(registry.reserve(callback), Duration.zero);
+      expect(registry.reserve(guildCommands(1)), Duration.zero);
+      expect(registry.reserve(guildCommands(2)), greaterThan(Duration.zero));
+      expect(registry.reserve(callback), Duration.zero);
+      expect(registry.reserve(followup), Duration.zero);
+
+      registry.lockGlobal(const Duration(seconds: 2));
+      expect(registry.reserve(callback), Duration.zero);
+    });
+
+    test('managing a webhook counts', () {
+      final registry = RateLimitRegistry(globalLimit: 1)
+        ..reserve(RouteKey('GET', '/webhooks/111111111111111111'));
+
+      expect(registry.reserve(guildCommands(1)), greaterThan(Duration.zero));
+    });
+
+    test('a request held by its own bucket takes no global slot', () {
+      final registry = RateLimitRegistry(globalLimit: 1);
+      final route = RouteKey('GET', '/channels/111111111111111111/messages');
+      registry.updateFromHeaders(route, {
+        Header('X-RateLimit-Bucket', 'b'),
+        Header('X-RateLimit-Limit', '1'),
+        Header('X-RateLimit-Remaining', '0'),
+        Header('X-RateLimit-Reset-After', '60'),
+      });
+
+      expect(registry.reserve(route), greaterThan(Duration.zero));
+      expect(registry.reserve(guildCommands(1)), Duration.zero);
+    });
+
+    test('a request held by the global limit takes no slot of its bucket', () {
+      final registry = RateLimitRegistry(globalLimit: 1);
+      final route = RouteKey('GET', '/channels/111111111111111111/messages');
+      registry
+        ..updateFromHeaders(route, {
+          Header('X-RateLimit-Bucket', 'b'),
+          Header('X-RateLimit-Limit', '5'),
+          Header('X-RateLimit-Remaining', '5'),
+          Header('X-RateLimit-Reset-After', '60'),
+        })
+        ..reserve(guildCommands(1))
+        ..reserve(route);
+
+      expect(registry.bucketFor(route)?.remaining, 5);
+    });
+  });
 }
