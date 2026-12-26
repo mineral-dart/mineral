@@ -2,7 +2,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/channel_serializer.dart';
 import 'package:test/test.dart';
 
-import '../helpers/fake_cache_provider.dart';
 import '../helpers/fake_entity_context.dart';
 import '../helpers/fake_marshaller.dart';
 
@@ -25,15 +24,12 @@ void main() {
     test(
       'serialize ignores voice states of guilds sharing an id prefix',
       () async {
-        final cache = FakeCacheProvider();
-        final marshaller = FakeMarshaller(cache: cache);
+        final marshaller = FakeMarshaller();
         final serializer = ChannelSerializer(marshaller, fakeEntityContext());
 
-        final index = marshaller.serializers.voiceStateIndex;
-        final voice = marshaller.serializers.voice;
-        await voice.normalize(_voiceState('123', '1'));
-        await voice.normalize(_voiceState('1234', '2'));
-        await index.add('123', 'ghost');
+        marshaller.serializers.voiceStates
+          ..update(_voiceState('123', '1'))
+          ..update(_voiceState('1234', '2'));
 
         final channel =
             await serializer.serialize({
@@ -53,10 +49,9 @@ void main() {
     );
 
     test('serialize skips members on another channel', () async {
-      final cache = FakeCacheProvider();
-      final marshaller = FakeMarshaller(cache: cache);
+      final marshaller = FakeMarshaller();
       final serializer = ChannelSerializer(marshaller, fakeEntityContext());
-      await marshaller.serializers.voice.normalize({
+      marshaller.serializers.voiceStates.update({
         ..._voiceState('123', '1'),
         'channel_id': '200',
       });

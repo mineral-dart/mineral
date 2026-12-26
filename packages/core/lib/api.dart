@@ -166,6 +166,7 @@ export 'package:mineral/src/api/guild/exclusion.dart';
 export 'package:mineral/src/api/guild/guild.dart';
 export 'package:mineral/src/api/guild/guild_application_command_permissions.dart';
 export 'package:mineral/src/api/guild/guild_assets.dart';
+export 'package:mineral/src/api/guild/guild_ban.dart';
 export 'package:mineral/src/api/guild/guild_scheduled_event.dart';
 export 'package:mineral/src/api/guild/guild_settings.dart';
 export 'package:mineral/src/api/guild/guild_subscription.dart';
@@ -173,6 +174,7 @@ export 'package:mineral/src/api/guild/guild_template.dart';
 export 'package:mineral/src/api/guild/integration.dart';
 export 'package:mineral/src/api/guild/invite.dart';
 export 'package:mineral/src/api/guild/invite_target_users_job_status.dart';
+export 'package:mineral/src/api/guild/managers/ban_manager.dart';
 export 'package:mineral/src/api/guild/managers/channel_manager.dart';
 export 'package:mineral/src/api/guild/managers/emoji_manager.dart';
 export 'package:mineral/src/api/guild/managers/member_manager.dart';
@@ -241,6 +243,10 @@ export 'package:mineral/src/domains/components/selects/contexts/private_select_c
 export 'package:mineral/src/domains/components/selects/select_context.dart';
 export 'package:mineral/src/domains/global_states/global_state.dart';
 export 'package:mineral/src/domains/providers/provider.dart';
+export 'package:mineral/src/domains/scheduler/scheduled_task.dart';
+export 'package:mineral/src/domains/scheduler/scheduler.dart';
+export 'package:mineral/src/domains/scheduler/task_handler.dart';
+export 'package:mineral/src/domains/storage/guild_store.dart';
 // TODO(audit): Consider moving these internal exports to a separate file in a future major version.
 export 'package:mineral/src/infrastructure/internals/environment/app_env.dart';
 export 'package:mineral/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart';

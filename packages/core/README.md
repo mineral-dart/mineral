@@ -13,7 +13,7 @@ Everything is organized around **providers**; isolated modules that register com
 
 ```yaml
 dependencies:
-  mineral: ^5.3.0
+  mineral: ^5.4.0
 ```
 
 ---

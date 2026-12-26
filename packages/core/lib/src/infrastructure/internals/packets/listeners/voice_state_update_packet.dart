@@ -10,7 +10,7 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 /// `VoiceStateUpdateCacheListener`. It replaces the
 /// former connect, join, move, leave and disconnect listeners.
 ///
-/// `b` is the cached previous state, `b.ch` its channel, `ch` the channel of
+/// `b` is the previous state, `b.ch` its channel, `ch` the channel of
 /// the incoming payload, `a` the serialized incoming state.
 ///
 /// | Event               | Fires when                                         | Payload                  |
@@ -22,15 +22,8 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 /// | `voiceDisconnect`   | `ch == null` and `b != null`                       | `(state: b)`             |
 /// | `voiceStateUpdate`  | always                                             | `(state: a)`             |
 ///
-/// Cache effects: `ch != null` writes the new state once; `ch == null`
-/// invalidates the entry and does not write.
-///
 /// Deliberately preserved from the former listeners: `voiceMove` also fires
 /// when the channel is unchanged (mute/deaf updates).
-///
-/// Intentional difference: the former leave listener invalidated the entry on
-/// a channel move, racing with the write of the new state. The entry is now
-/// only invalidated on disconnect.
 final class VoiceStateUpdatePacket implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.voiceStateUpdate;

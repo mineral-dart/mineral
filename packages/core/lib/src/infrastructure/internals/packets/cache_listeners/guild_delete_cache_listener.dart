@@ -4,7 +4,7 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 final class GuildDeleteCacheListener
-    implements CacheListener<Map<String, dynamic>?> {
+    implements CacheListener<Map<String, dynamic>?>, KeepsState {
   final MarshallerContract _marshaller;
 
   GuildDeleteCacheListener({required MarshallerContract marshaller})
@@ -16,9 +16,10 @@ final class GuildDeleteCacheListener
       return null;
     }
 
-    final cacheKey = _marshaller.cacheKey.guild(
-      message.payload['id'] as Object,
-    );
+    final guildId = message.payload['id'] as Object;
+    _marshaller.serializers.voiceStates.removeGuild(guildId);
+
+    final cacheKey = _marshaller.cacheKey.guild(guildId);
     final raw = await _marshaller.cache?.get(cacheKey);
     await _marshaller.cache.invalidate(cacheKey);
 

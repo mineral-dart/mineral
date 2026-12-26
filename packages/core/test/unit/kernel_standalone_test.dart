@@ -58,8 +58,10 @@ final class _FakeHttpClient implements HttpClientContract {
 }
 
 final class _FakeEventDispatcher implements EventDispatcherContract {
+  final Set<Event> listened;
+  _FakeEventDispatcher(this.listened);
   @override
-  bool hasListener(Event event) => false;
+  bool hasListener(Event event) => listened.contains(event);
   @override
   void dispatch<T extends Object>({
     required Event event,
@@ -73,7 +75,9 @@ final class _FakeEventDispatcher implements EventDispatcherContract {
 final class _FakeEventListener implements EventListenerContract {
   @override
   late Kernel kernel;
-  final _FakeEventDispatcher _dispatcher = _FakeEventDispatcher();
+  final _FakeEventDispatcher _dispatcher;
+  _FakeEventListener([Set<Event> listened = const {}])
+    : _dispatcher = _FakeEventDispatcher(listened);
   @override
   EventDispatcherContract get dispatcher => _dispatcher;
   @override
@@ -151,7 +155,7 @@ final class _OrderedProvider implements ProviderContract {
   _OrderedProvider(this.log);
   final List<String> log;
   @override
-  Future<void> ready() async {}
+  Future<void> ready() async => log.add('provider ready');
   @override
   Future<void> dispose() async => log.add('provider');
 }
@@ -169,24 +173,82 @@ final class _OrderedCache extends Fake implements CacheProviderContract {
   }
 }
 
+final class _OrderedStorage extends Fake implements StorageContract {
+  _OrderedStorage(this.log);
+  final List<String> log;
+  @override
+  Future<void> init() async => log.add('storage init');
+  @override
+  Future<Map<String, Map<String, dynamic>>> readAll(String prefix) async {
+    log.add('storage read');
+    return {};
+  }
+
+  @override
+  Future<void> dispose() async => log.add('storage');
+}
+
 Kernel _kernelWith({
   required FakeLogger logger,
   required ProviderManager providers,
   CacheProviderContract? cache,
+  StorageContract? storage,
+  Set<Event> listened = const {},
 }) => Kernel(
   logger: logger,
   httpClient: _FakeHttpClient(),
   packetListener: _FakePacketListener(),
-  eventListener: _FakeEventListener(),
+  eventListener: _FakeEventListener(listened),
   providerManager: providers,
   globalState: GlobalStateManager(),
   interactiveComponent: _FakeInteractiveComponentManager(),
   wss: FakeWebsocketOrchestrator(),
   runtimeState: RuntimeState(),
   cache: cache,
+  storage: storage,
 );
 
 void main() {
+  test('the storage opens before the providers and closes last', () async {
+    final log = <String>[];
+    final logger = FakeLogger();
+    final kernel = _kernelWith(
+      logger: logger,
+      providers: ProviderManager(logger: logger)
+        ..register(_OrderedProvider(log)),
+      cache: _OrderedCache(log),
+      storage: _OrderedStorage(log),
+    );
+
+    await kernel.init();
+    await kernel.dispose();
+
+    expect(log, [
+      'storage init',
+      'provider ready',
+      'storage read',
+      'provider',
+      'cache',
+      'storage',
+    ]);
+  });
+
+  group('Kernel.init', () {
+    test('warns about an event whose intent is missing', () async {
+      final logger = FakeLogger();
+      final kernel = _kernelWith(
+        logger: logger,
+        providers: ProviderManager(logger: logger),
+        // The fake config has the guilds and guildMessages intents.
+        listened: {Event.guildMemberAdd, Event.guildMessageCreate},
+      );
+
+      await kernel.init();
+
+      expect(logger.warnings.single, contains('Intent.guildMembers'));
+    });
+  });
+
   group('Kernel.dispose', () {
     test('disposes the cache once, after the user providers', () async {
       final log = <String>[];

@@ -57,13 +57,6 @@ void main() {
       expect(policy.ttlFor('threads/789'), const Duration(hours: 2));
     });
 
-    test('voice states are cached for 5 minutes', () {
-      expect(
-        policy.ttlFor('voice_states/guild/123/members/456'),
-        const Duration(minutes: 5),
-      );
-    });
-
     test('invites are cached for 1 hour', () {
       expect(policy.ttlFor('invites/abc123'), const Duration(hours: 1));
     });

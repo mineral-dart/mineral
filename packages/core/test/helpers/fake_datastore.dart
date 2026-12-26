@@ -30,6 +30,9 @@ final class FakeDataStore implements DataStoreContract {
   MemberPartContract get member => throw UnimplementedError('member');
 
   @override
+  BanPartContract get ban => throw UnimplementedError('ban');
+
+  @override
   UserPartContract get user => throw UnimplementedError('user');
 
   @override

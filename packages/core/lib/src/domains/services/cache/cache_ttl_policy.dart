@@ -53,11 +53,9 @@ final class CacheTtlPolicy {
 }
 
 const _defaultRules = <_Rule>[
-  // Top-level prefixes for entities that contain sub-paths matching segment
-  // rules below (e.g. 'voice_states/guild/.../members/...') must be matched
-  // before the segment rules to take priority over them.
+  // Prefixes of keys that contain the path of another entity must come before
+  // the segment rules to take priority over them.
   _Rule._prefix('ref:', null),
-  _Rule._prefix('voice_states/', Duration(minutes: 5)),
   _Rule._segment('/members/', Duration(minutes: 30)),
   _Rule._segment('/roles/', Duration(hours: 4)),
   _Rule._segment('/emojis/', Duration(hours: 12)),

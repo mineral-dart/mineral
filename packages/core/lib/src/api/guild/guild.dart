@@ -36,6 +36,13 @@ final class Guild {
 
   DateTime get createdAt => id.createdAt;
 
+  /// The bans of this guild.
+  ///
+  /// ```dart
+  /// await guild.bans.remove(userId, reason: 'Appeal accepted');
+  /// ```
+  BanManager get bans => BanManager(id, ctx: _ctx);
+
   /// Access this guild's guild templates.
   TemplateManager get templates => TemplateManager(id, ctx: _ctx);
 

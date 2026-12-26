@@ -182,6 +182,28 @@ abstract interface class MemberPartContract implements DataStorePart {
   });
 }
 
+abstract interface class BanPartContract implements DataStorePart {
+  /// Fetch the bans of a guild, at most 1000 by request.
+  Future<Map<Snowflake, GuildBan>> fetch(
+    Object guildId, {
+    int? limit,
+    Snowflake? before,
+    Snowflake? after,
+  });
+
+  Future<GuildBan> get(Object guildId, Object userId);
+
+  Future<void> remove(Object guildId, Object userId, {String? reason});
+
+  /// Bans [userIds] with one request for 200 users.
+  Future<BulkBanResult> addAll(
+    Object guildId,
+    Iterable<Snowflake> userIds, {
+    Duration? deleteSince,
+    String? reason,
+  });
+}
+
 /// Discord leaves the guild out of the messages it returns: pass `guildId` when
 /// it is known, so that the message knows its guild.
 abstract interface class MessagePartContract implements DataStorePart {
@@ -229,7 +251,14 @@ abstract interface class MessagePartContract implements DataStorePart {
 
   Future<void> crosspost(Snowflake channelId, Snowflake id);
 
-  Future<void> delete(Snowflake channelId, Snowflake id);
+  Future<void> delete(Snowflake channelId, Snowflake id, {String? reason});
+
+  /// Deletes [ids], at most 100, none older than 14 days.
+  Future<void> bulkDelete(
+    Snowflake channelId,
+    List<Snowflake> ids, {
+    String? reason,
+  });
 
   /// Keeps only [attachments] on the message, with their new metadata.
   Future<T> updateAttachments<T extends Message>({

@@ -216,7 +216,8 @@ final class PacketListener implements PacketListenerContract {
       return packet.listen(message, dispatch);
     }
 
-    if (packet is CachedEventPacket && marshaller.cache != null) {
+    if (packet is CachedEventPacket &&
+        (packet.keepsState || marshaller.cache != null)) {
       return packet.updateCache(message);
     }
   }

@@ -85,6 +85,20 @@ void main() {
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('PUT'));
         expect(http.calls.single.path, equals('/guilds/222/bans/111'));
+        expect(
+          '${http.requests.single.body}',
+          isNot(contains('delete_message_seconds')),
+        );
+      });
+
+      test('sends the period of the messages to delete', () async {
+        await member.ban(
+          guildId: '222',
+          memberId: '111',
+          deleteSince: const Duration(days: 1),
+        );
+
+        expect('${http.requests.single.body}', contains('86400'));
       });
     });
 

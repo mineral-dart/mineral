@@ -25,3 +25,4 @@ export 'package:mineral/src/domains/services/wss/shard.dart';
 export 'package:mineral/src/domains/services/wss/shard_authentication.dart';
 export 'package:mineral/src/domains/services/wss/sharding_config.dart';
 export 'package:mineral/src/domains/services/wss/websocket_orchestrator.dart';
+export 'package:mineral/src/domains/storage/storage_contract.dart';

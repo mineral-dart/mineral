@@ -91,7 +91,7 @@ abstract interface class BaseMessage {
   Future<void> unpin();
 
   /// Deletes the message.
-  Future<void> delete();
+  Future<void> delete({String? reason});
 
   /// Replaces the attachments kept on the message.
   Future<T> updateAttachments<T extends Message>(
@@ -297,7 +297,8 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   /// await message.delete();
   /// ```
   @override
-  Future<void> delete() => _datastore.message.delete(channelId, id);
+  Future<void> delete({String? reason}) =>
+      _datastore.message.delete(channelId, id, reason: reason);
 
   /// Keep only [attachments] on the message and apply their new description
   /// or spoiler state. An attachment left out of the list is removed.

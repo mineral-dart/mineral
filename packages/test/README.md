@@ -142,8 +142,9 @@ final guild = TestGuildBuilder()
   .build();
 
 final role = TestRoleBuilder()
-  .withName('Member')
+  .withName('Moderator')
   .ofGuild(guild)
+  .withPermissions([Permission.banMembers, Permission.kickMembers])
   .build();
 
 final member = TestMemberBuilder()
@@ -173,6 +174,9 @@ await bot.simulateCommand('mod.ban',            // sub-command path
 
 await bot.simulateButton('vote_yes', clickedBy: user, in_: guild);
 
+await bot.simulateSelect('ticket:category',
+    selectedBy: user, values: ['billing'], in_: guild);
+
 await bot.simulateModalSubmit('feedback',
     submittedBy: user, fields: {'comment': 'nice'}, in_: guild);
 
@@ -183,7 +187,13 @@ await bot.simulateGateway('GUILD_MEMBER_REMOVE', rawPayload); // any event
 
 With `in_:` the interaction happens in that guild (`GuildCommandContext`, `GuildButtonContext`, ...). Without it, it happens in a DM with the bot (`GlobalCommandContext`, `PrivateButtonContext`, ...). Pass `channel:` to choose the channel; a default one is provided otherwise.
 
-`simulateCommand`, `simulateButton` and `simulateModalSubmit` throw a `StateError` when no handler and no lightweight listener takes the interaction, so a typo in a name or a missing `in_:` fails the test.
+`simulateCommand`, `simulateButton`, `simulateSelect` and `simulateModalSubmit` throw a `StateError` when no handler and no lightweight listener takes the interaction, so a typo in a name or a missing `in_:` fails the test.
+
+The `values` of `simulateSelect` are all `String` (text menu), all `TestUser` or `TestMember` (user menu), all `TestRole` or all `TestChannel`. The component type and the `resolved` data follow from them; an empty or mixed list throws an `ArgumentError`.
+
+In a guild, `ctx.member.permissions` is computed like Discord does: the guild owner and the members with an `administrator` role have every permission, the others have the roles they were built with (see `withPermissions`) plus the role whose id is the guild id, if seeded. `member.fetchPermissions()` answers the same.
+
+Every simulator takes `locale:` (`'en-US'` by default) and `entitlements:` (raw maps, none by default) to put in the interaction.
 
 Option values can be `String`, `int`, `double`, `bool`, or a `TestUser`, `TestMember`, `TestChannel` or `TestRole`, which the handler receives resolved.
 
@@ -199,14 +209,23 @@ Everything observable lives under `bot.actions`:
 | `interactionReplies` | `List<InteractionReply>`                      |
 | `modals`             | `List<ModalShown>`                            |
 | `bans`               | `List<MemberBanned>`                          |
+| `unbans`             | `List<MemberUnbanned>`                        |
+| `kicks`              | `List<MemberKicked>`                          |
 | `memberEdits`        | `List<MemberEdited>`                          |
 | `roleAssignments`    | `List<RoleAssigned>`                          |
 | `roleRemovals`       | `List<RoleRemoved>`                           |
 | `messageEdits`       | `List<MessageEdited>`                         |
 | `messageDeletions`   | `List<MessageDeleted>`                        |
+| `channelCreations`   | `List<ChannelCreated>`                        |
+| `channelUpdates`     | `List<ChannelUpdated>`                        |
+| `channelDeletions`   | `List<ChannelDeleted>`                        |
+| `channelPermissionChanges` | `List<ChannelPermissionChange>` (`ChannelPermissionSet` or `ChannelPermissionRemoved`) |
+| `threadMemberChanges` | `List<ThreadMemberChange>` (`ThreadMemberAdded` or `ThreadMemberRemoved`) |
 | `all`                | every `RecordedAction` in chronological order |
 
-`interactionReplies` holds the reply, its deferral (`wait()`, with a `null` content), its edits (`editReply`) and the followups, in the order the handler produced them.
+`interactionReplies` holds the reply, its deferral (`wait()`, with a `null` content), its edits (`editReply`) and the followups, in the order the handler produced them. A reply that edits the message of a component (`UPDATE_MESSAGE`) has `isUpdate` set.
+
+A bulk ban records one `MemberBanned` per id and a bulk message deletion one `MessageDeleted` per message.
 
 ### Matchers
 
@@ -232,7 +251,14 @@ expect(bot.actions.modals,
     contains(isModalShown(customId: 'feedback', title: 'Tell us more')));
 ```
 
-Available matchers: `isMessageSent`, `isInteractionReplied`, `isModalShown`, `isMemberBanned`, `isRoleAssigned`, `isRoleRemoved`.
+```dart
+expect(bot.actions.kicks, contains(isMemberKicked(memberId: target.id)));
+
+expect(bot.actions.channelCreations,
+    contains(isChannelCreated(name: 'ticket-42', parentId: category.id)));
+```
+
+Available matchers: `isMessageSent`, `isInteractionReplied`, `isModalShown`, `isMemberBanned`, `isMemberUnbanned`, `isMemberKicked`, `isRoleAssigned`, `isRoleRemoved`, `isChannelCreated`, `isChannelDeleted`.
 
 ### Data store
 
@@ -251,7 +277,7 @@ final updated = bot.dataStore.member(member.id, in_: guild);
 expect(updated.roles, contains(memberRole));
 ```
 
-The store auto-applies recorded actions: a `RoleAssigned` adds the role to the seeded member, `MemberBanned` removes them, a `MemberEdited` updates their nickname, flags, mute, deafen and exclusion, etc. It only shows what the test seeded, not what a simulator provided on its own.
+The store auto-applies recorded actions: a `RoleAssigned` adds the role to the seeded member, `MemberBanned` or `MemberKicked` removes them, a `MemberEdited` updates their nickname, flags, mute, deafen and exclusion, etc. It only shows what the test seeded, not what a simulator provided on its own.
 
 ```dart
 await bot.simulateCommand('exclude', options: {'user': member}, invokedBy: user, in_: guild);
@@ -259,6 +285,8 @@ await bot.simulateCommand('exclude', options: {'user': member}, invokedBy: user,
 expect(bot.dataStore.member(member.id, in_: guild).isExcluded, isTrue);
 expect(bot.actions.memberEdits.single.reason, 'spam');
 ```
+
+Channels follow the same rule. `guild.channels.create(...)` answers a complete channel with a generated id and keeps it, so `channel.send(...)` is recorded and a later `GET` finds it; an edit is merged into it, a deletion or a `ChannelDeleted` removes it, and the permission overwrites set or removed stay on it. `GET /guilds/{id}/bans` lists the bans still in force, `404` (code `10026`) for a user that is not banned.
 
 ### Fluent DSL
 
@@ -272,6 +300,11 @@ await bot.whenCommand('ping')
 await bot.whenButton('vote_yes')
     .clickedBy(user)
     .expectModal(customId: 'feedback');
+
+await bot.whenSelect('ticket:category')
+    .withValues(['billing'])
+    .selectedBy(user)
+    .expectReply(content: contains('billing'));
 
 await bot.whenModalSubmit('feedback')
     .withFields({'comment': 'great'})

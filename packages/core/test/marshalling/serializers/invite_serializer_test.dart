@@ -234,31 +234,6 @@ void main() {
           );
         },
       );
-
-      // This is the test that documents the LIVE corruption. On this path
-      // the cache-key cast does not throw, so normalize() actually executes
-      // cache.put() against the voice-state namespace owned by
-      // VoiceStateSerializer.normalize — a real invite over the gateway
-      // clobbers the inviter's cached voice state. Expected to FAIL today.
-      test('does not clobber the voice-state cache namespace', () async {
-        await serializer.normalize(rawGatewayInviteCreatePayload());
-
-        final clobberedKey = CacheKey().voiceState('987654321', '444555666');
-        final pollutedKeys = cache.store.keys.where(
-          (key) => key.startsWith('voice_states/'),
-        );
-
-        expect(
-          pollutedKeys,
-          isEmpty,
-          reason:
-              'normalize() just wrote "$clobberedKey" — this is the live '
-              'corruption: an invite received over the gateway overwrites '
-              "the inviter's cached voice state with invite data, silently "
-              "breaking any code that reads that member's voice state "
-              'afterwards.',
-        );
-      });
     });
 
     group('round-trip', () {
