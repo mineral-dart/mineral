@@ -14,6 +14,17 @@ abstract class InteractionContract {
     bool ephemeral = false,
   });
 
+  /// Replaces the message of the button, select menu or modal that triggered
+  /// the interaction, in the 3 seconds it has to be answered.
+  ///
+  /// Discord refuses it for a command, and for a modal opened by a command.
+  /// Use [editReply] to change the message again afterwards.
+  ///
+  /// ```dart
+  /// await ctx.interaction.update(builder: MessageBuilder.text('Page 2'));
+  /// ```
+  Future<InteractionContract> update({required MessageBuilder builder});
+
   /// Use to edit the reply to the interaction.
   /// Usage:
   ///

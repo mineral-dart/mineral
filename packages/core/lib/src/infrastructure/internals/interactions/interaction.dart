@@ -49,6 +49,12 @@ final class Interaction implements InteractionContract {
   }
 
   @override
+  Future<InteractionContract> update({required MessageBuilder builder}) async {
+    await _datastore.interaction.updateMessage(_id, _token, builder);
+    return this;
+  }
+
+  @override
   Future<InteractionContract> editReply({
     required MessageBuilder builder,
     bool ephemeral = false,

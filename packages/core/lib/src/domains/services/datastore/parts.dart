@@ -67,6 +67,13 @@ abstract interface class InteractionPartContract implements DataStorePart {
     bool ephemeral,
   );
 
+  /// Replaces the message the component is on.
+  Future<void> updateMessage(
+    Snowflake id,
+    String token,
+    MessageBuilder builder,
+  );
+
   Future<void> editInteraction(
     Snowflake botId,
     String token,
