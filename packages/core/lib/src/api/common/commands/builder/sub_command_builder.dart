@@ -64,11 +64,11 @@ final class SubCommandBuilder {
 
   Map<String, dynamic> toJson() {
     if (name == null) {
-      throw MissingPropertyException('Command name is required');
+      throw MissingPropertyException('Sub-command name is required');
     }
 
     if (_description == null) {
-      throw MissingPropertyException('Command description is required');
+      throw MissingPropertyException('Sub-command "$name" has no description');
     }
 
     return {

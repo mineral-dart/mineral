@@ -21,8 +21,10 @@ final class CommandHelper {
     return null;
   }
 
+  bool isValidName(String name) => _regex.hasMatch(name.toLowerCase());
+
   void verifyName(String name) {
-    if (!_regex.hasMatch(name.toLowerCase())) {
+    if (!isValidName(name)) {
       throw CommandNameException('Invalid command name for $name.');
     }
   }

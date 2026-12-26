@@ -11,10 +11,10 @@ import 'package:mineral/src/domains/commands/command_builder.dart';
 import 'package:mineral/src/domains/commands/command_interaction_dispatcher.dart';
 import 'package:mineral/src/domains/commands/command_registration.dart';
 import 'package:mineral/src/domains/commands/command_result.dart';
+import 'package:mineral/src/domains/commands/command_validator.dart';
 import 'package:mineral/src/domains/commands/contexts/autocomplete_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
-import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
 import 'package:mineral/src/infrastructure/services/http/request.dart';
 import 'package:mineral/src/infrastructure/services/http/response.dart';
 
@@ -79,14 +79,11 @@ final class CommandInteractionManager
 
   @override
   void addCommand(CommandBuilder command) {
-    if (commands.contains(command)) {
-      throw InvalidCommandException('Command $command already exists');
-    }
+    validateCommand(command);
 
-    final name = command.name;
-
-    if (name == null) {
-      throw MissingPropertyException('Command name is required');
+    final name = command.name!;
+    if (commands.any((other) => _isSameCommand(other, command))) {
+      throw InvalidCommandException('Command "$name" is already registered');
     }
 
     final handlers = command.reduceHandlers();
@@ -97,6 +94,12 @@ final class CommandInteractionManager
     // Collect autocomplete handlers from option trees.
     _registerAutocompleteHandlers(name, command);
   }
+
+  /// Discord keeps one command per name, type and scope.
+  bool _isSameCommand(CommandBuilder a, CommandBuilder b) =>
+      a.name == b.name &&
+      a.context == b.context &&
+      commandKind(a.toJson()) == commandKind(b.toJson());
 
   /// Walks the command's option tree and registers any [AutocompleteHandler]s.
   void _registerAutocompleteHandlers(String rootName, CommandBuilder command) {

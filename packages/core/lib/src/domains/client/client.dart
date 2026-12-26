@@ -53,7 +53,10 @@ final class Client {
       ),
       final InteractiveComponent component =>
         _kernel.interactiveComponent.register(component),
-      _ => throw UnimplementedError(),
+      _ => throw ArgumentError(
+        '${instance.runtimeType} cannot be registered: expected a command, '
+        'an event, a component, a provider or a global state',
+      ),
     };
   }
 
