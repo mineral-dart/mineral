@@ -58,11 +58,13 @@ final class CommandGroupBuilder {
 
   Map<String, dynamic> toJson() {
     if (name == null) {
-      throw MissingPropertyException('Command name is required');
+      throw MissingPropertyException('Command group name is required');
     }
 
     if (_description == null) {
-      throw MissingPropertyException('Command description is required');
+      throw MissingPropertyException(
+        'Command group "$name" has no description',
+      );
     }
 
     return {

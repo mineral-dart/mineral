@@ -135,7 +135,7 @@ final class CommandDeclarationBuilder implements CommandBuilder {
     }
 
     if (_description == null) {
-      throw MissingPropertyException('Command description is required');
+      throw MissingPropertyException('Command "$name" has no description');
     }
 
     final List<Map<String, dynamic>> options = [
@@ -162,10 +162,15 @@ final class CommandDeclarationBuilder implements CommandBuilder {
   @override
   List<CommandRegistration> reduceHandlers() {
     if (subCommands.isEmpty && groups.isEmpty) {
+      final handler = _handle;
+      if (handler == null) {
+        throw MissingMethodException('Command "$name" has no handler');
+      }
+
       return [
         CommandRegistration(
           name: '$name',
-          handler: _handle!,
+          handler: handler,
           declaredOptions: List.unmodifiable(options),
         ),
       ];
@@ -191,10 +196,17 @@ final class CommandDeclarationBuilder implements CommandBuilder {
 
     for (final group in groups) {
       for (final subCommand in group.commands) {
+        final handler = subCommand.handle;
+        if (handler == null) {
+          throw MissingMethodException(
+            'Command "$name.${group.name}.${subCommand.name}" has no handler',
+          );
+        }
+
         registrations.add(
           CommandRegistration(
             name: '$name.${group.name}.${subCommand.name}',
-            handler: subCommand.handle!,
+            handler: handler,
             declaredOptions: List.unmodifiable(subCommand.options),
           ),
         );
