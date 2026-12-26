@@ -174,6 +174,28 @@ final class ChannelMethods {
     );
   }
 
+  Future<void> setPermissionOverwrite(
+    ChannelPermissionOverwrite overwrite,
+    String? reason,
+  ) => _datastore.channel.setPermissionOverwrite(
+    id.value,
+    overwrite,
+    reason: reason,
+  );
+
+  Future<void> removePermissionOverwrite(Snowflake targetId, String? reason) =>
+      _datastore.channel.removePermissionOverwrite(
+        id.value,
+        targetId.value,
+        reason: reason,
+      );
+
+  Future<void> addThreadMember(Snowflake userId) =>
+      _datastore.thread.addMember(id.value, userId.value);
+
+  Future<void> removeThreadMember(Snowflake userId) =>
+      _datastore.thread.removeMember(id.value, userId.value);
+
   Future<void> delete(String? reason) async {
     await _datastore.channel.delete(id.value, reason);
   }

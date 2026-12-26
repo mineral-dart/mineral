@@ -79,6 +79,13 @@ class PublicThreadChannel extends GuildChannel
   Future<void> setLocked(bool locked, {String? reason}) =>
       methods.setLocked(locked, reason);
 
+  @override
+  Future<void> addMember(Snowflake userId) => methods.addThreadMember(userId);
+
+  @override
+  Future<void> removeMember(Snowflake userId) =>
+      methods.removeThreadMember(userId);
+
   Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
       methods.setRateLimitPerUser(value, reason);
 

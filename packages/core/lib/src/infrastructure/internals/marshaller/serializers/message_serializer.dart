@@ -17,6 +17,7 @@ final class MessageSerializer<T extends Message>
     final payload = {
       'id': json['id'],
       'author_id': author?['id'],
+      'author_name': author?['username'],
       'content': json['content'],
       'embeds': json['embeds'] ?? [],
       'attachments': json['attachments'] ?? [],
@@ -96,6 +97,7 @@ final class MessageSerializer<T extends Message>
       'attachments': object.attachments.map((e) => e.toJson()).toList(),
       'components': object.rawComponents,
       'author_id': object.authorId?.value,
+      'author_name': object.authorName,
       'channel_id': object.channelId.value,
       'guild_id': object.guildId?.value,
       'author_is_bot': object.authorIsBot,

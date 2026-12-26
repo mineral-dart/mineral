@@ -35,6 +35,10 @@ abstract interface class BaseMessage {
 
   Snowflake? get authorId;
 
+  /// The username of the author, or the name of the webhook that sent the
+  /// message.
+  String? get authorName;
+
   /// The user who triggered the message when it is not the author.
   Snowflake? get actorId;
 
@@ -161,6 +165,9 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
 
   @override
   Snowflake? get authorId => _properties.authorId;
+
+  @override
+  String? get authorName => _properties.authorName;
 
   @override
   DateTime get createdAt => _properties.createdAt;

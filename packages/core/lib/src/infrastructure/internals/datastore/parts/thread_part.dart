@@ -137,4 +137,19 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
 
     return serialized;
   }
+
+  @override
+  Future<void> addMember(Object threadId, Object userId) async {
+    final req = Request.json(endpoint: _memberEndpoint(threadId, userId));
+    await dataStore.requestBucket.put<Map<String, dynamic>>(req);
+  }
+
+  @override
+  Future<void> removeMember(Object threadId, Object userId) async {
+    final req = Request.json(endpoint: _memberEndpoint(threadId, userId));
+    await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
+  }
+
+  String _memberEndpoint(Object threadId, Object userId) =>
+      '/channels/${idSegment(threadId)}/thread-members/${idSegment(userId)}';
 }

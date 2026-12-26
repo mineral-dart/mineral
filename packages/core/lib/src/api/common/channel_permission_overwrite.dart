@@ -23,4 +23,23 @@ final class ChannelPermissionOverwrite {
     this.allow = const [],
     this.deny = const [],
   });
+
+  /// The overwrite of a role. The `@everyone` role has the id of the guild.
+  /// ```dart
+  /// ChannelPermissionOverwrite.role(guild.id, deny: [Permission.viewChannel]);
+  /// ```
+  ChannelPermissionOverwrite.role(
+    Snowflake id, {
+    this.allow = const [],
+    this.deny = const [],
+  }) : id = id.value,
+       type = ChannelPermissionOverwriteType.role;
+
+  /// The overwrite of a member.
+  ChannelPermissionOverwrite.member(
+    Snowflake id, {
+    this.allow = const [],
+    this.deny = const [],
+  }) : id = id.value,
+       type = ChannelPermissionOverwriteType.member;
 }
