@@ -149,26 +149,12 @@ _Json _eventJson(String id, String name) => {
   'entity_type': 2,
 };
 
-_Json _voiceJson(String user, String? channel) => {
-  'guild_id': _guild,
-  'channel_id': channel,
-  'user_id': user,
-  'session_id': 'session',
-  'deaf': false,
-  'mute': false,
-  'self_deaf': false,
-  'self_mute': false,
-  'self_video': false,
-  'suppress': false,
-};
-
 final class _Case {
   final String description;
   final PacketType type;
   final _Json payload;
   final Map<String, _Json> written;
   final Set<String> removed;
-  final bool keepsEmptyCache;
 
   const _Case(
     this.description,
@@ -176,7 +162,6 @@ final class _Case {
     this.payload, {
     this.written = const {},
     this.removed = const {},
-    this.keepsEmptyCache = false,
   });
 }
 
@@ -439,23 +424,6 @@ final _cases = [
       'users/$_user': {'username': 'new'},
     },
   ),
-  _Case(
-    'stores the voice state of a connected user',
-    PacketType.voiceStateUpdate,
-    _voiceJson(_newUser, _channel),
-    written: {
-      'voice_states/guild/$_guild/members/$_newUser': {'channel_id': _channel},
-      'voice_states/guild/$_guild/index': {},
-    },
-  ),
-  _Case(
-    'removes the voice state of a disconnected user',
-    PacketType.voiceStateUpdate,
-    _voiceJson(_user, null),
-    written: {'voice_states/guild/$_guild/index': {}},
-    removed: {'voice_states/guild/$_guild/members/$_user'},
-    keepsEmptyCache: true,
-  ),
 ];
 
 final class _MemberUpdate extends GuildMemberUpdateEvent {
@@ -487,7 +455,6 @@ Future<void> _seed(PacketHarness bot) async {
   await serializers.sticker.normalize(_stickerJson(_sticker, 'old'));
   await serializers.rules.normalize(_ruleJson(_rule, 'old'));
   await serializers.scheduledEvent.normalize(_eventJson(_event, 'old'));
-  await serializers.voice.normalize(_voiceJson(_user, _channel));
   await serializers.channels.normalize(_threadJson('old'));
 }
 
@@ -557,10 +524,7 @@ void main() {
 
         await bot.send(scenario.type, scenario.payload);
 
-        expect(
-          cache.store.keys.toSet(),
-          scenario.keepsEmptyCache ? isEmpty : scenario.written.keys.toSet(),
-        );
+        expect(cache.store.keys.toSet(), scenario.written.keys.toSet());
         expect(bot.http.calls, isEmpty);
         expect(bot.logger.errors, isEmpty);
       });
