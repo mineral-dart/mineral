@@ -66,10 +66,10 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
     // `intentionalDisconnect` masks the brief, self-inflicted close of the
     // *current* socket while a reconnect attempt is starting up.
     // `shuttingDown` is the separate, permanent concern of a deliberate
-    // process-level teardown (e.g. Kernel.dispose) — the two used to share
-    // one boolean, which is what let a failed reconnect attempt mask its
-    // own retry (see A5). Keep them distinct even though only the first is
-    // wired up from within this file's scope today.
+    // process-level teardown (set by Kernel.dispose through
+    // `ShardAuthentication.shutdown`) — the two used to share one boolean,
+    // which is what let a failed reconnect attempt mask its own retry (see
+    // A5). Keep them distinct.
     if (shard.authentication.intentionalDisconnect ||
         shard.authentication.shuttingDown) {
       return;

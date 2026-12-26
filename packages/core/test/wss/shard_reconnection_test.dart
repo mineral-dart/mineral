@@ -48,11 +48,15 @@ final class _WorkingShardingConfig implements ShardingConfigContract {
   final int _maxReconnectAttempts;
 
   @override
+  final Duration maxReconnectDelay;
+
+  @override
   final EncodingStrategy encoding;
 
   _WorkingShardingConfig({
     required LoggerContract logger,
     int maxReconnectAttempts = 5,
+    this.maxReconnectDelay = Duration.zero,
   }) : _maxReconnectAttempts = maxReconnectAttempts,
        encoding = JsonEncoderStrategy(logger: logger);
 
@@ -70,8 +74,6 @@ final class _WorkingShardingConfig implements ShardingConfigContract {
   int? get shardCount => 1;
   @override
   int get maxReconnectAttempts => _maxReconnectAttempts;
-  @override
-  Duration get maxReconnectDelay => Duration.zero;
 }
 
 /// A minimal [WebsocketOrchestratorContract] whose `config` is
@@ -84,9 +86,11 @@ final class _RealConnectOrchestrator implements WebsocketOrchestratorContract {
   _RealConnectOrchestrator({
     required LoggerContract logger,
     int maxReconnectAttempts = 5,
+    Duration maxReconnectDelay = Duration.zero,
   }) : config = _WorkingShardingConfig(
          logger: logger,
          maxReconnectAttempts: maxReconnectAttempts,
+         maxReconnectDelay: maxReconnectDelay,
        );
 
   @override
@@ -412,6 +416,53 @@ void main() {
           expect(errors.whereType<FatalGatewayException>(), isEmpty);
         },
       );
+    });
+
+    group('shutdown()', () {
+      Shard slowShard() {
+        return Shard(
+          shardName: 'test-shard-0',
+          shardIndex: 0,
+          shardCount: 1,
+          url: 'wss://fake',
+          wss: _RealConnectOrchestrator(
+            logger: logger,
+            maxReconnectDelay: const Duration(seconds: 30),
+          ),
+          logger: logger,
+          strategy: FakeRunningStrategy(),
+        );
+      }
+
+      test('during the backoff delay, init is not called and the reconnect '
+          'completes at once', () async {
+        final testShard = slowShard();
+        final client = FakeWebsocketClient();
+        testShard.client = client;
+
+        final watch = Stopwatch()..start();
+        final pending = testShard.authentication.reconnect();
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        testShard.authentication.shutdown();
+        await pending;
+        watch.stop();
+
+        expect(watch.elapsed, lessThan(const Duration(milliseconds: 1500)));
+        expect(testShard.client, same(client));
+        expect(testShard.authentication.shuttingDown, isTrue);
+      });
+
+      test('resume() and reconnect() after shutdown() do nothing', () async {
+        auth
+          ..setupRequirements({'session_id': 'session-abc'})
+          ..shutdown();
+
+        await auth.resume();
+        await auth.reconnect();
+
+        expect(fakeClient.disconnectCount, equals(0));
+        expect(logger.warnings, isEmpty);
+      });
     });
 
     group('re-entrancy guard', () {

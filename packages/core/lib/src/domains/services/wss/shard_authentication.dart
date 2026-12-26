@@ -12,4 +12,8 @@ abstract interface class ShardAuthenticationContract {
   void ack();
 
   Future<void> resume();
+
+  /// Stops the shard for good: cancels the heartbeat and any pending
+  /// backoff, and makes later reconnect and resume calls do nothing.
+  void shutdown();
 }
