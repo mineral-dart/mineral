@@ -2,7 +2,9 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:mineral/src/domains/container/ioc_container.dart';
+import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
+import 'package:mineral/src/domains/events/intent_check.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
@@ -61,6 +63,8 @@ final class Kernel {
       rethrow;
     }
 
+    _checkIntents();
+
     runningStrategy = DefaultRunningStrategy(
       packetListener.dispatcher,
       logger: logger,
@@ -79,6 +83,17 @@ final class Kernel {
       }
       rethrow;
     }
+  }
+
+  void _checkIntents() {
+    final check = IntentCheck(
+      intents: wss.config.intent,
+      listened: Event.values
+          .where(eventListener.dispatcher.hasListener)
+          .toSet(),
+    );
+    check.missing.forEach(logger.warn);
+    check.unused.forEach(logger.info);
   }
 
   /// Idempotent: later and concurrent calls return the same future.
