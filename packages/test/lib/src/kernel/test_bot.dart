@@ -114,12 +114,16 @@ final class TestBot {
     // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
+    String locale = 'en-US',
+    List<Map<String, dynamic>> entitlements = const [],
   }) => _simulator.simulateCommand(
     name: name,
     options: options,
     invokedBy: invokedBy,
     guild: in_,
     channel: channel,
+    locale: locale,
+    entitlements: entitlements,
   );
 
   /// Clicks the button [customId].
@@ -131,11 +135,41 @@ final class TestBot {
     // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
+    String locale = 'en-US',
+    List<Map<String, dynamic>> entitlements = const [],
   }) => _simulator.simulateButton(
     customId: customId,
     clickedBy: clickedBy,
     guild: in_,
     channel: channel,
+    locale: locale,
+    entitlements: entitlements,
+  );
+
+  /// Picks [values] in the select menu [customId].
+  ///
+  /// [values] are all strings (text menu), all users or members, all roles or
+  /// all channels; the component type and the resolved data follow from them.
+  /// An empty or mixed list throws an [ArgumentError].
+  ///
+  /// Throws a [StateError] when no handler takes it.
+  Future<void> simulateSelect(
+    String customId, {
+    required TestUser selectedBy,
+    required List<Object> values,
+    // ignore: non_constant_identifier_names
+    TestGuild? in_,
+    TestChannel? channel,
+    String locale = 'en-US',
+    List<Map<String, dynamic>> entitlements = const [],
+  }) => _simulator.simulateSelect(
+    customId: customId,
+    selectedBy: selectedBy,
+    values: values,
+    guild: in_,
+    channel: channel,
+    locale: locale,
+    entitlements: entitlements,
   );
 
   /// Submits the modal [customId].
@@ -148,12 +182,16 @@ final class TestBot {
     // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
+    String locale = 'en-US',
+    List<Map<String, dynamic>> entitlements = const [],
   }) => _simulator.simulateModalSubmit(
     customId: customId,
     fields: fields,
     submittedBy: submittedBy,
     guild: in_,
     channel: channel,
+    locale: locale,
+    entitlements: entitlements,
   );
 
   /// Tears down the kernel and restores the previous global IoC container.

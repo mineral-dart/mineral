@@ -20,6 +20,13 @@
   `TestRoleBuilder`, `TestChannelBuilder` and `TestMemberBuilder`.
   `ChannelBuilder` and `MemberBuilder` clashed with `package:mineral/api.dart`.
   The old names remain as deprecated aliases
+- Record kicks, lifted bans, bulk bans, bulk message deletions, channel
+  creations, edits and deletions, permission overwrites and thread members.
+  `guild.channels.create` no longer throws in a test
+- Add `TestBot.simulateSelect` and `whenSelect` for the select menus
+- Compute the permissions of the invoking member from the seeded roles, with
+  `TestRoleBuilder.withPermissions`
+- Add `locale:` and `entitlements:` to the interaction simulators
 
 ## 0.1.0-dev.1
 

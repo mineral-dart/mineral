@@ -13,6 +13,9 @@ extension TestBotDsl on TestBot {
   ButtonSimulationBuilder whenButton(String customId) =>
       ButtonSimulationBuilder._(this, customId);
 
+  SelectSimulationBuilder whenSelect(String customId) =>
+      SelectSimulationBuilder._(this, customId);
+
   ModalSimulationBuilder whenModalSubmit(String customId) =>
       ModalSimulationBuilder._(this, customId);
 
@@ -102,6 +105,47 @@ final class ButtonSimulationBuilder {
       contains(isModalShown(customId: customId, title: title)),
     );
   }
+
+  Future<void> expectReply({Object? content, bool? ephemeral}) async {
+    await dispatch();
+    expect(
+      _bot.actions.interactionReplies,
+      contains(isInteractionReplied(content: content, ephemeral: ephemeral)),
+    );
+  }
+}
+
+final class SelectSimulationBuilder {
+  final TestBot _bot;
+  final String _customId;
+  List<Object> _values = const [];
+  TestUser? _user;
+  TestGuild? _guild;
+
+  SelectSimulationBuilder._(this._bot, this._customId);
+
+  SelectSimulationBuilder withValues(List<Object> values) {
+    _values = values;
+    return this;
+  }
+
+  SelectSimulationBuilder selectedBy(TestUser user) {
+    _user = user;
+    return this;
+  }
+
+  // ignore: non_constant_identifier_names
+  SelectSimulationBuilder in_(TestGuild guild) {
+    _guild = guild;
+    return this;
+  }
+
+  Future<void> dispatch() => _bot.simulateSelect(
+    _customId,
+    selectedBy: _user ?? TestUserBuilder().build(),
+    values: _values,
+    in_: _guild,
+  );
 
   Future<void> expectReply({Object? content, bool? ephemeral}) async {
     await dispatch();

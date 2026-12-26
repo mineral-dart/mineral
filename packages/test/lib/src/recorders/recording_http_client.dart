@@ -1,14 +1,15 @@
-import 'dart:convert';
-
 import 'package:mineral/services.dart';
-// ignore: implementation_imports
-import 'package:mineral/src/infrastructure/services/http/header.dart' as infra;
 
 import '../data_store/seed_store.dart';
 import '../kernel/pending_tracker.dart';
 import '../simulators/interaction_payloads.dart';
 import 'bot_actions.dart';
+import 'channel_routes.dart';
+import 'moderation_routes.dart';
 import 'recorded_action.dart';
+import 'rest_answer.dart';
+
+const int _updateMessageCallback = 7;
 
 /// In-memory [HttpClientContract] that records every outgoing request and
 /// translates the well-known Discord REST routes into [RecordedAction]s.
@@ -27,9 +28,13 @@ final class RecordingHttpClient implements HttpClientContract {
     uri: Uri.parse('https://discord.com/api/v10'),
   );
   final Map<String, ({String id, bool ephemeral})> _callbacks = {};
+  final ModerationRoutes _moderation;
+  final ChannelRoutes _channels;
   int _autoId = 1000;
 
-  RecordingHttpClient(this._actions, this._tracker, this._data);
+  RecordingHttpClient(this._actions, this._tracker, this._data)
+    : _moderation = ModerationRoutes(_actions, _data),
+      _channels = ChannelRoutes(_actions, _data);
 
   @override
   HttpClientStatus get status => HttpClientStatusImpl();
@@ -70,6 +75,11 @@ final class RecordingHttpClient implements HttpClientContract {
     final body = r.body;
     final reason = _readAuditReason(r);
 
+    final routed = _route(method, segments, body, reason);
+    if (routed != null) {
+      return routed.toResponse<T>(method, r.url);
+    }
+
     if (method == 'GET') {
       final seeded = _answerGet(segments);
       if (seeded != null) {
@@ -91,24 +101,30 @@ final class RecordingHttpClient implements HttpClientContract {
       ).toResponse<T>(method, r.url);
     }
 
-    final Object responseBody = _interpret(method, segments, body, reason);
-    final fitsMap = responseBody is T;
-    return _StubResponse<T>(
-      method,
-      r.url,
-      200,
-      fitsMap || const <dynamic>[] is! T ? responseBody : const <dynamic>[],
-    );
+    return RestAnswer.ok(
+      _interpret(method, segments, body, reason),
+    ).toResponse<T>(method, r.url);
   }
 
-  _Answer _editMember(
+  RestAnswer? _route(
+    String method,
+    List<String> segments,
+    Object? body,
+    String? reason,
+  ) {
+    final map = body is Map<String, dynamic> ? body : const <String, dynamic>{};
+    return _moderation.answer(method, segments, map, reason) ??
+        _channels.answer(method, segments, map, reason);
+  }
+
+  RestAnswer _editMember(
     String guildId,
     String memberId,
     Object? body,
     String? reason,
   ) {
     if (_data.member(guildId, memberId) == null) {
-      return _Answer.notFound('Unknown Member', 10007);
+      return RestAnswer.notFound('Unknown Member', 10007);
     }
     _actions.record(
       MemberEdited(
@@ -118,16 +134,16 @@ final class RecordingHttpClient implements HttpClientContract {
         reason: reason,
       ),
     );
-    return _Answer.ok(_data.member(guildId, memberId)!.toRawJson());
+    return RestAnswer.ok(_data.member(guildId, memberId)!.toRawJson());
   }
 
-  _Answer? _answerGet(List<String> segments) {
+  RestAnswer? _answerGet(List<String> segments) {
     switch (segments) {
       case ['guilds', final guildId]:
         final guild = _data.guild(guildId);
         return guild == null
-            ? _Answer.notFound('Unknown Guild', 10004)
-            : _Answer.ok(<String, dynamic>{
+            ? RestAnswer.notFound('Unknown Guild', 10004)
+            : RestAnswer.ok(<String, dynamic>{
                 ...guild.toRawJson(),
                 'roles': <Map<String, dynamic>>[
                   for (final r in _data.rolesOf(guildId)) r.toRawJson(),
@@ -136,35 +152,34 @@ final class RecordingHttpClient implements HttpClientContract {
       case ['guilds', final guildId, 'members', final userId]:
         final member = _data.member(guildId, userId);
         return member == null
-            ? _Answer.notFound('Unknown Member', 10007)
-            : _Answer.ok(member.toRawJson());
+            ? RestAnswer.notFound('Unknown Member', 10007)
+            : RestAnswer.ok(member.toRawJson());
+      case ['guilds', final guildId, 'permissions', 'member', final userId]:
+        final guild = _data.guild(guildId);
+        final member = _data.member(guildId, userId);
+        return guild == null || member == null
+            ? RestAnswer.notFound('Unknown Member', 10007)
+            : RestAnswer.ok(<String, dynamic>{
+                'permissions': '${_data.permissionsOf(guild, member)}',
+              });
       case ['guilds', final guildId, 'members']:
-        return _Answer.ok(<Map<String, dynamic>>[
+        return RestAnswer.ok(<Map<String, dynamic>>[
           for (final m in _data.membersOf(guildId)) m.toRawJson(),
         ]);
       case ['guilds', final guildId, 'roles']:
-        return _Answer.ok(<Map<String, dynamic>>[
+        return RestAnswer.ok(<Map<String, dynamic>>[
           for (final r in _data.rolesOf(guildId)) r.toRawJson(),
         ]);
       case ['guilds', final guildId, 'roles', final roleId]:
         final role = _data.role(roleId);
         return role == null || role.guildId != guildId
-            ? _Answer.notFound('Unknown Role', 10011)
-            : _Answer.ok(role.toRawJson());
-      case ['guilds', final guildId, 'channels']:
-        return _Answer.ok(<Map<String, dynamic>>[
-          for (final c in _data.channelsOf(guildId)) c.toRawJson(),
-        ]);
-      case ['channels', final channelId]:
-        final channel = _data.channel(channelId);
-        return channel == null
-            ? _Answer.notFound('Unknown Channel', 10003)
-            : _Answer.ok(channel.toRawJson());
+            ? RestAnswer.notFound('Unknown Role', 10011)
+            : RestAnswer.ok(role.toRawJson());
       case ['users', final userId] when userId != '@me':
         final user = _data.user(userId);
         return user == null
-            ? _Answer.notFound('Unknown User', 10013)
-            : _Answer.ok(user.toRawJson());
+            ? RestAnswer.notFound('Unknown User', 10013)
+            : RestAnswer.ok(user.toRawJson());
       default:
         return null;
     }
@@ -304,6 +319,7 @@ final class RecordingHttpClient implements HttpClientContract {
         content: _extractContent(dataMap['components']),
         ephemeral: ephemeral,
         components: components,
+        isUpdate: type == _updateMessageCallback,
       ),
     );
     return const {};
@@ -412,45 +428,4 @@ final class RecordingHttpClient implements HttpClientContract {
     }
     return null;
   }
-}
-
-final class _Answer {
-  final int statusCode;
-  final Object body;
-
-  _Answer.ok(this.body) : statusCode = 200;
-
-  _Answer.notFound(String message, int code)
-    : statusCode = 404,
-      body = <String, dynamic>{'message': message, 'code': code};
-
-  Response<T> toResponse<T>(String method, Uri uri) =>
-      _StubResponse<T>(method, uri, statusCode, body);
-}
-
-final class _StubResponse<T> implements Response<T> {
-  @override
-  final int statusCode;
-
-  @override
-  final Set<infra.Header> headers = const {};
-
-  @override
-  final String bodyString;
-
-  @override
-  final Uri uri;
-
-  @override
-  final String? reasonPhrase = null;
-
-  @override
-  final String method;
-
-  @override
-  final T body;
-
-  _StubResponse(this.method, this.uri, this.statusCode, Object bodyValue)
-    : body = bodyValue as T,
-      bodyString = jsonEncode(bodyValue);
 }
