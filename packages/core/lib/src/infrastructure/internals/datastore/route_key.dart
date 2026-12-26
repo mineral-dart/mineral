@@ -8,55 +8,107 @@ final class RouteKey {
   final String method;
   final String normalizedPath;
 
-  const RouteKey._(this.method, this.normalizedPath);
+  /// Method and path with every major parameter and token segment replaced
+  /// by a placeholder. Identical for all channels, guilds, webhooks and
+  /// tokens of one API route, and never contains a raw token.
+  final String template;
+
+  /// Identity of the rate-limit scope inside [template]: the channel id,
+  /// the guild id, the webhook id, or for webhook and interaction routes the
+  /// id followed by the hash of the token (never the token itself). Empty
+  /// when the route has no major parameter.
+  final String majorParameter;
+
+  const RouteKey._(
+    this.method,
+    this.normalizedPath,
+    this.template,
+    this.majorParameter,
+  );
 
   factory RouteKey(String method, String path) {
-    return RouteKey._(method.toUpperCase(), _normalize(method, path));
+    final upper = method.toUpperCase();
+    final analysis = _analyze(upper, path);
+    return RouteKey._(
+      upper,
+      analysis.normalized,
+      analysis.template,
+      analysis.major,
+    );
   }
 
-  static String _normalize(String method, String path) {
+  static ({String normalized, String template, String major}) _analyze(
+    String method,
+    String path,
+  ) {
     final pathOnly = path.split('?').first;
     final segments = pathOnly.split('/').where((s) => s.isNotEmpty).toList();
 
     final out = <String>[];
+    final template = <String>[];
+    String? base;
+    String? token;
     for (var i = 0; i < segments.length; i++) {
       final segment = segments[i];
       final previous = i == 0 ? '' : segments[i - 1];
 
+      String normalized;
       if (_isMajorParameter(previous)) {
-        out.add(segment);
+        normalized = segment;
+      } else if (_isSnowflake(segment)) {
+        normalized = '{id}';
+      } else if (previous == 'reactions' && segment != '@me') {
+        normalized = '{emoji}';
+      } else {
+        normalized = segment;
+      }
+      out.add(normalized);
+
+      final scope = i >= 2 ? segments[i - 2] : '';
+      if (scope == 'webhooks' || scope == 'interactions') {
+        token ??= segment;
+        template.add('{token}');
         continue;
       }
 
-      if (previous == 'webhooks' && i + 1 < segments.length) {
-        out.add(segment);
-        continue;
+      switch (previous) {
+        case 'channels':
+          base ??= segment;
+          template.add('{channel}');
+        case 'guilds':
+          base ??= segment;
+          template.add('{guild}');
+        case 'webhooks':
+          base ??= segment;
+          template.add('{webhook}');
+        case 'interactions':
+          base ??= segment;
+          template.add(normalized);
+        case 'invites' || 'templates':
+          template.add('{code}');
+        default:
+          template.add(normalized);
       }
-
-      if (_isSnowflake(segment)) {
-        out.add('{id}');
-        continue;
-      }
-
-      if (previous == 'reactions' && segment != '@me') {
-        out.add('{emoji}');
-        continue;
-      }
-
-      out.add(segment);
     }
 
-    final normalized = '/${out.join('/')}';
+    final suffix =
+        method == 'DELETE' &&
+            out.length == 4 &&
+            out[0] == 'channels' &&
+            out[2] == 'messages' &&
+            out[3] == '{id}'
+        ? '::delete-message'
+        : '';
 
-    if (method.toUpperCase() == 'DELETE' &&
-        out.length == 4 &&
-        out[0] == 'channels' &&
-        out[2] == 'messages' &&
-        out[3] == '{id}') {
-      return '$normalized::delete-message';
-    }
+    final major = token == null
+        ? (base ?? '')
+        : '${base ?? ''}:${token.hashCode}';
 
-    return normalized;
+    return (
+      normalized: '/${out.join('/')}$suffix',
+      template: '$method /${template.join('/')}$suffix',
+      major: major,
+    );
   }
 
   static bool _isMajorParameter(String previous) {

@@ -89,9 +89,20 @@ void main() {
   });
 
   group('RateLimitRegistry — token-free bucketing key (A21)', () {
-    test('a bucket learnt via one interaction token applies to a different '
-        'token on the same interaction id — the raw token must not be part '
-        'of the bucketing identity', () {
+    Set<Header> headers({
+      String bucket = 'b',
+      String limit = '5',
+      String remaining = '3',
+      String resetAfter = '2.0',
+    }) => {
+      Header('X-RateLimit-Bucket', bucket),
+      Header('X-RateLimit-Limit', limit),
+      Header('X-RateLimit-Remaining', remaining),
+      Header('X-RateLimit-Reset-After', resetAfter),
+    };
+
+    test('the route to hash mapping learnt via one interaction token is '
+        'known for another token, but the state stays per token', () {
       final registry = RateLimitRegistry();
       final routeA = RouteKey(
         'POST',
@@ -102,39 +113,23 @@ void main() {
         '/interactions/111111111111111111/tokenB',
       );
 
-      registry.updateFromHeaders(routeA, {
-        Header('X-RateLimit-Bucket', 'interaction-bucket'),
-        Header('X-RateLimit-Limit', '5'),
-        Header('X-RateLimit-Remaining', '3'),
-        Header('X-RateLimit-Reset-After', '2.0'),
-      });
+      registry.updateFromHeaders(routeA, headers(bucket: 'interaction-bucket'));
 
-      final state = registry.bucketFor(routeB);
-      expect(
-        state,
-        isNotNull,
-        reason:
-            'routeB never received updateFromHeaders directly; it can '
-            'only resolve to a bucket if the registry keys on a '
-            'token-free identity shared with routeA',
-      );
-      expect(state!.id, equals('interaction-bucket'));
+      expect(registry.bucketFor(routeA)?.id, equals('interaction-bucket'));
+      expect(registry.bucketFor(routeB), isNull);
+      expect(registry.trackedRouteCount, equals(1));
     });
 
-    test('a bucket learnt via one webhook token applies to a different token '
-        'on the same webhook id', () {
+    test('the route to hash mapping learnt via one webhook token is known '
+        'for another token, but the state stays per token', () {
       final registry = RateLimitRegistry();
       final routeA = RouteKey('POST', '/webhooks/111111111111111111/tokenA');
       final routeB = RouteKey('POST', '/webhooks/111111111111111111/tokenB');
 
-      registry.updateFromHeaders(routeA, {
-        Header('X-RateLimit-Bucket', 'webhook-bucket'),
-        Header('X-RateLimit-Limit', '5'),
-        Header('X-RateLimit-Remaining', '3'),
-        Header('X-RateLimit-Reset-After', '2.0'),
-      });
+      registry.updateFromHeaders(routeA, headers(bucket: 'webhook-bucket'));
 
-      expect(registry.bucketFor(routeB)?.id, equals('webhook-bucket'));
+      expect(registry.bucketFor(routeA)?.id, equals('webhook-bucket'));
+      expect(registry.bucketFor(routeB), isNull);
     });
 
     test('different webhook ids remain distinguishable buckets — the id is '
@@ -149,34 +144,185 @@ void main() {
         '/webhooks/222222222222222222/sharedtoken',
       );
 
-      registry.updateFromHeaders(routeA, {
-        Header('X-RateLimit-Bucket', 'webhook-a-bucket'),
-        Header('X-RateLimit-Limit', '5'),
-        Header('X-RateLimit-Remaining', '3'),
-        Header('X-RateLimit-Reset-After', '2.0'),
-      });
+      registry.updateFromHeaders(routeA, headers(bucket: 'webhook-a-bucket'));
 
       expect(registry.bucketFor(routeB), isNull);
     });
 
-    test('the registry stays bounded across many distinct interaction '
-        'tokens on the same interaction id (memory assertion)', () {
-      final registry = RateLimitRegistry();
+    test('the route mapping stays bounded across many distinct interaction '
+        'tokens and expired token states are evicted (memory assertion)', () {
+      final registry = RateLimitRegistry(staleGrace: Duration.zero);
       for (var i = 0; i < 500; i++) {
         final route = RouteKey(
           'POST',
           '/interactions/111111111111111111/token$i',
         );
-        registry.updateFromHeaders(route, {
-          Header('X-RateLimit-Bucket', 'shared-interaction-bucket'),
-          Header('X-RateLimit-Limit', '5'),
-          Header('X-RateLimit-Remaining', '5'),
-          Header('X-RateLimit-Reset-After', '5.0'),
-        });
+        registry.updateFromHeaders(
+          route,
+          headers(
+            bucket: 'shared-interaction-bucket',
+            remaining: '5',
+            resetAfter: '-5.0',
+          ),
+        );
       }
 
       expect(registry.trackedRouteCount, equals(1));
-      expect(registry.trackedBucketCount, equals(1));
+      expect(registry.trackedBucketCount, lessThanOrEqualTo(1));
+    });
+
+    test('unexpired token states are kept apart, one per token', () {
+      final registry = RateLimitRegistry();
+      for (var i = 0; i < 50; i++) {
+        final route = RouteKey(
+          'POST',
+          '/interactions/111111111111111111/token$i',
+        );
+        registry.updateFromHeaders(
+          route,
+          headers(bucket: 'shared-interaction-bucket', resetAfter: '5.0'),
+        );
+      }
+
+      expect(registry.trackedRouteCount, equals(1));
+      expect(registry.trackedBucketCount, equals(50));
+    });
+
+    test('trackedRouteCount stays 1 across 500 webhook tokens', () {
+      final registry = RateLimitRegistry(staleGrace: Duration.zero);
+      for (var i = 0; i < 500; i++) {
+        final route = RouteKey(
+          'PATCH',
+          '/webhooks/333333333333333333/token$i/messages/@original',
+        );
+        registry.updateFromHeaders(
+          route,
+          headers(bucket: 'wh', resetAfter: '-1.0'),
+        );
+      }
+      expect(registry.trackedRouteCount, equals(1));
+      expect(registry.trackedBucketCount, lessThanOrEqualTo(1));
+    });
+  });
+
+  group('RateLimitRegistry — state per (hash, major parameter)', () {
+    Set<Header> headers({
+      String bucket = 'b',
+      String limit = '5',
+      String remaining = '5',
+      String resetAfter = '5.0',
+    }) => {
+      Header('X-RateLimit-Bucket', bucket),
+      Header('X-RateLimit-Limit', limit),
+      Header('X-RateLimit-Remaining', remaining),
+      Header('X-RateLimit-Reset-After', resetAfter),
+    };
+
+    final channelA = RouteKey('POST', '/channels/111111111111111111/messages');
+    final channelB = RouteKey('POST', '/channels/222222222222222222/messages');
+
+    test('channel A exhausted does not make channel B wait', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers(remaining: '0'));
+
+      expect(registry.reserve(channelA), greaterThan(Duration.zero));
+      expect(registry.reserve(channelB), equals(Duration.zero));
+    });
+
+    test('a response for channel B does not erase the state of channel A', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers(remaining: '0'))
+        ..updateFromHeaders(channelB, headers(remaining: '4'));
+
+      expect(registry.reserve(channelA), greaterThan(Duration.zero));
+      expect(registry.bucketFor(channelA)?.remaining, equals(0));
+      expect(registry.bucketFor(channelB)?.remaining, equals(4));
+    });
+
+    test('one webhook token exhausted does not make another token wait', () {
+      final registry = RateLimitRegistry();
+      final tokenA = RouteKey(
+        'PATCH',
+        '/webhooks/333333333333333333/tokenA/messages/@original',
+      );
+      final tokenB = RouteKey(
+        'PATCH',
+        '/webhooks/333333333333333333/tokenB/messages/@original',
+      );
+      registry.updateFromHeaders(tokenA, headers(remaining: '0'));
+
+      expect(registry.reserve(tokenA), greaterThan(Duration.zero));
+      expect(registry.reserve(tokenB), equals(Duration.zero));
+    });
+
+    test('one interaction token exhausted does not make another wait', () {
+      final registry = RateLimitRegistry();
+      final tokenA = RouteKey(
+        'POST',
+        '/interactions/444444444444444444/tokenA/callback',
+      );
+      final tokenB = RouteKey(
+        'POST',
+        '/interactions/444444444444444444/tokenB/callback',
+      );
+      registry.updateFromHeaders(tokenA, headers(remaining: '0'));
+
+      expect(registry.reserve(tokenA), greaterThan(Duration.zero));
+      expect(registry.reserve(tokenB), equals(Duration.zero));
+    });
+
+    test('a new channel with a known hash is seeded with limit 5: five '
+        'reserves pass, the sixth waits', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers());
+
+      for (var i = 0; i < 5; i++) {
+        expect(registry.reserve(channelB), equals(Duration.zero));
+      }
+      expect(registry.reserve(channelB), greaterThan(Duration.zero));
+    });
+
+    test('a seeded channel does not touch the state of another channel', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers(remaining: '3'))
+        ..reserve(channelB);
+
+      expect(registry.bucketFor(channelA)?.remaining, equals(3));
+    });
+
+    test('limit 0 does not seed a state', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers(limit: '0'));
+
+      expect(registry.reserve(channelB), equals(Duration.zero));
+      expect(registry.bucketFor(channelB), isNull);
+    });
+
+    test('a zero window does not seed a state', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers(resetAfter: '0'));
+
+      expect(registry.reserve(channelB), equals(Duration.zero));
+      expect(registry.bucketFor(channelB), isNull);
+    });
+
+    test('lockRoute locks only the state of that major parameter', () {
+      final registry = RateLimitRegistry()
+        ..updateFromHeaders(channelA, headers())
+        ..updateFromHeaders(channelB, headers())
+        ..lockRoute(channelA, const Duration(seconds: 3));
+
+      expect(registry.reserve(channelA), greaterThan(Duration.zero));
+      expect(registry.reserve(channelB), equals(Duration.zero));
+    });
+
+    test('a route without major parameter shares one state', () {
+      final registry = RateLimitRegistry();
+      final route = RouteKey('GET', '/users/@me');
+      registry.updateFromHeaders(route, headers(limit: '1', remaining: '1'));
+
+      expect(registry.reserve(route), equals(Duration.zero));
+      expect(registry.reserve(route), greaterThan(Duration.zero));
     });
   });
 
@@ -229,7 +375,7 @@ void main() {
         Header('X-RateLimit-Reset-After', '1.0'),
       });
 
-      final other = RouteKey('GET', '/channels/222222222222222222/messages');
+      final other = RouteKey('GET', '/channels/222222222222222222/pins');
       registry.updateFromHeaders(other, {
         Header('X-RateLimit-Bucket', 'b2'),
         Header('X-RateLimit-Limit', '5'),

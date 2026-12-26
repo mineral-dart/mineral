@@ -184,4 +184,107 @@ void main() {
       expect(interaction.toString(), equals(interaction.redactedString));
     });
   });
+
+  group('RouteKey.template and majorParameter', () {
+    test('template is shared across channels, major parameter is not', () {
+      final a = RouteKey('GET', '/channels/111111111111111111/messages');
+      final b = RouteKey('GET', '/channels/222222222222222222/messages');
+      expect(a.template, equals(b.template));
+      expect(a.template, equals('GET /channels/{channel}/messages'));
+      expect(a.majorParameter, equals('111111111111111111'));
+      expect(b.majorParameter, equals('222222222222222222'));
+    });
+
+    test('guild major parameter', () {
+      final key = RouteKey('GET', '/guilds/111111111111111111/members');
+      expect(key.template, equals('GET /guilds/{guild}/members'));
+      expect(key.majorParameter, equals('111111111111111111'));
+    });
+
+    test('minor snowflakes are not part of the major parameter', () {
+      final a = RouteKey(
+        'GET',
+        '/channels/111111111111111111/messages/222222222222222222',
+      );
+      final b = RouteKey(
+        'GET',
+        '/channels/111111111111111111/messages/333333333333333333',
+      );
+      expect(a.template, equals(b.template));
+      expect(a.majorParameter, equals(b.majorParameter));
+    });
+
+    test('webhook major parameter is the id plus the token hash, never the '
+        'raw token', () {
+      final a = RouteKey(
+        'PATCH',
+        '/webhooks/333333333333333333/tokenA/messages/@original',
+      );
+      final b = RouteKey(
+        'PATCH',
+        '/webhooks/333333333333333333/tokenB/messages/@original',
+      );
+      expect(a.template, equals(b.template));
+      expect(
+        a.template,
+        equals('PATCH /webhooks/{webhook}/{token}/messages/@original'),
+      );
+      expect(a.majorParameter, isNot(equals(b.majorParameter)));
+      expect(
+        a.majorParameter,
+        equals('333333333333333333:${'tokenA'.hashCode}'),
+      );
+      expect(a.majorParameter, isNot(contains('tokenA')));
+      expect(a.template, isNot(contains('tokenA')));
+    });
+
+    test('interaction major parameter is the id plus the token hash', () {
+      final a = RouteKey(
+        'POST',
+        '/interactions/444444444444444444/tokenA/callback',
+      );
+      final b = RouteKey(
+        'POST',
+        '/interactions/444444444444444444/tokenB/callback',
+      );
+      expect(a.template, equals(b.template));
+      expect(
+        a.majorParameter,
+        equals('444444444444444444:${'tokenA'.hashCode}'),
+      );
+      expect(a.majorParameter, isNot(equals(b.majorParameter)));
+      expect(a.majorParameter, isNot(contains('tokenA')));
+    });
+
+    test('route without major parameter has an empty one', () {
+      final key = RouteKey('GET', '/users/@me');
+      expect(key.template, equals('GET /users/@me'));
+      expect(key.majorParameter, isEmpty);
+    });
+
+    test('template holds no invite or guild template code', () {
+      expect(
+        RouteKey('GET', '/invites/abc123').template,
+        equals('GET /invites/{code}'),
+      );
+      expect(
+        RouteKey(
+          'PATCH',
+          '/guilds/111111111111111111/templates/abc123',
+        ).template,
+        equals('PATCH /guilds/{guild}/templates/{code}'),
+      );
+    });
+
+    test('delete message keeps its own template', () {
+      final del = RouteKey(
+        'DELETE',
+        '/channels/111111111111111111/messages/222222222222222222',
+      );
+      expect(
+        del.template,
+        equals('DELETE /channels/{channel}/messages/{id}::delete-message'),
+      );
+    });
+  });
 }
