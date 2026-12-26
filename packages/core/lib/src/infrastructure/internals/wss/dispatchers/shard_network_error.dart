@@ -13,7 +13,8 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
   // ── Fatal-path helpers ─────────────────────────────────────────────────────
 
   /// Performs the fatal shutdown sequence: cancel heartbeat, disconnect the
-  /// client, and invoke [WebsocketOrchestrator.onFatalDisconnect] if set.
+  /// client, report the error to [WebsocketOrchestrator.onFatalError] and
+  /// invoke [WebsocketOrchestrator.onFatalDisconnect] if set.
   /// Nothing is thrown — the error is fully handled here.
   void _handleFatal(FatalGatewayException e) {
     shard.logger.error(
@@ -21,7 +22,19 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
     );
     shard.authentication.cancelHeartbeat();
     unawaited(shard.client.disconnect());
+    _reportFatal(e);
     unawaited(shard.wss.onFatalDisconnect?.call() ?? Future<void>.value());
+  }
+
+  void _reportFatal(FatalGatewayException e) {
+    try {
+      shard.wss.onFatalError?.call(e);
+      // ignore: avoid_catches_without_on_clauses, a failing user callback must not prevent the shutdown
+    } catch (error, stackTrace) {
+      shard.logger
+        ..error('onFatalError failed: $error')
+        ..trace('$stackTrace');
+    }
   }
 
   /// Shared fire-and-forget error policy for every entry point that kicks

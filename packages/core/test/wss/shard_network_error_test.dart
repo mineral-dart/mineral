@@ -168,6 +168,33 @@ void main() {
         },
       );
 
+      test('gives the fatal error to onFatalError before shutting down', () {
+        final calls = <String>[];
+        final shard = _createShard(
+          logger: logger,
+          onFatalDisconnect: () async => calls.add('disconnect'),
+        )..client = FakeWebsocketClient();
+        shard.wss.onFatalError = (error) => calls.add('error ${error.code}');
+
+        shard.networkError.dispatch(4004);
+
+        expect(calls, ['error 4004', 'disconnect']);
+      });
+
+      test('still shuts down when onFatalError throws', () {
+        var disconnected = false;
+        final shard = _createShard(
+          logger: logger,
+          onFatalDisconnect: () async => disconnected = true,
+        )..client = FakeWebsocketClient();
+        shard.wss.onFatalError = (_) => throw StateError('hook');
+
+        shard.networkError.dispatch(4004);
+
+        expect(disconnected, isTrue);
+        expect(logger.errors, contains(contains('onFatalError failed')));
+      });
+
       test('schedules nothing while shutting down', () async {
         final fakeClient = FakeWebsocketClient();
         final shard = _createShard(logger: logger, maxReconnect: 5)
