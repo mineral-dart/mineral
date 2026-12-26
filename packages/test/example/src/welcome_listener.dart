@@ -6,7 +6,7 @@ import 'package:mineral_test/mineral_test.dart';
 /// Sends a welcome message to a configured channel when a member joins.
 final class WelcomeListener extends OnMemberJoinListener {
   /// Channel id where the welcome message is sent.
-  static const welcomeChannelId = 'welcome-channel-id';
+  static const welcomeChannelId = '1100000000000000099';
 
   @override
   Future<void> handle(TestMember member, TestGuild server) async {

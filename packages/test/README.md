@@ -210,7 +210,7 @@ Each recorder has a paired matcher; every field is optional and accepts either a
 
 ```dart
 expect(bot.actions.sentMessages,
-    contains(isMessageSent(channelId: 'general', content: 'hello')));
+    contains(isMessageSent(channelId: channel.id, content: 'hello')));
 
 expect(bot.actions.sentMessages,
     contains(isMessageSent(content: contains('hello'))));
