@@ -31,40 +31,42 @@ final class BucketState {
   }
 }
 
-/// Tracks Discord rate-limit state across routes and bucket ids.
+/// Tracks Discord rate-limit state across routes and bucket hashes.
 ///
-/// Discord groups one or more routes under a server-defined bucket id,
-/// returned as `X-RateLimit-Bucket`. The first hit on a route is
-/// optimistic — we have no bucket yet — but subsequent hits use the
-/// learnt mapping to pre-empt requests that would 429.
+/// Discord groups one or more routes under a server-defined bucket hash,
+/// returned as `X-RateLimit-Bucket`. That hash is non-inclusive of top-level
+/// resources, so the state is kept per (hash, [RouteKey.majorParameter]):
+/// one channel, guild, webhook or interaction token exhausting its bucket
+/// never delays another. The first hit on a route is optimistic — we have no
+/// hash yet — but subsequent hits use the learnt mapping to pre-empt
+/// requests that would 429. A hash learnt on one channel is known for all
+/// channels, and the last known limit and window of a hash seed the state of
+/// a major parameter seen for the first time.
 final class RateLimitRegistry {
-  /// Grace period past [BucketState.resetAt] after which an entry is
+  /// Grace period past [BucketState.resetAt] after which a state is
   /// considered stale and evicted (A21). Without this, a bot that keeps
   /// hitting new guilds/channels/interactions over a long uptime would
-  /// grow these maps forever.
+  /// grow the states forever.
   final Duration _staleGrace;
 
-  /// Keyed on [RouteKey.redactedString] — a token-free identity — rather
-  /// than the [RouteKey] itself, so that distinct interaction/webhook
-  /// tokens for the same resource collapse onto one entry instead of
-  /// growing the map per credential (A21, CWE-532: raw tokens are never
-  /// retained as map keys here).
-  final Map<String, String> _routeToBucket = {};
-  final Map<String, BucketState> _buckets = {};
+  /// Keyed on [RouteKey.template], which holds no id and no token, so it is
+  /// bounded by the number of API routes and needs no eviction (CWE-532:
+  /// raw tokens are never retained here).
+  final Map<String, String> _routeToHash = {};
+  final Map<String, ({int limit, Duration window})> _hashProfiles = {};
+  final Map<(String, String), BucketState> _buckets = {};
   DateTime? _globalLockedUntil;
   DateTime? _lastEviction;
 
-  RateLimitRegistry({Duration staleGrace = const Duration(minutes: 15)})
+  RateLimitRegistry({Duration staleGrace = const Duration(minutes: 1)})
     : _staleGrace = staleGrace;
 
-  /// Number of distinct buckets currently tracked. Exposed so callers
-  /// (and tests) can assert the registry stays bounded.
+  /// Number of distinct (hash, major parameter) states currently tracked.
+  /// Exposed so callers (and tests) can assert the registry stays bounded.
   int get trackedBucketCount => _buckets.length;
 
-  /// Number of distinct route identities currently mapped to a bucket.
-  int get trackedRouteCount => _routeToBucket.length;
-
-  static String _bucketKey(RouteKey route) => route.redactedString;
+  /// Number of distinct route templates currently mapped to a hash.
+  int get trackedRouteCount => _routeToHash.length;
 
   /// Reserves a dispatch slot for [route], returning the delay to wait
   /// before sending (or [Duration.zero] to dispatch immediately).
@@ -103,14 +105,28 @@ final class RateLimitRegistry {
       return globalLock.difference(now);
     }
 
-    final bucketId = _routeToBucket[_bucketKey(route)];
-    if (bucketId == null) {
+    final hash = _routeToHash[route.template];
+    if (hash == null) {
       return Duration.zero;
     }
 
-    final state = _buckets[bucketId];
+    final key = (hash, route.majorParameter);
+    var state = _buckets[key];
     if (state == null) {
-      return Duration.zero;
+      final profile = _hashProfiles[hash];
+      if (profile == null ||
+          profile.limit <= 0 ||
+          profile.window == Duration.zero) {
+        return Duration.zero;
+      }
+      state = BucketState(
+        id: hash,
+        limit: profile.limit,
+        remaining: profile.limit,
+        resetAt: now.add(profile.window),
+        window: profile.window,
+      );
+      _buckets[key] = state;
     }
 
     if (!state.resetAt.isAfter(now)) {
@@ -137,16 +153,24 @@ final class RateLimitRegistry {
       return;
     }
 
-    _routeToBucket[_bucketKey(route)] = parsed.bucketId!;
+    final hash = parsed.bucketId!;
+    _routeToHash[route.template] = hash;
 
-    final existing = _buckets[parsed.bucketId];
+    final key = (hash, route.majorParameter);
+    final existing = _buckets[key];
+    final profile = _hashProfiles[hash];
     final resetAt = parsed.resetAt ?? existing?.resetAt ?? DateTime.now();
-    final limit = parsed.limit ?? existing?.limit ?? 0;
+    final limit = parsed.limit ?? existing?.limit ?? profile?.limit ?? 0;
     final remaining = parsed.remaining ?? existing?.remaining ?? 0;
-    final window = parsed.resetAfter ?? existing?.window ?? Duration.zero;
+    final window =
+        parsed.resetAfter ??
+        existing?.window ??
+        profile?.window ??
+        Duration.zero;
 
-    _buckets[parsed.bucketId!] = BucketState(
-      id: parsed.bucketId!,
+    _hashProfiles[hash] = (limit: limit, window: window);
+    _buckets[key] = BucketState(
+      id: hash,
       limit: limit,
       remaining: remaining,
       resetAt: resetAt,
@@ -159,37 +183,39 @@ final class RateLimitRegistry {
     _globalLockedUntil = DateTime.now().add(retryAfter);
   }
 
-  /// Records a per-bucket lock from a 429 (non-global).
+  /// Records a lock from a 429 (non-global) on the state of the major
+  /// parameter of [route] only.
   void lockRoute(RouteKey route, Duration retryAfter) {
-    final bucketId = _routeToBucket[_bucketKey(route)];
-    if (bucketId == null) {
+    final hash = _routeToHash[route.template];
+    if (hash == null) {
       return;
     }
 
-    final state = _buckets[bucketId];
-    final resetAt = DateTime.now().add(retryAfter);
-    _buckets[bucketId] = BucketState(
-      id: bucketId,
-      limit: state?.limit ?? 0,
+    final key = (hash, route.majorParameter);
+    final limit = _buckets[key]?.limit ?? _hashProfiles[hash]?.limit ?? 0;
+    _buckets[key] = BucketState(
+      id: hash,
+      limit: limit,
       remaining: 0,
-      resetAt: resetAt,
+      resetAt: DateTime.now().add(retryAfter),
       window: retryAfter,
     );
   }
 
   BucketState? bucketFor(RouteKey route) {
-    final bucketId = _routeToBucket[_bucketKey(route)];
-    if (bucketId == null) {
+    final hash = _routeToHash[route.template];
+    if (hash == null) {
       return null;
     }
-    return _buckets[bucketId];
+    return _buckets[(hash, route.majorParameter)];
   }
 
   DateTime? get globalLockedUntil => _globalLockedUntil;
 
-  /// Evicts buckets (and their route mappings) whose [BucketState.resetAt]
-  /// is more than [_staleGrace] in the past, bounding the registry's
-  /// memory footprint across a long-running process (A21).
+  /// Evicts states whose [BucketState.resetAt] is more than [_staleGrace]
+  /// in the past, bounding the registry's memory footprint across a
+  /// long-running process (A21). An expired state carries nothing the
+  /// per-hash limit and window do not, so it is safe to drop.
   void _evictStale() {
     final now = DateTime.now();
     final last = _lastEviction;
@@ -197,17 +223,9 @@ final class RateLimitRegistry {
       return;
     }
     _lastEviction = now;
-    final staleIds = <String>{
-      for (final entry in _buckets.entries)
-        if (now.isAfter(entry.value.resetAt.add(_staleGrace))) entry.key,
-    };
-
-    if (staleIds.isEmpty) {
-      return;
-    }
-
-    _buckets.removeWhere((id, _) => staleIds.contains(id));
-    _routeToBucket.removeWhere((_, id) => staleIds.contains(id));
+    _buckets.removeWhere(
+      (_, state) => now.isAfter(state.resetAt.add(_staleGrace)),
+    );
   }
 }
 
