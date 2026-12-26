@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:test/test.dart';
 
@@ -59,51 +61,16 @@ void main() {
       }
     });
 
-    group('specific events', () {
-      test('ready event has Bot parameter', () {
-        expect(Event.ready.parameters[0][0], 'Bot');
-        expect(Event.ready.parameters[0][1], 'bot');
-      });
+    test('the parameters are those of the handler', () {
+      final signatures = _handlerSignatures();
 
-      test('guildMessageCreate has GuildMessage parameter', () {
-        expect(Event.guildMessageCreate.parameters[0][0], 'GuildMessage');
-        expect(Event.guildMessageCreate.parameters[0][1], 'message');
-      });
-
-      test('privateMessageCreate has PrivateMessage parameter', () {
-        expect(Event.privateMessageCreate.parameters[0][0], 'PrivateMessage');
-        expect(Event.privateMessageCreate.parameters[0][1], 'message');
-      });
-
-      test('guildMemberAdd has Guild and Member parameters', () {
-        expect(Event.guildMemberAdd.parameters, hasLength(2));
-        expect(Event.guildMemberAdd.parameters[0][0], 'Guild');
-        expect(Event.guildMemberAdd.parameters[1][0], 'Member');
-      });
-
-      test('voiceStateUpdate has before and after VoiceState parameters', () {
-        expect(Event.voiceStateUpdate.parameters, hasLength(2));
-        expect(Event.voiceStateUpdate.parameters[0][1], 'before');
-        expect(Event.voiceStateUpdate.parameters[1][1], 'after');
-      });
-
-      test('guildUpdate has before and after Guild parameters', () {
-        expect(Event.guildUpdate.parameters, hasLength(2));
-        expect(Event.guildUpdate.parameters[0][0], 'Guild');
-        expect(Event.guildUpdate.parameters[0][1], 'before');
-        expect(Event.guildUpdate.parameters[1][0], 'Guild');
-        expect(Event.guildUpdate.parameters[1][1], 'after');
-      });
-
-      test('guildButtonClick has GuildButtonContext parameter', () {
-        expect(Event.guildButtonClick.parameters[0][0], 'GuildButtonContext');
-        expect(Event.guildButtonClick.parameters[0][1], 'ctx');
-      });
-
-      test('guildModalSubmit has GuildModalContext parameter', () {
-        expect(Event.guildModalSubmit.parameters[0][0], 'GuildModalContext');
-        expect(Event.guildModalSubmit.parameters[0][1], 'ctx');
-      });
+      for (final event in Event.values) {
+        expect(
+          [for (final [type, name] in event.parameters) '$type $name'],
+          signatures[event.name],
+          reason: 'parameters of ${event.name}',
+        );
+      }
     });
 
     group('event categories', () {
@@ -143,4 +110,27 @@ void main() {
       });
     });
   });
+}
+
+/// The parameters of each `handle` method declared in the event contracts,
+/// keyed by event name. The type argument `T` of the modal events is `dynamic`
+/// in [Event.value], so it is `dynamic` here too.
+Map<String, List<String>> _handlerSignatures() {
+  final declaration = RegExp(
+    r'Event get event => Event\.(\w+);.*?FutureOr<void> handle\((.*?)\);',
+    dotAll: true,
+  );
+  final separator = RegExp(r',(?![^<]*>)');
+
+  return {
+    for (final file in Directory(
+      'lib/src/domains/events/contracts',
+    ).listSync().whereType<File>())
+      for (final match in declaration.allMatches(file.readAsStringSync()))
+        match[1]!: [
+          for (final parameter in match[2]!.split(separator))
+            if (parameter.trim().isNotEmpty)
+              parameter.trim().replaceFirst(RegExp(r'^T '), 'dynamic '),
+        ],
+  };
 }
