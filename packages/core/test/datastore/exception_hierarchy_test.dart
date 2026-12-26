@@ -4,6 +4,22 @@ import 'package:test/test.dart';
 void main() {
   group('MineralException hierarchy', () {
     group('existing exceptions keep their fields', () {
+      test('HttpStatusException exposes the error code of Discord', () {
+        final exception = HttpStatusException(
+          403,
+          '{"message": "Cannot send messages to this user", "code": 50007}',
+        );
+
+        expect(exception.code, 50007);
+      });
+
+      test('HttpStatusException has no code without a JSON error', () {
+        expect(HttpStatusException(502, '<html>').code, isNull);
+        expect(HttpStatusException(500, '').code, isNull);
+        expect(HttpStatusException(400, '[1]').code, isNull);
+        expect(HttpStatusException(400, '{"code": "x"}').code, isNull);
+      });
+
       test('HttpStatusException contains status code and body', () {
         final exception = HttpStatusException(404, 'Not Found');
         expect(exception.statusCode, equals(404));
