@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class TemplatePart extends BasePart implements TemplatePartContract {
   TemplatePart(super.marshaller, super.dataStore);
@@ -9,7 +10,9 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
   @override
   Future<Map<String, GuildTemplate>> fetchForServer(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/templates');
+    final req = Request.json(
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/templates',
+    );
     final result = await dataStore.requestBucket
         .get<List<Map<String, dynamic>>>(req);
     final templates = result.map(GuildTemplate.fromJson).toList();
@@ -18,7 +21,9 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
 
   @override
   Future<GuildTemplate> getByCode(String code) async {
-    final req = Request.json(endpoint: '/guilds/templates/$code');
+    final req = Request.json(
+      endpoint: '/guilds/templates/${textSegment(code)}',
+    );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
     return GuildTemplate.fromJson(result);
   }
@@ -35,7 +40,7 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
       if (description != null) 'description': description,
     };
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/templates',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/templates',
       body: body,
     );
     final result = await dataStore.requestBucket.post<Map<String, dynamic>>(
@@ -48,7 +53,8 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
   Future<GuildTemplate> sync(Object guildId, String code) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/templates/$code',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/templates/${textSegment(code)}',
     );
     final result = await dataStore.requestBucket.put<Map<String, dynamic>>(req);
     return GuildTemplate.fromJson(result);
@@ -67,7 +73,8 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
       if (description != null) 'description': description,
     };
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/templates/$code',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/templates/${textSegment(code)}',
       body: body,
     );
     final result = await dataStore.requestBucket.patch<Map<String, dynamic>>(
@@ -80,7 +87,8 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
   Future<GuildTemplate> delete(Object guildId, String code) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/templates/$code',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/templates/${textSegment(code)}',
     );
     final result = await dataStore.requestBucket.delete<Map<String, dynamic>>(
       req,

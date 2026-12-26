@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class ChannelPart extends BasePart implements ChannelPartContract {
@@ -13,7 +14,9 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
     bool force,
   ) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/channels');
+    final req = Request.json(
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/channels',
+    );
     final result = await dataStore.requestBucket
         .get<List<Map<String, dynamic>>>(req);
 
@@ -50,7 +53,7 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
       return serialized;
     }
 
-    final req = Request.json(endpoint: '/channels/$channelId');
+    final req = Request.json(endpoint: '/channels/${idSegment(channelId)}');
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     final raw = await marshaller.serializers.channels.normalize(result);
@@ -72,7 +75,7 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
   }) async {
     final parsedGuildId = guildId != null ? Snowflake.parse(guildId) : null;
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/channels',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/channels',
       body: builder.build(),
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -126,7 +129,7 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
     final channelId = Snowflake.parse(id);
     final parsedGuildId = guildId != null ? Snowflake.parse(guildId) : null;
     final req = Request.json(
-      endpoint: '/channels/$channelId',
+      endpoint: '/channels/${idSegment(channelId)}',
       body: builder.build(),
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -153,7 +156,7 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
   Future<void> delete(Object id, String? reason) async {
     final channelId = Snowflake.parse(id);
     final req = Request.json(
-      endpoint: '/channels/$channelId',
+      endpoint: '/channels/${idSegment(channelId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -176,7 +179,7 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
 
     final channelId = Snowflake.parse(id);
     final req = Request.json(
-      endpoint: '/channels/$channelId/voice-status',
+      endpoint: '/channels/${idSegment(channelId)}/voice-status',
       body: {'status': status},
       headers: {DiscordHeader.auditLogReason(reason)},
     );

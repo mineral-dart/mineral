@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class ReactionPart extends BasePart implements ReactionPartContract {
   ReactionPart(super.marshaller, super.dataStore);
@@ -20,7 +21,8 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
     final value = _encodeEmoji(emoji);
 
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId/reactions/$value',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/reactions/$value',
     );
     final result = await dataStore.requestBucket
         .get<List<Map<String, dynamic>>>(req);
@@ -41,7 +43,8 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
   ) async {
     final value = _encodeEmoji(emoji);
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId/reactions/$value/@me',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/reactions/$value/@me',
     );
     await dataStore.requestBucket.put<Map<String, dynamic>>(req);
   }
@@ -54,7 +57,8 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
   ) async {
     final value = _encodeEmoji(emoji);
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId/reactions/$value/@me',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/reactions/$value/@me',
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -62,7 +66,8 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
   @override
   Future<void> removeAll(Object channelId, Object messageId) {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId/reactions',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/reactions',
     );
     return dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -75,7 +80,8 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
   ) {
     final value = _encodeEmoji(emoji);
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId/reactions/$value',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/reactions/$value',
     );
     return dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -90,7 +96,7 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
     final value = _encodeEmoji(emoji);
     final req = Request.json(
       endpoint:
-          '/channels/$channelId/messages/$messageId/reactions/$value/$userId',
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/reactions/$value/${idSegment(userId)}',
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }

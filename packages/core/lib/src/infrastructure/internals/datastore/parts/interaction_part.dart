@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/attachment.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class InteractionPart extends BasePart
     implements InteractionPartContract {
@@ -24,7 +25,7 @@ final class InteractionPart extends BasePart
     }
 
     final req = Request.auto(
-      endpoint: '/interactions/$id/$token/callback',
+      endpoint: '/interactions/${idSegment(id)}/${textSegment(token)}/callback',
       body: {
         'type': InteractionCallbackType.channelMessageWithSource.value,
         'data': {
@@ -55,7 +56,8 @@ final class InteractionPart extends BasePart
     }
 
     final req = Request.auto(
-      endpoint: '/webhooks/$id/$token/messages/@original',
+      endpoint:
+          '/webhooks/${idSegment(id)}/${textSegment(token)}/messages/@original',
       body: {
         'flags': flags,
         'components': components,
@@ -70,7 +72,8 @@ final class InteractionPart extends BasePart
   @override
   Future<void> deleteInteraction(Snowflake id, String token) async {
     final req = Request.json(
-      endpoint: '/webhooks/$id/$token/messages/@original',
+      endpoint:
+          '/webhooks/${idSegment(id)}/${textSegment(token)}/messages/@original',
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -82,7 +85,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final req = Request.json(
-      endpoint: '/interactions/$id/$token/callback',
+      endpoint: '/interactions/${idSegment(id)}/${textSegment(token)}/callback',
       body: {
         'type': InteractionCallbackType.deferredUpdateMessage.value,
         'data': {if (ephemeral) 'flags': MessageFlagType.ephemeral.value},
@@ -108,7 +111,7 @@ final class InteractionPart extends BasePart
     }
 
     final req = Request.auto(
-      endpoint: '/webhooks/$id/$token',
+      endpoint: '/webhooks/${idSegment(id)}/${textSegment(token)}',
       body: {
         'flags': flags,
         'components': components,
@@ -138,7 +141,8 @@ final class InteractionPart extends BasePart
     }
 
     final req = Request.auto(
-      endpoint: '/webhooks/$botId/$token/messages/$messageId',
+      endpoint:
+          '/webhooks/${idSegment(botId)}/${textSegment(token)}/messages/${idSegment(messageId)}',
       body: {
         'flags': flags,
         'components': components,
@@ -157,7 +161,7 @@ final class InteractionPart extends BasePart
     bool ephemeral = true,
   }) async {
     final req = Request.json(
-      endpoint: '/interactions/$id/$token/callback',
+      endpoint: '/interactions/${idSegment(id)}/${textSegment(token)}/callback',
       body: {
         'type': InteractionCallbackType.deferredChannelMessageWithSource.value,
         'data': {if (ephemeral) 'flags': MessageFlagType.ephemeral.value},
@@ -174,7 +178,8 @@ final class InteractionPart extends BasePart
     Snowflake messageId,
   ) async {
     final req = Request.json(
-      endpoint: '/webhooks/$botId/$token/messages/$messageId',
+      endpoint:
+          '/webhooks/${idSegment(botId)}/${textSegment(token)}/messages/${idSegment(messageId)}',
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -182,7 +187,7 @@ final class InteractionPart extends BasePart
   @override
   Future<void> sendModal(Snowflake id, String token, ModalBuilder modal) async {
     final req = Request.json(
-      endpoint: '/interactions/$id/$token/callback',
+      endpoint: '/interactions/${idSegment(id)}/${textSegment(token)}/callback',
       body: {
         'type': InteractionCallbackType.modal.value,
         'data': modal.build(),
@@ -199,7 +204,7 @@ final class InteractionPart extends BasePart
     List<Choice> choices,
   ) async {
     final req = Request.json(
-      endpoint: '/interactions/$id/$token/callback',
+      endpoint: '/interactions/${idSegment(id)}/${textSegment(token)}/callback',
       body: {
         'type':
             InteractionCallbackType.applicationCommandAutocompleteResult.value,

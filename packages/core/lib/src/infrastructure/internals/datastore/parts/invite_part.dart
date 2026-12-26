@@ -4,6 +4,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/services/http/replayable_multipart_file.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class InvitePart extends BasePart implements InvitePartContract {
@@ -22,7 +23,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
       return invite;
     }
 
-    final req = Request.json(endpoint: '/invites/$code');
+    final req = Request.json(endpoint: '/invites/${textSegment(code)}');
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     final raw = await marshaller.serializers.invite.normalize(result);
@@ -34,7 +35,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
   @override
   Future<InviteMetadata?> getExtrasMetadata(String code, bool force) async {
     final req = Request.json(
-      endpoint: '/invites/$code',
+      endpoint: '/invites/${textSegment(code)}',
       queryParameters: {'with_counts': 'true', 'with_expiration': 'true'},
     );
 
@@ -78,7 +79,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
     };
 
     final req = Request.json(
-      endpoint: '/channels/$channelId/invites',
+      endpoint: '/channels/${idSegment(channelId)}/invites',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -94,7 +95,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
   @override
   Future<void> delete(String code, String? reason) async {
     final req = Request.json(
-      endpoint: '/invites/$code',
+      endpoint: '/invites/${textSegment(code)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -103,7 +104,9 @@ final class InvitePart extends BasePart implements InvitePartContract {
 
   @override
   Future<List<Snowflake>> fetchTargetUsers(String code) async {
-    final req = Request.json(endpoint: '/invites/$code/target-users');
+    final req = Request.json(
+      endpoint: '/invites/${textSegment(code)}/target-users',
+    );
     final body = await dataStore.requestBucket.get<Object>(req);
     final csv = body is String ? body : '';
 
@@ -119,7 +122,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
   Future<void> updateTargetUsers(String code, List<Object> userIds) async {
     final csv = ['user_id', ...userIds.map((e) => e.toString())].join('\n');
     final req = Request.formData(
-      endpoint: '/invites/$code/target-users',
+      endpoint: '/invites/${textSegment(code)}/target-users',
       body: {},
       files: [
         ReplayableMultipartFile(
@@ -137,14 +140,20 @@ final class InvitePart extends BasePart implements InvitePartContract {
 
   @override
   Future<void> addTargetUser(String code, Object userId) async {
-    final req = Request.json(endpoint: '/invites/$code/target-users/$userId');
+    final req = Request.json(
+      endpoint:
+          '/invites/${textSegment(code)}/target-users/${idSegment(userId)}',
+    );
 
     await dataStore.requestBucket.put<Map<String, dynamic>>(req);
   }
 
   @override
   Future<void> removeTargetUser(String code, Object userId) async {
-    final req = Request.json(endpoint: '/invites/$code/target-users/$userId');
+    final req = Request.json(
+      endpoint:
+          '/invites/${textSegment(code)}/target-users/${idSegment(userId)}',
+    );
 
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -152,7 +161,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
   @override
   Future<void> bulkAddTargetUsers(String code, List<Object> userIds) async {
     final req = Request.json(
-      endpoint: '/invites/$code/target-users/bulk-add',
+      endpoint: '/invites/${textSegment(code)}/target-users/bulk-add',
       body: {'user_ids': userIds.map((e) => e.toString()).toList()},
     );
 
@@ -162,7 +171,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
   @override
   Future<void> bulkRemoveTargetUsers(String code, List<Object> userIds) async {
     final req = Request.json(
-      endpoint: '/invites/$code/target-users/bulk-delete',
+      endpoint: '/invites/${textSegment(code)}/target-users/bulk-delete',
       body: {'user_ids': userIds.map((e) => e.toString()).toList()},
     );
 
@@ -174,7 +183,7 @@ final class InvitePart extends BasePart implements InvitePartContract {
     String code,
   ) async {
     final req = Request.json(
-      endpoint: '/invites/$code/target-users/job-status',
+      endpoint: '/invites/${textSegment(code)}/target-users/job-status',
     );
     final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 

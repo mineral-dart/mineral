@@ -17,7 +17,7 @@ Matcher _stringOrMatcher(Object? value) {
 /// ```dart
 /// expect(
 ///   bot.actions.sentMessages,
-///   contains(isMessageSent(channelId: 'general', content: 'hello bob')),
+///   contains(isMessageSent(channelId: channel.id, content: 'hello bob')),
 /// );
 /// expect(
 ///   bot.actions.sentMessages,

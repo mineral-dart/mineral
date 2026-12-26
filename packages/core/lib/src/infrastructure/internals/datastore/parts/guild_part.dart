@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class GuildPart extends BasePart implements GuildPartContract {
@@ -19,7 +20,7 @@ final class GuildPart extends BasePart implements GuildPartContract {
       return guild;
     }
 
-    final req = Request.json(endpoint: '/guilds/$guildId');
+    final req = Request.json(endpoint: '/guilds/${idSegment(guildId)}');
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     final raw = await marshaller.serializers.guild.normalize(result);
@@ -36,7 +37,7 @@ final class GuildPart extends BasePart implements GuildPartContract {
   ) async {
     final guildId = Snowflake.parse(id);
     final req = Request.json(
-      endpoint: '/guilds/$guildId',
+      endpoint: '/guilds/${idSegment(guildId)}',
       body: payload,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -53,7 +54,7 @@ final class GuildPart extends BasePart implements GuildPartContract {
   Future<void> delete(Object id, String? reason) async {
     final guildId = Snowflake.parse(id);
     final req = Request.json(
-      endpoint: '/guilds/$guildId',
+      endpoint: '/guilds/${idSegment(guildId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 

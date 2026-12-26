@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/attachment.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class MessagePart extends BasePart implements MessagePartContract {
   MessagePart(super.marshaller, super.dataStore);
@@ -62,8 +63,8 @@ final class MessagePart extends BasePart implements MessagePartContract {
 
     final req = Request.json(
       endpoint: query.isEmpty
-          ? '/channels/$channelId/messages'
-          : '/channels/$channelId/messages?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}',
+          ? '/channels/${idSegment(channelId)}/messages'
+          : '/channels/${idSegment(channelId)}/messages?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}',
     );
     final body = await dataStore.requestBucket.get<List<dynamic>>(req);
 
@@ -92,7 +93,8 @@ final class MessagePart extends BasePart implements MessagePartContract {
     }
 
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}',
     );
     final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -117,11 +119,13 @@ final class MessagePart extends BasePart implements MessagePartContract {
     };
     final req = switch (files.isEmpty) {
       true => Request.json(
-        endpoint: '/channels/$channelId/messages/$messageId',
+        endpoint:
+            '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}',
         body: payload,
       ),
       false => Request.formData(
-        endpoint: '/channels/$channelId/messages/$messageId',
+        endpoint:
+            '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}',
         body: payload,
         files: files,
       ),
@@ -140,7 +144,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Object? guildId,
   }) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/pins',
+      endpoint: '/channels/${idSegment(channelId)}/messages/pins',
       queryParameters: {
         if (before != null) 'before': before.toUtc().toIso8601String(),
         if (limit != null) 'limit': limit.toString(),
@@ -171,7 +175,8 @@ final class MessagePart extends BasePart implements MessagePartContract {
   @override
   Future<void> pin(Snowflake channelId, Snowflake id) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/pins/$id',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/pins/${idSegment(id)}',
     );
     await dataStore.requestBucket.put<Map<String, dynamic>>(req);
   }
@@ -179,7 +184,8 @@ final class MessagePart extends BasePart implements MessagePartContract {
   @override
   Future<void> unpin(Snowflake channelId, Snowflake id) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/pins/$id',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/pins/${idSegment(id)}',
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
@@ -187,14 +193,17 @@ final class MessagePart extends BasePart implements MessagePartContract {
   @override
   Future<void> crosspost(Snowflake channelId, Snowflake id) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$id/crosspost',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(id)}/crosspost',
     );
     await dataStore.requestBucket.post<Map<String, dynamic>>(req);
   }
 
   @override
   Future<void> delete(Snowflake channelId, Snowflake id) async {
-    final req = Request.json(endpoint: '/channels/$channelId/messages/$id');
+    final req = Request.json(
+      endpoint: '/channels/${idSegment(channelId)}/messages/${idSegment(id)}',
+    );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
 
@@ -206,7 +215,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Object? guildId,
   }) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$id',
+      endpoint: '/channels/${idSegment(channelId)}/messages/${idSegment(id)}',
       body: {
         'attachments': attachments.map((element) => element.toJson()).toList(),
       },
@@ -232,11 +241,11 @@ final class MessagePart extends BasePart implements MessagePartContract {
     };
     final req = switch (files.isEmpty) {
       true => Request.json(
-        endpoint: '/channels/$channelId/messages',
+        endpoint: '/channels/${idSegment(channelId)}/messages',
         body: payload,
       ),
       false => Request.formData(
-        endpoint: '/channels/$channelId/messages',
+        endpoint: '/channels/${idSegment(channelId)}/messages',
         body: payload,
         files: files,
       ),
@@ -265,7 +274,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     };
 
     final req = Request.auto(
-      endpoint: '/channels/$channelId/messages',
+      endpoint: '/channels/${idSegment(channelId)}/messages',
       body: payload,
       files: files,
     );
@@ -292,7 +301,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     };
 
     final req = Request.json(
-      endpoint: '/channels/${targetChannelId.value}/messages',
+      endpoint: '/channels/${idSegment(targetChannelId.value)}/messages',
       body: {'message_reference': ref},
     );
 
@@ -311,7 +320,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Object? guildId,
   }) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages',
+      endpoint: '/channels/${idSegment(channelId)}/messages',
       body: {'poll': marshaller.serializers.poll.deserialize(poll)},
     );
     final body = await dataStore.requestBucket.post<Map<String, dynamic>>(req);
@@ -328,7 +337,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
   ) async {
     final req = Request.json(
       endpoint:
-          '/channels/${channelId.value}/polls/${messageId.value}/answers/$answerId',
+          '/channels/${idSegment(channelId.value)}/polls/${idSegment(messageId.value)}/answers/${idSegment(answerId)}',
     );
     final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -356,7 +365,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     final parameters = query.toQuery();
     final req = Request.json(
       endpoint: Uri(
-        path: '/guilds/$guildId/messages/search',
+        path: '/guilds/${idSegment(guildId)}/messages/search',
         queryParameters: parameters.isEmpty ? null : parameters,
       ).toString(),
     );

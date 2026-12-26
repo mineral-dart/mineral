@@ -3,6 +3,7 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/sticker.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class StickerPart extends BasePart implements StickerPartContract {
   StickerPart(super.marshaller, super.dataStore);
@@ -10,7 +11,9 @@ final class StickerPart extends BasePart implements StickerPartContract {
   @override
   Future<Map<Snowflake, Sticker>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/stickers');
+    final req = Request.json(
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/stickers',
+    );
     final result = await dataStore.requestBucket
         .get<List<Map<String, dynamic>>>(req);
 
@@ -40,7 +43,8 @@ final class StickerPart extends BasePart implements StickerPartContract {
     }
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/stickers/$stickerId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/stickers/${idSegment(stickerId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -54,7 +58,8 @@ final class StickerPart extends BasePart implements StickerPartContract {
   Future<void> delete(Object guildId, Object stickerId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/stickers/$stickerId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/stickers/${idSegment(stickerId)}',
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }

@@ -3,6 +3,7 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class UserPart extends BasePart implements UserPartContract {
   UserPart(super.marshaller, super.dataStore);
@@ -19,7 +20,7 @@ final class UserPart extends BasePart implements UserPartContract {
       return user;
     }
 
-    final request = Request.json(endpoint: '/users/$userId');
+    final request = Request.json(endpoint: '/users/${idSegment(userId)}');
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(
       request,
     );

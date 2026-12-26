@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class GuildScheduledEventPart extends BasePart
@@ -15,7 +16,7 @@ final class GuildScheduledEventPart extends BasePart
     bool? withUserCount,
   }) async {
     final req = Request.json(
-      endpoint: '/guilds/$guildId/scheduled-events',
+      endpoint: '/guilds/${idSegment(guildId)}/scheduled-events',
       queryParameters: {
         if (withUserCount != null) 'with_user_count': withUserCount.toString(),
       },
@@ -47,7 +48,8 @@ final class GuildScheduledEventPart extends BasePart
     }
 
     final req = Request.json(
-      endpoint: '/guilds/$guildId/scheduled-events/$id',
+      endpoint:
+          '/guilds/${idSegment(guildId)}/scheduled-events/${idSegment(id)}',
       queryParameters: {
         if (withUserCount != null) 'with_user_count': withUserCount.toString(),
       },
@@ -87,7 +89,7 @@ final class GuildScheduledEventPart extends BasePart
     };
 
     final req = Request.json(
-      endpoint: '/guilds/$guildId/scheduled-events',
+      endpoint: '/guilds/${idSegment(guildId)}/scheduled-events',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -132,7 +134,8 @@ final class GuildScheduledEventPart extends BasePart
     };
 
     final req = Request.json(
-      endpoint: '/guilds/$guildId/scheduled-events/$id',
+      endpoint:
+          '/guilds/${idSegment(guildId)}/scheduled-events/${idSegment(id)}',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -152,7 +155,8 @@ final class GuildScheduledEventPart extends BasePart
     String? reason,
   }) async {
     final req = Request.json(
-      endpoint: '/guilds/$guildId/scheduled-events/$id',
+      endpoint:
+          '/guilds/${idSegment(guildId)}/scheduled-events/${idSegment(id)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
@@ -168,7 +172,8 @@ final class GuildScheduledEventPart extends BasePart
     Object? after,
   }) async {
     final req = Request.json(
-      endpoint: '/guilds/$guildId/scheduled-events/$id/users',
+      endpoint:
+          '/guilds/${idSegment(guildId)}/scheduled-events/${idSegment(id)}/users',
       queryParameters: {
         if (limit != null) 'limit': limit.toString(),
         if (withMember != null) 'with_member': withMember.toString(),

@@ -6,6 +6,7 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/guild/voice_state.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class MemberPart extends BasePart implements MemberPartContract {
@@ -20,7 +21,7 @@ final class MemberPart extends BasePart implements MemberPartContract {
 
     while (true) {
       final req = Request.json(
-        endpoint: '/guilds/$parsedGuildId/members',
+        endpoint: '/guilds/${idSegment(parsedGuildId)}/members',
         queryParameters: {
           'limit': '$pageSize',
           if (after != null) 'after': after,
@@ -66,7 +67,8 @@ final class MemberPart extends BasePart implements MemberPartContract {
     }
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/$memberId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(memberId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -89,7 +91,8 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final userId = Snowflake.parse(memberId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/$userId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(userId)}',
       body: payload,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -111,7 +114,8 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final parsedUserId = Snowflake.parse(userId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/permissions/member/$parsedUserId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/permissions/member/${idSegment(parsedUserId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -127,7 +131,8 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final parsedChannelId = Snowflake.parse(channelId);
     final parsedUserId = Snowflake.parse(userId);
     final req = Request.json(
-      endpoint: '/channels/$parsedChannelId/permissions/member/$parsedUserId',
+      endpoint:
+          '/channels/${idSegment(parsedChannelId)}/permissions/member/${idSegment(parsedUserId)}',
       queryParameters: {if (implicit != null) 'implicit': '$implicit'},
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
@@ -145,7 +150,7 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final userId = Snowflake.parse(memberId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/bans/$userId',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/bans/${idSegment(userId)}',
       body: {'delete_message_seconds': deleteSince?.inSeconds},
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -162,7 +167,8 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final userId = Snowflake.parse(memberId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/$userId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(userId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -191,7 +197,8 @@ final class MemberPart extends BasePart implements MemberPartContract {
     }
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/voice-states/$userId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/voice-states/${idSegment(userId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -212,7 +219,7 @@ final class MemberPart extends BasePart implements MemberPartContract {
   }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/@me',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/members/@me',
       body: {
         if (nickname != null) 'nick': nickname,
         if (avatar != null) 'avatar': avatar.base64,

@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class OnboardingPart extends BasePart implements OnboardingPartContract {
@@ -10,7 +11,9 @@ final class OnboardingPart extends BasePart implements OnboardingPartContract {
   @override
   Future<Onboarding> fetch(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/onboarding');
+    final req = Request.json(
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/onboarding',
+    );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
     return Onboarding.fromJson(result);
   }
@@ -37,7 +40,7 @@ final class OnboardingPart extends BasePart implements OnboardingPartContract {
     };
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/onboarding',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/onboarding',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );

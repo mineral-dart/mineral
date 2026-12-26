@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class EmojiPart extends BasePart implements EmojiPartContract {
@@ -10,7 +11,9 @@ final class EmojiPart extends BasePart implements EmojiPartContract {
   @override
   Future<Map<Snowflake, Emoji>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/emojis');
+    final req = Request.json(
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/emojis',
+    );
     final result = await dataStore.requestBucket
         .get<List<Map<String, dynamic>>>(req);
 
@@ -40,7 +43,8 @@ final class EmojiPart extends BasePart implements EmojiPartContract {
     }
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/emojis/$emojiId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/emojis/${idSegment(emojiId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -63,7 +67,7 @@ final class EmojiPart extends BasePart implements EmojiPartContract {
   }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/emojis',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/emojis',
       body: {
         'name': name.replaceAll(' ', '_'),
         'image': image.base64,
@@ -94,7 +98,8 @@ final class EmojiPart extends BasePart implements EmojiPartContract {
     final emojiId = Snowflake.parse(id);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/emojis/$emojiId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/emojis/${idSegment(emojiId)}',
       body: payload,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -116,7 +121,8 @@ final class EmojiPart extends BasePart implements EmojiPartContract {
   Future<void> delete(Object guildId, Object emojiId, {String? reason}) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/emojis/$emojiId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/emojis/${idSegment(emojiId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 

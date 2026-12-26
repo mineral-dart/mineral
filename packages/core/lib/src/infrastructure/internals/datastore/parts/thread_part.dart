@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class ThreadPart extends BasePart implements ThreadPartContract {
@@ -15,7 +16,7 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   Future<ThreadResult> fetchActives(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final request = Request.json(
-      endpoint: '/guilds/$parsedGuildId/threads/active',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/threads/active',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(
       request,
@@ -38,7 +39,7 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
     Object channelId,
   ) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/threads/archived/public',
+      endpoint: '/channels/${idSegment(channelId)}/threads/archived/public',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -57,7 +58,7 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
     Object channelId,
   ) async {
     final req = Request.json(
-      endpoint: '/channels/$channelId/threads/archived/private',
+      endpoint: '/channels/${idSegment(channelId)}/threads/archived/private',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -80,7 +81,7 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   }) async {
     final parsedGuildId = guildId != null ? Snowflake.parse(guildId) : null;
     final req = Request.json(
-      endpoint: '/channels/$channelId/threads',
+      endpoint: '/channels/${idSegment(channelId)}/threads',
       body: builder.build(),
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -113,7 +114,8 @@ final class ThreadPart extends BasePart implements ThreadPartContract {
   }) async {
     final parsedGuildId = guildId != null ? Snowflake.parse(guildId) : null;
     final req = Request.json(
-      endpoint: '/channels/$channelId/messages/$messageId/threads',
+      endpoint:
+          '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}/threads',
       body: builder.build(),
       headers: {DiscordHeader.auditLogReason(reason)},
     );

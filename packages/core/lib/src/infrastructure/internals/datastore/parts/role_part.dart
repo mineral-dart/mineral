@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class RolePart extends BasePart implements RolePartContract {
@@ -11,7 +12,9 @@ final class RolePart extends BasePart implements RolePartContract {
   @override
   Future<Map<Snowflake, Role>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/roles');
+    final req = Request.json(
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/roles',
+    );
     final result = await dataStore.requestBucket
         .get<List<Map<String, dynamic>>>(req);
 
@@ -43,7 +46,10 @@ final class RolePart extends BasePart implements RolePartContract {
       return role;
     }
 
-    final req = Request.json(endpoint: '/guilds/$parsedGuildId/roles/$roleId');
+    final req = Request.json(
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/roles/${idSegment(roleId)}',
+    );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     final raw = await marshaller.serializers.role.normalize({
@@ -60,7 +66,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final parsedRoleId = Snowflake.parse(roleId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/permissions/role/$parsedRoleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/permissions/role/${idSegment(parsedRoleId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -76,7 +83,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final parsedChannelId = Snowflake.parse(channelId);
     final parsedRoleId = Snowflake.parse(roleId);
     final req = Request.json(
-      endpoint: '/channels/$parsedChannelId/permissions/role/$parsedRoleId',
+      endpoint:
+          '/channels/${idSegment(parsedChannelId)}/permissions/role/${idSegment(parsedRoleId)}',
       queryParameters: {if (implicit != null) 'implicit': '$implicit'},
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
@@ -97,7 +105,7 @@ final class RolePart extends BasePart implements RolePartContract {
   }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/roles',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/roles',
       body: {
         'name': name,
         'permissions': listToBitfield(permissions),
@@ -132,7 +140,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final userId = Snowflake.parse(memberId);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/$userId/roles/$roleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(userId)}/roles/${idSegment(roleId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -149,7 +158,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final userId = Snowflake.parse(memberId);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/$userId/roles/$roleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(userId)}/roles/${idSegment(roleId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -166,7 +176,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final userId = Snowflake.parse(memberId);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/members/$userId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(userId)}',
       body: {'roles': roleIds},
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -184,7 +195,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final roleId = Snowflake.parse(id);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/roles/$roleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/roles/${idSegment(roleId)}',
       body: payload,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -211,7 +223,8 @@ final class RolePart extends BasePart implements RolePartContract {
     final roleId = Snowflake.parse(id);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/roles/$roleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/roles/${idSegment(roleId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -222,7 +235,7 @@ final class RolePart extends BasePart implements RolePartContract {
   Future<Map<Snowflake, int>> fetchMemberCounts(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/roles/member-counts',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/roles/member-counts',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
