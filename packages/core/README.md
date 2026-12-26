@@ -13,17 +13,28 @@ Everything is organized around **providers**; isolated modules that register com
 
 ```yaml
 dependencies:
-  mineral: ^4.2.0
+  mineral: ^5.3.0
 ```
 
 ---
 
 ## Quick start
 
-**1. Create a provider**
+**1. Add your bot token**
+
+```dotenv
+# .env, next to pubspec.yaml
+TOKEN=your-bot-token
+```
+
+**2. Create a provider**
+
+`MyCommand` and `OnMemberJoin` are defined under [Features](#features).
 
 ```dart
 // my_provider.dart
+import 'package:mineral/api.dart';
+
 final class MyProvider extends Provider {
   final Client _client;
 
@@ -35,10 +46,12 @@ final class MyProvider extends Provider {
 }
 ```
 
-**2. Register and start**
+**3. Register and start**
 
 ```dart
 // main.dart
+import 'package:mineral/api.dart';
+
 void main() async {
   final client = ClientBuilder()
     .setIntent(Intent.allNonPrivileged)
@@ -49,6 +62,28 @@ void main() async {
 }
 ```
 
+`OnMemberJoin` needs the privileged *Server Members* intent: enable it in the Discord developer portal and pass `Intent.allNonPrivileged | Intent.guildMembers`.
+
+---
+
+## Environment
+
+Variables are read from the process environment, then from `.env.<DART_ENV>`, or `.env` when that file does not exist. A setter on `ClientBuilder` wins over the variable, except for `DISCORD_WS_ENCODING`, which wins over `setEncoder`.
+
+| Variable                   | Required                | Default       | Setter                      |
+| -------------------------- | ----------------------- | ------------- | --------------------------- |
+| `TOKEN`                    | unless `setToken` is used  | none       | `setToken`                  |
+| `INTENT`                   | unless `setIntent` is used | none       | `setIntent`                 |
+| `LOG_LEVEL`                | no                      | `INFO`        | none                        |
+| `DART_ENV`                 | no                      | `development` | none                        |
+| `DISCORD_REST_API_VERSION` | no                      | `10`          | `setDiscordRestHttpVersion` |
+| `DISCORD_WS_VERSION`       | no                      | `10`          | `setDiscordWssVersion`      |
+| `DISCORD_WS_ENCODING`      | no                      | `json`        | `setEncoder`                |
+
+- `LOG_LEVEL`: `TRACE`, `FATAL`, `ERROR`, `WARN` or `INFO`.
+- `DART_ENV`: `development` or `production`. Only the process environment counts, a value in a `.env` file is ignored.
+- `DISCORD_WS_ENCODING`: `json` or `etf`.
+
 ---
 
 ## Features
@@ -58,10 +93,13 @@ void main() async {
 React to anything happening on your Discord server — member joins, message creation, voice state changes, and more. Each event is a dedicated class with a typed `handle()` method.
 
 ```dart
-final class OnMemberJoin extends ServerMemberAddEvent {
+import 'package:mineral/api.dart';
+import 'package:mineral/events.dart';
+
+final class OnMemberJoin extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Server server) async {
-    final channel = await server.channels.resolveSystemChannel();
+  Future<void> handle(Member member, Guild guild) async {
+    final channel = await guild.channels.resolveSystemChannel();
     await channel?.send(MessageBuilder.text('Welcome, ${member.username}!'));
   }
 }
@@ -72,8 +110,10 @@ final class OnMemberJoin extends ServerMemberAddEvent {
 Slash commands are declared as classes. Each command defines its name, description, and options via `build()`, and handles the interaction in `handle()`. Sub-commands are supported out of the box.
 
 ```dart
+import 'package:mineral/api.dart';
+
 final class MyCommand implements CommandDeclaration {
-  Future<void> handle(ServerCommandContext ctx, CommandOptions options) async {
+  Future<void> handle(GuildCommandContext ctx, CommandOptions options) async {
     final target = options.require<String>('message');
     await ctx.interaction.reply(builder: MessageBuilder.text(target));
   }
@@ -94,12 +134,15 @@ final class MyCommand implements CommandDeclaration {
 Interactive components (buttons, modals, select menus) are bound to a `customId`. Mineral routes the interaction to the right handler automatically — no manual dispatch needed.
 
 ```dart
-final class MyButton extends ServerButtonClickEvent {
+import 'package:mineral/api.dart';
+import 'package:mineral/events.dart';
+
+final class MyButton extends GuildButtonClickEvent {
   @override
   String? get customId => 'my_button';
 
   @override
-  Future<void> handle(ServerButtonContext ctx) async {
+  Future<void> handle(GuildButtonContext ctx) async {
     await ctx.interaction.reply(builder: MessageBuilder.text('Clicked!'));
   }
 }
@@ -110,6 +153,9 @@ final class MyButton extends ServerButtonClickEvent {
 Share data across your entire bot without passing dependencies manually. Register a state once, read it anywhere via the `State` mixin.
 
 ```dart
+import 'package:mineral/api.dart';
+import 'package:mineral/container.dart'; // State
+
 abstract interface class CounterContract implements GlobalState<int> {
   void increment();
 }
