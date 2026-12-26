@@ -1,25 +1,17 @@
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/voice_state.dart';
-import 'package:mineral/src/infrastructure/internals/marshaller/cache_key.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/voice_state_serializer.dart';
 import 'package:test/test.dart';
 
-import '../../helpers/fake_cache_provider.dart';
 import '../../helpers/fake_entity_context.dart';
-import '../../helpers/fake_marshaller.dart';
 import '../../helpers/serializer_round_trip.dart';
 
 void main() {
   group('VoiceStateSerializer', () {
     late VoiceStateSerializer serializer;
-    late FakeCacheProvider cache;
 
     setUp(() {
-      cache = FakeCacheProvider();
-      serializer = VoiceStateSerializer(
-        FakeMarshaller(cache: cache),
-        fakeEntityContext(),
-      );
+      serializer = VoiceStateSerializer(fakeEntityContext());
     });
 
     Map<String, dynamic> normalizedPayload() => {
@@ -134,14 +126,7 @@ void main() {
     });
 
     group('normalize()', () {
-      test('writes to cache with voiceState key', () async {
-        await serializer.normalize(rawDiscordPayload());
-
-        final expectedKey = CacheKey().voiceState('987654321', '444555666');
-        expect(cache.store.containsKey(expectedKey), isTrue);
-      });
-
-      test('renames guild_id to guild_id', () async {
+      test('keeps guild_id', () async {
         final result = await serializer.normalize(rawDiscordPayload());
 
         expect(result, containsPair('guild_id', '987654321'));

@@ -47,21 +47,11 @@ final class GuildVoiceChannelFactory
       ctx,
       json,
     );
-    final keys = await marshaller.serializers.voiceStateIndex.keysFor(
-      properties.guildId!.value,
-    );
-    final voices = keys.isEmpty
-        ? const <Map<String, dynamic>?>[]
-        : await marshaller.cache!.getMany(keys);
-    final List<VoiceState> members = [];
-
-    for (final voice in voices) {
-      if (voice != null &&
-          voice['channel_id'].toString() == properties.id.value) {
-        final voiceState = await marshaller.serializers.voice.serialize(voice);
-        members.add(voiceState);
-      }
-    }
+    final serializers = marshaller.serializers;
+    final members = await serializers.voiceStates
+        .inChannel(properties.guildId!.value, properties.id.value)
+        .map((state) async => serializers.voice.serialize(state))
+        .wait;
 
     return GuildVoiceChannel(properties)..members = members;
   }

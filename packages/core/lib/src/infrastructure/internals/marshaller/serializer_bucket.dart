@@ -37,7 +37,7 @@ import 'package:mineral/src/infrastructure/internals/marshaller/serializers/user
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/voice_state_serializer.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/webhook_serializer.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
-import 'package:mineral/src/infrastructure/internals/marshaller/voice_state_index.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/voice_states.dart';
 
 final class SerializerBucket {
   final SerializerContract<Channel> channels;
@@ -67,7 +67,7 @@ final class SerializerBucket {
 
   final SerializerContract<VoiceState> voice;
 
-  final VoiceStateIndex voiceStateIndex;
+  final VoiceStates voiceStates = VoiceStates();
 
   final SerializerContract<MessageReaction> reaction;
 
@@ -93,11 +93,7 @@ final class SerializerBucket {
       message = MessageSerializer(marshaller, ctx),
       embed = EmbedSerializer(marshaller),
       poll = PollSerializer(marshaller),
-      voice = VoiceStateSerializer(marshaller, ctx),
-      voiceStateIndex = VoiceStateIndex(
-        cache: marshaller.cache,
-        cacheKey: marshaller.cacheKey,
-      ),
+      voice = VoiceStateSerializer(ctx),
       reaction = MessageReactionSerializer(marshaller, ctx),
       pollAnswerVote = PollAnswerVoteSerializer(marshaller, ctx),
       rules = RuleSerializer(marshaller),

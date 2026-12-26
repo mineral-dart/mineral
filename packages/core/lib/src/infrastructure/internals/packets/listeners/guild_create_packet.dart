@@ -28,6 +28,13 @@ final class GuildCreatePacket implements ListenablePacket {
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
+    _marshaller.serializers.voiceStates.setGuild(
+      payload['id'] as Object,
+      List<Map<String, dynamic>>.from(
+        payload['voice_states'] as Iterable<dynamic>,
+      ),
+    );
+
     await List.from(payload['channels'] as Iterable<dynamic>).map((
       element,
     ) async {
@@ -57,15 +64,6 @@ final class GuildCreatePacket implements ListenablePacket {
       element,
     ) async {
       return _marshaller.serializers.sticker.normalize({
-        ...(element as Map<String, dynamic>),
-        'guild_id': payload['id'],
-      });
-    }).wait;
-
-    await List.from(payload['voice_states'] as Iterable<dynamic>).map((
-      element,
-    ) async {
-      return _marshaller.serializers.voice.normalize({
         ...(element as Map<String, dynamic>),
         'guild_id': payload['id'],
       });

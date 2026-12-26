@@ -30,6 +30,10 @@ abstract interface class CacheListener<T> {
   Future<T> update(ShardMessage message);
 }
 
+/// A [CacheListener] that also keeps data in memory: it runs for every packet,
+/// even when the bot has no cache and no handler for the event.
+abstract interface class KeepsState {}
+
 abstract interface class ChangePacket<T> {
   PacketType get packetType;
 
@@ -55,6 +59,8 @@ final class CachedEventPacket<T> implements EventPacket {
     final change = await _cache.update(message);
     await _packet.listen(message, change, dispatch);
   }
+
+  bool get keepsState => _cache is KeepsState;
 
   Future<void> updateCache(ShardMessage message) => _cache.update(message);
 }
