@@ -4,7 +4,7 @@ import 'package:mineral/src/infrastructure/io/exceptions/command_name_exception.
 
 final class CommandHelper {
   final _regex = RegExp(
-    r"^[-_'\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$",
+    r'^[-_\p{L}\p{N}\p{sc=Deva}\p{sc=Thai}]{1,32}$',
     unicode: true,
   );
 
