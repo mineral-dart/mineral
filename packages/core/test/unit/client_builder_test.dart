@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:env_guard/env_guard.dart' show EnvGuardException;
 import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
@@ -328,6 +329,45 @@ void main() {
           );
         });
       }, contents: 'DART_ENV=development\nLOG_LEVEL=INFO\n');
+    });
+
+    test('API versions and log level have defaults', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          final client = ClientBuilder().setIntent(7).build();
+
+          expect(client, isA<Client>());
+          expect(
+            ioc.resolve<WebsocketOrchestratorContract>().config.version,
+            10,
+          );
+          expect(env.get<int>(AppEnv.discordRestHttpVersion), 10);
+          expect(env.get<LogLevel>(AppEnv.logLevel), LogLevel.info);
+        });
+      }, contents: 'TOKEN=unit-test-token\n');
+    });
+
+    test('two clients can be built with setters in one process', () async {
+      await _withGlobalEnv(() async {
+        for (final token in ['first', 'second']) {
+          await runWithIoc(IocContainer(), () async {
+            final client = ClientBuilder().setToken(token).setIntent(7).build();
+
+            expect(client, isA<Client>());
+          });
+        }
+      }, contents: '');
+    });
+
+    test('an invalid value still fails build()', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          expect(
+            ClientBuilder().setIntent(7).build,
+            throwsA(isA<EnvGuardException>()),
+          );
+        });
+      }, contents: 'TOKEN=unit-test-token\nLOG_LEVEL=LOUD\n');
     });
 
     test('composeApp lets setter values win over env values', () {
