@@ -194,6 +194,33 @@ final class TestBot {
     entitlements: entitlements,
   );
 
+  /// Clicks a button of the question a handler asks with
+  /// `interaction.confirm`, the oldest one when there are several.
+  ///
+  /// The handler waits for this click, so do not await its simulation first:
+  /// ```dart
+  /// final command = bot.simulateCommand('ban', invokedBy: user);
+  /// await bot.simulateConfirmation(confirmed: true);
+  /// await command;
+  /// ```
+  /// Throws a [StateError] when no handler asks a question.
+  Future<void> simulateConfirmation({required bool confirmed}) async {
+    final confirmations = _kernel.confirmations;
+    for (var turn = 0; confirmations.waiting.isEmpty; turn++) {
+      if (turn == 100) {
+        throw StateError('No handler waits for a confirmation.');
+      }
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    final id = confirmations.waiting.first;
+    confirmations.resolve({
+      'id': id.value,
+      'token': 'confirmation',
+      'data': {'custom_id': confirmations.customId(id, confirmed: confirmed)},
+    });
+  }
+
   /// Tears down the kernel and restores the previous global IoC container.
   Future<void> dispose() => _kernel.dispose();
 }

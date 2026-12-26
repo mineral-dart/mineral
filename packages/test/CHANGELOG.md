@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Add `TestBot.simulateConfirmation` to answer `interaction.confirm`
 - Simulated commands carry the chosen users, members, roles and channels in
   `data.resolved`, like Discord
 - Simulators run the bot's real handlers. `TestBot` boots the production
