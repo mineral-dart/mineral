@@ -17,7 +17,7 @@ Caching plays a crucial role in many applications by offering a temporary and de
 
 ```yaml
 dependencies:
-  mineral_cache: ^2.0.0
+  mineral_cache: ^3.0.0
 ```
 
 Then run `dart pub get`.
@@ -70,7 +70,7 @@ Both providers accept an optional `logger:`; without one they use the container 
 
 | Flag                   | Default               | What it does                                                                 |
 | ---------------------- | --------------------- | ---------------------------------------------------------------------------- |
-| `ttlPolicy`            | `CacheTtlPolicy.defaults()` | Longest-match prefix/segment rules. See table below.                   |
+| `ttlPolicy`            | `CacheTtlPolicy.defaults()` | Prefix/segment rules, the first match wins. See below.                 |
 | `clearOnReady`         | `true`                | Clears the cache on the first `READY` to discard data stale during downtime. |
 | `invalidationEnabled`  | `true`                | Routes `cache.invalidate(...)` calls inside packet listeners to `cache.remove(...)`. |
 | `sweeperInterval`      | `1 minute`            | In-memory provider sweeps expired entries on this cadence (`Duration.zero` disables it). |
@@ -80,19 +80,21 @@ Both providers accept an optional `logger:`; without one they use the container 
 
 | Key family           | Example                          | TTL        |
 | -------------------- | -------------------------------- | ---------- |
-| `ref:…`              | `ref:server/123/assets`          | never      |
-| `voice_states/…`     | `voice_states/server/1/members/2`| 5 minutes  |
-| `…/members/…`        | `server/1/members/2`             | 30 minutes |
-| `…/roles/…`          | `server/1/roles/9`               | 4 hours    |
-| `…/emojis/…`         | `server/1/emojis/9`              | 12 hours   |
-| `…/stickers/…`       | `server/1/stickers/9`            | 12 hours   |
+| `ref:…`              | `ref:guild/123/assets`           | never      |
+| `voice_states/…`     | `voice_states/guild/1/members/2` | 5 minutes  |
+| `…/members/…`        | `guild/1/members/2`              | 30 minutes |
+| `…/roles/…`          | `guild/1/roles/9`                | 4 hours    |
+| `…/emojis/…`         | `guild/1/emojis/9`               | 12 hours   |
+| `…/stickers/…`       | `guild/1/stickers/9`             | 12 hours   |
 | `…/messages/…`       | `channels/1/messages/2`          | 10 minutes |
-| `server/…`           | `server/123`                     | 4 hours    |
+| `guild/…`            | `guild/123`                      | 4 hours    |
 | `channels/…`         | `channels/456`                   | 2 hours    |
 | `users/…`            | `users/789`                      | 1 hour     |
 | `threads/…`          | `threads/100`                    | 2 hours    |
 | `messages/…`         | `messages/200/embeds/uid`        | 10 minutes |
 | `invites/…`          | `invites/abc123`                 | 1 hour     |
+| `webhooks/…`         | `webhooks/300`                   | 1 hour     |
+| anything else        |                                  | 1 hour     |
 
 Custom rules win over defaults via `CacheTtlPolicy.override({'users/': Duration(minutes: 15)})`.
 
