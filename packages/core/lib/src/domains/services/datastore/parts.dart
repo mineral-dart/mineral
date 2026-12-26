@@ -99,7 +99,11 @@ abstract interface class InteractionPartContract implements DataStorePart {
     Snowflake messageId,
   );
 
-  Future<void> waitInteraction(Snowflake id, String token);
+  Future<void> waitInteraction(
+    Snowflake id,
+    String token, {
+    bool ephemeral = true,
+  });
 
   Future<void> sendModal(Snowflake id, String token, ModalBuilder modal);
 

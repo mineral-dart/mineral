@@ -151,12 +151,16 @@ final class InteractionPart extends BasePart
   }
 
   @override
-  Future<void> waitInteraction(Snowflake id, String token) async {
+  Future<void> waitInteraction(
+    Snowflake id,
+    String token, {
+    bool ephemeral = true,
+  }) async {
     final req = Request.json(
       endpoint: '/interactions/$id/$token/callback',
       body: {
         'type': InteractionCallbackType.deferredChannelMessageWithSource.value,
-        'data': {'flags': MessageFlagType.ephemeral.value},
+        'data': {if (ephemeral) 'flags': MessageFlagType.ephemeral.value},
       },
     );
 

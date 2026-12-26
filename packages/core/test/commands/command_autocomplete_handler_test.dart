@@ -73,8 +73,11 @@ final class _FakeInteractionPart implements InteractionPartContract {
     Snowflake messageId,
   ) async => throw UnimplementedError();
   @override
-  Future<void> waitInteraction(Snowflake id, String token) async =>
-      throw UnimplementedError();
+  Future<void> waitInteraction(
+    Snowflake id,
+    String token, {
+    bool ephemeral = true,
+  }) async => throw UnimplementedError();
   @override
   Future<void> sendModal(
     Snowflake id,
