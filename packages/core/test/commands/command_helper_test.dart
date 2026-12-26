@@ -21,8 +21,12 @@ void main() {
         expect(() => helper.verifyName('a-b_c'), returnsNormally);
       });
 
-      test('accepts names with apostrophes', () {
-        expect(() => helper.verifyName("it's"), returnsNormally);
+      test('accepts the modifier apostrophe and rejects the straight one', () {
+        expect(() => helper.verifyName('l\u02BCid'), returnsNormally);
+        expect(
+          () => helper.verifyName("l'id"),
+          throwsA(isA<CommandNameException>()),
+        );
       });
 
       test('accepts single character names', () {
