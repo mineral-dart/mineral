@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class SoundboardPart extends BasePart implements SoundboardPartContract {
@@ -19,7 +20,7 @@ final class SoundboardPart extends BasePart implements SoundboardPartContract {
   Future<Map<Snowflake, SoundboardSound>> fetchForServer(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/soundboard-sounds',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/soundboard-sounds',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -34,7 +35,8 @@ final class SoundboardPart extends BasePart implements SoundboardPartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final id = Snowflake.parse(soundId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/soundboard-sounds/$id',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/soundboard-sounds/${idSegment(id)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
     return SoundboardSound.fromJson(result);
@@ -60,7 +62,7 @@ final class SoundboardPart extends BasePart implements SoundboardPartContract {
     };
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/soundboard-sounds',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/soundboard-sounds',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -90,7 +92,8 @@ final class SoundboardPart extends BasePart implements SoundboardPartContract {
     };
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/soundboard-sounds/$id',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/soundboard-sounds/${idSegment(id)}',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -105,7 +108,8 @@ final class SoundboardPart extends BasePart implements SoundboardPartContract {
     final parsedGuildId = Snowflake.parse(guildId);
     final id = Snowflake.parse(soundId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/soundboard-sounds/$id',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/soundboard-sounds/${idSegment(id)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
     await dataStore.requestBucket.delete<void>(req);
@@ -125,7 +129,7 @@ final class SoundboardPart extends BasePart implements SoundboardPartContract {
     };
 
     final req = Request.json(
-      endpoint: '/channels/$id/send-soundboard-sound',
+      endpoint: '/channels/${idSegment(id)}/send-soundboard-sound',
       body: body,
     );
     await dataStore.requestBucket.post<void>(req);

@@ -6,6 +6,7 @@ import 'package:mineral/src/api/common/monetization/sku.dart';
 import 'package:mineral/src/api/common/monetization/subscription.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class MonetizationPart extends BasePart
     implements MonetizationPartContract {
@@ -14,7 +15,9 @@ final class MonetizationPart extends BasePart
   @override
   Future<List<Sku>> fetchSkus(Object applicationId) async {
     final appId = Snowflake.parse(applicationId);
-    final req = Request.json(endpoint: '/applications/$appId/skus');
+    final req = Request.json(
+      endpoint: '/applications/${idSegment(appId)}/skus',
+    );
     final result = await dataStore.requestBucket.get<List<dynamic>>(req);
 
     return result.cast<Map<String, dynamic>>().map(Sku.fromJson).toList();
@@ -43,7 +46,7 @@ final class MonetizationPart extends BasePart
     };
 
     final req = Request.json(
-      endpoint: '/applications/$appId/entitlements',
+      endpoint: '/applications/${idSegment(appId)}/entitlements',
       queryParameters: queryParams.isNotEmpty ? queryParams : null,
     );
     final result = await dataStore.requestBucket.get<List<dynamic>>(req);
@@ -63,7 +66,7 @@ final class MonetizationPart extends BasePart
   }) async {
     final appId = Snowflake.parse(applicationId);
     final req = Request.json(
-      endpoint: '/applications/$appId/entitlements',
+      endpoint: '/applications/${idSegment(appId)}/entitlements',
       body: {
         'sku_id': skuId.toString(),
         'owner_id': ownerId.toString(),
@@ -84,7 +87,8 @@ final class MonetizationPart extends BasePart
   ) async {
     final appId = Snowflake.parse(applicationId);
     final req = Request.json(
-      endpoint: '/applications/$appId/entitlements/$entitlementId/consume',
+      endpoint:
+          '/applications/${idSegment(appId)}/entitlements/${idSegment(entitlementId)}/consume',
     );
     await dataStore.requestBucket.post<void>(req);
   }
@@ -96,7 +100,8 @@ final class MonetizationPart extends BasePart
   ) async {
     final appId = Snowflake.parse(applicationId);
     final req = Request.json(
-      endpoint: '/applications/$appId/entitlements/$entitlementId',
+      endpoint:
+          '/applications/${idSegment(appId)}/entitlements/${idSegment(entitlementId)}',
     );
     await dataStore.requestBucket.delete<void>(req);
   }
@@ -117,7 +122,7 @@ final class MonetizationPart extends BasePart
     };
 
     final req = Request.json(
-      endpoint: '/skus/$skuId/subscriptions',
+      endpoint: '/skus/${idSegment(skuId)}/subscriptions',
       queryParameters: queryParams.isNotEmpty ? queryParams : null,
     );
     final result = await dataStore.requestBucket.get<List<dynamic>>(req);
@@ -134,7 +139,8 @@ final class MonetizationPart extends BasePart
     Object subscriptionId,
   ) async {
     final req = Request.json(
-      endpoint: '/skus/$skuId/subscriptions/$subscriptionId',
+      endpoint:
+          '/skus/${idSegment(skuId)}/subscriptions/${idSegment(subscriptionId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 

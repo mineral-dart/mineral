@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/api/guild/moderation/trigger_metadata.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class RulesPart extends BasePart implements RulesPartContract {
@@ -15,7 +16,7 @@ final class RulesPart extends BasePart implements RulesPartContract {
   ) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/auto-moderation/rules',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules',
     );
     final result = await dataStore.requestBucket.get<List<dynamic>>(req);
 
@@ -48,7 +49,8 @@ final class RulesPart extends BasePart implements RulesPartContract {
     }
 
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/auto-moderation/rules/$rulesId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules/${idSegment(rulesId)}',
     );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
@@ -73,7 +75,7 @@ final class RulesPart extends BasePart implements RulesPartContract {
   }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/auto-moderation/rules',
+      endpoint: '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules',
       body: {
         'name': name,
         'event_type': eventType.value,
@@ -126,7 +128,8 @@ final class RulesPart extends BasePart implements RulesPartContract {
     final ruleId = Snowflake.parse(id);
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/auto-moderation/rules/$ruleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules/${idSegment(ruleId)}',
       body: payload,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -148,7 +151,8 @@ final class RulesPart extends BasePart implements RulesPartContract {
   Future<void> delete(Object guildId, Object ruleId, {String? reason}) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
-      endpoint: '/guilds/$parsedGuildId/auto-moderation/rules/$ruleId',
+      endpoint:
+          '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules/${idSegment(ruleId)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 

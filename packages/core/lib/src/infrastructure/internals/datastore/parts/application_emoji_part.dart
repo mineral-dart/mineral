@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class ApplicationEmojiPart extends BasePart
     implements ApplicationEmojiPartContract {
@@ -39,7 +40,9 @@ final class ApplicationEmojiPart extends BasePart
   @override
   Future<Map<Snowflake, Emoji>> fetch(Object applicationId) async {
     final appId = Snowflake.parse(applicationId);
-    final req = Request.json(endpoint: '/applications/$appId/emojis');
+    final req = Request.json(
+      endpoint: '/applications/${idSegment(appId)}/emojis',
+    );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     // Discord wraps application emojis in { "items": [...] }
@@ -56,7 +59,10 @@ final class ApplicationEmojiPart extends BasePart
   @override
   Future<Emoji?> get(Object applicationId, Object emojiId) async {
     final appId = Snowflake.parse(applicationId);
-    final req = Request.json(endpoint: '/applications/$appId/emojis/$emojiId');
+    final req = Request.json(
+      endpoint:
+          '/applications/${idSegment(appId)}/emojis/${idSegment(emojiId)}',
+    );
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     return _buildEmoji(result, appId.value);
@@ -66,7 +72,7 @@ final class ApplicationEmojiPart extends BasePart
   Future<Emoji> create(Object applicationId, String name, Image image) async {
     final appId = Snowflake.parse(applicationId);
     final req = Request.json(
-      endpoint: '/applications/$appId/emojis',
+      endpoint: '/applications/${idSegment(appId)}/emojis',
       body: {'name': name.replaceAll(' ', '_'), 'image': image.base64},
     );
     final result = await dataStore.requestBucket.post<Map<String, dynamic>>(
@@ -84,7 +90,8 @@ final class ApplicationEmojiPart extends BasePart
   ) async {
     final appId = Snowflake.parse(applicationId);
     final req = Request.json(
-      endpoint: '/applications/$appId/emojis/$emojiId',
+      endpoint:
+          '/applications/${idSegment(appId)}/emojis/${idSegment(emojiId)}',
       body: {'name': name.replaceAll(' ', '_')},
     );
     final result = await dataStore.requestBucket.patch<Map<String, dynamic>>(
@@ -97,7 +104,10 @@ final class ApplicationEmojiPart extends BasePart
   @override
   Future<void> delete(Object applicationId, Object emojiId) async {
     final appId = Snowflake.parse(applicationId);
-    final req = Request.json(endpoint: '/applications/$appId/emojis/$emojiId');
+    final req = Request.json(
+      endpoint:
+          '/applications/${idSegment(appId)}/emojis/${idSegment(emojiId)}',
+    );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
 }

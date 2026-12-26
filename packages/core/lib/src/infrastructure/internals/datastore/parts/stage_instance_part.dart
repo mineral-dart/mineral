@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class StageInstancePart extends BasePart
@@ -11,7 +12,7 @@ final class StageInstancePart extends BasePart
   @override
   Future<StageInstance> get(Object channelId) async {
     final id = Snowflake.parse(channelId);
-    final req = Request.json(endpoint: '/stage-instances/$id');
+    final req = Request.json(endpoint: '/stage-instances/${idSegment(id)}');
     final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
     return StageInstance.fromJson(result);
   }
@@ -63,7 +64,7 @@ final class StageInstancePart extends BasePart
     };
 
     final req = Request.json(
-      endpoint: '/stage-instances/$id',
+      endpoint: '/stage-instances/${idSegment(id)}',
       body: body,
       headers: {DiscordHeader.auditLogReason(reason)},
     );
@@ -77,7 +78,7 @@ final class StageInstancePart extends BasePart
   Future<void> delete({required Object channelId, String? reason}) async {
     final id = Snowflake.parse(channelId);
     final req = Request.json(
-      endpoint: '/stage-instances/$id',
+      endpoint: '/stage-instances/${idSegment(id)}',
       headers: {DiscordHeader.auditLogReason(reason)},
     );
     await dataStore.requestBucket.delete<void>(req);
