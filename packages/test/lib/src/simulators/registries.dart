@@ -51,11 +51,18 @@ final class Simulator {
   final List<HandlerError> errors;
   final PacketPipeline _pipeline;
   final SeedStore _data;
+  final CommandInteractionManagerContract _commands;
   final SimulationIds _ids = SimulationIds();
   late final InteractionPayloads _payloads = InteractionPayloads(_ids);
   final Map<String, TestChannel> _directChannels = {};
 
-  Simulator(this._registry, this.errors, this._pipeline, this._data);
+  Simulator(
+    this._registry,
+    this.errors,
+    this._pipeline,
+    this._data,
+    this._commands,
+  );
 
   Future<void> simulateGateway(String type, Map<String, dynamic> payload) =>
       _pipeline.send(type, payload);
@@ -90,9 +97,18 @@ final class Simulator {
       member: scene.member,
     );
 
+    final listener = _registry.commandFor(name);
+    final registered = _commands.commandsHandler.any((e) => e.name == name);
+    if (!registered && listener == null) {
+      final known = _commands.commandsHandler.map((e) => e.name).join(', ');
+      throw StateError(
+        'No handler for command "$name". '
+        'Registered commands: ${known.isEmpty ? 'none' : known}.',
+      );
+    }
+
     await _pipeline.send('INTERACTION_CREATE', payload);
 
-    final listener = _registry.commandFor(name);
     if (listener == null) {
       return;
     }
@@ -124,10 +140,11 @@ final class Simulator {
       member: scene.member,
     );
 
-    await _pipeline.send('INTERACTION_CREATE', payload);
+    final handled = await _pipeline.send('INTERACTION_CREATE', payload);
 
     final listener = _registry.buttonFor(customId);
     if (listener == null) {
+      _requireHandled(handled, 'button', customId, guild);
       return;
     }
 
@@ -159,10 +176,11 @@ final class Simulator {
       member: scene.member,
     );
 
-    await _pipeline.send('INTERACTION_CREATE', payload);
+    final handled = await _pipeline.send('INTERACTION_CREATE', payload);
 
     final listener = _registry.modalFor(customId);
     if (listener == null) {
+      _requireHandled(handled, 'modal', customId, guild);
       return;
     }
 
@@ -175,6 +193,21 @@ final class Simulator {
       token: payload['token'] as String,
     );
     await _runComponent(customId, () => listener.handle(submission));
+  }
+
+  void _requireHandled(
+    bool handled,
+    String kind,
+    String customId,
+    TestGuild? guild,
+  ) {
+    if (handled) {
+      return;
+    }
+    final place = guild == null
+        ? 'in a DM (pass in_: to simulate it in a guild)'
+        : 'in a guild (omit in_: to simulate it in a DM)';
+    throw StateError('No handler for $kind "$customId" $place.');
   }
 
   ({TestChannel channel, TestMember? member}) _prepare(

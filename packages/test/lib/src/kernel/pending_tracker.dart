@@ -3,6 +3,9 @@ import 'dart:async';
 final class PendingTracker {
   final Set<Future<void>> _pending = {};
 
+  /// Number of event and component handlers called so far.
+  int handlerCalls = 0;
+
   void track(Future<Object?> future) {
     final safe = future.then<void>((_) {}, onError: (Object _) {});
     _pending.add(safe);

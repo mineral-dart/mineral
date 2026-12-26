@@ -22,7 +22,9 @@ final class SentMessage extends RecordedAction {
   String toString() => 'SentMessage(channel: $channelId, content: $content)';
 }
 
-/// A reply produced by a slash command or component handler.
+/// A reply produced by a slash command or component handler: the reply
+/// itself, a deferral (`wait()`, with no content), an edit of the reply or a
+/// followup.
 final class InteractionReply extends RecordedAction {
   final String interactionId;
   final String token;

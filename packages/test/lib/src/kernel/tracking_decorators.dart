@@ -63,9 +63,21 @@ final class TrackingComponentManager
 
   @override
   Future<void> dispatch(String customId, List params) {
+    if (_isRegistered(customId)) {
+      _tracker.handlerCalls++;
+    }
     final future = _inner.dispatch(customId, params);
     _tracker.track(future);
     return future;
+  }
+
+  bool _isRegistered(String customId) {
+    try {
+      _inner.get<InteractiveComponent>(customId);
+      return true;
+    } on InvalidComponentException {
+      return false;
+    }
   }
 
   @override
@@ -103,6 +115,7 @@ final class TrackingEventListener implements EventListenerContract {
     required String? customId,
   }) {
     Object? tracked(Object? payload) {
+      _tracker.handlerCalls++;
       final result = (handle as Function)(payload) as Object?;
       if (result is Future<Object?>) {
         _tracker.track(result);

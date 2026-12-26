@@ -18,8 +18,11 @@ final class PacketPipeline {
 
   PacketPipeline(this._dispatcher, this._tracker, this._logger);
 
-  Future<void> send(String type, Map<String, dynamic> payload) async {
+  /// Dispatches the packet and waits for the handlers it triggered. Returns
+  /// whether an event or component handler was called.
+  Future<bool> send(String type, Map<String, dynamic> payload) async {
     final logged = _logger.errors.length;
+    final handlerCalls = _tracker.handlerCalls;
 
     _dispatcher.dispatch(
       ShardMessage<Map<String, dynamic>>(
@@ -36,5 +39,7 @@ final class PacketPipeline {
         throw StateError('Gateway packet $type failed: $line');
       }
     }
+
+    return _tracker.handlerCalls > handlerCalls;
   }
 }

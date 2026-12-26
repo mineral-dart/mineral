@@ -74,6 +74,7 @@ final class TestBot {
       kernel.errors,
       kernel.pipeline,
       kernel.seeds,
+      kernel.container.resolve<CommandInteractionManagerContract>(),
     );
 
     return TestBot._(
@@ -103,6 +104,9 @@ final class TestBot {
     required TestGuild guild,
   }) => _simulator.simulateMemberJoin(member, guild);
 
+  /// Runs the slash command [name], `mod.ban` for a sub-command.
+  ///
+  /// Throws a [StateError] when no handler and no lightweight listener takes it.
   Future<void> simulateCommand(
     String name, {
     required TestUser invokedBy,
@@ -118,6 +122,9 @@ final class TestBot {
     channel: channel,
   );
 
+  /// Clicks the button [customId].
+  ///
+  /// Throws a [StateError] when no handler and no lightweight listener takes it.
   Future<void> simulateButton(
     String customId, {
     required TestUser clickedBy,
@@ -131,6 +138,9 @@ final class TestBot {
     channel: channel,
   );
 
+  /// Submits the modal [customId].
+  ///
+  /// Throws a [StateError] when no handler and no lightweight listener takes it.
   Future<void> simulateModalSubmit(
     String customId, {
     required TestUser submittedBy,

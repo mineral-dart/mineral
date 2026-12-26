@@ -183,6 +183,8 @@ await bot.simulateGateway('GUILD_MEMBER_REMOVE', rawPayload); // any event
 
 With `in_:` the interaction happens in that guild (`GuildCommandContext`, `GuildButtonContext`, ...). Without it, it happens in a DM with the bot (`GlobalCommandContext`, `PrivateButtonContext`, ...). Pass `channel:` to choose the channel; a default one is provided otherwise.
 
+`simulateCommand`, `simulateButton` and `simulateModalSubmit` throw a `StateError` when no handler and no lightweight listener takes the interaction, so a typo in a name or a missing `in_:` fails the test.
+
 Option values can be `String`, `int`, `double`, `bool`, or a `TestUser`, `TestMember`, `TestChannel` or `TestRole`, which the handler receives resolved.
 
 Handler exceptions don't crash the test — they're captured in `bot.errors` as `HandlerError(error, stackTrace, commandName/customId/eventName)`. They are collected through Mineral's own error hooks (`onCommandError`, `onEventError`, `onComponentError`), so a bot that overrides those hooks receives the errors itself. A payload Mineral cannot process (an unknown guild in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
@@ -203,6 +205,8 @@ Everything observable lives under `bot.actions`:
 | `messageEdits`       | `List<MessageEdited>`                         |
 | `messageDeletions`   | `List<MessageDeleted>`                        |
 | `all`                | every `RecordedAction` in chronological order |
+
+`interactionReplies` holds the reply, its deferral (`wait()`, with a `null` content), its edits (`editReply`) and the followups, in the order the handler produced them.
 
 ### Matchers
 

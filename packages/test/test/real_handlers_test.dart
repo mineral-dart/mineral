@@ -370,7 +370,10 @@ void main() {
   test('7. button click event opens a modal only for its custom id', () async {
     bot.client.register<_OpenFeedback>(_OpenFeedback.new);
 
-    await bot.simulateButton('another', clickedBy: user, in_: guild);
+    await expectLater(
+      bot.simulateButton('another', clickedBy: user, in_: guild),
+      throwsStateError,
+    );
     expect(bot.actions.modals, isEmpty);
 
     await bot.simulateButton('open_feedback', clickedBy: user, in_: guild);
