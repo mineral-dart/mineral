@@ -36,6 +36,12 @@ final class _FakeInteractionPart implements InteractionPartContract {
     bool ephemeral,
   ) async => throw UnimplementedError();
   @override
+  Future<void> updateMessage(
+    Snowflake id,
+    String token,
+    MessageBuilder builder,
+  ) async => throw UnimplementedError();
+  @override
   Future<void> editInteraction(
     Snowflake botId,
     String token,

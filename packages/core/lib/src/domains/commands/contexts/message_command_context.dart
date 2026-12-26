@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 final class MessageCommandContext extends CommandContext {
@@ -23,6 +24,7 @@ final class MessageCommandContext extends CommandContext {
     this.member,
     this.guild,
     super.channel,
+    super.details,
   });
 
   static Future<MessageCommandContext> fromMap(
@@ -85,6 +87,7 @@ final class MessageCommandContext extends CommandContext {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       user: user,
       member: await interaction.member,
       target: target,

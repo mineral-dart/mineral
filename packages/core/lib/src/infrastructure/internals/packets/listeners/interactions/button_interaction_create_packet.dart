@@ -3,6 +3,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/buttons/button_context_base.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
@@ -88,6 +89,7 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       id: Snowflake.parse(payload['id']),
       applicationId: Snowflake.parse(payload['application_id']),
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       token: payload['token'] as String,
       customId:
           (payload['data'] as Map<String, dynamic>)['custom_id'] as String,
@@ -121,6 +123,7 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       id: Snowflake.parse(payload['id']),
       applicationId: Snowflake.parse(payload['application_id']),
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       token: payload['token'] as String,
       customId:
           (payload['data'] as Map<String, dynamic>)['custom_id'] as String,
@@ -144,19 +147,15 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
   /// warning and returns null if it cannot be found. Shared by the guild and
   /// private paths so the lookup can only drift in one place.
   ButtonType? _resolveButtonType(Map<String, dynamic> payload) {
-    final metadata = payload['message']['interaction_metadata'];
-    final targetButton = findButtonByCustomId(
-      payload,
-      (payload['data'] as Map<String, dynamic>)['custom_id'] as String,
-    );
+    final customId =
+        (payload['data'] as Map<String, dynamic>)['custom_id'] as String;
+    final targetButton = findButtonByCustomId(payload, customId);
     final type = ButtonType.values.firstWhereOrNull(
       (e) => e.value == targetButton?['type'],
     );
 
     if (type == null) {
-      _logger.warn(
-        'Button type ${(metadata as Map<String, dynamic>)['type']} not found',
-      );
+      _logger.warn('Button "$customId" not found in its message');
     }
     return type;
   }

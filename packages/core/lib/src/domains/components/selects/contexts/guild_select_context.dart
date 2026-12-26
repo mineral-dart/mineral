@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 
@@ -29,6 +30,7 @@ final class GuildSelectContext extends SelectContextBase {
     required super.channelId,
     required super.ctx,
     this.channelPermissions = const {},
+    super.details,
   });
 
   @override
@@ -78,6 +80,7 @@ final class GuildSelectContext extends SelectContextBase {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       messageId: Snowflake.parse(
         (payload['message'] as Map<String, dynamic>)['id'],
       ),

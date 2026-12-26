@@ -1,10 +1,11 @@
 import 'package:mineral/src/api/common/channel.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
-abstract class CommandContext {
+abstract class CommandContext with InteractionDetailsMixin {
   final Snowflake id;
   final Snowflake applicationId;
   final String token;
@@ -16,6 +17,9 @@ abstract class CommandContext {
   /// Entity context required to construct [Interaction]; subclasses pass
   /// their own [EntityContext] through `super.ctx`.
   final EntityContext ctx;
+
+  @override
+  final InteractionDetails details;
 
   late final InteractionContract interaction = Interaction(
     token,
@@ -31,5 +35,6 @@ abstract class CommandContext {
     required this.version,
     required this.ctx,
     this.channel,
-  });
+    InteractionDetails? details,
+  }) : details = details ?? InteractionDetails(const {});
 }

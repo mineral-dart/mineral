@@ -5,6 +5,7 @@ import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 final class GuildCommandContext extends CommandContext {
@@ -25,6 +26,7 @@ final class GuildCommandContext extends CommandContext {
     required this.guild,
     super.channel,
     this.channelPermissions = const {},
+    super.details,
   });
 
   static Future<GuildCommandContext> fromMap(
@@ -58,6 +60,7 @@ final class GuildCommandContext extends CommandContext {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       member: member,
       guild: await guild,
       channel: await channel,

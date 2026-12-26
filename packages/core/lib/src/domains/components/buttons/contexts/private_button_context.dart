@@ -17,6 +17,7 @@ final class PrivateButtonContext extends ButtonContextBase {
     required super.channelId,
     required super.messageId,
     required super.ctx,
+    super.details,
   });
 
   Future<User> resolveAuthor({bool force = false}) async {

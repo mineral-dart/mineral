@@ -5,6 +5,7 @@ enum Lang {
   enGB('en-GB', 'UK	English'),
   enUS('en-US', 'US	English'),
   esES('es-ES', 'Spanish'),
+  esLA('es-419', 'Spanish, LATAM'),
   fr('fr', 'French'),
   hr('hr', 'Croatian'),
   it('it', 'Italian'),
@@ -35,4 +36,15 @@ enum Lang {
   final String label;
 
   const Lang(this.uid, this.label);
+
+  /// The language of a Discord locale such as `fr` or `en-US`, or `null` when
+  /// it is unknown.
+  static Lang? from(String? uid) {
+    for (final lang in Lang.values) {
+      if (lang.uid == uid) {
+        return lang;
+      }
+    }
+    return null;
+  }
 }

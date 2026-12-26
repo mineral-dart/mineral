@@ -3,6 +3,7 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 final class GlobalCommandContext extends CommandContext {
@@ -16,6 +17,7 @@ final class GlobalCommandContext extends CommandContext {
     required super.ctx,
     required this.user,
     super.channel,
+    super.details,
   });
 
   static Future<GlobalCommandContext> fromMap(
@@ -37,6 +39,7 @@ final class GlobalCommandContext extends CommandContext {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       user: user,
       channel: await datastore.channel.get(
         payload['channel_id'] as String,

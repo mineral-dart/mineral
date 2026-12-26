@@ -6,6 +6,7 @@ import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 final class UserCommandContext extends CommandContext {
@@ -30,6 +31,7 @@ final class UserCommandContext extends CommandContext {
     this.targetMember,
     this.guild,
     super.channel,
+    super.details,
   });
 
   static Future<UserCommandContext> fromMap(
@@ -75,6 +77,7 @@ final class UserCommandContext extends CommandContext {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       user: user,
       member: await interaction.member,
       target: target,

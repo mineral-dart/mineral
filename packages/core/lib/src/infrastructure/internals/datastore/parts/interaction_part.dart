@@ -18,7 +18,28 @@ final class InteractionPart extends BasePart
     String token,
     MessageBuilder builder,
     bool ephemeral,
-  ) async {
+  ) => _respond(
+    InteractionCallbackType.channelMessageWithSource,
+    id,
+    token,
+    builder,
+    ephemeral: ephemeral,
+  );
+
+  @override
+  Future<void> updateMessage(
+    Snowflake id,
+    String token,
+    MessageBuilder builder,
+  ) => _respond(InteractionCallbackType.updateMessage, id, token, builder);
+
+  Future<void> _respond(
+    InteractionCallbackType type,
+    Snowflake id,
+    String token,
+    MessageBuilder builder, {
+    bool ephemeral = false,
+  }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
     final mentions = builder.allowedMentions ?? allowedMentions;
 
@@ -30,7 +51,7 @@ final class InteractionPart extends BasePart
     final req = Request.auto(
       endpoint: '/interactions/${idSegment(id)}/${textSegment(token)}/callback',
       body: {
-        'type': InteractionCallbackType.channelMessageWithSource.value,
+        'type': type.value,
         'data': {
           'flags': flags,
           'components': components,

@@ -90,6 +90,19 @@ void main() {
 
     tearDown(() => restoreIoc());
 
+    test('update replaces the message of the component', () async {
+      await interaction.update(builder: builder);
+
+      expect(http.calls.single, (
+        method: 'POST',
+        path: '/interactions/$_interactionId/tok/callback',
+      ));
+      final body = http.requests.single.body as Map<String, dynamic>;
+      expect(body['type'], 7);
+      expect((body['data'] as Map)['flags'], 32768);
+      expect((body['data'] as Map)['components'], isNotEmpty);
+    });
+
     test('wait defers an ephemeral reply by default', () async {
       await interaction.wait();
 

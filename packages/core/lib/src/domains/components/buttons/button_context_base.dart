@@ -32,6 +32,7 @@ abstract class ButtonContextBase extends ComponentContextBase
     required this.channelId,
     required this.messageId,
     required super.ctx,
+    super.details,
   });
 
   Future<GuildChannel> resolveChannel({bool force = false}) async {
