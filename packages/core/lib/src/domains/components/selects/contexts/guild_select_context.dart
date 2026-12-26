@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 
 final class GuildSelectContext extends SelectContextBase {
@@ -9,6 +10,10 @@ final class GuildSelectContext extends SelectContextBase {
   final Snowflake? memberId;
 
   final Snowflake guildId;
+
+  /// The permissions of the bot and of the invoking user in each channel picked
+  /// in the select, by channel id.
+  final Map<Snowflake, ChannelPermissions> channelPermissions;
 
   GuildSelectContext({
     required super.id,
@@ -21,6 +26,7 @@ final class GuildSelectContext extends SelectContextBase {
     required this.memberId,
     required super.channelId,
     required super.ctx,
+    this.channelPermissions = const {},
   });
 
   Future<Member?> resolveMember({bool force = false}) async {
@@ -78,6 +84,7 @@ final class GuildSelectContext extends SelectContextBase {
       ),
       guildId: Snowflake.parse(payload['guild_id']),
       channelId: Snowflake.parse(payload['channel_id']),
+      channelPermissions: InteractionPayload.channelPermissionsOf(payload),
     );
   }
 }

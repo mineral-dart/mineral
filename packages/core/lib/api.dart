@@ -24,6 +24,7 @@ export 'package:mineral/src/api/common/channel.dart';
 export 'package:mineral/src/api/common/channel_flag.dart';
 export 'package:mineral/src/api/common/channel_methods.dart';
 export 'package:mineral/src/api/common/channel_permission_overwrite.dart';
+export 'package:mineral/src/api/common/channel_permissions.dart';
 export 'package:mineral/src/api/common/channel_properties.dart';
 export 'package:mineral/src/api/common/color.dart';
 export 'package:mineral/src/api/common/commands/application_integration_type.dart';

@@ -48,6 +48,13 @@ void main() {
       ((data['channels'] as Map)[channel.id] as Map).keys,
       isNot(contains('permission_overwrites')),
     );
+    expect(
+      (data['channels'] as Map)[channel.id],
+      allOf(
+        containsPair('permissions', '0'),
+        containsPair('app_permissions', '0'),
+      ),
+    );
   });
 
   test('a member option carries its user and member data', () {

@@ -1,4 +1,5 @@
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/channel_permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
@@ -10,6 +11,10 @@ final class GuildModalContext extends ComponentContextBase
     implements ModalContext {
   final Member member;
 
+  /// The permissions of the bot and of the invoking user in each channel picked
+  /// in the modal, by channel id.
+  final Map<Snowflake, ChannelPermissions> channelPermissions;
+
   GuildModalContext({
     required super.id,
     required super.applicationId,
@@ -18,6 +23,7 @@ final class GuildModalContext extends ComponentContextBase
     required super.customId,
     required super.ctx,
     required this.member,
+    this.channelPermissions = const {},
   });
 
   static Future<GuildModalContext> fromMap(
@@ -40,6 +46,7 @@ final class GuildModalContext extends ComponentContextBase
       token: payload['token'] as String,
       version: payload['version'] as int,
       member: member!,
+      channelPermissions: InteractionPayload.channelPermissionsOf(payload),
     );
   }
 }

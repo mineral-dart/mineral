@@ -1,4 +1,7 @@
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/channel_permissions.dart';
+import 'package:mineral/src/api/common/permissions.dart';
+import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/guild/role.dart';
 import 'package:mineral/src/api/private/user.dart';
@@ -51,11 +54,31 @@ final class InteractionPayload {
         null => await _datastore.role.get(guildId, id, false),
       };
 
-  Map<String, dynamic>? _resolved(String kind, String id) {
-    final data = _json['data'];
+  static Map<Snowflake, ChannelPermissions> channelPermissionsOf(
+    Map<String, dynamic> json,
+  ) => {
+    for (final MapEntry(:key, :value) in _entries(json, 'channels').entries)
+      if (value is Map<String, dynamic>)
+        Snowflake(key): ChannelPermissions(
+          bot: _permissions(value['app_permissions']),
+          user: _permissions(value['permissions']),
+        ),
+  };
+
+  static Permissions? _permissions(Object? raw) => switch (raw) {
+    final String raw => Permissions.fromInt(int.parse(raw)),
+    _ => null,
+  };
+
+  static Map<String, dynamic> _entries(Map<String, dynamic> json, String kind) {
+    final data = json['data'];
     final resolved = data is Map<String, dynamic> ? data['resolved'] : null;
     final entries = resolved is Map<String, dynamic> ? resolved[kind] : null;
-    final entry = entries is Map<String, dynamic> ? entries[id] : null;
+    return entries is Map<String, dynamic> ? entries : const {};
+  }
+
+  Map<String, dynamic>? _resolved(String kind, String id) {
+    final entry = _entries(_json, kind)[id];
     return entry is Map<String, dynamic> ? entry : null;
   }
 

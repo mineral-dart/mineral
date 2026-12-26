@@ -1,3 +1,10 @@
+# Unreleased
+
+- `ctx.channelPermissions` gives the permissions of the bot and of the invoking
+  user in each channel picked in a slash command option, a channel select or a
+  modal: `ctx.channelPermissions[channel.id]?.bot?.has(Permission.sendMessages)`.
+  Discord sends them with the interaction, so no request is made (#608)
+
 # 5.3.0
 
 Minor release on top of 5.2.0. A shard now resumes its session after a
