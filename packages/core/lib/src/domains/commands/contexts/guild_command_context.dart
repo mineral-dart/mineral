@@ -1,4 +1,5 @@
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/channel_permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
@@ -10,6 +11,10 @@ final class GuildCommandContext extends CommandContext {
   final Member member;
   final Guild guild;
 
+  /// The permissions of the bot and of the invoking user in each channel picked
+  /// as an option, by channel id.
+  final Map<Snowflake, ChannelPermissions> channelPermissions;
+
   GuildCommandContext({
     required super.id,
     required super.applicationId,
@@ -19,6 +24,7 @@ final class GuildCommandContext extends CommandContext {
     required this.member,
     required this.guild,
     super.channel,
+    this.channelPermissions = const {},
   });
 
   static Future<GuildCommandContext> fromMap(
@@ -55,6 +61,7 @@ final class GuildCommandContext extends CommandContext {
       member: member,
       guild: await guild,
       channel: await channel,
+      channelPermissions: InteractionPayload.channelPermissionsOf(payload),
     );
   }
 }

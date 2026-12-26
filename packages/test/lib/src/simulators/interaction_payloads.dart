@@ -272,6 +272,7 @@ final class InteractionPayloads {
           channels[channel.id] = {
             ...channel.toRawJson()..remove('permission_overwrites'),
             'permissions': '0',
+            'app_permissions': '0',
           };
         default:
           break;

@@ -126,6 +126,7 @@ Object _discord(RequestContract request) {
     [..., 'roles', final id] => _roleJson(id),
     [..., 'roles'] => [_roleJson(_role), _roleJson(_oldRole)],
     [..., 'users', final id] => _userJson(id),
+    [..., 'channels'] => [_channelJson(_channel), _channelJson(_otherChannel)],
     [..., 'channels', _dmChannel] => _dmChannelJson(),
     [..., 'channels', final id] => _channelJson(id),
     _ => _guildJson(),
@@ -312,6 +313,10 @@ final class _Bot {
       .._on(
         Event.guildMentionableSelect,
         (GuildMentionableSelectArgs p) => [p.ctx, p.mentionables],
+      )
+      .._on(
+        Event.guildChannelSelect,
+        (GuildChannelSelectArgs p) => [p.ctx, p.channels],
       );
   }
 
@@ -594,6 +599,123 @@ void main() {
       expect(cache.store, before);
     });
   }
+
+  _Json resolvedChannel({String? bot = '2048', String? user = '4'}) => {
+    'channels': {
+      _otherChannel: {
+        'id': _otherChannel,
+        'type': 0,
+        'name': 'general',
+        if (user != null) 'permissions': user,
+        if (bot != null) 'app_permissions': bot,
+      },
+    },
+  };
+
+  _Json commandWith(_Json resolved, {List<_Json>? options}) =>
+      _interaction(InteractionType.applicationCommand, {
+        'id': '771825006014889984',
+        'name': 'run',
+        'type': 1,
+        'options': options ?? [_channelOption],
+        'resolved': resolved,
+      });
+
+  void expectPermissions(Map<Snowflake, ChannelPermissions> permissions) {
+    expect(permissions.keys, [Snowflake.parse(_otherChannel)]);
+    final ChannelPermissions(:bot, :user) = permissions.values.single;
+    expect(bot?.list, [Permission.sendMessages]);
+    expect(user?.list, [Permission.banMembers]);
+  }
+
+  test('a channel option gives the permissions of the bot and the '
+      'user', () async {
+    final bot = _Bot(cache: await _seededCache());
+
+    await bot.send(commandWith(resolvedChannel()));
+
+    final channel = bot.get<CommandOptions>().require<Channel>('channel');
+    final permissions = bot.get<GuildCommandContext>().channelPermissions;
+    expectPermissions(permissions);
+    expect(permissions[channel.id]?.bot?.raw, 2048);
+    expect(bot.requests, isEmpty);
+  });
+
+  test('a channel option of a subcommand gives its permissions', () async {
+    final bot = _Bot(cache: await _seededCache());
+    bot.harness.commands.commandsHandler.add(
+      CommandRegistration(
+        name: 'run.sub',
+        handler: (GuildCommandContext ctx, CommandOptions options) =>
+            bot.received.add(ctx),
+        declaredOptions: [],
+      ),
+    );
+
+    await bot.send(
+      commandWith(
+        resolvedChannel(),
+        options: [
+          {
+            'name': 'sub',
+            'type': 1,
+            'options': [_channelOption],
+          },
+        ],
+      ),
+    );
+
+    expectPermissions(bot.get<GuildCommandContext>().channelPermissions);
+  });
+
+  test('a channel select gives the permissions of the bot and the '
+      'user', () async {
+    final bot = _Bot(cache: await _seededCache());
+
+    await bot.send(
+      _component(ComponentType.channelSelectMenu, {
+        'values': [_otherChannel],
+        'resolved': resolvedChannel(),
+      }),
+    );
+
+    expectPermissions(bot.get<GuildSelectContext>().channelPermissions);
+  });
+
+  test('a channel select in a modal gives the permissions of the bot and the '
+      'user', () async {
+    final bot = _Bot(cache: await _seededCache());
+    final payload = _modal({
+      'channel_select': [_otherChannel],
+    });
+    (payload['data'] as _Json)['resolved'] = resolvedChannel();
+
+    await bot.send(payload);
+
+    expectPermissions(bot.get<GuildModalContext>().channelPermissions);
+  });
+
+  test('permissions that Discord does not send are null', () async {
+    final bot = _Bot(cache: await _seededCache());
+
+    await bot.send(commandWith(resolvedChannel(bot: null, user: null)));
+
+    final permissions = bot
+        .get<GuildCommandContext>()
+        .channelPermissions[Snowflake.parse(_otherChannel)];
+    expect(permissions, isNotNull);
+    expect(permissions?.bot, isNull);
+    expect(permissions?.user, isNull);
+  });
+
+  test('an interaction without a picked channel has no channel '
+      'permissions', () async {
+    final bot = _Bot(cache: await _seededCache());
+
+    await bot.send(_command([], withResolved: false));
+
+    expect(bot.get<GuildCommandContext>().channelPermissions, isEmpty);
+  });
 
   test('an option missing from the resolved data is read from the '
       'cache', () async {
