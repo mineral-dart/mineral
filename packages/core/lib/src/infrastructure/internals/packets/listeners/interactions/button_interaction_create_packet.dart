@@ -174,7 +174,7 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       event: event,
       payload: (ctx: ctx),
       constraint: (String? customId) =>
-          customId == null || customId == ctx.customId,
+          customId == null || CustomIdPattern(customId).matches(ctx.customId),
     );
 
     await _interactiveComponentManager.dispatch(ctx.customId, [ctx]);

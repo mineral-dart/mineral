@@ -182,6 +182,49 @@ final class _AckButton implements InteractiveButton {
   }
 }
 
+final _closeTicket = CustomIdPattern('ticket:close:{ticketId}');
+
+final class _CloseTicketEvent extends GuildButtonClickEvent {
+  @override
+  String? get customId => _closeTicket.pattern;
+
+  @override
+  Future<void> handle(GuildButtonContext ctx) async {
+    final ticketId = _closeTicket
+        .parse(ctx.customId)
+        .require<Snowflake>('ticketId');
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text('event $ticketId'),
+    );
+  }
+}
+
+final class _CloseTicketButton implements InteractiveButton {
+  @override
+  String get customId => _closeTicket.pattern;
+
+  @override
+  Button build() => throw UnimplementedError();
+
+  @override
+  Future<void> handle(ButtonContext ctx) async {
+    final ticketId = _closeTicket.parse(ctx.customId).require<int>('ticketId');
+    await ctx.interaction.reply(
+      builder: MessageBuilder.text('component $ticketId'),
+    );
+  }
+}
+
+final class _RenameTicket extends GuildModalSubmitEvent<Map<String, String>> {
+  @override
+  String? get customId => 'ticket:rename:{ticketId}';
+
+  @override
+  Future<void> handle(GuildModalContext ctx, Map<String, String> data) async {
+    await ctx.interaction.reply(builder: MessageBuilder.text(ctx.customId));
+  }
+}
+
 final class _BrokenButton implements InteractiveButton {
   @override
   String get customId => 'broken';
@@ -412,6 +455,50 @@ void main() {
       bot.actions.interactionReplies,
       contains(isInteractionReplied(content: 'acked')),
     );
+  });
+
+  group('9b. a custom id pattern', () {
+    test('reaches a button event', () async {
+      bot.client.register<_CloseTicketEvent>(_CloseTicketEvent.new);
+
+      await bot.simulateButton('ticket:close:42', clickedBy: user, in_: guild);
+
+      expect(
+        bot.actions.interactionReplies,
+        contains(isInteractionReplied(content: 'event 42')),
+      );
+      await expectLater(
+        bot.simulateButton('ticket:open:42', clickedBy: user, in_: guild),
+        throwsStateError,
+      );
+    });
+
+    test('reaches a button component', () async {
+      bot.client.register<_CloseTicketButton>(_CloseTicketButton.new);
+
+      await bot.simulateButton('ticket:close:42', clickedBy: user, in_: guild);
+
+      expect(
+        bot.actions.interactionReplies,
+        contains(isInteractionReplied(content: 'component 42')),
+      );
+    });
+
+    test('reaches a modal event', () async {
+      bot.client.register<_RenameTicket>(_RenameTicket.new);
+
+      await bot.simulateModalSubmit(
+        'ticket:rename:42',
+        fields: {'name': 'New name'},
+        submittedBy: user,
+        in_: guild,
+      );
+
+      expect(
+        bot.actions.interactionReplies,
+        contains(isInteractionReplied(content: 'ticket:rename:42')),
+      );
+    });
   });
 
   test('10. a handler awaiting a real timer is finished on return', () async {

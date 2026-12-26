@@ -2,6 +2,8 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
 abstract interface class InteractiveComponentService {
+  /// The component registered with [customId], or else the first one
+  /// registered with a [CustomIdPattern] that matches it.
   T get<T extends InteractiveComponent>(String customId);
 }
 
@@ -16,12 +18,14 @@ abstract interface class InteractiveComponentManagerContract
 
   void register(InteractiveComponent component);
 
+  /// Calls the component that [get] finds for [customId], if there is one.
   Future<void> dispatch(String customId, List params);
 }
 
 final class InteractiveComponentManager
     implements InteractiveComponentManagerContract {
   final Map<String, InteractiveComponent> _components = {};
+  final Map<String, CustomIdPattern> _patterns = {};
 
   @override
   void Function(
@@ -38,12 +42,26 @@ final class InteractiveComponentManager
 
   @override
   void register(InteractiveComponent component) {
-    _components[component.customId] = component;
+    final pattern = CustomIdPattern(component.customId);
+    _components[pattern.pattern] = component;
+    if (pattern.parameters.isNotEmpty) {
+      _patterns[pattern.pattern] = pattern;
+    }
+  }
+
+  InteractiveComponent? _find(String customId) {
+    if (_components[customId] case final InteractiveComponent component) {
+      return component;
+    }
+    final pattern = _patterns.values
+        .where((pattern) => pattern.matches(customId))
+        .firstOrNull;
+    return _components[pattern?.pattern];
   }
 
   @override
   Future<void> dispatch(String customId, List params) async {
-    final component = _components[customId];
+    final component = _find(customId);
     if (component == null) {
       return;
     }
@@ -75,11 +93,9 @@ final class InteractiveComponentManager
 
   @override
   T get<T extends InteractiveComponent>(String customId) =>
-      _components.values.firstWhere(
-            (e) => e.customId == customId,
-            orElse: () => throw InvalidComponentException(
-              'Component "$customId" not found',
-            ),
-          )
+      (_find(customId) ??
+              (throw InvalidComponentException(
+                'Component "$customId" not found',
+              )))
           as T;
 }

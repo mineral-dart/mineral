@@ -112,7 +112,7 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
           channels: channels.whereType<GuildChannel>().toList(),
         ),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       PrivateSelectContext() => _logger.trace(
         'Channel select ${ctx.customId} in a DM: no private channel select '
@@ -149,7 +149,7 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
         roles: resolvedRoles.whereType<Role>().toList(),
       ),
       constraint: (String? customId) =>
-          customId == null || customId == ctx.customId,
+          customId == null || CustomIdPattern(customId).matches(ctx.customId),
     );
   }
 
@@ -199,13 +199,13 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
           members: resolvedResource.whereType<Member>().toList(),
         ),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       PrivateSelectContext() => dispatch(
         event: event,
         payload: (ctx: ctx, users: resolvedResource.whereType<User>().toList()),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       _ => null,
     };
@@ -251,13 +251,13 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
         event: Event.guildMentionableSelect,
         payload: (ctx: ctx, mentionables: mentionables),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       PrivateSelectContext() => dispatch<PrivateMentionableSelectArgs>(
         event: Event.privateMentionableSelect,
         payload: (ctx: ctx, mentionables: mentionables),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       _ => _logger.warn('Select context $ctx not found'),
     };
@@ -282,13 +282,13 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
         event: Event.guildTextSelect,
         payload: (ctx: ctx, values: resolvedText),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       PrivateSelectContext() => dispatch<PrivateTextSelectArgs>(
         event: Event.privateTextSelect,
         payload: (ctx: ctx, values: resolvedText),
         constraint: (String? customId) =>
-            customId == null || customId == ctx.customId,
+            customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
       _ => _logger.warn('Select context $ctx not found'),
     };
