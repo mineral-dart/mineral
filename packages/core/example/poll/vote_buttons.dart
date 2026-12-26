@@ -12,7 +12,7 @@ final class VoteYesButton extends GuildButtonClickEvent with State {
   Future<void> handle(GuildButtonContext ctx) async {
     state.read<VoteCounterContract>().voteYes();
 
-    await ctx.interaction.wait();
+    await ctx.interaction.wait(ephemeral: false);
     final message = await ctx.resolveMessage();
     await ctx.interaction.editReply(
       builder: MessageBuilder.text(
@@ -30,7 +30,7 @@ final class VoteNoButton extends GuildButtonClickEvent with State {
   Future<void> handle(GuildButtonContext ctx) async {
     state.read<VoteCounterContract>().voteNo();
 
-    await ctx.interaction.wait();
+    await ctx.interaction.wait(ephemeral: false);
     final message = await ctx.resolveMessage();
     await ctx.interaction.editReply(
       builder: MessageBuilder.text(

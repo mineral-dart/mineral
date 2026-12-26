@@ -90,6 +90,24 @@ void main() {
 
     tearDown(() => restoreIoc());
 
+    test('wait defers an ephemeral reply by default', () async {
+      await interaction.wait();
+
+      expect(http.requests.single.body, {
+        'type': 5,
+        'data': {'flags': 64},
+      });
+    });
+
+    test('wait(ephemeral: false) defers a public reply', () async {
+      await interaction.wait(ephemeral: false);
+
+      expect(http.requests.single.body, {
+        'type': 5,
+        'data': <String, dynamic>{},
+      });
+    });
+
     test('editFollowup targets the message created by followup', () async {
       await interaction.followup(builder: builder);
       await interaction.editFollowup(builder: builder);

@@ -70,13 +70,17 @@ abstract class InteractionContract {
   /// ```
   Future<void> deleteFollowup();
 
-  /// Use to defer the interaction, like a loading state.
-  /// Usage:
+  /// Defers the reply when the handler needs more than 3 seconds, then use
+  /// [editReply] to send it.
+  ///
+  /// [ephemeral] decides who sees that reply. Discord does not allow changing
+  /// it afterwards: [editReply] has no effect on it.
   ///
   /// ```dart
-  /// await interaction.defer();
+  /// await interaction.wait(ephemeral: false);
+  /// await interaction.editReply(builder: MessageBuilder.text('Done'));
   /// ```
-  Future<InteractionContract> wait();
+  Future<InteractionContract> wait({bool ephemeral = true});
 
   // TODO: Edit the documentation
   /// Use to send a modal to the interaction.

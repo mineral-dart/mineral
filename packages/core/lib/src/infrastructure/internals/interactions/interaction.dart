@@ -111,8 +111,12 @@ final class Interaction implements InteractionContract {
   }
 
   @override
-  Future<InteractionContract> wait() async {
-    await _datastore.interaction.waitInteraction(_id, _token);
+  Future<InteractionContract> wait({bool ephemeral = true}) async {
+    await _datastore.interaction.waitInteraction(
+      _id,
+      _token,
+      ephemeral: ephemeral,
+    );
     return this;
   }
 
