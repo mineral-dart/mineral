@@ -15,3 +15,5 @@ export 'package:mineral/src/infrastructure/services/http/type/response_code.dart
 export 'package:mineral/src/infrastructure/services/logger/logger.dart';
 export 'package:mineral/src/infrastructure/services/placeholder/env_placeholder.dart';
 export 'package:mineral/src/infrastructure/services/placeholder/placeholder.dart';
+export 'package:mineral/src/infrastructure/services/storage/file_storage.dart';
+export 'package:mineral/src/infrastructure/services/storage/memory_storage.dart';

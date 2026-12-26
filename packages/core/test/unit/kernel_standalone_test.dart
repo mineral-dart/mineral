@@ -151,7 +151,7 @@ final class _OrderedProvider implements ProviderContract {
   _OrderedProvider(this.log);
   final List<String> log;
   @override
-  Future<void> ready() async {}
+  Future<void> ready() async => log.add('provider ready');
   @override
   Future<void> dispose() async => log.add('provider');
 }
@@ -169,10 +169,26 @@ final class _OrderedCache extends Fake implements CacheProviderContract {
   }
 }
 
+final class _OrderedStorage extends Fake implements StorageContract {
+  _OrderedStorage(this.log);
+  final List<String> log;
+  @override
+  Future<void> init() async => log.add('storage init');
+  @override
+  Future<Map<String, Map<String, dynamic>>> readAll(String prefix) async {
+    log.add('storage read');
+    return {};
+  }
+
+  @override
+  Future<void> dispose() async => log.add('storage');
+}
+
 Kernel _kernelWith({
   required FakeLogger logger,
   required ProviderManager providers,
   CacheProviderContract? cache,
+  StorageContract? storage,
 }) => Kernel(
   logger: logger,
   httpClient: _FakeHttpClient(),
@@ -184,9 +200,34 @@ Kernel _kernelWith({
   wss: FakeWebsocketOrchestrator(),
   runtimeState: RuntimeState(),
   cache: cache,
+  storage: storage,
 );
 
 void main() {
+  test('the storage opens before the providers and closes last', () async {
+    final log = <String>[];
+    final logger = FakeLogger();
+    final kernel = _kernelWith(
+      logger: logger,
+      providers: ProviderManager(logger: logger)
+        ..register(_OrderedProvider(log)),
+      cache: _OrderedCache(log),
+      storage: _OrderedStorage(log),
+    );
+
+    await kernel.init();
+    await kernel.dispose();
+
+    expect(log, [
+      'storage init',
+      'provider ready',
+      'storage read',
+      'provider',
+      'cache',
+      'storage',
+    ]);
+  });
+
   group('Kernel.dispose', () {
     test('disposes the cache once, after the user providers', () async {
       final log = <String>[];

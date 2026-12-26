@@ -44,6 +44,7 @@ AppComposition composeApp({
   required Env env,
   LoggerContract? logger,
   CacheProviderContract? cache,
+  StorageContract? storage,
   CacheConfig? cacheConfig,
   String? token,
   int? intent,
@@ -163,6 +164,7 @@ AppComposition composeApp({
     wss: wssOrchestrator,
     runtimeState: runtimeState,
     cache: cache,
+    storage: storage,
   );
 
   // Close the cycle: the orchestrator was built before the kernel, so its
@@ -206,6 +208,7 @@ AppComposition composeApp({
 final class ClientBuilder {
   LoggerContract? _logger;
   CacheProviderContract? _cache;
+  StorageContract? _storage;
   CacheConfig _cacheConfig = CacheConfig.defaults();
   final List<DefineEnvironment Function()> _definitions = [];
   final List<ConstructableWithArgs<ProviderContract, Client>> _providers = [];
@@ -265,6 +268,20 @@ final class ClientBuilder {
     return this;
   }
 
+  /// Sets where the bot keeps its scheduled tasks and the settings of guilds.
+  ///
+  /// Without it they are kept in memory and lost when the bot stops.
+  ///
+  /// ```dart
+  /// ClientBuilder().setStorage((env) => FileStorage('data/bot.json'));
+  /// ```
+  ClientBuilder setStorage(
+    ConstructableWithArgs<StorageContract, Env> storage,
+  ) {
+    _storage = storage(env);
+    return this;
+  }
+
   ClientBuilder setLogger(ConstructableWithArgs<LoggerContract, Env> logger) {
     _logger = logger(env);
     return this;
@@ -315,6 +332,7 @@ final class ClientBuilder {
       env: env,
       logger: _logger,
       cache: _cache,
+      storage: _storage,
       cacheConfig: _cacheConfig,
       token: _token,
       intent: _intent,
@@ -338,6 +356,8 @@ final class ClientBuilder {
       ..bind<HttpClientContract>(() => appState.httpClient)
       ..bind<Kernel>(() => appState.kernel)
       ..bind<GlobalStateManager>(() => appState.globalState)
+      ..bind<StorageContract>(() => appState.kernel.storage)
+      ..bind<Scheduler>(() => appState.kernel.scheduler)
       ..bind<MarshallerContract>(() => appState.marshaller)
       ..bind<DataStoreContract>(() => appState.dataStore)
       ..bind<CommandInteractionManagerContract>(() => appState.commandManager)
