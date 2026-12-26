@@ -24,6 +24,7 @@ import '../fakes/fake_websocket_orchestrator.dart';
 import '../recorders/bot_actions.dart';
 import '../recorders/handler_error.dart';
 import '../recorders/recording_http_client.dart';
+import '../simulators/interaction_payloads.dart';
 import 'packet_pipeline.dart';
 import 'pending_tracker.dart';
 import 'tracking_decorators.dart';
@@ -109,6 +110,31 @@ final class TestKernel {
       httpClient: httpClient,
       wss: wss,
       runtimeState: runtimeState,
+    );
+
+    runtimeState.bot = Bot.fromJson(
+      <String, dynamic>{
+        'user': <String, dynamic>{
+          'id': SimulationIds.applicationId,
+          'username': 'mineral_test',
+          'discriminator': '0',
+          'mfa_enabled': false,
+          'global_name': null,
+          'flags': 0,
+          'avatar': null,
+        },
+        'v': 10,
+        'session_type': 'normal',
+        'private_channels': <dynamic>[],
+        'presences': <dynamic>[],
+        'guilds': <dynamic>[],
+        'application': <String, dynamic>{
+          'id': SimulationIds.applicationId,
+          'flags': 0,
+        },
+      },
+      wss: wss,
+      entityContext: dataLayer.entityContext,
     );
 
     final commandManager = CommandInteractionManager(

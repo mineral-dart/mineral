@@ -6,6 +6,7 @@ import 'package:mineral/src/infrastructure/services/http/header.dart' as infra;
 
 import '../data_store/seed_store.dart';
 import '../kernel/pending_tracker.dart';
+import '../simulators/interaction_payloads.dart';
 import 'bot_actions.dart';
 import 'recorded_action.dart';
 
@@ -25,6 +26,7 @@ final class RecordingHttpClient implements HttpClientContract {
   final HttpClientConfig _config = HttpClientConfigImpl(
     uri: Uri.parse('https://discord.com/api/v10'),
   );
+  final Map<String, ({String id, bool ephemeral})> _callbacks = {};
   int _autoId = 1000;
 
   RecordingHttpClient(this._actions, this._tracker, this._data);
@@ -184,6 +186,17 @@ final class RecordingHttpClient implements HttpClientContract {
       return _recordInteractionCallback(segments[1], segments[2], map);
     }
 
+    // /webhooks/{applicationId}/{token} — followups, and replies edited on
+    // /messages/{id}
+    if (segments case [
+      'webhooks',
+      SimulationIds.applicationId,
+      final token,
+      ...final rest,
+    ] when method == 'POST' || method == 'PATCH') {
+      return _recordInteractionMessage(token, rest.lastOrNull, map);
+    }
+
     // /channels/{channelId}/messages — POST send, edit/delete on /{id}
     if (segments.length >= 3 &&
         segments[0] == 'channels' &&
@@ -282,6 +295,7 @@ final class RecordingHttpClient implements HttpClientContract {
     final flags = dataMap['flags'];
     final ephemeral = flags is int && (flags & (1 << 6)) != 0;
     final components = _readComponents(dataMap['components']);
+    _callbacks[token] = (id: id, ephemeral: ephemeral);
 
     _actions.record(
       InteractionReply(
@@ -293,6 +307,30 @@ final class RecordingHttpClient implements HttpClientContract {
       ),
     );
     return const {};
+  }
+
+  Map<String, dynamic> _recordInteractionMessage(
+    String token,
+    String? messageId,
+    Map<String, dynamic> body,
+  ) {
+    final callback = _callbacks[token];
+    final flags = body['flags'];
+    // Discord fixes the visibility of the original reply when it is created.
+    final ephemeral = messageId == '@original' && callback != null
+        ? callback.ephemeral
+        : flags is int && (flags & (1 << 6)) != 0;
+
+    _actions.record(
+      InteractionReply(
+        interactionId: callback?.id ?? '',
+        token: token,
+        content: _extractContent(body['components']),
+        ephemeral: ephemeral,
+        components: _readComponents(body['components']),
+      ),
+    );
+    return {'id': messageId ?? (_autoId++).toString()};
   }
 
   Map<String, dynamic> _recordChannelSend(
