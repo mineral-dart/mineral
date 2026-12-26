@@ -180,7 +180,10 @@ final class Member implements UserClient {
   ///
   /// ```dart
   /// if (!await moderator.isAbove(target)) {
-  ///   await ctx.interaction.reply( ///     builder: MessageBuilder.text('You cannot do that.'), ///   ); ///   return;
+  ///   await ctx.interaction.reply(
+  ///     builder: MessageBuilder.text('You cannot do that.'),
+  ///   );
+  ///   return;
   /// }
   /// ```
   Future<bool> isAbove(Member other) async {
