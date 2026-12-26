@@ -19,23 +19,23 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   inviteDelete(InviteDeleteEvent, [
     ['String', 'code'],
-    ['Channel', 'channel'],
+    ['Channel?', 'channel'],
   ]),
   typing(TypingEvent, [
     ['Typing', 'typing'],
   ]),
   guildAuditLog(GuildAuditLogEvent, [
-    ['Guild', 'guild'],
+    ['AuditLog', 'audit'],
   ]),
   guildCreate(GuildCreateEvent, [
     ['Guild', 'guild'],
   ]),
   guildUpdate(GuildUpdateEvent, [
-    ['Guild', 'before'],
+    ['Guild?', 'before'],
     ['Guild', 'after'],
   ]),
   guildDelete(GuildDeleteEvent, [
-    ['Guild', 'guild'],
+    ['Guild?', 'guild'],
   ]),
   guildMessageCreate(GuildMessageCreateEvent, [
     ['GuildMessage', 'message'],
@@ -60,37 +60,38 @@ enum Event implements EnhancedEnum<Type>, EventType {
     ['GuildChannel', 'channel'],
   ]),
   guildChannelUpdate(GuildChannelUpdateEvent, [
-    ['GuildChannel', 'before'],
+    ['GuildChannel?', 'before'],
     ['GuildChannel', 'after'],
   ]),
   guildChannelDelete(GuildChannelDeleteEvent, [
-    ['GuildChannel', 'channel'],
+    ['GuildChannel?', 'channel'],
   ]),
   guildChannelPinsUpdate(GuildChannelPinsUpdateEvent, [
+    ['Guild', 'guild'],
     ['GuildChannel', 'channel'],
   ]),
   guildWebhooksUpdate(GuildWebhooksUpdateEvent, [
     ['Guild', 'guild'],
-    ['GuildChannel', 'channel'],
+    ['GuildChannel?', 'channel'],
   ]),
   privateChannelPinsUpdate(PrivateChannelPinsUpdateEvent, [
     ['PrivateChannel', 'channel'],
   ]),
   guildMemberAdd(GuildMemberAddEvent, [
-    ['Guild', 'guild'],
     ['Member', 'member'],
+    ['Guild', 'guild'],
   ]),
   guildMemberRemove(GuildMemberRemoveEvent, [
+    ['User?', 'user'],
     ['Guild', 'guild'],
-    ['User', 'user'],
   ]),
   guildBanAdd(GuildBanAddEvent, [
-    ['Guild', 'guild'],
     ['User', 'user'],
+    ['Guild', 'guild'],
   ]),
   guildBanRemove(GuildBanRemoveEvent, [
-    ['Guild', 'guild'],
     ['User', 'user'],
+    ['Guild', 'guild'],
   ]),
   guildMemberUpdate(GuildMemberUpdateEvent, [
     ['Guild', 'guild'],
@@ -99,7 +100,6 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   guildPresenceUpdate(GuildPresenceUpdateEvent, [
     ['Member', 'member'],
-    ['Guild', 'guild'],
     ['Presence', 'presence'],
   ]),
   guildEmojisUpdate(GuildEmojisUpdateEvent, [
@@ -116,18 +116,19 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   guildRoleUpdate(GuildRolesUpdateEvent, [
     ['Guild', 'guild'],
-    ['Role', 'before'],
+    ['Role?', 'before'],
     ['Role', 'after'],
   ]),
   guildRoleDelete(GuildRolesDeleteEvent, [
     ['Guild', 'guild'],
-    ['Role', 'role'],
+    ['Role?', 'role'],
   ]),
   guildButtonClick(GuildButtonClickEvent, [
     ['GuildButtonContext', 'ctx'],
   ]),
   guildModalSubmit(GuildModalSubmitEvent, [
     ['GuildModalContext', 'ctx'],
+    ['dynamic', 'data'],
   ]),
   guildChannelSelect(GuildChannelSelectEvent, [
     ['GuildSelectContext', 'ctx'],
@@ -155,11 +156,11 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   guildThreadUpdate(GuildThreadUpdateEvent, [
     ['Guild', 'guild'],
-    ['ThreadChannel', 'before'],
+    ['ThreadChannel?', 'before'],
     ['ThreadChannel', 'after'],
   ]),
   guildThreadDelete(GuildThreadDeleteEvent, [
-    ['ThreadChannel', 'thread'],
+    ['ThreadChannel?', 'thread'],
     ['Guild', 'guild'],
   ]),
   guildThreadMemberUpdate(GuildThreadMemberUpdateEvent, [
@@ -183,7 +184,7 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   guildMemberChunk(GuildMemberChunkEvent, [
     ['Guild', 'guild'],
-    ['Map<Snowflake, Member>', 'members'],
+    ['List<Member>', 'members'],
   ]),
   guildMessageReactionAdd(GuildMessageReactionAddEvent, [
     ['MessageReaction', 'reaction'],
@@ -203,11 +204,11 @@ enum Event implements EnhancedEnum<Type>, EventType {
     ['PartialEmoji', 'emoji'],
   ]),
   guildPollVoteAdd(GuildPollVoteAddEvent, [
-    ['PollAnswerVote<GuildMessage>', 'message'],
+    ['PollAnswerVote<Message>', 'answer'],
     ['User', 'user'],
   ]),
   guildPollVoteRemove(GuildPollVoteRemoveEvent, [
-    ['PollAnswerVote<GuildMessage>', 'message'],
+    ['PollAnswerVote<Message>', 'answer'],
     ['User', 'user'],
   ]),
   guildRuleCreate(GuildRuleCreateEvent, [
@@ -241,15 +242,15 @@ enum Event implements EnhancedEnum<Type>, EventType {
     ['PrivateChannel', 'channel'],
   ]),
   privateChannelUpdate(PrivateChannelUpdateEvent, [
-    ['PrivateChannel', 'before'],
+    ['PrivateChannel?', 'before'],
     ['PrivateChannel', 'after'],
   ]),
   privatePollVoteAdd(PrivatePollVoteAddEvent, [
-    ['PollAnswerVote<PrivateMessage>', 'message'],
+    ['PollAnswerVote<Message>', 'answer'],
     ['User', 'user'],
   ]),
   privatePollVoteRemove(PrivatePollVoteRemoveEvent, [
-    ['PollAnswerVote<PrivateMessage>', 'message'],
+    ['PollAnswerVote<Message>', 'answer'],
     ['User', 'user'],
   ]),
   privateChannelDelete(PrivateChannelDeleteEvent, [
@@ -260,6 +261,7 @@ enum Event implements EnhancedEnum<Type>, EventType {
   ]),
   privateModalSubmit(PrivateModalSubmitEvent, [
     ['PrivateModalContext', 'ctx'],
+    ['dynamic', 'data'],
   ]),
   privateUserSelect(PrivateUserSelectEvent, [
     ['PrivateSelectContext', 'ctx'],
@@ -289,8 +291,7 @@ enum Event implements EnhancedEnum<Type>, EventType {
     ['PartialEmoji', 'emoji'],
   ]),
   voiceStateUpdate(VoiceStateUpdateEvent, [
-    ['VoiceState', 'before'],
-    ['VoiceState', 'after'],
+    ['VoiceState', 'state'],
   ]),
   voiceConnect(VoiceConnectEvent, [
     ['VoiceState', 'state'],
@@ -305,7 +306,7 @@ enum Event implements EnhancedEnum<Type>, EventType {
     ['VoiceState', 'state'],
   ]),
   voiceMove(VoiceMoveEvent, [
-    ['VoiceState', 'before'],
+    ['VoiceState?', 'before'],
     ['VoiceState', 'after'],
   ]),
   guildApplicationCommandPermissionsUpdate(
@@ -433,6 +434,8 @@ enum Event implements EnhancedEnum<Type>, EventType {
   @override
   final Type value;
 
+  /// The `[type, name]` of each parameter of the `handle` method, in order.
+  /// `mineral_cli` reads them to generate event classes.
   final List<List<String>> parameters;
 
   const Event(this.value, this.parameters);
