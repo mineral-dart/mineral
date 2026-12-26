@@ -27,7 +27,7 @@ final class TypingPacket implements EventPacket {
       channelId: Snowflake.parse(payload['channel_id']),
       userId: Snowflake.parse(payload['user_id']),
       timestamp: DateTime.fromMillisecondsSinceEpoch(
-        payload['timestamp'] as int,
+        (payload['timestamp'] as int) * Duration.millisecondsPerSecond,
       ),
     );
 
