@@ -36,6 +36,7 @@ abstract class SelectContextBase extends ComponentContextBase
     required this.messageId,
     required this.channelId,
     required super.ctx,
+    super.details,
   });
 
   /// Resolves the message that triggered this select interaction, if available.

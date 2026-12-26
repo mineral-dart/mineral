@@ -3,6 +3,7 @@ import 'package:mineral/src/api/common/channel_permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/component_context_base.dart';
 import 'package:mineral/src/domains/components/modal/modal_context.dart';
@@ -28,6 +29,7 @@ final class GuildModalContext extends ComponentContextBase
     required super.ctx,
     required this.member,
     this.channelPermissions = const {},
+    super.details,
   });
 
   static Future<GuildModalContext> fromMap(
@@ -49,6 +51,7 @@ final class GuildModalContext extends ComponentContextBase
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       member: member!,
       channelPermissions: InteractionPayload.channelPermissionsOf(payload),
     );

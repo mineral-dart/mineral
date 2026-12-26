@@ -20,5 +20,6 @@ final class GuildButtonContext extends ButtonContextBase {
     required super.messageId,
     required super.ctx,
     required this.member,
+    super.details,
   });
 }

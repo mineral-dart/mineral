@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 
 final class PrivateSelectContext extends SelectContextBase {
@@ -20,6 +21,7 @@ final class PrivateSelectContext extends SelectContextBase {
     required this.userId,
     required super.channelId,
     required super.ctx,
+    super.details,
   });
 
   Future<User?> resolveUser({bool force = false}) =>
@@ -56,6 +58,7 @@ final class PrivateSelectContext extends SelectContextBase {
       applicationId: Snowflake.parse(payload['application_id']),
       token: payload['token'] as String,
       version: payload['version'] as int,
+      details: InteractionDetails(payload),
       userId: Snowflake.parse((payload['user'] as Map<String, dynamic>)['id']),
       messageId: Snowflake.nullable(
         (payload['message'] as Map<String, dynamic>)['id'] as String?,

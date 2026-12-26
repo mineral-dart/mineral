@@ -70,8 +70,10 @@ void main() {
 
   test('DM payload with top-level user and no member builds', () async {
     final context = await build(
-      _payload({'user': rawUser('444444444444444444')}),
+      _payload({'user': rawUser('444444444444444444'), 'locale': 'fr'}),
     );
+
+    expect(context.locale, Lang.fr);
 
     expect(context.user.id.value, '444444444444444444');
     expect(userPart.calls, isEmpty);

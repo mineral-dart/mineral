@@ -28,6 +28,16 @@ final class Entitlement {
     this.subscriptionId,
   });
 
+  /// Whether it gives access right now: not deleted, not consumed, started and
+  /// not ended.
+  bool get isActive {
+    final now = DateTime.now();
+    return !deleted &&
+        consumed != true &&
+        !(startsAt?.isAfter(now) ?? false) &&
+        !(endsAt?.isBefore(now) ?? false);
+  }
+
   factory Entitlement.fromJson(Map<String, dynamic> json) {
     final startsAtRaw = json['starts_at'] as String?;
     final endsAtRaw = json['ends_at'] as String?;

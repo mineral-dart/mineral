@@ -396,6 +396,32 @@ void main() {
         },
       );
 
+      test(
+        'a message that no command sent has no interaction_metadata',
+        () async {
+          final contexts = <PrivateButtonContext>[];
+
+          void dispatch<T extends Object>({
+            required Event event,
+            required T payload,
+            bool Function(String?)? constraint,
+          }) {
+            contexts.add((payload as PrivateButtonClickArgs).ctx);
+          }
+
+          final payload = _dmButtonPayload()..['locale'] = 'fr';
+          (payload['message'] as Map).remove('interaction_metadata');
+          await packet.listen(_dmMsg(payload), dispatch);
+
+          expect(contexts.single.locale, Lang.fr);
+
+          (payload['message'] as Map)['components'] = <dynamic>[];
+          await packet.listen(_dmMsg(payload), dispatch);
+
+          expect(contexts, hasLength(1));
+        },
+      );
+
       // Regression test for defect 3: Discord omits `member` on DM
       // interactions and sends `user` at the top level instead. The old code
       // cast payload['member'], which is null in a DM and throws.

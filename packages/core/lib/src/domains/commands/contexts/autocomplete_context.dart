@@ -1,8 +1,10 @@
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/api/common/lang.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/private/user.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
 /// Context passed to an autocomplete handler when Discord sends an
@@ -42,6 +44,12 @@ final class AutocompleteContext {
   /// The user who is typing, `null` in a guild (use [member] there).
   final User? user;
 
+  /// The language of the user's Discord client.
+  final Lang? locale;
+
+  /// The preferred language of the guild, `null` in a DM.
+  final Lang? guildLocale;
+
   /// The guild the command is being typed in, `null` in a DM.
   final Guild? guild;
 
@@ -54,6 +62,8 @@ final class AutocompleteContext {
     this.member,
     this.user,
     this.guild,
+    this.locale,
+    this.guildLocale,
   });
 
   static Future<AutocompleteContext> fromMap(
@@ -66,6 +76,7 @@ final class AutocompleteContext {
   }) async {
     final logger = marshaller.logger;
     final interaction = InteractionPayload(marshaller, datastore, payload);
+    final details = InteractionDetails(payload);
     final guildId = interaction.guildId;
     final invokerId = interaction.invokerId;
     final rawId = payload['id'];
@@ -91,6 +102,8 @@ final class AutocompleteContext {
       member: member,
       user: user,
       guild: guild,
+      locale: details.locale,
+      guildLocale: details.guildLocale,
     );
   }
 

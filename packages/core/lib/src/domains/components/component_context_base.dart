@@ -1,10 +1,13 @@
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/components/component_context.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
-abstract class ComponentContextBase implements ComponentContext {
+abstract class ComponentContextBase
+    with InteractionDetailsMixin
+    implements ComponentContext {
   @override
   final Snowflake id;
 
@@ -26,6 +29,9 @@ abstract class ComponentContextBase implements ComponentContext {
   final EntityContext ctx;
 
   @override
+  final InteractionDetails details;
+
+  @override
   late final InteractionContract interaction = Interaction(
     token,
     id,
@@ -40,5 +46,6 @@ abstract class ComponentContextBase implements ComponentContext {
     required this.version,
     required this.customId,
     required this.ctx,
-  });
+    InteractionDetails? details,
+  }) : details = details ?? InteractionDetails(const {});
 }
