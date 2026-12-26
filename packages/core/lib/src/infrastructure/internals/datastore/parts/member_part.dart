@@ -151,7 +151,10 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final userId = Snowflake.parse(memberId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/bans/${idSegment(userId)}',
-      body: {'delete_message_seconds': deleteSince?.inSeconds},
+      body: {
+        if (deleteSince != null)
+          'delete_message_seconds': deleteSince.inSeconds,
+      },
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 

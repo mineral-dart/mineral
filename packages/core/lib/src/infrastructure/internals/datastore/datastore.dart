@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/application_emoji_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/parts/ban_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/channel_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/emoji_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/guild_part.dart';
@@ -40,6 +41,9 @@ final class DataStore implements DataStoreContract {
 
   @override
   late final MemberPart member;
+
+  @override
+  late final BanPart ban;
 
   @override
   late final UserPart user;
@@ -109,6 +113,7 @@ final class DataStore implements DataStoreContract {
     channel = ChannelPart(marshaller, this);
     guild = GuildPart(marshaller, this);
     member = MemberPart(marshaller, this);
+    ban = BanPart(marshaller, this);
     user = UserPart(marshaller, this);
     role = RolePart(marshaller, this);
     message = MessagePart(marshaller, this, allowedMentions: allowedMentions);
