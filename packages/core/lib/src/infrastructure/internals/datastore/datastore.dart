@@ -1,3 +1,4 @@
+import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/application_emoji_part.dart';
@@ -102,6 +103,7 @@ final class DataStore implements DataStoreContract {
     required MarshallerContract marshaller,
     required LoggerContract logger,
     required LoggerContract httpLogger,
+    AllowedMentions? allowedMentions,
   }) {
     requestBucket = RequestBucket(client, logger: httpLogger);
     channel = ChannelPart(marshaller, this);
@@ -109,15 +111,19 @@ final class DataStore implements DataStoreContract {
     member = MemberPart(marshaller, this);
     user = UserPart(marshaller, this);
     role = RolePart(marshaller, this);
-    message = MessagePart(marshaller, this);
-    interaction = InteractionPart(marshaller, this);
+    message = MessagePart(marshaller, this, allowedMentions: allowedMentions);
+    interaction = InteractionPart(
+      marshaller,
+      this,
+      allowedMentions: allowedMentions,
+    );
     sticker = StickerPart(marshaller, this);
     emoji = EmojiPart(marshaller, this);
     reaction = ReactionPart(marshaller, this);
     thread = ThreadPart(marshaller, this);
     rules = RulesPart(marshaller, this);
     invite = InvitePart(marshaller, this);
-    webhook = WebhookPart(marshaller, this);
+    webhook = WebhookPart(marshaller, this, allowedMentions: allowedMentions);
     scheduledEvent = GuildScheduledEventPart(marshaller, this);
     applicationEmoji = ApplicationEmojiPart(marshaller, this);
     welcomeScreen = WelcomeScreenPart(marshaller, this);

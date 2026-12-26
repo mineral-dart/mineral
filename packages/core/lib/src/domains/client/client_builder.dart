@@ -50,6 +50,7 @@ AppComposition composeApp({
   int? discordRestHttpVersion,
   int? discordWssVersion,
   WebsocketEncoder wssEncoder = WebsocketEncoder.json,
+  AllowedMentions? allowedMentions,
 }) {
   final resolvedCacheConfig = cacheConfig ?? CacheConfig.defaults();
 
@@ -126,6 +127,7 @@ AppComposition composeApp({
     httpClient: http,
     wss: wssOrchestrator,
     runtimeState: runtimeState,
+    allowedMentions: allowedMentions,
   );
   final marshaller = dataLayer.marshaller;
   final dataStore = dataLayer.dataStore;
@@ -213,6 +215,7 @@ final class ClientBuilder {
   int? _intent;
   int? _discordRestHttpVersion;
   int? _discordWssVersion;
+  AllowedMentions? _allowedMentions;
 
   ClientBuilder setToken(String token) {
     _token = token;
@@ -236,6 +239,19 @@ final class ClientBuilder {
 
   ClientBuilder setEncoder(WebsocketEncoder encoding) {
     _wssEncoder = encoding;
+    return this;
+  }
+
+  /// Sets the mentions allowed to ping in every message the bot sends or edits.
+  ///
+  /// `MessageBuilder.allowedMentions` replaces it for one message. Without a
+  /// call to this method, Discord pings every mention of the content.
+  ///
+  /// ```dart
+  /// ClientBuilder().setAllowedMentions(const AllowedMentions.none());
+  /// ```
+  ClientBuilder setAllowedMentions(AllowedMentions mentions) {
+    _allowedMentions = mentions;
     return this;
   }
 
@@ -304,6 +320,7 @@ final class ClientBuilder {
       discordRestHttpVersion: _discordRestHttpVersion,
       discordWssVersion: _discordWssVersion,
       wssEncoder: _wssEncoder,
+      allowedMentions: _allowedMentions,
     );
     final appState = composition.appState;
 

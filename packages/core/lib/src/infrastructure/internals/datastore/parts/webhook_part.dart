@@ -6,7 +6,10 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class WebhookPart extends BasePart implements WebhookPartContract {
-  WebhookPart(super.marshaller, super.dataStore);
+  /// Sent when the builder has no allowed mentions of its own.
+  final AllowedMentions? allowedMentions;
+
+  WebhookPart(super.marshaller, super.dataStore, {this.allowedMentions});
 
   @override
   Future<Map<Snowflake, Webhook>> fetchForChannel(Object channelId) async {
@@ -164,7 +167,7 @@ final class WebhookPart extends BasePart implements WebhookPartContract {
     bool wait = true,
   }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     final body = <String, dynamic>{
       'flags': MessageFlagType.isComponentV2.value,
@@ -229,7 +232,7 @@ final class WebhookPart extends BasePart implements WebhookPartContract {
     Object? threadId,
   }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     final body = <String, dynamic>{
       'flags': MessageFlagType.isComponentV2.value,

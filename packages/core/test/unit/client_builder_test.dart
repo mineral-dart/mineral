@@ -7,6 +7,9 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/parts/interaction_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/parts/message_part.dart';
+import 'package:mineral/src/infrastructure/internals/datastore/parts/webhook_part.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_cache_provider.dart';
@@ -237,6 +240,26 @@ void main() {
 
           expect(ioc.resolveOrNull<CacheConfig>(), isNotNull);
           expect(ioc.resolve<CacheProviderContract>(), same(cache));
+        });
+      });
+    });
+
+    test('setAllowedMentions reaches the messages of the client', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          const mentions = AllowedMentions.none();
+          final client =
+              (ClientBuilder()
+                    ..setLogger((_) => FakeLogger())
+                    ..setAllowedMentions(mentions))
+                  .build();
+
+          final message = client.rest.message as MessagePart;
+          final interaction = client.rest.interaction as InteractionPart;
+          final webhook = client.rest.webhook as WebhookPart;
+          expect(message.allowedMentions, same(mentions));
+          expect(interaction.allowedMentions, same(mentions));
+          expect(webhook.allowedMentions, same(mentions));
         });
       });
     });

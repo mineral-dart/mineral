@@ -1,3 +1,4 @@
+import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
@@ -46,6 +47,7 @@ DataLayerComposition composeDataLayer({
   required HttpClientContract httpClient,
   required WebsocketOrchestratorContract wss,
   required RuntimeState runtimeState,
+  AllowedMentions? allowedMentions,
 }) {
   final marshaller = Marshaller._(logger: marshallerLogger, cache: cache);
   final dataStore = DataStore(
@@ -53,6 +55,7 @@ DataLayerComposition composeDataLayer({
     marshaller: marshaller,
     logger: dataStoreLogger,
     httpLogger: httpLogger,
+    allowedMentions: allowedMentions,
   );
   final entityContext = EntityContext(
     datastore: dataStore,
