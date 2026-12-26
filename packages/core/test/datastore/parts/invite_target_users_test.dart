@@ -203,6 +203,15 @@ void main() {
       );
     });
 
+    test('the CSV can be sent again after a rate limit', () async {
+      rebuild();
+      await part.updateTargetUsers('abc', [1, '2']);
+
+      final file = http.requests.single.files.single;
+      expect(await file.finalize().bytesToString(), equals('user_id\n1\n2\n'));
+      expect(await file.finalize().bytesToString(), equals('user_id\n1\n2\n'));
+    });
+
     test('fetchTargetUsersJobStatus parses the job', () async {
       rebuild([
         FakeResponse<Map<String, dynamic>>(200, {

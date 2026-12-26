@@ -2,6 +2,7 @@ import 'package:http/http.dart' show MultipartFile;
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/services/http/replayable_multipart_file.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
@@ -121,10 +122,12 @@ final class InvitePart extends BasePart implements InvitePartContract {
       endpoint: '/invites/$code/target-users',
       body: {},
       files: [
-        MultipartFile.fromString(
-          'target_users_file',
-          '$csv\n',
-          filename: 'target_users.csv',
+        ReplayableMultipartFile(
+          () => MultipartFile.fromString(
+            'target_users_file',
+            '$csv\n',
+            filename: 'target_users.csv',
+          ),
         ),
       ],
     );
