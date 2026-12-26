@@ -9,7 +9,11 @@ import 'package:mineral/src/domains/components/modal/modal_context.dart';
 
 final class GuildModalContext extends ComponentContextBase
     implements ModalContext {
+  @override
   final Member member;
+
+  @override
+  Snowflake get guildId => member.guildId;
 
   /// The permissions of the bot and of the invoking user in each channel picked
   /// in the modal, by channel id.

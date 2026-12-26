@@ -16,8 +16,16 @@ import 'package:mineral/api.dart';
 /// signature that cannot share a non-generic abstract declaration.
 abstract class SelectContextBase extends ComponentContextBase
     implements SelectContext {
+  @override
   final Snowflake? messageId;
+  @override
   final Snowflake? channelId;
+
+  @override
+  Snowflake? get guildId => null;
+
+  @override
+  Snowflake? get memberId => null;
 
   SelectContextBase({
     required super.id,
@@ -34,5 +42,9 @@ abstract class SelectContextBase extends ComponentContextBase
   ///
   /// Returns [PrivateMessage] in [PrivateSelectContext] and [GuildMessage]
   /// in [GuildSelectContext].
+  @override
   FutureOr<BaseMessage?> resolveMessage({bool force = false});
+
+  @override
+  Future<Member?> resolveMember({bool force = false}) async => null;
 }

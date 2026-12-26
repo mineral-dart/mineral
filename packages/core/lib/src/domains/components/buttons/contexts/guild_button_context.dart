@@ -4,6 +4,7 @@ import 'package:mineral/src/domains/components/buttons/button_context_base.dart'
 
 final class GuildButtonContext extends ButtonContextBase {
   /// The member who clicked the button.
+  @override
   final Member member;
 
   @override

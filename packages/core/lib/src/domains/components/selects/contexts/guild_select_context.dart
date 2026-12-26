@@ -7,8 +7,10 @@ import 'package:mineral/src/domains/components/selects/select_context_base.dart'
 final class GuildSelectContext extends SelectContextBase {
   DataStoreContract get _datastore => ctx.datastore;
 
+  @override
   final Snowflake? memberId;
 
+  @override
   final Snowflake guildId;
 
   /// The permissions of the bot and of the invoking user in each channel picked
@@ -29,6 +31,7 @@ final class GuildSelectContext extends SelectContextBase {
     this.channelPermissions = const {},
   });
 
+  @override
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
       return null;
