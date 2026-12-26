@@ -113,6 +113,9 @@ final class _RealConnectOrchestrator implements WebsocketOrchestratorContract {
   Map<int, ShardContract> get shards => {};
   @override
   Future<void> Function()? onFatalDisconnect;
+
+  @override
+  void Function(FatalGatewayException error)? onFatalError;
   @override
   void send(WebsocketIsolateMessageTransfert message) {}
   @override

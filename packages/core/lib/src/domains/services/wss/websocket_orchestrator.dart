@@ -29,6 +29,9 @@ abstract class WebsocketOrchestratorContract {
   /// construction to handle teardown (dispose, exit, etc.).
   Future<void> Function()? get onFatalDisconnect;
 
+  /// Receives the fatal gateway error before [onFatalDisconnect] runs.
+  void Function(FatalGatewayException error)? onFatalError;
+
   void send(WebsocketIsolateMessageTransfert message);
 
   void setBotPresence(

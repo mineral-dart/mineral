@@ -75,6 +75,9 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
   @override
   Future<void> Function()? onFatalDisconnect;
 
+  @override
+  void Function(FatalGatewayException error)? onFatalError;
+
   WebsocketOrchestrator(
     this.config, {
     required LoggerContract logger,

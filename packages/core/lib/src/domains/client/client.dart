@@ -4,6 +4,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/commands/command_declaration_bucket.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/utils/listenable.dart';
+import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 import 'package:mineral/src/domains/events/types/listenable_event.dart';
 
@@ -59,6 +60,32 @@ final class Client {
 
   set onCommandError(void Function(CommandFailure failure) handler) {
     _commands.onCommandError = handler;
+  }
+
+  /// Called when the handler of an interactive component throws.
+  set onComponentError(
+    void Function(
+      InteractiveComponent component,
+      Object error,
+      StackTrace stackTrace,
+    )
+    handler,
+  ) {
+    _kernel.interactiveComponent.onComponentError = handler;
+  }
+
+  /// Called when an event handler throws.
+  set onEventError(
+    void Function(Event event, Object error, StackTrace stackTrace) handler,
+  ) {
+    _kernel.eventListener.onEventError = handler;
+  }
+
+  /// Called when Discord closes the gateway for good, for an invalid token or
+  /// a refused intent for instance. The client then disposes itself: the bot
+  /// stays offline until a new client is started.
+  set onFatalError(void Function(FatalGatewayException error) handler) {
+    _kernel.wss.onFatalError = handler;
   }
 
   Future<void> init() async {
