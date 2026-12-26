@@ -30,6 +30,20 @@ abstract interface class ChannelPartContract implements DataStorePart {
 
   /// Sets the status of a voice channel. A null [status] clears it.
   Future<void> setVoiceStatus(Object id, String? status, {String? reason});
+
+  /// Creates or replaces the permission overwrite of a role or a member.
+  Future<void> setPermissionOverwrite(
+    Object id,
+    ChannelPermissionOverwrite overwrite, {
+    String? reason,
+  });
+
+  /// Removes the permission overwrite of the role or member [targetId].
+  Future<void> removePermissionOverwrite(
+    Object id,
+    Object targetId, {
+    String? reason,
+  });
 }
 
 abstract interface class ThreadPartContract implements DataStorePart {
@@ -57,6 +71,12 @@ abstract interface class ThreadPartContract implements DataStorePart {
     ThreadChannelBuilder builder, {
     String? reason,
   });
+
+  /// Adds a user to a thread.
+  Future<void> addMember(Object threadId, Object userId);
+
+  /// Removes a user from a thread.
+  Future<void> removeMember(Object threadId, Object userId);
 }
 
 abstract interface class InteractionPartContract implements DataStorePart {

@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -185,5 +186,47 @@ final class ChannelPart extends BasePart implements ChannelPartContract {
     );
 
     await dataStore.requestBucket.put<Map<String, dynamic>>(req);
+  }
+
+  @override
+  Future<void> setPermissionOverwrite(
+    Object id,
+    ChannelPermissionOverwrite overwrite, {
+    String? reason,
+  }) async {
+    if (overwrite.type == ChannelPermissionOverwriteType.unknown) {
+      throw ArgumentError.value(
+        overwrite.type,
+        'overwrite',
+        'must target a role or a member',
+      );
+    }
+
+    final req = Request.json(
+      endpoint:
+          '/channels/${idSegment(id)}/permissions/${idSegment(overwrite.id)}',
+      body: {
+        'type': overwrite.type.value,
+        'allow': listToBitfield(overwrite.allow).toString(),
+        'deny': listToBitfield(overwrite.deny).toString(),
+      },
+      headers: {DiscordHeader.auditLogReason(reason)},
+    );
+
+    await dataStore.requestBucket.put<Map<String, dynamic>>(req);
+  }
+
+  @override
+  Future<void> removePermissionOverwrite(
+    Object id,
+    Object targetId, {
+    String? reason,
+  }) async {
+    final req = Request.json(
+      endpoint: '/channels/${idSegment(id)}/permissions/${idSegment(targetId)}',
+      headers: {DiscordHeader.auditLogReason(reason)},
+    );
+
+    await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
 }

@@ -64,6 +64,32 @@ abstract class GuildChannel implements Channel {
 
   Future<void> delete({String? reason}) => methods.delete(reason);
 
+  /// Creates the permission overwrite of a role or a member, or replaces the
+  /// one it already has in this channel. The other overwrites are kept.
+  ///
+  /// The bot needs [Permission.manageRoles]. [permissions] does not change on
+  /// this object.
+  /// ```dart
+  /// await channel.setPermissionOverwrite(
+  ///   ChannelPermissionOverwrite.member(
+  ///     member.id,
+  ///     allow: [Permission.viewChannel, Permission.sendMessages],
+  ///   ),
+  ///   reason: 'Added to the ticket',
+  /// );
+  /// ```
+  Future<void> setPermissionOverwrite(
+    ChannelPermissionOverwrite overwrite, {
+    String? reason,
+  }) => methods.setPermissionOverwrite(overwrite, reason);
+
+  /// Removes the permission overwrite of the role or member [id].
+  /// ```dart
+  /// await channel.removePermissionOverwrite(member.id);
+  /// ```
+  Future<void> removePermissionOverwrite(Snowflake id, {String? reason}) =>
+      methods.removePermissionOverwrite(id, reason);
+
   @override
   T cast<T extends Channel>() => this as T;
 }

@@ -11,6 +11,7 @@ final class MessageProperties<T extends Channel> {
   final String content;
   final Snowflake channelId;
   final Snowflake? authorId;
+  final String? authorName;
   final Snowflake? guildId;
   final bool authorIsBot;
   final List<MessageEmbed> embeds;
@@ -30,6 +31,7 @@ final class MessageProperties<T extends Channel> {
     required this.embeds,
     required this.createdAt,
     required this.updatedAt,
+    this.authorName,
     this.referenceType,
     this.snapshots = const [],
     this.rawComponents = const [],
@@ -60,6 +62,7 @@ final class MessageProperties<T extends Channel> {
       content: json['content'] as String,
       channelId: Snowflake.parse(json['channel_id']),
       authorId: Snowflake.nullable(json['author_id']),
+      authorName: json['author_name'] as String?,
       guildId: Snowflake.nullable(json['guild_id']),
       authorIsBot: json['author_is_bot'] as bool? ?? false,
       embeds: embeds,

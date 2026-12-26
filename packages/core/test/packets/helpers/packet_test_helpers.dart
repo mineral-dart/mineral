@@ -165,6 +165,20 @@ final class FakeChannelPart implements ChannelPartContract {
   }) async {}
 
   @override
+  Future<void> setPermissionOverwrite(
+    Object id,
+    ChannelPermissionOverwrite overwrite, {
+    String? reason,
+  }) async {}
+
+  @override
+  Future<void> removePermissionOverwrite(
+    Object id,
+    Object targetId, {
+    String? reason,
+  }) async {}
+
+  @override
   Future<T?> get<T extends Channel>(Object id, bool force) async {
     if (_channel is T) {
       return _channel as T?;

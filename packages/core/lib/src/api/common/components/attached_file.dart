@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import 'package:mineral/api.dart';
@@ -42,6 +43,33 @@ final class AttachedFile implements MessageComponent {
       description: description,
     );
     return AttachedFile._(mediaItem);
+  }
+
+  /// Creates an [AttachedFile] from [bytes] already in memory.
+  ///
+  /// Example:
+  /// ```dart
+  /// final file = AttachedFile.fromBytes(utf8.encode(report), 'report.txt');
+  /// ```
+  factory AttachedFile.fromBytes(
+    List<int> bytes,
+    String name, {
+    bool? spoiler,
+    String? contentType,
+    String? description,
+  }) {
+    if (name.isEmpty) {
+      throw ArgumentError("Name can't be empty.");
+    }
+
+    return AttachedFile._(
+      MediaItem.fromNetwork(
+        'attachment://$name',
+        spoiler: spoiler,
+        contentType: contentType,
+        description: description,
+      )..bytes = Uint8List.fromList(bytes),
+    );
   }
 
   /// Creates an [AttachedFile] from a [MediaItem].
