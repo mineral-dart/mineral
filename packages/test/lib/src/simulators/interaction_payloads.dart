@@ -1,6 +1,10 @@
 import '../payloads/test_payloads.dart';
 
 const int _interactionTypeCommand = 2;
+const int _componentTypeTextSelect = 3;
+const int _componentTypeUserSelect = 5;
+const int _componentTypeRoleSelect = 6;
+const int _componentTypeChannelSelect = 8;
 const int _interactionTypeComponent = 3;
 const int _interactionTypeModal = 5;
 const int _componentTypeActionRow = 1;
@@ -12,6 +16,31 @@ const int _contextBotDm = 1;
 const int _optionSubCommand = 1;
 const int _optionSubCommandGroup = 2;
 const int _messageFlagComponentsV2 = 1 << 15;
+
+/// What a simulated interaction says about its sender, besides who they are.
+final class InteractionSettings {
+  final String locale;
+  final String guildLocale;
+  final List<Map<String, dynamic>> entitlements;
+
+  /// The invoking member's permission bitfield, as Discord sends it.
+  final String permissions;
+
+  const InteractionSettings({
+    this.locale = 'en-US',
+    this.guildLocale = 'en-US',
+    this.entitlements = const [],
+    this.permissions = '0',
+  });
+
+  InteractionSettings withPermissions(String permissions) =>
+      InteractionSettings(
+        locale: locale,
+        guildLocale: guildLocale,
+        entitlements: entitlements,
+        permissions: permissions,
+      );
+}
 
 final class SimulationIds {
   static const int _base = 1100000000000000000;
@@ -46,6 +75,7 @@ final class InteractionPayloads {
     required TestMember? Function(String id) memberOf,
     TestGuild? guild,
     TestMember? member,
+    InteractionSettings settings = const InteractionSettings(),
   }) {
     final rawOptions = _options(options);
     final resolved = _resolved(options.values, memberOf);
@@ -87,6 +117,7 @@ final class InteractionPayloads {
         channel: channel,
         guild: guild,
         member: member,
+        settings: settings,
       ),
       'data': {
         'id': _ids.next(),
@@ -104,6 +135,7 @@ final class InteractionPayloads {
     required TestChannel channel,
     TestGuild? guild,
     TestMember? member,
+    InteractionSettings settings = const InteractionSettings(),
   }) {
     return {
       ..._interaction(
@@ -112,53 +144,137 @@ final class InteractionPayloads {
         channel: channel,
         guild: guild,
         member: member,
+        settings: settings,
       ),
-      'message': {
-        'id': _ids.next(),
-        'channel_id': channel.id,
-        'type': 0,
-        'content': '',
-        'flags': _messageFlagComponentsV2,
-        'tts': false,
-        'pinned': false,
-        'mention_everyone': false,
-        'mentions': <dynamic>[],
-        'mention_roles': <dynamic>[],
-        'attachments': <dynamic>[],
-        'embeds': <dynamic>[],
-        'timestamp': DateTime.now().toUtc().toIso8601String(),
-        'edited_timestamp': null,
-        'author': {
-          'id': SimulationIds.applicationId,
-          'username': 'mineral_test',
-          'discriminator': '0',
-          'avatar': null,
-          'bot': true,
+      'message': _componentMessage(
+        customId: customId,
+        user: user,
+        channel: channel,
+        component: {
+          'type': _componentTypeButton,
+          'id': 2,
+          'style': 1,
+          'custom_id': customId,
+          'label': customId,
         },
-        'interaction_metadata': {
-          'id': _ids.next(),
-          'type': _interactionTypeCommand,
-          'user': user.toRawJson(),
-          'authorizing_integration_owners': <String, dynamic>{},
-        },
-        'components': [
-          {
-            'type': _componentTypeActionRow,
-            'id': 1,
-            'components': [
-              {
-                'type': _componentTypeButton,
-                'id': 2,
-                'style': 1,
-                'custom_id': customId,
-                'label': customId,
-              },
-            ],
-          },
-        ],
-      },
+      ),
       'data': {'custom_id': customId, 'component_type': _componentTypeButton},
     };
+  }
+
+  Map<String, dynamic> select({
+    required String customId,
+    required List<Object> values,
+    required TestUser user,
+    required TestChannel channel,
+    required TestMember? Function(String id) memberOf,
+    TestGuild? guild,
+    TestMember? member,
+    InteractionSettings settings = const InteractionSettings(),
+  }) {
+    final componentType = _selectType(values);
+    return {
+      ..._interaction(
+        type: _interactionTypeComponent,
+        user: user,
+        channel: channel,
+        guild: guild,
+        member: member,
+        settings: settings,
+      ),
+      'message': _componentMessage(
+        customId: customId,
+        user: user,
+        channel: channel,
+        component: {
+          'type': componentType,
+          'id': 2,
+          'custom_id': customId,
+          if (componentType == _componentTypeTextSelect)
+            'options': [
+              for (final v in values) {'label': v, 'value': v},
+            ],
+        },
+      ),
+      'data': {
+        'custom_id': customId,
+        'component_type': componentType,
+        'values': [for (final v in values) _optionValue(v)],
+        if (componentType != _componentTypeTextSelect)
+          'resolved': _resolved(values, memberOf),
+      },
+    };
+  }
+
+  Map<String, dynamic> _componentMessage({
+    required String customId,
+    required TestUser user,
+    required TestChannel channel,
+    required Map<String, dynamic> component,
+  }) {
+    return {
+      'id': _ids.next(),
+      'channel_id': channel.id,
+      'type': 0,
+      'content': '',
+      'flags': _messageFlagComponentsV2,
+      'tts': false,
+      'pinned': false,
+      'mention_everyone': false,
+      'mentions': <dynamic>[],
+      'mention_roles': <dynamic>[],
+      'attachments': <dynamic>[],
+      'embeds': <dynamic>[],
+      'timestamp': DateTime.now().toUtc().toIso8601String(),
+      'edited_timestamp': null,
+      'author': {
+        'id': SimulationIds.applicationId,
+        'username': 'mineral_test',
+        'discriminator': '0',
+        'avatar': null,
+        'bot': true,
+      },
+      'interaction_metadata': {
+        'id': _ids.next(),
+        'type': _interactionTypeCommand,
+        'user': user.toRawJson(),
+        'authorizing_integration_owners': <String, dynamic>{},
+      },
+      'components': [
+        {
+          'type': _componentTypeActionRow,
+          'id': 1,
+          'components': [component],
+        },
+      ],
+    };
+  }
+
+  int _selectType(List<Object> values) {
+    final types = {
+      for (final v in values)
+        switch (v) {
+          String() => _componentTypeTextSelect,
+          TestUser() || TestMember() => _componentTypeUserSelect,
+          TestRole() => _componentTypeRoleSelect,
+          TestChannel() => _componentTypeChannelSelect,
+          _ => throw ArgumentError.value(
+            v,
+            'values',
+            'Unsupported select value type ${v.runtimeType}',
+          ),
+        },
+    };
+    if (types.length != 1) {
+      throw ArgumentError.value(
+        values,
+        'values',
+        types.isEmpty
+            ? 'A select needs at least one value'
+            : 'A select takes strings, users, roles or channels, not a mix',
+      );
+    }
+    return types.single;
   }
 
   Map<String, dynamic> modalSubmit({
@@ -168,6 +284,7 @@ final class InteractionPayloads {
     required TestChannel channel,
     TestGuild? guild,
     TestMember? member,
+    InteractionSettings settings = const InteractionSettings(),
   }) {
     var index = 0;
     return {
@@ -177,6 +294,7 @@ final class InteractionPayloads {
         channel: channel,
         guild: guild,
         member: member,
+        settings: settings,
       ),
       'data': {
         'custom_id': customId,
@@ -201,6 +319,7 @@ final class InteractionPayloads {
     required int type,
     required TestUser user,
     required TestChannel channel,
+    required InteractionSettings settings,
     TestGuild? guild,
     TestMember? member,
   }) {
@@ -212,15 +331,19 @@ final class InteractionPayloads {
       'token': 'token-${_ids.next()}',
       'version': 1,
       'channel_id': channel.id,
-      'locale': 'en-US',
+      'locale': settings.locale,
       'app_permissions': '0',
-      'entitlements': <dynamic>[],
+      'entitlements': settings.entitlements,
       'context': isGuild ? _contextGuild : _contextBotDm,
       if (isGuild) ...{
         'guild_id': guild.id,
-        'guild_locale': 'en-US',
-        'guild': {'id': guild.id, 'locale': 'en-US', 'features': <dynamic>[]},
-        'member': _interactionMember(member, user, guild),
+        'guild_locale': settings.guildLocale,
+        'guild': {
+          'id': guild.id,
+          'locale': settings.guildLocale,
+          'features': <dynamic>[],
+        },
+        'member': _interactionMember(member, user, guild, settings),
       } else
         'user': user.toRawJson(),
     };
@@ -230,6 +353,7 @@ final class InteractionPayloads {
     TestMember? member,
     TestUser user,
     TestGuild guild,
+    InteractionSettings settings,
   ) {
     final raw =
         (member ??
@@ -242,7 +366,7 @@ final class InteractionPayloads {
                 ))
             .toRawJson()
           ..remove('guild_id');
-    return {...raw, 'permissions': '0'};
+    return {...raw, 'permissions': settings.permissions};
   }
 
   Map<String, dynamic> _resolved(

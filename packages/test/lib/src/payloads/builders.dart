@@ -1,3 +1,5 @@
+import 'package:mineral/api.dart' show Permission;
+
 import 'test_payloads.dart';
 
 /// Fluent builder for [TestUser].
@@ -77,6 +79,7 @@ final class TestRoleBuilder {
   String? _guildId;
   int _color = 0;
   int _position = 0;
+  List<Permission> _permissions = const [];
 
   TestRoleBuilder withId(String id) {
     _id = id;
@@ -103,6 +106,12 @@ final class TestRoleBuilder {
     return this;
   }
 
+  /// Gives the role these permissions, replacing the previous ones.
+  TestRoleBuilder withPermissions(List<Permission> permissions) {
+    _permissions = List.of(permissions);
+    return this;
+  }
+
   TestRole build() {
     final guildId = _guildId;
     if (guildId == null) {
@@ -114,6 +123,7 @@ final class TestRoleBuilder {
       guildId: guildId,
       color: _color,
       position: _position,
+      permissions: _permissions,
     );
   }
 }

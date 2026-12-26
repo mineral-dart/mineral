@@ -32,12 +32,17 @@ final class InteractionReply extends RecordedAction {
   final bool ephemeral;
   final List<Map<String, dynamic>> components;
 
+  /// Whether the callback edits the message the component sits on
+  /// (`UPDATE_MESSAGE`) instead of sending a new one.
+  final bool isUpdate;
+
   const InteractionReply({
     required this.interactionId,
     required this.token,
     required this.content,
     required this.ephemeral,
     required this.components,
+    this.isUpdate = false,
   });
 
   @override
@@ -154,4 +159,162 @@ final class MessageDeleted extends RecordedAction {
   final String messageId;
 
   const MessageDeleted({required this.channelId, required this.messageId});
+}
+
+/// A member kick produced by `member.kick(...)`.
+final class MemberKicked extends RecordedAction {
+  final String guildId;
+  final String memberId;
+  final String? reason;
+
+  const MemberKicked({
+    required this.guildId,
+    required this.memberId,
+    required this.reason,
+  });
+
+  @override
+  String toString() => 'MemberKicked(member: $memberId, reason: $reason)';
+}
+
+/// A ban lifted with `DELETE /guilds/{id}/bans/{id}`.
+final class MemberUnbanned extends RecordedAction {
+  final String guildId;
+  final String memberId;
+  final String? reason;
+
+  const MemberUnbanned({
+    required this.guildId,
+    required this.memberId,
+    required this.reason,
+  });
+
+  @override
+  String toString() => 'MemberUnbanned(member: $memberId, reason: $reason)';
+}
+
+/// A channel created with `guild.channels.create(...)`.
+final class ChannelCreated extends RecordedAction {
+  final String guildId;
+
+  /// The id the test Discord generated for the new channel.
+  final String channelId;
+  final String? name;
+  final int? type;
+  final String? parentId;
+
+  /// The overwrites sent to Discord, as raw maps.
+  final List<Map<String, dynamic>> permissionOverwrites;
+  final String? reason;
+
+  const ChannelCreated({
+    required this.guildId,
+    required this.channelId,
+    required this.name,
+    required this.type,
+    required this.parentId,
+    required this.permissionOverwrites,
+    required this.reason,
+  });
+
+  @override
+  String toString() => 'ChannelCreated(channel: $channelId, name: $name)';
+}
+
+/// A channel edit sent with `PATCH /channels/{id}`.
+final class ChannelUpdated extends RecordedAction {
+  final String channelId;
+
+  /// The values sent to Discord, under their Discord names.
+  final Map<String, dynamic> changes;
+  final String? reason;
+
+  const ChannelUpdated({
+    required this.channelId,
+    required this.changes,
+    required this.reason,
+  });
+
+  @override
+  String toString() => 'ChannelUpdated(channel: $channelId, changes: $changes)';
+}
+
+/// A channel deleted with `channel.delete(...)`.
+final class ChannelDeleted extends RecordedAction {
+  final String channelId;
+  final String? reason;
+
+  const ChannelDeleted({required this.channelId, required this.reason});
+
+  @override
+  String toString() => 'ChannelDeleted(channel: $channelId, reason: $reason)';
+}
+
+/// A change of the permission overwrites of a channel.
+sealed class ChannelPermissionChange extends RecordedAction {
+  final String channelId;
+  final String targetId;
+
+  const ChannelPermissionChange({
+    required this.channelId,
+    required this.targetId,
+  });
+}
+
+/// An overwrite set with `PUT /channels/{id}/permissions/{id}`.
+final class ChannelPermissionSet extends ChannelPermissionChange {
+  /// `0` for a role, `1` for a member.
+  final int type;
+
+  /// The raw permission bitfields, as strings.
+  final String allow;
+  final String deny;
+
+  const ChannelPermissionSet({
+    required super.channelId,
+    required super.targetId,
+    required this.type,
+    required this.allow,
+    required this.deny,
+  });
+
+  @override
+  String toString() =>
+      'ChannelPermissionSet(channel: $channelId, target: $targetId)';
+}
+
+/// An overwrite removed with `DELETE /channels/{id}/permissions/{id}`.
+final class ChannelPermissionRemoved extends ChannelPermissionChange {
+  const ChannelPermissionRemoved({
+    required super.channelId,
+    required super.targetId,
+  });
+
+  @override
+  String toString() =>
+      'ChannelPermissionRemoved(channel: $channelId, target: $targetId)';
+}
+
+/// A change of the members of a thread.
+sealed class ThreadMemberChange extends RecordedAction {
+  final String channelId;
+  final String userId;
+
+  const ThreadMemberChange({required this.channelId, required this.userId});
+}
+
+/// A member added to a thread.
+final class ThreadMemberAdded extends ThreadMemberChange {
+  const ThreadMemberAdded({required super.channelId, required super.userId});
+
+  @override
+  String toString() => 'ThreadMemberAdded(thread: $channelId, user: $userId)';
+}
+
+/// A member removed from a thread.
+final class ThreadMemberRemoved extends ThreadMemberChange {
+  const ThreadMemberRemoved({required super.channelId, required super.userId});
+
+  @override
+  String toString() => 'ThreadMemberRemoved(thread: $channelId, user: $userId)';
 }

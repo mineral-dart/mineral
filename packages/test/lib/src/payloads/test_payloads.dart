@@ -8,6 +8,10 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:mineral/api.dart' show Permission;
+
+import 'permission_bits.dart';
+
 final _rng = math.Random();
 
 String generateId() {
@@ -121,12 +125,16 @@ final class TestRole {
   final int color;
   final int position;
 
+  /// What the role allows; the members that hold it get these permissions.
+  final List<Permission> permissions;
+
   const TestRole({
     required this.id,
     required this.name,
     required this.guildId,
     required this.color,
     required this.position,
+    this.permissions = const [],
   });
 
   Map<String, dynamic> toRawJson() => {
@@ -135,7 +143,7 @@ final class TestRole {
     'color': color,
     'hoist': false,
     'position': position,
-    'permissions': '0',
+    'permissions': bitsOf(permissions).toString(),
     'managed': false,
     'mentionable': false,
     'flags': 0,

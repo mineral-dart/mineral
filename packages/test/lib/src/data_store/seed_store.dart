@@ -1,3 +1,4 @@
+import '../payloads/permission_bits.dart';
 import '../payloads/test_payloads.dart';
 import '../recorders/bot_actions.dart';
 import '../recorders/recorded_action.dart';
@@ -13,6 +14,7 @@ final class SeedStore {
   final Map<String, TestRole> _roles = {};
   final Map<String, TestChannel> _channels = {};
   final Map<String, TestMember> _members = {};
+  final Map<String, Map<String, dynamic>> _channelJson = {};
   final Set<(Map<String, Object>, String)> _provided = {};
 
   SeedStore(BotActions actions) {
@@ -84,6 +86,52 @@ final class SeedStore {
   TestMember? member(String guildId, String id, {bool seededOnly = false}) =>
       _get(_members, _memberKey(guildId, id), seededOnly);
 
+  /// The raw payload of a channel, with what the bot created or edited.
+  Map<String, dynamic>? channelJson(String id) =>
+      _channelJson[id] ?? _channels[id]?.toRawJson();
+
+  List<Map<String, dynamic>> channelJsonsOf(String guildId) => [
+    for (final c in channelsOf(guildId)) channelJson(c.id)!,
+  ];
+
+  /// Stores a channel the bot created or edited through REST. A channel
+  /// that is not already seeded counts as provided, not seeded.
+  void storeChannel(Map<String, dynamic> json) {
+    final id = json['id'] as String;
+    final seeded = _channels.containsKey(id) && !_isProvided(_channels, id);
+    _channels[id] = TestChannel(
+      id: id,
+      name: json['name'] as String? ?? '',
+      guildId: json['guild_id'] as String?,
+      type: json['type'] as int? ?? 0,
+    );
+    _channelJson[id] = json;
+    if (!seeded) {
+      _provided.add((_channels, id));
+    }
+  }
+
+  Map<String, dynamic>? removeChannel(String id) {
+    final removed = channelJson(id);
+    _channels.remove(id);
+    _channelJson.remove(id);
+    _provided.remove((_channels, id));
+    return removed;
+  }
+
+  /// The permission bitfield of [member] in [guild], without the overwrites of
+  /// the channels.
+  int permissionsOf(TestGuild guild, TestMember member) {
+    if (guild.ownerId == member.id) {
+      return allPermissionBits;
+    }
+    final granted = [
+      ...member.roles,
+      if (role(guild.id) case final everyone?) everyone,
+    ].fold(0, (bits, role) => bits | bitsOf(role.permissions));
+    return isAdministrator(granted) ? allPermissionBits : granted;
+  }
+
   List<TestRole> rolesOf(String guildId) =>
       _roles.values.where((r) => r.guildId == guildId).toList(growable: false);
 
@@ -127,6 +175,12 @@ final class SeedStore {
     }
   }
 
+  void _removeMember(String guildId, String memberId) {
+    final key = _memberKey(guildId, memberId);
+    _members.remove(key);
+    _provided.remove((_members, key));
+  }
+
   void _apply(RecordedAction action) {
     switch (action) {
       case RoleAssigned():
@@ -151,9 +205,15 @@ final class SeedStore {
           _members[key] = member.withChanges(action.changes);
         }
       case MemberBanned():
-        final key = _memberKey(action.guildId, action.memberId);
-        _members.remove(key);
-        _provided.remove((_members, key));
+        _removeMember(action.guildId, action.memberId);
+      case MemberKicked():
+        _removeMember(action.guildId, action.memberId);
+      case MemberUnbanned():
+      case ChannelCreated():
+      case ChannelUpdated():
+      case ChannelDeleted():
+      case ChannelPermissionChange():
+      case ThreadMemberChange():
       case SentMessage():
       case InteractionReply():
       case ModalShown():
