@@ -11,11 +11,17 @@ abstract class ButtonContextBase extends ComponentContextBase
     implements ButtonContext {
   DataStoreContract get _dataStore => ctx.datastore;
 
+  @override
   final Snowflake channelId;
+  @override
   final Snowflake messageId;
 
   /// The guild of the button, or `null` in a direct message.
+  @override
   Snowflake? get guildId => null;
+
+  @override
+  Member? get member => null;
 
   ButtonContextBase({
     required super.id,

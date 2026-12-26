@@ -79,6 +79,20 @@ abstract interface class BaseMessage {
   /// final forwarded = await message.forward<Message>(targetChannelId);
   /// ```
   Future<T> forward<T extends Message>(Snowflake targetChannelId);
+
+  /// Pins the message in its channel.
+  Future<void> pin();
+
+  /// Unpins the message from its channel.
+  Future<void> unpin();
+
+  /// Deletes the message.
+  Future<void> delete();
+
+  /// Replaces the attachments kept on the message.
+  Future<T> updateAttachments<T extends Message>(
+    List<AttachmentUpdate> attachments,
+  );
 }
 
 abstract interface class GuildMessage implements BaseMessage {
@@ -96,6 +110,13 @@ abstract interface class GuildMessage implements BaseMessage {
   /// final guild = await message.resolveServer(force: true);
   /// ```
   Future<Guild> resolveServer({bool force = false});
+
+  /// Publishes a message of an announcement channel to the channels that
+  /// follow it. Does nothing in another type of channel.
+  Future<void> crosspost();
+
+  /// Creates a thread from the message.
+  Future<T> createThread<T extends ThreadChannel>(ThreadChannelBuilder builder);
 }
 
 abstract interface class PrivateMessage implements BaseMessage {
@@ -233,6 +254,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   /// ```dart
   /// await message.pin();
   /// ```
+  @override
   Future<void> pin() async {
     await _datastore.message.pin(channelId, id);
   }
@@ -242,6 +264,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   /// ```dart
   /// await message.unpin();
   /// ```
+  @override
   Future<void> unpin() async {
     await _datastore.message.unpin(channelId, id);
   }
@@ -251,6 +274,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   /// ```dart
   /// await message.crosspost(); // only works for guild announcements
   /// ```
+  @override
   Future<void> crosspost() async {
     final channel = await resolveChannel();
     if (channel.type != ChannelType.guildAnnouncement) {
@@ -265,6 +289,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   /// ```dart
   /// await message.delete();
   /// ```
+  @override
   Future<void> delete() => _datastore.message.delete(channelId, id);
 
   /// Keep only [attachments] on the message and apply their new description
@@ -275,6 +300,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   ///   AttachmentUpdate(attachment.id, isSpoiler: true),
   /// ]);
   /// ```
+  @override
   Future<T> updateAttachments<T extends Message>(
     List<AttachmentUpdate> attachments,
   ) => _datastore.message.updateAttachments<T>(
@@ -296,6 +322,7 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
   ///
   ///  final thread = await message.createThread<PublicThreadChannel>(builder);
   ///  ```
+  @override
   Future<T> createThread<T extends ThreadChannel>(
     ThreadChannelBuilder builder,
   ) => _datastore.thread.createFromMessage<T>(

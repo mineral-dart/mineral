@@ -1002,6 +1002,18 @@ void main() {
       });
     });
 
+    test('a GuildMessage can be deleted and pinned without a cast', () async {
+      when(() => mockMessage.delete(any(), any())).thenAnswer((_) async {});
+      when(() => mockMessage.pin(any(), any())).thenAnswer((_) async {});
+      final GuildMessage guildMessage = message;
+
+      await guildMessage.pin();
+      await guildMessage.delete();
+
+      verify(() => mockMessage.pin(message.channelId, message.id)).called(1);
+      verify(() => mockMessage.delete(message.channelId, message.id)).called(1);
+    });
+
     group('pin', () {
       test('calls message.pin with correct ids', () async {
         when(() => mockMessage.pin(any(), any())).thenAnswer((_) async {});

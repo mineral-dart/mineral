@@ -16,15 +16,8 @@ final class _FakeButtonContext implements ButtonContext {
   _FakeButtonContext(this.customId);
 
   @override
-  Snowflake get id => throw UnimplementedError();
-  @override
-  Snowflake get applicationId => throw UnimplementedError();
-  @override
-  String get token => 'token';
-  @override
-  int get version => 1;
-  @override
-  InteractionContract get interaction => throw UnimplementedError();
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 final class _FakeModalContext implements ModalContext {
@@ -33,15 +26,8 @@ final class _FakeModalContext implements ModalContext {
   _FakeModalContext(this.customId);
 
   @override
-  Snowflake get id => throw UnimplementedError();
-  @override
-  Snowflake get applicationId => throw UnimplementedError();
-  @override
-  String get token => 'token';
-  @override
-  int get version => 1;
-  @override
-  InteractionContract get interaction => throw UnimplementedError();
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 final class _FakeSelectContext implements SelectContext {
@@ -50,15 +36,8 @@ final class _FakeSelectContext implements SelectContext {
   _FakeSelectContext(this.customId);
 
   @override
-  Snowflake get id => throw UnimplementedError();
-  @override
-  Snowflake get applicationId => throw UnimplementedError();
-  @override
-  String get token => 'token';
-  @override
-  int get version => 1;
-  @override
-  InteractionContract get interaction => throw UnimplementedError();
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 // ── Component fakes ──────────────────────────────────────────────────────
