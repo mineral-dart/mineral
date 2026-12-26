@@ -2,6 +2,7 @@ import 'package:mineral/src/api/common/commands/builder/sub_command_builder.dart
 import 'package:mineral/src/api/common/commands/builder/translation.dart';
 import 'package:mineral/src/api/common/commands/command_helper.dart';
 import 'package:mineral/src/api/common/commands/command_type.dart';
+import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
 
 final class CommandGroupBuilder {
@@ -12,6 +13,7 @@ final class CommandGroupBuilder {
   String? _description;
   Map<String, String>? _descriptionLocalizations;
   final List<SubCommandBuilder> commands = [];
+  final List<Guard> guards = [];
 
   CommandGroupBuilder();
 
@@ -46,6 +48,18 @@ final class CommandGroupBuilder {
         translation,
       );
     }
+    return this;
+  }
+
+  /// Adds a condition to run the sub-commands of the group. The guards run in the order they were
+  /// added and stop at the first refusal.
+  /// ```dart
+  /// command
+  ///   ..addGuard(RequirePermissions([Permission.banMembers]))
+  ///   ..addGuard(Cooldown(Duration(seconds: 30)));
+  /// ```
+  CommandGroupBuilder addGuard(Guard guard) {
+    guards.add(guard);
     return this;
   }
 

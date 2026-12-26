@@ -11,6 +11,7 @@ import 'package:mineral/src/domains/commands/command_handler.dart';
 import 'package:mineral/src/domains/commands/command_registration.dart';
 import 'package:mineral/src/domains/commands/contexts/message_command_context.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
+import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/command_name_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
@@ -27,6 +28,7 @@ final class MessageCommandBuilder implements CommandBuilder {
   List<InteractionContextType>? interactionContexts;
   List<Permission>? defaultPermissions;
   CommandHandler<MessageCommandContext>? handle;
+  final List<Guard> guards = [];
 
   MessageCommandBuilder setName(String name, {Translation? translation}) {
     if (name.isEmpty || name.length > 32) {
@@ -74,6 +76,18 @@ final class MessageCommandBuilder implements CommandBuilder {
     return this;
   }
 
+  /// Adds a condition to run the command. The guards run in the order they were
+  /// added and stop at the first refusal.
+  /// ```dart
+  /// command
+  ///   ..addGuard(RequirePermissions([Permission.banMembers]))
+  ///   ..addGuard(Cooldown(Duration(seconds: 30)));
+  /// ```
+  MessageCommandBuilder addGuard(Guard guard) {
+    guards.add(guard);
+    return this;
+  }
+
   MessageCommandBuilder setHandle(CommandHandler<MessageCommandContext> fn) {
     handle = fn;
     return this;
@@ -112,6 +126,7 @@ final class MessageCommandBuilder implements CommandBuilder {
         name: '$name',
         handler: commandHandler,
         declaredOptions: const [],
+        guards: List.unmodifiable(guards),
       ),
     ];
   }
