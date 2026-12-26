@@ -84,9 +84,11 @@ final class Client {
     _kernel.eventListener.onEventError = handler;
   }
 
-  /// Called when Discord closes the gateway for good, for an invalid token or
-  /// a refused intent for instance. The client then disposes itself: the bot
+  /// Called when Discord closes the gateway for good, for a refused intent or a
+  /// token reset while the bot runs. The client then disposes itself: the bot
   /// stays offline until a new client is started.
+  ///
+  /// A token already invalid at startup makes [init] throw instead.
   set onFatalError(void Function(FatalGatewayException error) handler) {
     _kernel.wss.onFatalError = handler;
   }
