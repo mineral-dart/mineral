@@ -99,6 +99,14 @@ final class CommandInteractionDispatcher
       return;
     }
 
+    await _guard(registration, () => _runCommand(registration, data, dataData));
+  }
+
+  Future<void> _runCommand(
+    CommandRegistration registration,
+    Map<String, dynamic> data,
+    Map<String, dynamic> dataData,
+  ) async {
     final guildId = Snowflake.nullable(data['guild_id'] as String?);
     final Future<CommandContext> context = switch (guildId) {
       String() => GuildCommandContext.fromMap(
@@ -149,15 +157,14 @@ final class CommandInteractionDispatcher
 
     for (final declared in registration.declaredOptions) {
       if (declared.isRequired && !optionValues.containsKey(declared.name)) {
-        _marshaller.logger.error(
+        throw MissingPropertyException(
           'Command "${registration.name}" requires option "${declared.name}" '
           'but it was not provided in the payload',
         );
-        return;
       }
     }
 
-    await _invokeHandler(registration, commandContext, optionValues);
+    await registration.handler(commandContext, CommandOptions(optionValues));
   }
 
   Future<Object?> _resolveOption(
@@ -168,8 +175,10 @@ final class CommandInteractionDispatcher
   ) async {
     final guildId = interaction.guildId;
     return switch (type) {
-      CommandOptionType.user when guildId != null =>
-        await interaction.resolveMember(guildId, value! as String),
+      CommandOptionType.user
+          when guildId != null &&
+              !interaction.isResolvedOutsideGuild(value! as String) =>
+        await interaction.resolveMember(guildId, value as String),
       CommandOptionType.user => await interaction.resolveUser(value! as String),
       CommandOptionType.channel => await _dataStore.channel.get(
         value! as String,
@@ -216,59 +225,57 @@ final class CommandInteractionDispatcher
       return;
     }
 
-    final commandContext = await switch (kind) {
-      CommandKind.user => UserCommandContext.fromMap(
-        _marshaller,
-        _dataStore,
-        _ctx,
-        data,
-      ),
-      CommandKind.message => MessageCommandContext.fromMap(
-        _marshaller,
-        _dataStore,
-        _ctx,
-        data,
-      ),
-      _ => throw StateError('unreachable'),
-    };
+    await _guard(registration, () async {
+      final commandContext = await switch (kind) {
+        CommandKind.user => UserCommandContext.fromMap(
+          _marshaller,
+          _dataStore,
+          _ctx,
+          data,
+        ),
+        CommandKind.message => MessageCommandContext.fromMap(
+          _marshaller,
+          _dataStore,
+          _ctx,
+          data,
+        ),
+        _ => throw StateError('unreachable'),
+      };
 
-    await _invokeHandler(registration, commandContext, const {});
+      await registration.handler(commandContext, const CommandOptions({}));
+    });
   }
 
-  Future<void> _invokeHandler(
+  Future<void> _guard(
     CommandRegistration registration,
-    CommandContext commandContext,
-    Map<String, dynamic> optionValues,
+    Future<void> Function() run,
   ) async {
     try {
-      await registration.handler(commandContext, CommandOptions(optionValues));
+      await run();
     } on Exception catch (e, stackTrace) {
-      final failure = CommandFailure(
-        commandName: registration.name,
-        error: e,
-        stackTrace: stackTrace,
-      );
-      _marshaller.logger.error(
-        'Failed to execute command handler "${registration.name}"',
-      );
-      _marshaller.logger.error('$e');
-      _marshaller.logger.trace('$stackTrace');
-      _interactionManager.onCommandError?.call(failure);
+      _report(registration, e, stackTrace);
       // ignore: avoid_catching_errors, crash-safety boundary for command handlers
     } on Error catch (e, stackTrace) {
-      final failure = CommandFailure(
-        commandName: registration.name,
-        error: e,
-        stackTrace: stackTrace,
-      );
-
-      _marshaller.logger.error(
-        'Failed to execute command handler "${registration.name}"',
-      );
-      _marshaller.logger.error('$e');
-      _marshaller.logger.trace('$stackTrace');
-
-      _interactionManager.onCommandError?.call(failure);
+      _report(registration, e, stackTrace);
     }
+  }
+
+  void _report(
+    CommandRegistration registration,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    _marshaller.logger.error(
+      'Failed to execute command handler "${registration.name}"',
+    );
+    _marshaller.logger.error('$error');
+    _marshaller.logger.trace('$stackTrace');
+    _interactionManager.onCommandError?.call(
+      CommandFailure(
+        commandName: registration.name,
+        error: error,
+        stackTrace: stackTrace,
+      ),
+    );
   }
 }

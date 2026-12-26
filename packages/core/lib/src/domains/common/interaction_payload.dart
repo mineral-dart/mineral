@@ -39,6 +39,9 @@ final class InteractionPayload {
         null => await _datastore.user.get(id, false),
       };
 
+  bool isResolvedOutsideGuild(String id) =>
+      _resolved('users', id) != null && _resolved('members', id) == null;
+
   Future<Member?> resolveMember(String guildId, String id) async =>
       switch ((_resolved('members', id), _resolved('users', id))) {
         (final member?, final user?) => await _buildMember(guildId, {

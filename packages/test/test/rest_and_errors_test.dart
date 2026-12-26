@@ -178,21 +178,20 @@ void main() {
   });
 
   group('errors', () {
-    test('an interaction the dispatcher cannot build throws', () async {
+    test('a command the dispatcher cannot build is a command error', () async {
       bot.client.register<_Ping>(_Ping.new);
 
-      await expectLater(
-        bot.simulateGateway('INTERACTION_CREATE', {
-          'id': '1100000000000000900',
-          'application_id': '1000000000000000001',
-          'type': 2,
-          'token': 'token',
-          'version': 1,
-          'channel_id': '1100000000000000901',
-          'data': {'id': '1100000000000000902', 'name': 'ping', 'type': 1},
-        }),
-        throwsStateError,
-      );
+      await bot.simulateGateway('INTERACTION_CREATE', {
+        'id': '1100000000000000900',
+        'application_id': '1000000000000000001',
+        'type': 2,
+        'token': 'token',
+        'version': 1,
+        'channel_id': '1100000000000000901',
+        'data': {'id': '1100000000000000902', 'name': 'ping', 'type': 1},
+      });
+
+      expect(bot.errors.single.commandName, 'ping');
       expect(bot.actions.interactionReplies, isEmpty);
     });
 

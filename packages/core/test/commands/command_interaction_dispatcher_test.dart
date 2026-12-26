@@ -402,6 +402,138 @@ void main() {
       });
     });
 
+    group('error boundary', () {
+      late CommandFailure? failure;
+      late int errorCalls;
+      late bool handlerCalled;
+
+      setUp(() {
+        failure = null;
+        errorCalls = 0;
+        handlerCalled = false;
+        manager.onCommandError = (f) {
+          failure = f;
+          errorCalls++;
+        };
+      });
+
+      CommandRegistration register(
+        String name, {
+        List<Option> declaredOptions = const [],
+      }) {
+        final registration = CommandRegistration(
+          name: name,
+          handler: (ctx, opts) {
+            handlerCalled = true;
+          },
+          declaredOptions: declaredOptions,
+        );
+        manager.commandsHandler.add(registration);
+        return registration;
+      }
+
+      void expectReported(String name, Matcher error) {
+        expect(handlerCalled, isFalse);
+        expect(errorCalls, 1);
+        expect(failure!.commandName, name);
+        expect(failure!.error, error);
+        expect(
+          logger.errors,
+          contains(contains('Failed to execute command handler "$name"')),
+        );
+      }
+
+      test('option resolution failure reaches onCommandError', () async {
+        final thrown = HttpStatusException(404, '');
+        final ds = MockDataStore();
+        final channelPart = MockChannelPart();
+        when(() => channelPart.get<Channel>(any(), any())).thenThrow(thrown);
+        when(() => ds.channel).thenReturn(channelPart);
+        final failing = CommandInteractionDispatcher(
+          manager,
+          marshaller: FakeMarshaller(logger: logger),
+          dataStore: ds,
+          ctx: fakeEntityContext(),
+        );
+        register('pick');
+
+        await expectLater(
+          failing.dispatch({
+            'id': '111111111111111111',
+            'application_id': '222222222222222222',
+            'token': 'fake-token',
+            'version': 1,
+            'channel_id': '333333333333333333',
+            'member': {'user': rawUser('444444444444444444')},
+            'data': {
+              'name': 'pick',
+              'options': [
+                {'name': 'where', 'type': 7, 'value': '555555555555555555'},
+              ],
+            },
+          }),
+          completes,
+        );
+
+        expectReported('pick', same(thrown));
+      });
+
+      test('slash command context failure reaches onCommandError', () async {
+        register('broken');
+
+        await expectLater(
+          dispatcher.dispatch({
+            'data': {'name': 'broken', 'options': null},
+          }),
+          completes,
+        );
+
+        expectReported('broken', isA<Object>());
+      });
+
+      test('context menu context failure reaches onCommandError', () async {
+        register('Broken menu');
+
+        await expectLater(
+          dispatcher.dispatch({
+            'data': {
+              'name': 'Broken menu',
+              'type': 2,
+              'target_id': '444444444444444444',
+            },
+          }),
+          completes,
+        );
+
+        expectReported('Broken menu', isA<Object>());
+      });
+
+      test('missing required option reaches onCommandError', () async {
+        register(
+          'greet',
+          declaredOptions: [
+            Option.string(
+              name: 'username',
+              description: 'The user to greet',
+              required: true,
+            ),
+          ],
+        );
+
+        await dispatcher.dispatch({
+          'id': '111111111111111111',
+          'application_id': '222222222222222222',
+          'token': 'fake-token',
+          'version': 1,
+          'channel_id': '333333333333333333',
+          'member': {'user': rawUser('444444444444444444')},
+          'data': {'name': 'greet', 'options': null},
+        });
+
+        expectReported('greet', isA<MissingPropertyException>());
+      });
+    });
+
     group('context menu routing', () {
       test(
         'routes type=2 (USER) and logs unknown when no handler matches',
@@ -641,6 +773,63 @@ void main() {
         expect(received, isA<GlobalCommandContext>());
         expect(target, isA<User>());
         expect(userPart.calls, contains('555555555555555555'));
+      });
+
+      Map<String, dynamic> withResolved(bool members) {
+        final json = payload(inGuild: true);
+        (json['data'] as Map<String, dynamic>)['resolved'] = {
+          'users': {'555555555555555555': rawUser('555555555555555555')},
+          if (members)
+            'members': {
+              '555555555555555555': {
+                'roles': <String>[],
+                'joined_at': '2024-01-15T10:20:30.000000+00:00',
+                'flags': 0,
+              },
+            },
+        };
+        return json;
+      }
+
+      test('guild user option resolved only as a user is a User and makes '
+          'no request', () async {
+        Object? target;
+        manager.commandsHandler.add(
+          CommandRegistration(
+            name: 'whois',
+            handler: (ctx, opts) {
+              target = (opts as CommandOptions).get<Object>('target');
+            },
+            declaredOptions: [],
+          ),
+        );
+
+        await scoped.dispatch(withResolved(false));
+
+        expect(target, isA<User>());
+        expect((target! as User).id.value, '555555555555555555');
+        expect(memberPart.calls, isEmpty);
+        expect(userPart.calls, isEmpty);
+      });
+
+      test('guild user option resolved as user and member is a '
+          'Member', () async {
+        Object? target;
+        manager.commandsHandler.add(
+          CommandRegistration(
+            name: 'whois',
+            handler: (ctx, opts) {
+              target = (opts as CommandOptions).get<Object>('target');
+            },
+            declaredOptions: [],
+          ),
+        );
+
+        await scoped.dispatch(withResolved(true));
+
+        expect(target, isA<Member>());
+        expect((target! as Member).id.value, '555555555555555555');
+        expect(memberPart.calls, isEmpty);
       });
     });
   });
