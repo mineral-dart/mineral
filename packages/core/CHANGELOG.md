@@ -1,3 +1,71 @@
+# 5.4.0
+
+Minor release on top of 5.3.0. Requests are spread over Discord's limits, errors
+that used to stay silent reach your code, and a component can carry data in its
+`customId`. Two checks can stop a bot that started on 5.3.0: read "Before you
+upgrade".
+
+## Before you upgrade
+
+- A command that Discord would refuse now throws when you register it: a
+  duplicate, a missing description or handler, a name with an apostrophe, an
+  option that is not in lowercase. Discord refused the whole list of commands
+  in these cases (#700, #706).
+- An id that is not made of digits throws an `ArgumentError` before the request.
+  Tests that use ids such as `'general'` must switch to digits (#702).
+- `guild` updates and deletions that Discord refuses throw an
+  `HttpStatusException`. They used to fail without an error (#684).
+- `guildCreate` is emitted before the commands of the guild are registered
+  (#712).
+- Classes that implement an interface of the framework, test fakes for instance,
+  must add its new members. Bots that only use them are not affected:
+  `InteractionContract.wait` takes `ephemeral` (#698); `ButtonContext`,
+  `SelectContext`, `ModalContext`, `BaseMessage` and `GuildMessage` have more
+  members (#704); `ShardAuthenticationContract` has `shutdown` (#689);
+  `WebsocketOrchestratorContract` has `onFatalError` (#701).
+
+## Added
+
+- `setDefaultPermissions([Permission.banMembers])` on slash, user and message
+  commands: only the members who have these permissions see the command. An empty
+  list keeps it for administrators (#709).
+- `CustomIdPattern('ticket:close:{ticketId}')` as the `customId` of an event or
+  of an interactive component. `build` makes the id of each button, `parse`
+  reads the value back (#710).
+- `client.onComponentError`, `client.onEventError` and `client.onFatalError`
+  (#701).
+- `interaction.wait(ephemeral: false)` defers a public reply. The default stays
+  ephemeral (#698).
+- `ClientBuilder.setAllowedMentions` sets who the bot pings by default (#703).
+- `member`, `guildId`, `channelId` and `messageId` on the component contexts,
+  `pin`, `unpin`, `delete` and `updateAttachments` on `BaseMessage`, `crosspost`
+  and `createThread` on `GuildMessage`, without a cast (#704).
+
+## Fixed
+
+- The bot sends at most 50 requests per second, the global limit of Discord. A
+  bot in several hundred guilds no longer starts with guilds that have no
+  commands (#711).
+- A rate limit reached on one channel, guild or interaction no longer delays the
+  others (#682).
+- With a cache, the packets of one guild are handled in the order Discord sent
+  them, so `before` and the cache stay right (#712).
+- An error raised while a command reads its options reaches `onCommandError`. It
+  used to leave the command without an answer (#683).
+- `guildDelete` is no longer emitted during a Discord outage (#687).
+- A message with a file is sent again after a rate limit instead of being lost
+  (#688).
+- `client.dispose()` closes the cache and stops the pending reconnections (#689).
+- `Typing.timestamp` gives the right date (#686).
+- `TOKEN` is the only required variable. The API versions default to 10 and the
+  log level to `INFO`. The `discordRestHttpVersion` and `discordWssVersion`
+  parameters of `AppEnv` no longer have an effect (#685).
+- `Event.parameters`, read by `mineral_cli`, matches the handlers (#708).
+
+## Performance
+
+- `MemberRecord.humans` and `bots` read the members once (#705).
+
 # 5.3.0
 
 Minor release on top of 5.2.0. A shard now resumes its session after a
