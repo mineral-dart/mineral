@@ -41,11 +41,11 @@ final class GuildPart extends BasePart implements GuildPartContract {
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
-    final response = await dataStore.client.patch(req);
-
-    final rawServer = await marshaller.serializers.guild.normalize(
-      response.body as Map<String, dynamic>,
+    final result = await dataStore.requestBucket.patch<Map<String, dynamic>>(
+      req,
     );
+
+    final rawServer = await marshaller.serializers.guild.normalize(result);
     return marshaller.serializers.guild.serialize(rawServer);
   }
 
@@ -57,6 +57,6 @@ final class GuildPart extends BasePart implements GuildPartContract {
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
-    await dataStore.client.delete(req);
+    await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
   }
 }

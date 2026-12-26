@@ -1,10 +1,15 @@
 import 'package:mineral/src/infrastructure/internals/datastore/parts/guild_part.dart';
+import 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/fake_datastore.dart';
 import '../../helpers/fake_http_client.dart';
 import '../../helpers/fake_marshaller.dart';
 import '../../helpers/ioc_test_helper.dart';
+
+final _throwsForbidden = throwsA(
+  isA<HttpStatusException>().having((e) => e.statusCode, 'statusCode', 403),
+);
 
 void main() {
   group('GuildPart', () {
@@ -30,6 +35,25 @@ void main() {
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('DELETE'));
         expect(http.calls.single.path, equals('/guilds/222'));
+      });
+
+      test('throws when Discord refuses', () async {
+        http = FakeHttpClient([403]);
+        guild = GuildPart(FakeMarshaller(), FakeDataStore(http));
+
+        await expectLater(guild.delete('222', null), _throwsForbidden);
+      });
+    });
+
+    group('update', () {
+      test('throws when Discord refuses', () async {
+        http = FakeHttpClient([403]);
+        guild = GuildPart(FakeMarshaller(), FakeDataStore(http));
+
+        await expectLater(
+          guild.update('222', {'name': 'renamed'}, null),
+          _throwsForbidden,
+        );
       });
     });
   });
