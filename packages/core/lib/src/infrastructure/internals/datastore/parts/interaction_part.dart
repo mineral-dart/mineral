@@ -7,7 +7,10 @@ import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dar
 
 final class InteractionPart extends BasePart
     implements InteractionPartContract {
-  InteractionPart(super.marshaller, super.dataStore);
+  /// Sent when the builder has no allowed mentions of its own.
+  final AllowedMentions? allowedMentions;
+
+  InteractionPart(super.marshaller, super.dataStore, {this.allowedMentions});
 
   @override
   Future<void> replyInteraction(
@@ -17,7 +20,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -48,7 +51,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -103,7 +106,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {
@@ -133,7 +136,7 @@ final class InteractionPart extends BasePart
     bool ephemeral,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     int flags = MessageFlagType.isComponentV2.value;
     if (ephemeral) {

@@ -6,7 +6,10 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
 final class MessagePart extends BasePart implements MessagePartContract {
-  MessagePart(super.marshaller, super.dataStore);
+  /// Sent when the builder has no allowed mentions of its own.
+  final AllowedMentions? allowedMentions;
+
+  MessagePart(super.marshaller, super.dataStore, {this.allowedMentions});
 
   /// Discord leaves `guild_id` out of the messages it returns over REST, so the
   /// caller provides it when it knows the guild.
@@ -110,7 +113,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
   }) async {
     final messageId = Snowflake.parse(id);
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,
@@ -232,7 +235,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     MessageBuilder builder,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,
@@ -264,7 +267,7 @@ final class MessagePart extends BasePart implements MessagePartContract {
     Object? guildId,
   }) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
-    final mentions = builder.allowedMentions;
+    final mentions = builder.allowedMentions ?? allowedMentions;
 
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,

@@ -253,5 +253,94 @@ void main() {
         expect(body().containsKey('allowed_mentions'), isFalse);
       });
     });
+
+    group('client default', () {
+      const none = AllowedMentions.none();
+      const expectedNone = {'parse': <String>[], 'replied_user': false};
+      const channelId = '41771983423143937';
+      const messageId = '1234567890123456789';
+
+      final sends = <String, Future<void> Function(MessageBuilder)>{
+        'MessagePart.send': (builder) => MessagePart(
+          FakeMarshaller(),
+          dataStore,
+          allowedMentions: none,
+        ).send<Message>(null, channelId, builder),
+        'MessagePart.update': (builder) =>
+            MessagePart(
+              FakeMarshaller(),
+              dataStore,
+              allowedMentions: none,
+            ).update<Message>(
+              id: messageId,
+              channelId: channelId,
+              builder: builder,
+            ),
+        'MessagePart.reply': (builder) =>
+            MessagePart(
+              FakeMarshaller(),
+              dataStore,
+              allowedMentions: none,
+            ).reply<Channel, Message>(
+              Snowflake(messageId),
+              Snowflake(channelId),
+              builder,
+            ),
+        'WebhookPart.execute': (builder) => WebhookPart(
+          FakeMarshaller(),
+          dataStore,
+          allowedMentions: none,
+        ).execute(id: '111', token: 'tok', builder: builder),
+        'WebhookPart.editMessage': (builder) =>
+            WebhookPart(
+              FakeMarshaller(),
+              dataStore,
+              allowedMentions: none,
+            ).editMessage(
+              id: '111',
+              token: 'tok',
+              messageId: messageId,
+              builder: builder,
+            ),
+        'InteractionPart.replyInteraction': (builder) => InteractionPart(
+          FakeMarshaller(),
+          dataStore,
+          allowedMentions: none,
+        ).replyInteraction(appId, 'tok', builder, false),
+        'InteractionPart.editInteraction': (builder) => InteractionPart(
+          FakeMarshaller(),
+          dataStore,
+          allowedMentions: none,
+        ).editInteraction(appId, 'tok', builder, false),
+        'InteractionPart.createFollowup': (builder) => InteractionPart(
+          FakeMarshaller(),
+          dataStore,
+          allowedMentions: none,
+        ).createFollowup(appId, 'tok', builder, false),
+        'InteractionPart.editFollowup': (builder) => InteractionPart(
+          FakeMarshaller(),
+          dataStore,
+          allowedMentions: none,
+        ).editFollowup(appId, 'tok', Snowflake('333'), builder, false),
+      };
+
+      Object? sentMentions() =>
+          ((body()['data'] as Map<String, dynamic>?) ??
+          body())['allowed_mentions'];
+
+      for (final MapEntry(key: name, value: send) in sends.entries) {
+        test('$name uses it when the builder has none', () async {
+          await send(withoutMentions());
+
+          expect(sentMentions(), equals(expectedNone));
+        });
+
+        test('$name keeps the mentions of the builder', () async {
+          await send(withMentions());
+
+          expect(sentMentions(), equals(_expected));
+        });
+      }
+    });
   });
 }
