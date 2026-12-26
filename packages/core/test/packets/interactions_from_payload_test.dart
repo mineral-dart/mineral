@@ -750,17 +750,20 @@ void main() {
     );
   });
 
-  test('a failed guild request reports the original exception', () async {
+  test('a failed guild request reaches onCommandError with the original '
+      'exception', () async {
     final failure = Exception('guild unavailable');
     final bot = _Bot(
       respond: (request) =>
           _path(request) == _guildPath ? failure : _discord(request),
     );
+    final failures = <CommandFailure>[];
+    bot.harness.commands.onCommandError = failures.add;
 
-    await expectLater(
-      bot.harness.commands.dispatcher.dispatch(_command([])),
-      throwsA(same(failure)),
-    );
+    await bot.harness.commands.dispatcher.dispatch(_command([]));
+
     expect(bot.received, isEmpty);
+    expect(failures.single.commandName, 'run');
+    expect(failures.single.error, same(failure));
   });
 }

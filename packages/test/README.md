@@ -185,7 +185,7 @@ With `in_:` the interaction happens in that guild (`GuildCommandContext`, `Guild
 
 Option values can be `String`, `int`, `double`, `bool`, or a `TestUser`, `TestMember`, `TestChannel` or `TestRole`, which the handler receives resolved.
 
-Handler exceptions don't crash the test — they're captured in `bot.errors` as `HandlerError(error, stackTrace, commandName/customId/eventName)`. They are collected through Mineral's own error hooks (`onCommandError`, `onEventError`, `onComponentError`), so a bot that overrides those hooks receives the errors itself. A payload Mineral cannot process (an unknown guild in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
+Handler exceptions don't crash the test — they're captured in `bot.errors` as `HandlerError(error, stackTrace, commandName/customId/eventName)`. They are collected through Mineral's own error hooks (`onCommandError`, `onEventError`, `onComponentError`), so a bot that overrides those hooks receives the errors itself. A command whose context or options cannot be built is captured there too. Any other payload Mineral cannot process (an unknown guild in `simulateGateway`, for instance) makes the simulator throw a `StateError`.
 
 ### Recorders
 
