@@ -8,10 +8,12 @@ import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/api/common/commands/command_type.dart';
 import 'package:mineral/src/api/common/commands/interaction_context_type.dart';
 import 'package:mineral/src/api/common/commands/sub_command_declaration.dart';
+import 'package:mineral/src/api/common/permission.dart';
 import 'package:mineral/src/domains/commands/command_builder.dart';
 import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/commands/command_handler.dart';
 import 'package:mineral/src/domains/commands/command_registration.dart';
+import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_method_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
@@ -28,6 +30,7 @@ final class CommandDeclarationBuilder implements CommandBuilder {
   CommandContextType context = CommandContextType.guild;
   List<ApplicationIntegrationType>? integrationTypes;
   List<InteractionContextType>? interactionContexts;
+  List<Permission>? defaultPermissions;
   final List<CommandOption> options = [];
   final List<SubCommandBuilder> subCommands = [];
   final List<CommandGroupBuilder> groups = [];
@@ -69,6 +72,19 @@ final class CommandDeclarationBuilder implements CommandBuilder {
     List<InteractionContextType> contexts,
   ) {
     interactionContexts = contexts;
+    return this;
+  }
+
+  /// Sets the permissions a member needs to see and run the command. The
+  /// member must have all of [permissions].
+  ///
+  /// An empty list keeps the command for administrators. Without a call,
+  /// everyone can run it. The administrators of a guild can change this in the
+  /// settings of the guild, and Discord ignores it in direct messages.
+  CommandDeclarationBuilder setDefaultPermissions(
+    List<Permission> permissions,
+  ) {
+    defaultPermissions = permissions;
     return this;
   }
 
@@ -156,6 +172,10 @@ final class CommandDeclarationBuilder implements CommandBuilder {
         'integration_types': integrationTypes!.map((e) => e.value).toList(),
       if (interactionContexts != null)
         'contexts': interactionContexts!.map((e) => e.value).toList(),
+      if (defaultPermissions != null)
+        'default_member_permissions': listToBitfield(
+          defaultPermissions!,
+        ).toString(),
     };
   }
 
