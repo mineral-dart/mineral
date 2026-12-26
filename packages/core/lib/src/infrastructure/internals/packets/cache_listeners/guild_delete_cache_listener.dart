@@ -12,6 +12,10 @@ final class GuildDeleteCacheListener
 
   @override
   Future<Map<String, dynamic>?> update(ShardMessage message) async {
+    if (message.payload['unavailable'] == true) {
+      return null;
+    }
+
     final cacheKey = _marshaller.cacheKey.guild(
       message.payload['id'] as Object,
     );

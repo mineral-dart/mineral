@@ -22,6 +22,10 @@ final class GuildDeletePacket implements ChangePacket<Map<String, dynamic>?> {
     Map<String, dynamic>? rawServer,
     DispatchEvent dispatch,
   ) async {
+    if (message.payload['unavailable'] == true) {
+      return;
+    }
+
     final guild = rawServer != null
         ? await _marshaller.serializers.guild.serialize(rawServer)
         : null;

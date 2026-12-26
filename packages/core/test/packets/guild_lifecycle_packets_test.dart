@@ -221,10 +221,7 @@ void main() {
         capturedEvent = event;
       }
 
-      await packet.listen(
-        _msg('GUILD_DELETE', {'id': _guildId, 'unavailable': true}),
-        dispatch,
-      );
+      await packet.listen(_msg('GUILD_DELETE', {'id': _guildId}), dispatch);
 
       expect(capturedEvent, equals(Event.guildDelete));
     });
@@ -246,10 +243,7 @@ void main() {
         }
       }
 
-      await packet.listen(
-        _msg('GUILD_DELETE', {'id': _guildId, 'unavailable': true}),
-        dispatch,
-      );
+      await packet.listen(_msg('GUILD_DELETE', {'id': _guildId}), dispatch);
 
       expect(args, isNotNull);
       expect(args!.guild, isNull);
@@ -287,6 +281,36 @@ void main() {
       expect(args, isNotNull);
       expect(args!.guild, isNotNull);
       expect(args!.guild!.id, equals(Snowflake.parse(_guildId)));
+    });
+
+    test('an outage dispatches nothing and keeps the guild cached', () async {
+      final guildCacheKey = marshaller.cacheKey.guild(_guildId);
+      final normalized = await marshaller.serializers.guild.normalize(
+        _guildPayload(),
+      );
+      await cache.put(guildCacheKey, normalized);
+
+      final packet = CachedEventPacket(
+        GuildDeleteCacheListener(marshaller: marshaller),
+        GuildDeletePacket(marshaller: marshaller),
+      );
+      final dispatched = <Event>[];
+
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        dispatched.add(event);
+      }
+
+      await packet.listen(
+        _msg('GUILD_DELETE', {'id': _guildId, 'unavailable': true}),
+        dispatch,
+      );
+
+      expect(dispatched, isEmpty);
+      expect(await cache.get(guildCacheKey), isNotNull);
     });
 
     test('guild is invalidated from cache on delete', () async {
