@@ -467,6 +467,39 @@ void main() {
       );
     });
 
+    test('a burst over the global limit is spread, not refused', () async {
+      const window = Duration(milliseconds: 100);
+      final sentAt = <Duration>[];
+      final clock = Stopwatch()..start();
+      final http = FakeHttpClient([], (_) {
+        sentAt.add(clock.elapsed);
+        return <String, dynamic>{};
+      });
+      final bucket = RequestBucket(
+        http,
+        logger: logger,
+        registry: RateLimitRegistry(globalLimit: 5, globalWindow: window),
+      );
+
+      await Future.wait([
+        for (var i = 0; i < 15; i++)
+          bucket.put<Map<String, dynamic>>(
+            Request.json(
+              endpoint:
+                  '/applications/1/guilds/${111111111111111111 + i}/commands',
+            ),
+          ),
+      ]);
+
+      expect(sentAt, hasLength(15));
+      for (var i = 5; i < sentAt.length; i++) {
+        expect(
+          sentAt[i] - sentAt[i - 5],
+          greaterThan(const Duration(milliseconds: 90)),
+        );
+      }
+    });
+
     group('in-flight accounting under concurrency (A24)', () {
       test('ten concurrent requests on a remaining:1 bucket produce exactly '
           'one dispatch; the other nine wait instead of firing '

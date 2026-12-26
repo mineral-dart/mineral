@@ -14,6 +14,7 @@ import 'package:mineral/src/domains/commands/command_result.dart';
 import 'package:mineral/src/domains/commands/command_validator.dart';
 import 'package:mineral/src/domains/commands/contexts/autocomplete_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/concurrency_limiter.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:mineral/src/infrastructure/services/http/request.dart';
 import 'package:mineral/src/infrastructure/services/http/response.dart';
@@ -57,6 +58,11 @@ final class CommandInteractionManager
       {};
 
   final Map<String, String> _registeredGuildPayloads = {};
+
+  /// Keeps the registration of many guilds from holding every slot of the
+  /// global rate limit, so that the other requests of the bot are not delayed
+  /// until the last guild is done.
+  final ConcurrencyLimiter _guildRegistrations = ConcurrencyLimiter(25);
 
   CommandInteractionManager._();
 
@@ -299,10 +305,12 @@ final class CommandInteractionManager
     // `_dataStore.client` directly) throttles that burst, and any
     // non-success status (401/403/429/5xx — not just 400) raises instead of
     // completing as a silent success (#470).
-    await _dataStore.requestBucket.put<dynamic>(
-      req,
-      onError: (response) =>
-          _registrationFailure(response, scope: 'guild ${guild.id}'),
+    await _guildRegistrations.run(
+      () => _dataStore.requestBucket.put<dynamic>(
+        req,
+        onError: (response) =>
+            _registrationFailure(response, scope: 'guild ${guild.id}'),
+      ),
     );
 
     _registeredGuildPayloads[guildKey] = fingerprint;

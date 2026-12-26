@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
 
@@ -42,12 +44,25 @@ final class BucketState {
 /// requests that would 429. A hash learnt on one channel is known for all
 /// channels, and the last known limit and window of a hash seed the state of
 /// a major parameter seen for the first time.
+///
+/// It also spreads the requests of the bot over time, because Discord accepts
+/// [globalLimit] requests per second for one token, whatever their route.
+/// Interaction endpoints are not bound to that limit, so the routes that hold
+/// a token never wait for it.
 final class RateLimitRegistry {
   /// Grace period past [BucketState.resetAt] after which a state is
   /// considered stale and evicted (A21). Without this, a bot that keeps
   /// hitting new guilds/channels/interactions over a long uptime would
   /// grow the states forever.
   final Duration _staleGrace;
+
+  final int globalLimit;
+  final Duration globalWindow;
+
+  /// When the last [globalLimit] requests were authorised, oldest first, read
+  /// on [_clock]: a change of the system time must not hold every request.
+  final Queue<Duration> _recent = Queue();
+  final Stopwatch _clock = Stopwatch()..start();
 
   /// Keyed on [RouteKey.template], which holds no id and no token, so it is
   /// bounded by the number of API routes and needs no eviction (CWE-532:
@@ -58,8 +73,11 @@ final class RateLimitRegistry {
   DateTime? _globalLockedUntil;
   DateTime? _lastEviction;
 
-  RateLimitRegistry({Duration staleGrace = const Duration(minutes: 1)})
-    : _staleGrace = staleGrace;
+  RateLimitRegistry({
+    Duration staleGrace = const Duration(minutes: 1),
+    this.globalLimit = 50,
+    this.globalWindow = const Duration(seconds: 1),
+  }) : _staleGrace = staleGrace;
 
   /// Number of distinct (hash, major parameter) states currently tracked.
   /// Exposed so callers (and tests) can assert the registry stays bounded.
@@ -100,14 +118,49 @@ final class RateLimitRegistry {
   Duration reserve(RouteKey route) {
     final now = DateTime.now();
 
-    final globalLock = _globalLockedUntil;
-    if (globalLock != null && globalLock.isAfter(now)) {
-      return globalLock.difference(now);
+    if (!route.hasToken) {
+      final delay = _globalDelay(now);
+      if (delay > Duration.zero) {
+        return delay;
+      }
     }
 
+    final state = _stateFor(route, now);
+    if (state != null) {
+      if (state.remaining > 0) {
+        state.remaining -= 1;
+      } else if (state.resetAt.isAfter(now)) {
+        return state.resetAt.difference(now);
+      }
+    }
+
+    if (!route.hasToken) {
+      if (_recent.length >= globalLimit) {
+        _recent.removeFirst();
+      }
+      _recent.add(_clock.elapsed);
+    }
+    return Duration.zero;
+  }
+
+  /// How long a request bound to the global limit must wait.
+  Duration _globalDelay(DateTime now) {
+    final lock = _globalLockedUntil;
+    if (lock != null && lock.isAfter(now)) {
+      return lock.difference(now);
+    }
+    if (_recent.length < globalLimit) {
+      return Duration.zero;
+    }
+    return _recent.first + globalWindow - _clock.elapsed;
+  }
+
+  /// The state [route] counts against, re-armed when its window has elapsed,
+  /// or `null` while its limit is not known.
+  BucketState? _stateFor(RouteKey route, DateTime now) {
     final hash = _routeToHash[route.template];
     if (hash == null) {
-      return Duration.zero;
+      return null;
     }
 
     final key = (hash, route.majorParameter);
@@ -117,7 +170,7 @@ final class RateLimitRegistry {
       if (profile == null ||
           profile.limit <= 0 ||
           profile.window == Duration.zero) {
-        return Duration.zero;
+        return null;
       }
       state = BucketState(
         id: hash,
@@ -134,14 +187,7 @@ final class RateLimitRegistry {
         ..remaining = state.limit
         ..resetAt = now.add(state.window);
     }
-
-    if (state.remaining <= 0) {
-      final delta = state.resetAt.difference(now);
-      return delta.isNegative ? Duration.zero : delta;
-    }
-
-    state.remaining -= 1;
-    return Duration.zero;
+    return state;
   }
 
   /// Updates state from a successful or 429 response.

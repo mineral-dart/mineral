@@ -19,6 +19,9 @@ final class RouteKey {
   /// when the route has no major parameter.
   final String majorParameter;
 
+  /// Whether the path holds the token of an interaction or of a webhook.
+  bool get hasToken => template.contains('{token}');
+
   const RouteKey._(
     this.method,
     this.normalizedPath,
