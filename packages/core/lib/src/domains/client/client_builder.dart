@@ -160,6 +160,7 @@ AppComposition composeApp({
     interactiveComponent: interactiveComponent,
     wss: wssOrchestrator,
     runtimeState: runtimeState,
+    cache: cache,
   );
 
   // Close the cycle: the orchestrator was built before the kernel, so its

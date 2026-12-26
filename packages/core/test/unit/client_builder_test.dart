@@ -178,6 +178,13 @@ void main() {
       expect(composition.marshaller.cache, same(cache));
     });
 
+    test('gives its cache to the kernel', () {
+      final cache = FakeCacheProvider();
+      final composition = composeApp(env: _isolatedEnv(), cache: cache);
+
+      expect(composition.kernel.cache, same(cache));
+    });
+
     test('threads env-derived config into the constructed graph', () {
       final composition = composeApp(env: _isolatedEnv());
 

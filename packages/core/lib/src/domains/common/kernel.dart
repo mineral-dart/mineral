@@ -31,6 +31,10 @@ final class Kernel {
 
   final RuntimeState runtimeState;
 
+  final CacheProviderContract? cache;
+
+  Future<void>? _disposal;
+
   Kernel({
     required this.logger,
     required this.httpClient,
@@ -41,6 +45,7 @@ final class Kernel {
     required this.interactiveComponent,
     required this.wss,
     required this.runtimeState,
+    this.cache,
   }) {
     _watch.start();
     httpClient.config.headers.add(
@@ -76,14 +81,18 @@ final class Kernel {
     }
   }
 
-  Future<void> dispose() async {
-    // 1. Stop accepting new incoming events
+  /// Idempotent: later and concurrent calls return the same future.
+  Future<void> dispose() => _disposal ??= _dispose();
+
+  Future<void> _dispose() async {
+    for (final shard in wss.shards.values) {
+      shard.authentication.shutdown();
+    }
+
     packetListener.dispose();
     eventListener.dispose();
 
-    // 2. Close WebSocket connections gracefully
     for (final shard in wss.shards.values) {
-      shard.authentication.cancelHeartbeat();
       try {
         await shard.client.disconnect();
       } on Exception catch (e) {
@@ -91,10 +100,14 @@ final class Kernel {
       }
     }
 
-    // 3. Dispose user providers
     await providerManager.dispose();
 
-    // 4. Dispose IoC container last
+    try {
+      await cache?.dispose();
+    } on Exception catch (e) {
+      logger.error('Error disposing the cache: $e');
+    }
+
     await ioc.dispose();
   }
 }

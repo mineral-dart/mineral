@@ -14,6 +14,7 @@ import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
+import 'package:test/fake.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_websocket_orchestrator.dart';
@@ -146,7 +147,100 @@ final class _RecordingProvider implements ProviderContract {
   }
 }
 
+final class _OrderedProvider implements ProviderContract {
+  _OrderedProvider(this.log);
+  final List<String> log;
+  @override
+  Future<void> ready() async {}
+  @override
+  Future<void> dispose() async => log.add('provider');
+}
+
+final class _OrderedCache extends Fake implements CacheProviderContract {
+  _OrderedCache(this.log, {this.fail = false});
+  final List<String> log;
+  final bool fail;
+  @override
+  Future<void> dispose() async {
+    log.add('cache');
+    if (fail) {
+      throw Exception('cache boom');
+    }
+  }
+}
+
+Kernel _kernelWith({
+  required FakeLogger logger,
+  required ProviderManager providers,
+  CacheProviderContract? cache,
+}) => Kernel(
+  logger: logger,
+  httpClient: _FakeHttpClient(),
+  packetListener: _FakePacketListener(),
+  eventListener: _FakeEventListener(),
+  providerManager: providers,
+  globalState: GlobalStateManager(),
+  interactiveComponent: _FakeInteractiveComponentManager(),
+  wss: FakeWebsocketOrchestrator(),
+  runtimeState: RuntimeState(),
+  cache: cache,
+);
+
 void main() {
+  group('Kernel.dispose', () {
+    test('disposes the cache once, after the user providers', () async {
+      final log = <String>[];
+      final logger = FakeLogger();
+      final providers = ProviderManager(logger: logger)
+        ..register(_OrderedProvider(log));
+      final kernel = _kernelWith(
+        logger: logger,
+        providers: providers,
+        cache: _OrderedCache(log),
+      );
+
+      await kernel.dispose();
+
+      expect(log, equals(['provider', 'cache']));
+    });
+
+    test('calling dispose twice disposes the cache once', () async {
+      final log = <String>[];
+      final logger = FakeLogger();
+      final kernel = _kernelWith(
+        logger: logger,
+        providers: ProviderManager(logger: logger),
+        cache: _OrderedCache(log),
+      );
+
+      final first = kernel.dispose();
+      final second = kernel.dispose();
+      await Future.wait([first, second]);
+      await kernel.dispose();
+
+      expect(identical(first, second), isTrue);
+      expect(log, equals(['cache']));
+    });
+
+    test(
+      'a cache whose dispose throws is logged and dispose completes',
+      () async {
+        final log = <String>[];
+        final logger = FakeLogger();
+        final kernel = _kernelWith(
+          logger: logger,
+          providers: ProviderManager(logger: logger),
+          cache: _OrderedCache(log, fail: true),
+        );
+
+        await kernel.dispose();
+
+        expect(log, equals(['cache']));
+        expect(logger.errors, contains(contains('cache boom')));
+      },
+    );
+  });
+
   group('Composition Root — standalone instantiation', () {
     test('Kernel constructs without touching the global IoC', () {
       final logger = FakeLogger();

@@ -48,16 +48,16 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   /// after a single failed attempt (see chantier A5).
   bool intentionalDisconnect = false;
 
-  /// True once the process has begun a deliberate, permanent teardown
-  /// (e.g. `Kernel.dispose`). Distinct from [intentionalDisconnect] on
-  /// purpose: that flag is transient and cleared automatically after every
-  /// reconnect attempt, while this one is meant to stay true for good and
-  /// suppress any further reconnect scheduling once set. Nothing in this
-  /// file's scope currently sets it — wiring it from `Kernel.dispose` is a
-  /// follow-up outside this chantier's file scope.
+  /// True once the process has begun a deliberate, permanent teardown.
+  /// Set by [shutdown], which `Kernel.dispose` calls. Distinct from
+  /// [intentionalDisconnect] on purpose: that flag is transient and cleared
+  /// after every reconnect attempt, while this one stays true for good and
+  /// suppresses any further reconnect scheduling.
   bool shuttingDown = false;
 
   Timer? _heartbeatTimer;
+  Timer? _backoffTimer;
+  Completer<void>? _backoff;
 
   ShardAuthentication(this.shard);
 
@@ -157,6 +157,30 @@ final class ShardAuthentication implements ShardAuthenticationContract {
     _heartbeatTimer?.cancel();
   }
 
+  @override
+  void shutdown() {
+    shuttingDown = true;
+    cancelHeartbeat();
+    _backoffTimer?.cancel();
+    _backoffTimer = null;
+    final backoff = _backoff;
+    _backoff = null;
+    if (backoff != null && !backoff.isCompleted) {
+      backoff.complete();
+    }
+  }
+
+  Future<void> _waitBackoff(Duration delay) {
+    final backoff = Completer<void>();
+    _backoff = backoff;
+    _backoffTimer = Timer(delay, () {
+      _backoffTimer = null;
+      _backoff = null;
+      backoff.complete();
+    });
+    return backoff.future;
+  }
+
   Duration _backoffDelay() {
     final maxDelay = shard.wss.config.maxReconnectDelay;
     final baseSeconds = min(
@@ -181,6 +205,9 @@ final class ShardAuthentication implements ShardAuthenticationContract {
     String? url,
   }) async {
     final logger = shard.logger;
+    if (shuttingDown) {
+      return;
+    }
     if (_reconnecting) {
       logger.warn('$action ${shard.shardName} skipped, attempt in flight');
       return;
@@ -214,6 +241,10 @@ final class ShardAuthentication implements ShardAuthenticationContract {
         intentionalDisconnect = false;
       }
 
+      if (shuttingDown) {
+        return;
+      }
+
       _reconnectAttempts++;
 
       if (_reconnectAttempts > maxAttempts) {
@@ -230,7 +261,11 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       logger.warn(
         '$action ${shard.shardName} in ${delay.inSeconds}s (attempt $_reconnectAttempts/$maxAttempts)',
       );
-      await Future<void>.delayed(delay);
+      await _waitBackoff(delay);
+
+      if (shuttingDown) {
+        return;
+      }
 
       _reconnecting = false;
       released = true;
@@ -242,6 +277,9 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       await shard.init(
         url: useResumeUrl ? shard.wss.config.gatewayUrl(url) : shard.gatewayUrl,
       );
+      if (shuttingDown) {
+        await shard.client.disconnect();
+      }
     } finally {
       // Once released, the flag may belong to the next attempt.
       if (!released) {
@@ -260,6 +298,9 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   /// the missed events. Without a session, starts a new one.
   @override
   Future<void> resume() {
+    if (shuttingDown) {
+      return Future<void>.value();
+    }
     if (sessionId == null) {
       shard.logger.trace('No session id to resume, reconnecting instead');
       return reconnect();

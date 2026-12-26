@@ -256,6 +256,20 @@ void main() {
       });
     });
 
+    group('shutdown()', () {
+      test('sets shuttingDown and cancels the heartbeat', () async {
+        auth
+          ..createHeartbeatTimer(1)
+          ..shutdown();
+
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+
+        expect(auth.shuttingDown, isTrue);
+        expect(auth.attempts, equals(0));
+        expect(fakeClient.sentMessages, isEmpty);
+      });
+    });
+
     group('reconnect()', () {
       test('disconnects the client', () {
         runZonedGuarded(() {
