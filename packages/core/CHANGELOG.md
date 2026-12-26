@@ -4,6 +4,8 @@
   user in each channel picked in a slash command option, a channel select or a
   modal: `ctx.channelPermissions[channel.id]?.bot?.has(Permission.sendMessages)`.
   Discord sends them with the interaction, so no request is made (#608)
+- Require `env_guard` 1.3.4. A bot that called `validateEnvironmentOf` and got
+  its configuration from the process environment, as in Docker, failed to start
 
 # 5.3.0
 

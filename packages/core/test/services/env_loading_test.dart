@@ -10,6 +10,13 @@ Directory _envDir(String contents) {
   return dir;
 }
 
+final class _ProcessValue implements Enumerable<String> {
+  @override
+  final String value;
+
+  const _ProcessValue(this.value);
+}
+
 void main() {
   group('environment loading', () {
     test('keeps "=" and ":" that appear inside a value', () {
@@ -61,6 +68,23 @@ void main() {
       env.define({processVariable.key: env.string()}, root: dir);
 
       expect(env.get<String>(processVariable.key), processVariable.value);
+    });
+
+    test('a second definition keeps the process values that the first one '
+        'validated', () {
+      final processVariable = Platform.environment.entries.firstWhere(
+        (entry) => entry.key != 'DART_ENV' && entry.value.isNotEmpty,
+      );
+      final dir = _envDir('OTHER=1\n');
+      final expected = _ProcessValue(processVariable.value);
+      final schema = Env();
+      final env = Env()
+        ..define({
+          processVariable.key: schema.enumerable([expected]),
+        }, root: dir)
+        ..define({'OTHER': schema.string()}, root: dir);
+
+      expect(env.get<Object>(processVariable.key), same(expected));
     });
   });
 }

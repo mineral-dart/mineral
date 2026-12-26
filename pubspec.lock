@@ -93,10 +93,10 @@ packages:
     dependency: transitive
     description:
       name: env_guard
-      sha256: "3ac86bd81d8758be6663d934859ef7ff7adf1fc7bf5279d4dd6e45e32c48dae3"
+      sha256: abbbfb7783281f0e62f0cbee840bb8fe3630c288d6ee41b3a187347593671de1
       url: "https://pub.dev"
     source: hosted
-    version: "1.3.3"
+    version: "1.3.4"
   eterl:
     dependency: transitive
     description:
