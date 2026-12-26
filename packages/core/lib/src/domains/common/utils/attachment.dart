@@ -1,5 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'package:mineral/api.dart';
+import 'package:mineral/src/domains/services/http/replayable_multipart_file.dart';
 
 typedef AttachmentResult = (
   List<Map<String, dynamic>>,
@@ -48,10 +49,14 @@ http.MultipartFile? _prepareAsset(dynamic payload, int filesLength) {
       payload['bytes'] != null) {
     final filename = url.replaceFirst('attachment://', '');
 
-    final multipartFile = http.MultipartFile.fromBytes(
-      'files[$filesLength]',
-      payload['bytes'] as List<int>,
-      filename: filename,
+    final bytes = payload['bytes'] as List<int>;
+
+    final multipartFile = ReplayableMultipartFile(
+      () => http.MultipartFile.fromBytes(
+        'files[$filesLength]',
+        bytes,
+        filename: filename,
+      ),
     );
 
     payload['url'] = 'attachment://$filename';
