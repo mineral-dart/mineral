@@ -161,6 +161,10 @@ void main() {
       expect(typing.channelId, equals(Snowflake.parse(_channelId)));
       expect(typing.userId, equals(Snowflake.parse(_userId)));
       expect(typing.guildId, equals(Snowflake.parse(_guildId)));
+      expect(
+        typing.timestamp.toUtc(),
+        equals(DateTime.utc(2023, 11, 14, 22, 13, 20)),
+      );
     });
 
     test('typing has no guild for DM typing', () async {
