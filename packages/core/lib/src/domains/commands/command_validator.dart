@@ -23,6 +23,13 @@ void validateCommand(CommandBuilder command) {
   }
 
   final json = command.toJson();
+  if (json['default_member_permissions'] case final String permissions
+      when permissions.startsWith('-')) {
+    throw InvalidCommandException(
+      'Command "$name": Permission.unknown cannot be a default permission',
+    );
+  }
+
   if (commandKind(json) != CommandKind.chatInput) {
     _checkLength('Command "$name"', 'name', name, _maxNameLength);
     return;
