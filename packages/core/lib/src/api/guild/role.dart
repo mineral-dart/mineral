@@ -44,6 +44,13 @@ final class Role {
   }) : _ctx = ctx,
        colors = colors ?? RoleColors(primary: color);
 
+  /// Whether this role is higher than [other] in the list of roles.
+  ///
+  /// Between two roles at the same position, Discord ranks the oldest first.
+  bool isAbove(Role other) => position == other.position
+      ? int.parse(id.value) < int.parse(other.id.value)
+      : position > other.position;
+
   /// Set the role's name.
   ///
   /// ```dart

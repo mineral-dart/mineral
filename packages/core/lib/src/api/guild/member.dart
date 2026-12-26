@@ -33,6 +33,11 @@ final class Member implements UserClient {
   final String? locale;
   final PremiumTier premiumType;
   final DateTime? joinedAt;
+
+  /// The permissions Discord sent with an interaction, in its channel.
+  ///
+  /// Everywhere else Discord does not send them, and this is empty even for an
+  /// administrator: use [fetchPermissions] or [fetchPermissionsIn].
   final Permissions permissions;
   final int? accentColor;
   final MemberFlagsManager flags;
@@ -166,6 +171,30 @@ final class Member implements UserClient {
         payload: {'username': value},
         reason: reason,
       );
+
+  /// Whether this member is above [other] in the hierarchy of the guild: the
+  /// owner first, then the member with the highest role.
+  ///
+  /// Discord refuses that a bot acts on a member above it, but it does not know
+  /// who asked the bot: check it before a moderation command.
+  ///
+  /// ```dart
+  /// if (!await moderator.isAbove(target)) {
+  ///   return ctx.interaction.reply(MessageBuilder.text('You cannot do that.'));
+  /// }
+  /// ```
+  Future<bool> isAbove(Member other) async {
+    if (id == other.id) {
+      return false;
+    }
+
+    final guild = await _datastore.guild.get(guildId.value, false);
+    return switch (guild.ownerId) {
+      final owner when owner == id => true,
+      final owner when owner == other.id => false,
+      _ => roles.isAbove(other.roles),
+    };
+  }
 
   /// Fetch the permissions computed for this member in the guild.
   /// ```dart
