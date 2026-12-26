@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:mineral/api.dart' show CustomIdPattern;
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
@@ -38,9 +39,17 @@ final class ListenerRegistry {
 
   OnCommandListener? commandFor(String name) => _onCommand[name];
 
-  OnButtonListener? buttonFor(String customId) => _onButton[customId];
+  OnButtonListener? buttonFor(String customId) =>
+      _onButton[customId] ??
+      _onButton.values
+          .where((l) => CustomIdPattern(l.customId).matches(customId))
+          .firstOrNull;
 
-  OnModalSubmitListener? modalFor(String customId) => _onModalSubmit[customId];
+  OnModalSubmitListener? modalFor(String customId) =>
+      _onModalSubmit[customId] ??
+      _onModalSubmit.values
+          .where((l) => CustomIdPattern(l.customId).matches(customId))
+          .firstOrNull;
 }
 
 /// Simulator — feeds raw gateway payloads through the production packet

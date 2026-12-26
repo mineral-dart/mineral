@@ -121,6 +121,61 @@ void main() {
       );
     });
 
+    group('with a custom id pattern', () {
+      test('calls the component whose pattern matches', () async {
+        final close = _ScriptedButton('ticket:close:{ticketId}', (_) {});
+        final open = _ScriptedButton('ticket:open:{ticketId}', (_) {});
+        manager
+          ..register(close)
+          ..register(open);
+
+        await manager.dispatch('ticket:open:42', [
+          _FakeButtonContext('ticket:open:42'),
+        ]);
+
+        expect(open.received?.customId, 'ticket:open:42');
+        expect(close.received, isNull);
+      });
+
+      test('prefers an exact custom id, whatever the order', () async {
+        final pattern = _ScriptedButton('ticket:{ticketId}', (_) {});
+        final exact = _ScriptedButton('ticket:list', (_) {});
+        manager
+          ..register(pattern)
+          ..register(exact);
+
+        await manager.dispatch('ticket:list', [
+          _FakeButtonContext('ticket:list'),
+        ]);
+
+        expect(exact.received, isNotNull);
+        expect(pattern.received, isNull);
+      });
+
+      test('ignores a custom id that no pattern matches', () async {
+        final button = _ScriptedButton('ticket:{ticketId}', (_) {});
+        manager.register(button);
+
+        await manager.dispatch('ticket:close:42', [
+          _FakeButtonContext('ticket:close:42'),
+        ]);
+
+        expect(button.received, isNull);
+      });
+
+      test('get() takes the pattern or an id built from it', () {
+        final button = _ScriptedButton('ticket:{ticketId}', (_) {});
+        manager.register(button);
+
+        expect(manager.get<InteractiveButton>('ticket:{ticketId}'), button);
+        expect(manager.get<InteractiveButton>('ticket:42'), button);
+        expect(
+          () => manager.get<InteractiveButton>('other:42'),
+          throwsA(isA<InvalidComponentException>()),
+        );
+      });
+    });
+
     test(
       'invokes a successful button handler with the given context',
       () async {

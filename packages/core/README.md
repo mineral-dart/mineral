@@ -148,6 +148,30 @@ final class MyButton extends GuildButtonClickEvent {
 }
 ```
 
+A `customId` can carry parameters. Declare the pattern once, build the id of each button from it, and read the values back in the handler:
+
+```dart
+import 'package:mineral/api.dart';
+import 'package:mineral/events.dart';
+
+final closeTicket = CustomIdPattern('ticket:close:{ticketId}');
+
+Button closeButton(Snowflake ticketId) =>
+    Button.danger(closeTicket.build({'ticketId': ticketId}), label: 'Close');
+
+final class CloseTicket extends GuildButtonClickEvent {
+  @override
+  String? get customId => closeTicket.pattern;
+
+  @override
+  Future<void> handle(GuildButtonContext ctx) async {
+    final ticketId = closeTicket.parse(ctx.customId).require<Snowflake>('ticketId');
+
+    await ctx.interaction.reply(builder: MessageBuilder.text('Closed $ticketId'));
+  }
+}
+```
+
 ### Global State
 
 Share data across your entire bot without passing dependencies manually. Register a state once, read it anywhere via the `State` mixin.

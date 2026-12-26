@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/api/common/attachment.dart';
 import 'package:mineral/src/api/common/components/component.dart';
+import 'package:mineral/src/api/common/components/custom_id_pattern.dart';
 import 'package:mineral/src/api/common/types/interaction_type.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
@@ -181,7 +182,7 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
         event: event!,
         payload: (ctx: ctx, data: submitted),
         constraint: (String? customId) => switch (customId) {
-          final String value => value == ctx!.customId,
+          final String value => CustomIdPattern(value).matches(ctx!.customId),
           _ => true,
         },
       );
