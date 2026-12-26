@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
@@ -50,6 +52,16 @@ final class _ThrowingCommandManager extends _NoopCommandManager {
   @override
   Future<void> registerServer(Bot bot, Guild guild) async {
     throw InvalidCommandException('registration refused');
+  }
+}
+
+final class _PendingCommandManager extends _NoopCommandManager {
+  final List<String> registered = [];
+
+  @override
+  Future<void> registerServer(Bot bot, Guild guild) {
+    registered.add(guild.id.value);
+    return Completer<void>().future;
   }
 }
 
@@ -262,11 +274,35 @@ void main() {
       }
 
       await packet.listen(_buildMessage(), dispatch);
+      await pumpEventQueue();
 
       expect(events, equals([Event.guildCreate]));
       expect(logger.errors, hasLength(1));
       expect(logger.errors.single, contains(_guildId));
       expect(logger.errors.single, contains('registration refused'));
+    });
+
+    test('does not wait for the registration of the commands', () async {
+      final commands = _PendingCommandManager();
+      final packet = GuildCreatePacket(
+        marshaller: marshaller,
+        commandManager: commands,
+        runtimeState: runtimeState,
+      );
+      final events = <Event>[];
+
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        events.add(event);
+      }
+
+      await packet.listen(_buildMessage(), dispatch);
+
+      expect(commands.registered, equals([_guildId]));
+      expect(events, equals([Event.guildCreate]));
     });
 
     test('logs no error when registerServer succeeds', () async {

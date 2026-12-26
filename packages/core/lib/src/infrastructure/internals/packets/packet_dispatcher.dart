@@ -13,10 +13,13 @@ final class PacketDispatcher implements PacketDispatcherContract {
 
   PacketDispatcher(this._kernel);
 
+  /// Synchronous, because each packet type has its own controller: with
+  /// asynchronous ones, packets of different types received together would not
+  /// reach their listeners in the order Discord sent them.
   StreamController<ShardMessage> _controllerFor(String packetName) {
     return _controllers.putIfAbsent(
       packetName,
-      StreamController<ShardMessage>.broadcast,
+      () => StreamController<ShardMessage>.broadcast(sync: true),
     );
   }
 

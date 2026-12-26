@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/commands/command_interaction_manager.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
@@ -80,17 +83,23 @@ final class GuildCreatePacket implements ListenablePacket {
           'GUILD_CREATE received before READY; bot identity not set.',
         ));
 
-    try {
-      await _commandManager.registerServer(bot, guild);
-    } on Exception catch (e) {
-      _marshaller.logger.error(
-        'Command registration failed for guild ${guild.id}: $e',
-      );
-    }
-
     dispatch<GuildCreateArgs>(
       event: Event.guildCreate,
       payload: (guild: guild),
     );
+
+    // Not awaited: with many guilds the registration can wait a long time for
+    // the rate limit, and the next packets of the guild wait for this one.
+    unawaited(_registerCommands(bot, guild));
+  }
+
+  Future<void> _registerCommands(Bot bot, Guild guild) async {
+    try {
+      await _commandManager.registerServer(bot, guild);
+    } on Object catch (e) {
+      _marshaller.logger.error(
+        'Command registration failed for guild ${guild.id}: $e',
+      );
+    }
   }
 }
