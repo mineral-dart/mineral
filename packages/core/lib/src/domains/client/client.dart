@@ -7,6 +7,7 @@ import 'package:mineral/src/domains/common/utils/listenable.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 import 'package:mineral/src/domains/events/types/listenable_event.dart';
+import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 
 final class Client {
   final Kernel _kernel;
@@ -28,6 +29,18 @@ final class Client {
   WebsocketOrchestratorContract get wss => _kernel.wss;
 
   InteractiveComponentService get components => _kernel.interactiveComponent;
+
+  /// Runs tasks later, including after a restart when the bot has a storage on
+  /// disk.
+  ///
+  /// ```dart
+  /// client.scheduler.handle('unban', (task) => ...);
+  /// await client.scheduler.after(Duration(days: 7), 'unban', data: {...});
+  /// ```
+  Scheduler get scheduler => _kernel.scheduler;
+
+  /// Where the bot keeps its data between two runs.
+  StorageContract get storage => _kernel.storage;
 
   Client(
     Kernel kernel, {
@@ -54,11 +67,60 @@ final class Client {
       ),
       final InteractiveComponent component =>
         _kernel.interactiveComponent.register(component),
+      final TaskHandler task => _kernel.scheduler.handle(
+        task.name,
+        task.handle,
+      ),
       _ => throw ArgumentError(
         '${instance.runtimeType} cannot be registered: expected a command, '
-        'an event, a component, a provider or a global state',
+        'an event, a component, a task, a provider or a global state',
       ),
     };
+  }
+
+  /// Settings of type [T] for each guild, kept in the [storage].
+  ///
+  /// With [eraseOnLeave], the settings of a guild are deleted when the bot
+  /// leaves it. Discord does not report a departure that happens while the bot
+  /// is offline.
+  ///
+  /// ```dart
+  /// final settings = client.guildStore(
+  ///   name: 'settings',
+  ///   decode: Settings.fromJson,
+  ///   encode: (settings) => settings.toJson(),
+  ///   defaults: Settings.new,
+  /// );
+  /// final current = await settings.get(guild.id);
+  /// ```
+  GuildStore<T> guildStore<T>({
+    required String name,
+    required T Function(Map<String, dynamic> json) decode,
+    required Map<String, dynamic> Function(T value) encode,
+    required T Function() defaults,
+    bool eraseOnLeave = false,
+  }) {
+    final store = GuildStore<T>(
+      storage,
+      name: name,
+      decode: decode,
+      encode: encode,
+      defaults: defaults,
+    );
+
+    if (eraseOnLeave) {
+      _kernel.packetListener.dispatcher.listen(PacketType.guildDelete, (
+        message,
+        _,
+      ) async {
+        final payload = message.payload as Map<String, dynamic>;
+        if (payload['unavailable'] != true) {
+          await store.delete(Snowflake.parse(payload['id']));
+        }
+      });
+    }
+
+    return store;
   }
 
   set onCommandError(void Function(CommandFailure failure) handler) {

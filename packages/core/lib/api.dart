@@ -243,6 +243,10 @@ export 'package:mineral/src/domains/components/selects/contexts/private_select_c
 export 'package:mineral/src/domains/components/selects/select_context.dart';
 export 'package:mineral/src/domains/global_states/global_state.dart';
 export 'package:mineral/src/domains/providers/provider.dart';
+export 'package:mineral/src/domains/scheduler/scheduled_task.dart';
+export 'package:mineral/src/domains/scheduler/scheduler.dart';
+export 'package:mineral/src/domains/scheduler/task_handler.dart';
+export 'package:mineral/src/domains/storage/guild_store.dart';
 // TODO(audit): Consider moving these internal exports to a separate file in a future major version.
 export 'package:mineral/src/infrastructure/internals/environment/app_env.dart';
 export 'package:mineral/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart';

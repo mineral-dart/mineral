@@ -7,6 +7,7 @@ import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/events/intent_check.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
+import 'package:mineral/src/domains/scheduler/scheduler.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/infrastructure/internals/wss/running_strategies/default_running_strategy.dart';
 
@@ -35,6 +36,10 @@ final class Kernel {
 
   final CacheProviderContract? cache;
 
+  final StorageContract storage;
+
+  late final Scheduler scheduler = Scheduler(storage: storage, logger: logger);
+
   Future<void>? _disposal;
 
   Kernel({
@@ -48,7 +53,8 @@ final class Kernel {
     required this.wss,
     required this.runtimeState,
     this.cache,
-  }) {
+    StorageContract? storage,
+  }) : storage = storage ?? MemoryStorage() {
     _watch.start();
     httpClient.config.headers.add(
       Header.authorization('Bot ${wss.config.token}'),
@@ -56,6 +62,13 @@ final class Kernel {
   }
 
   Future<void> init() async {
+    try {
+      await storage.init();
+    } on Exception catch (e) {
+      logger.error('Failed to initialize the storage: $e');
+      rethrow;
+    }
+
     try {
       await providerManager.ready();
     } on Exception catch (e) {
@@ -83,6 +96,8 @@ final class Kernel {
       }
       rethrow;
     }
+
+    await scheduler.start();
   }
 
   void _checkIntents() {
@@ -104,6 +119,8 @@ final class Kernel {
       shard.authentication.shutdown();
     }
 
+    await scheduler.dispose();
+
     packetListener.dispose();
     eventListener.dispose();
 
@@ -121,6 +138,12 @@ final class Kernel {
       await cache?.dispose();
     } on Exception catch (e) {
       logger.error('Error disposing the cache: $e');
+    }
+
+    try {
+      await storage.dispose();
+    } on Exception catch (e) {
+      logger.error('Error disposing the storage: $e');
     }
 
     await ioc.dispose();
