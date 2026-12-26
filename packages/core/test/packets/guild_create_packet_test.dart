@@ -108,11 +108,13 @@ Map<String, dynamic> _guildPayload() => {
   'emojis': <Map<String, dynamic>>[],
 };
 
-ShardMessage<dynamic> _buildMessage() => ShardMessage(
+ShardMessage<dynamic> _buildMessage([
+  Map<String, dynamic> changes = const {},
+]) => ShardMessage(
   type: 'GUILD_CREATE',
   opCode: OpCode.dispatch,
   sequence: 1,
-  payload: _guildPayload(),
+  payload: {..._guildPayload(), ...changes},
 );
 
 Bot _buildBot(FakeWebsocketOrchestrator wss, EntityContext ctx) => Bot.fromJson(
@@ -232,6 +234,40 @@ void main() {
       expect(capturedArgs, isNotNull);
       expect(capturedArgs!.guild.id, equals(Snowflake.parse(_guildId)));
       expect(capturedArgs!.guild.name, equals('Test Guild'));
+    });
+
+    test('keeps the voice states, in place of the previous ones', () async {
+      final packet = GuildCreatePacket(
+        marshaller: marshaller,
+        commandManager: commandManager,
+        runtimeState: runtimeState,
+      );
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {}
+      Map<String, dynamic> connected(String userId) => {
+        'user_id': userId,
+        'channel_id': '900',
+      };
+
+      await packet.listen(
+        _buildMessage({
+          'voice_states': [connected('1')],
+        }),
+        dispatch,
+      );
+      await packet.listen(
+        _buildMessage({
+          'voice_states': [connected('2')],
+        }),
+        dispatch,
+      );
+
+      final states = marshaller.serializers.voiceStates;
+      expect(states.of(_guildId, '1'), isNull);
+      expect(states.of(_guildId, '2')?['guild_id'], _guildId);
     });
 
     test('guild is cached after dispatch', () async {

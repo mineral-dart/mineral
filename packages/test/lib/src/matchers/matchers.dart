@@ -32,10 +32,15 @@ Matcher isMessageSent({Object? channelId, Object? content}) {
 }
 
 /// Matches an [InteractionReply].
-Matcher isInteractionReplied({Object? content, bool? ephemeral}) {
+Matcher isInteractionReplied({
+  Object? content,
+  bool? ephemeral,
+  bool? isUpdate,
+}) {
   return _InteractionReplyMatcher(
     contentMatcher: content == null ? null : _stringOrMatcher(content),
     ephemeral: ephemeral,
+    isUpdate: isUpdate,
   );
 }
 
@@ -69,6 +74,102 @@ Matcher isRoleRemoved({Object? memberId, Object? roleId}) {
     memberMatcher: memberId == null ? null : _stringOrMatcher(memberId),
     roleMatcher: roleId == null ? null : _stringOrMatcher(roleId),
   );
+}
+
+/// Matches a [MemberKicked] against optional member id and reason predicates.
+Matcher isMemberKicked({Object? memberId, Object? reason}) {
+  return _FieldsMatcher<MemberKicked>(
+    'a MemberKicked',
+    {'memberId': (a) => a.memberId, 'reason': (a) => a.reason},
+    {'memberId': memberId, 'reason': reason},
+  );
+}
+
+/// Matches a [MemberUnbanned] against optional member id and reason
+/// predicates.
+Matcher isMemberUnbanned({Object? memberId, Object? reason}) {
+  return _FieldsMatcher<MemberUnbanned>(
+    'a MemberUnbanned',
+    {'memberId': (a) => a.memberId, 'reason': (a) => a.reason},
+    {'memberId': memberId, 'reason': reason},
+  );
+}
+
+/// Matches a [ChannelCreated].
+///
+/// ```dart
+/// expect(
+///   bot.actions.channelCreations,
+///   contains(isChannelCreated(name: 'ticket-42', parentId: category.id)),
+/// );
+/// ```
+Matcher isChannelCreated({
+  Object? guildId,
+  Object? channelId,
+  Object? name,
+  Object? type,
+  Object? parentId,
+  Object? reason,
+}) {
+  return _FieldsMatcher<ChannelCreated>(
+    'a ChannelCreated',
+    {
+      'guildId': (a) => a.guildId,
+      'channelId': (a) => a.channelId,
+      'name': (a) => a.name,
+      'type': (a) => a.type,
+      'parentId': (a) => a.parentId,
+      'reason': (a) => a.reason,
+    },
+    {
+      'guildId': guildId,
+      'channelId': channelId,
+      'name': name,
+      'type': type,
+      'parentId': parentId,
+      'reason': reason,
+    },
+  );
+}
+
+/// Matches a [ChannelDeleted].
+Matcher isChannelDeleted({Object? channelId, Object? reason}) {
+  return _FieldsMatcher<ChannelDeleted>(
+    'a ChannelDeleted',
+    {'channelId': (a) => a.channelId, 'reason': (a) => a.reason},
+    {'channelId': channelId, 'reason': reason},
+  );
+}
+
+class _FieldsMatcher<T extends RecordedAction> extends Matcher {
+  final String label;
+  final Map<String, Object? Function(T)> _readers;
+  final Map<String, Matcher> _expected;
+
+  _FieldsMatcher(this.label, this._readers, Map<String, Object?> expectations)
+    : _expected = {
+        for (final e in expectations.entries)
+          if (e.value != null) e.key: _stringOrMatcher(e.value),
+      };
+
+  @override
+  bool matches(Object? item, Map<dynamic, dynamic> matchState) {
+    if (item is! T) {
+      return false;
+    }
+    return _expected.entries.every(
+      (e) => e.value.matches(_readers[e.key]!(item), matchState),
+    );
+  }
+
+  @override
+  Description describe(Description description) {
+    description.add(label);
+    for (final e in _expected.entries) {
+      description.add(' ${e.key}=').addDescriptionOf(e.value);
+    }
+    return description;
+  }
 }
 
 class _SentMessageMatcher extends Matcher {
@@ -109,8 +210,13 @@ class _SentMessageMatcher extends Matcher {
 class _InteractionReplyMatcher extends Matcher {
   final Matcher? contentMatcher;
   final bool? ephemeral;
+  final bool? isUpdate;
 
-  _InteractionReplyMatcher({this.contentMatcher, this.ephemeral});
+  _InteractionReplyMatcher({
+    this.contentMatcher,
+    this.ephemeral,
+    this.isUpdate,
+  });
 
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
@@ -124,6 +230,9 @@ class _InteractionReplyMatcher extends Matcher {
     if (ephemeral != null && item.ephemeral != ephemeral) {
       return false;
     }
+    if (isUpdate != null && item.isUpdate != isUpdate) {
+      return false;
+    }
     return true;
   }
 
@@ -135,6 +244,9 @@ class _InteractionReplyMatcher extends Matcher {
     }
     if (ephemeral != null) {
       description.add(' ephemeral=$ephemeral');
+    }
+    if (isUpdate != null) {
+      description.add(' isUpdate=$isUpdate');
     }
     return description;
   }

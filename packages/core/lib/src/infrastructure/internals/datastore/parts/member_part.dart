@@ -151,7 +151,10 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final userId = Snowflake.parse(memberId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/bans/${idSegment(userId)}',
-      body: {'delete_message_seconds': deleteSince?.inSeconds},
+      body: {
+        if (deleteSince != null)
+          'delete_message_seconds': deleteSince.inSeconds,
+      },
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 
@@ -182,18 +185,12 @@ final class MemberPart extends BasePart implements MemberPartContract {
     bool force,
   ) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final String key = marshaller.cacheKey.voiceState(
+    final known = marshaller.serializers.voiceStates.of(
       parsedGuildId.value,
       userId,
     );
-
-    final cachedMember = await marshaller.cache?.get(key);
-    if (!force && cachedMember != null) {
-      final voiceState = await marshaller.serializers.voice.serialize(
-        cachedMember,
-      );
-
-      return voiceState;
+    if (!force && known != null) {
+      return marshaller.serializers.voice.serialize(known);
     }
 
     final req = Request.json(

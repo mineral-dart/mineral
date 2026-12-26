@@ -4,6 +4,7 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/attachment.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
+import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
 final class MessagePart extends BasePart implements MessagePartContract {
   /// Sent when the builder has no allowed mentions of its own.
@@ -203,11 +204,32 @@ final class MessagePart extends BasePart implements MessagePartContract {
   }
 
   @override
-  Future<void> delete(Snowflake channelId, Snowflake id) async {
+  Future<void> delete(
+    Snowflake channelId,
+    Snowflake id, {
+    String? reason,
+  }) async {
     final req = Request.json(
       endpoint: '/channels/${idSegment(channelId)}/messages/${idSegment(id)}',
+      headers: {DiscordHeader.auditLogReason(reason)},
     );
     await dataStore.requestBucket.delete<Map<String, dynamic>>(req);
+  }
+
+  @override
+  Future<void> bulkDelete(
+    Snowflake channelId,
+    List<Snowflake> ids, {
+    String? reason,
+  }) async {
+    final req = Request.json(
+      endpoint: '/channels/${idSegment(channelId)}/messages/bulk-delete',
+      body: {
+        'messages': [for (final id in ids) idSegment(id)],
+      },
+      headers: {DiscordHeader.auditLogReason(reason)},
+    );
+    await dataStore.requestBucket.post<Map<String, dynamic>>(req);
   }
 
   @override

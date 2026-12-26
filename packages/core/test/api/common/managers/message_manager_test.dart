@@ -13,6 +13,26 @@ final class _RecordingMessagePart implements MessagePartContract {
   Snowflake? before;
   Snowflake? after;
   int? limit;
+  final List<List<Snowflake>> bulks = [];
+  final List<Snowflake> deleted = [];
+
+  @override
+  Future<void> bulkDelete(
+    Snowflake channelId,
+    List<Snowflake> ids, {
+    String? reason,
+  }) async {
+    bulks.add(ids);
+  }
+
+  @override
+  Future<void> delete(
+    Snowflake channelId,
+    Snowflake id, {
+    String? reason,
+  }) async {
+    deleted.add(id);
+  }
 
   @override
   Future<Map<Snowflake, T>> fetch<T extends BaseMessage>(
@@ -48,7 +68,7 @@ final class _FakeDataStore implements DataStoreContract {
 }
 
 void main() {
-  group('MessageManager.fetch', () {
+  group('MessageManager', () {
     late _RecordingMessagePart part;
     late MessageManager<Message> manager;
 
@@ -87,6 +107,43 @@ void main() {
       expect(part.before, isNull);
       expect(part.after, isNull);
       expect(part.limit, isNull);
+    });
+
+    Snowflake sentAgo(Duration age, [int increment = 0]) {
+      final ms =
+          DateTime.now().subtract(age).millisecondsSinceEpoch - 1420070400000;
+      return Snowflake('${(ms << 22) + increment}');
+    }
+
+    test('bulkDelete sends 100 messages by request', () async {
+      final ids = [
+        for (var i = 0; i < 101; i++) sentAgo(const Duration(hours: 1), i),
+      ];
+
+      final left = await manager.bulkDelete([...ids, ids.first]);
+
+      expect(left, isEmpty);
+      expect(part.bulks.single, hasLength(100));
+      expect(part.deleted, [ids.last]);
+    });
+
+    test('bulkDelete leaves the messages Discord refuses', () async {
+      final recent = [
+        sentAgo(Duration.zero),
+        sentAgo(const Duration(days: 13)),
+      ];
+      final old = sentAgo(const Duration(days: 14));
+
+      final left = await manager.bulkDelete([old, ...recent]);
+
+      expect(left, [old]);
+      expect(part.bulks.single, recent);
+    });
+
+    test('bulkDelete sends nothing without an id', () async {
+      expect(await manager.bulkDelete([]), isEmpty);
+      expect(part.bulks, isEmpty);
+      expect(part.deleted, isEmpty);
     });
   });
 }

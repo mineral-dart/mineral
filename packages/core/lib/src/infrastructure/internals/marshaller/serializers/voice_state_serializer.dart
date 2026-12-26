@@ -1,38 +1,16 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/voice_states.dart';
 
 final class VoiceStateSerializer implements SerializerContract<VoiceState> {
-  final MarshallerContract _marshaller;
   final EntityContext _ctx;
 
-  VoiceStateSerializer(this._marshaller, this._ctx);
+  VoiceStateSerializer(this._ctx);
 
   @override
-  Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
-    final payload = {
-      'guild_id': json['guild_id'],
-      'channel_id': json['channel_id'],
-      'user_id': json['user_id'],
-      'session_id': json['session_id'],
-      'deaf': json['deaf'],
-      'mute': json['mute'],
-      'self_deaf': json['self_deaf'],
-      'self_mute': json['self_mute'],
-      'self_video': json['self_video'],
-      'suppress': json['suppress'],
-      'request_to_speak_timestamp': json['request_to_speak_timestamp'],
-    };
-
-    final guildId = json['guild_id'] as String;
-    final userId = json['user_id'] as String;
-    final cacheKey = _marshaller.cacheKey.voiceState(guildId, userId);
-    await _marshaller.cache?.put(cacheKey, payload);
-    await _marshaller.serializers.voiceStateIndex.add(guildId, userId);
-
-    return payload;
-  }
+  Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async =>
+      VoiceStates.trim(json);
 
   @override
   Future<VoiceState> serialize(Map<String, dynamic> json) async {

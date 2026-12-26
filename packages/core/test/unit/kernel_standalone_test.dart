@@ -58,8 +58,10 @@ final class _FakeHttpClient implements HttpClientContract {
 }
 
 final class _FakeEventDispatcher implements EventDispatcherContract {
+  final Set<Event> listened;
+  _FakeEventDispatcher(this.listened);
   @override
-  bool hasListener(Event event) => false;
+  bool hasListener(Event event) => listened.contains(event);
   @override
   void dispatch<T extends Object>({
     required Event event,
@@ -73,7 +75,9 @@ final class _FakeEventDispatcher implements EventDispatcherContract {
 final class _FakeEventListener implements EventListenerContract {
   @override
   late Kernel kernel;
-  final _FakeEventDispatcher _dispatcher = _FakeEventDispatcher();
+  final _FakeEventDispatcher _dispatcher;
+  _FakeEventListener([Set<Event> listened = const {}])
+    : _dispatcher = _FakeEventDispatcher(listened);
   @override
   EventDispatcherContract get dispatcher => _dispatcher;
   @override
@@ -189,11 +193,12 @@ Kernel _kernelWith({
   required ProviderManager providers,
   CacheProviderContract? cache,
   StorageContract? storage,
+  Set<Event> listened = const {},
 }) => Kernel(
   logger: logger,
   httpClient: _FakeHttpClient(),
   packetListener: _FakePacketListener(),
-  eventListener: _FakeEventListener(),
+  eventListener: _FakeEventListener(listened),
   providerManager: providers,
   globalState: GlobalStateManager(),
   interactiveComponent: _FakeInteractiveComponentManager(),
@@ -226,6 +231,22 @@ void main() {
       'cache',
       'storage',
     ]);
+  });
+
+  group('Kernel.init', () {
+    test('warns about an event whose intent is missing', () async {
+      final logger = FakeLogger();
+      final kernel = _kernelWith(
+        logger: logger,
+        providers: ProviderManager(logger: logger),
+        // The fake config has the guilds and guildMessages intents.
+        listened: {Event.guildMemberAdd, Event.guildMessageCreate},
+      );
+
+      await kernel.init();
+
+      expect(logger.warnings.single, contains('Intent.guildMembers'));
+    });
   });
 
   group('Kernel.dispose', () {

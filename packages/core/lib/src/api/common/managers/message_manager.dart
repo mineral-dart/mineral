@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/message.dart';
 import 'package:mineral/src/api/common/message_pin.dart';
@@ -6,6 +7,12 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class MessageManager<T extends BaseMessage> {
+  static const _bulkSize = 100;
+
+  /// Discord refuses the whole request when one message is over 14 days old.
+  /// The minute covers the time the request takes.
+  static const _bulkMaxAge = Duration(days: 13, hours: 23, minutes: 59);
+
   final EntityContext _ctx;
   DataStoreContract get _datastore => _ctx.datastore;
 
@@ -58,4 +65,42 @@ final class MessageManager<T extends BaseMessage> {
     limit: limit,
     guildId: _guildId?.value,
   );
+
+  /// Deletes several messages of a guild channel with one request for 100
+  /// messages. The bot needs `Permission.manageMessages`.
+  ///
+  /// Discord refuses messages over 14 days old here. They are left in place and
+  /// their ids are returned, so you can delete them one by one if you need to.
+  ///
+  /// ```dart
+  /// final messages = await channel.messages.fetch(limit: 50);
+  /// await channel.messages.bulkDelete(messages.keys);
+  /// ```
+  Future<List<Snowflake>> bulkDelete(
+    Iterable<Snowflake> ids, {
+    String? reason,
+  }) async {
+    final oldest = DateTime.now().subtract(_bulkMaxAge);
+    final (tooOld, recent) = ids.toSet().partition(
+      (id) => id.createdAt.isBefore(oldest),
+    );
+
+    for (final slice in recent.slices(_bulkSize)) {
+      // Discord wants at least two messages in a bulk request.
+      if (slice case [final id]) {
+        await _datastore.message.delete(_channelId, id, reason: reason);
+      } else {
+        await _datastore.message.bulkDelete(_channelId, slice, reason: reason);
+      }
+    }
+
+    return tooOld;
+  }
+}
+
+extension<E> on Iterable<E> {
+  (List<E>, List<E>) partition(bool Function(E) test) {
+    final groups = groupListsBy(test);
+    return (groups[true] ?? [], groups[false] ?? []);
+  }
 }

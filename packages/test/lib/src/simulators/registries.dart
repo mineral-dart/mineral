@@ -52,6 +52,10 @@ final class ListenerRegistry {
           .firstOrNull;
 }
 
+const String _defaultLocale = 'en-US';
+
+typedef _Scene = ({TestChannel channel, TestMember? member});
+
 /// Simulator — feeds raw gateway payloads through the production packet
 /// pipeline, then invokes the registered lightweight listeners. Handler errors
 /// are captured as [HandlerError]s.
@@ -92,9 +96,11 @@ final class Simulator {
     required TestUser invokedBy,
     TestGuild? guild,
     TestChannel? channel,
+    String locale = _defaultLocale,
+    List<Map<String, dynamic>> entitlements = const [],
   }) async {
     final scene = _prepare(invokedBy, guild, channel);
-    _seedOptionValues(options, guild);
+    _seedOptionValues(options.values, guild);
 
     final payload = _payloads.command(
       path: name,
@@ -104,6 +110,7 @@ final class Simulator {
       memberOf: (id) => guild == null ? null : _data.member(guild.id, id),
       guild: guild,
       member: scene.member,
+      settings: _settings(scene, guild, locale, entitlements),
     );
 
     final listener = _registry.commandFor(name);
@@ -138,6 +145,8 @@ final class Simulator {
     required TestUser clickedBy,
     TestGuild? guild,
     TestChannel? channel,
+    String locale = _defaultLocale,
+    List<Map<String, dynamic>> entitlements = const [],
   }) async {
     final scene = _prepare(clickedBy, guild, channel);
 
@@ -147,6 +156,7 @@ final class Simulator {
       channel: scene.channel,
       guild: guild,
       member: scene.member,
+      settings: _settings(scene, guild, locale, entitlements),
     );
 
     final handled = await _pipeline.send('INTERACTION_CREATE', payload);
@@ -167,12 +177,41 @@ final class Simulator {
     await _runComponent(customId, () => listener.handle(click));
   }
 
+  Future<void> simulateSelect({
+    required String customId,
+    required TestUser selectedBy,
+    required List<Object> values,
+    TestGuild? guild,
+    TestChannel? channel,
+    String locale = _defaultLocale,
+    List<Map<String, dynamic>> entitlements = const [],
+  }) async {
+    final scene = _prepare(selectedBy, guild, channel);
+    _seedOptionValues(values, guild);
+
+    final payload = _payloads.select(
+      customId: customId,
+      values: values,
+      user: selectedBy,
+      channel: scene.channel,
+      memberOf: (id) => guild == null ? null : _data.member(guild.id, id),
+      guild: guild,
+      member: scene.member,
+      settings: _settings(scene, guild, locale, entitlements),
+    );
+
+    final handled = await _pipeline.send('INTERACTION_CREATE', payload);
+    _requireHandled(handled, 'select', customId, guild);
+  }
+
   Future<void> simulateModalSubmit({
     required String customId,
     required Map<String, String> fields,
     required TestUser submittedBy,
     TestGuild? guild,
     TestChannel? channel,
+    String locale = _defaultLocale,
+    List<Map<String, dynamic>> entitlements = const [],
   }) async {
     final scene = _prepare(submittedBy, guild, channel);
 
@@ -183,6 +222,7 @@ final class Simulator {
       channel: scene.channel,
       guild: guild,
       member: scene.member,
+      settings: _settings(scene, guild, locale, entitlements),
     );
 
     final handled = await _pipeline.send('INTERACTION_CREATE', payload);
@@ -219,11 +259,7 @@ final class Simulator {
     throw StateError('No handler for $kind "$customId" $place.');
   }
 
-  ({TestChannel channel, TestMember? member}) _prepare(
-    TestUser user,
-    TestGuild? guild,
-    TestChannel? channel,
-  ) {
+  _Scene _prepare(TestUser user, TestGuild? guild, TestChannel? channel) {
     _data.provide(users: [user]);
 
     if (guild == null) {
@@ -273,8 +309,24 @@ final class Simulator {
     );
   }
 
-  void _seedOptionValues(Map<String, Object?> options, TestGuild? guild) {
-    for (final value in options.values) {
+  InteractionSettings _settings(
+    _Scene scene,
+    TestGuild? guild,
+    String locale,
+    List<Map<String, dynamic>> entitlements,
+  ) {
+    final member = scene.member;
+    return InteractionSettings(
+      locale: locale,
+      entitlements: entitlements,
+      permissions: guild == null || member == null
+          ? '0'
+          : _data.permissionsOf(guild, member).toString(),
+    );
+  }
+
+  void _seedOptionValues(Iterable<Object?> values, TestGuild? guild) {
+    for (final value in values) {
       switch (value) {
         case final TestMember member:
           _data.provide(members: [member]);

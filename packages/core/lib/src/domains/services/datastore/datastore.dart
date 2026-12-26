@@ -14,6 +14,8 @@ abstract class DataStoreContract {
 
   MemberPartContract get member;
 
+  BanPartContract get ban;
+
   UserPartContract get user;
 
   RolePartContract get role;
