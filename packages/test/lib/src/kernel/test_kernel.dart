@@ -6,6 +6,8 @@ import 'package:mineral/services.dart' show HttpClientContract;
 // ignore: implementation_imports
 import 'package:mineral/src/domains/common/kernel.dart';
 // ignore: implementation_imports
+import 'package:mineral/src/domains/common/pending_confirmations.dart';
+// ignore: implementation_imports
 import 'package:mineral/src/domains/common/runtime_state.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/events/event_listener.dart';
@@ -225,6 +227,9 @@ final class TestKernel {
       PacketPipeline(packetListener.dispatcher, tracker, logger),
     );
   }
+
+  /// The confirmations handlers are waiting for.
+  PendingConfirmations get confirmations => _kernel.runtimeState.confirmations;
 
   /// Restores the previous global container and disposes bindings.
   Future<void> dispose() async {

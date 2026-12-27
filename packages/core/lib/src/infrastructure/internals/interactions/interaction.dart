@@ -1,6 +1,11 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/common/pending_confirmations.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
+
+/// Discord accepts the token of an interaction for 15 minutes.
+const _maxConfirmation = Duration(minutes: 14);
 
 final class Interaction implements InteractionContract {
   final String _token;
@@ -52,6 +57,56 @@ final class Interaction implements InteractionContract {
   Future<InteractionContract> update({required MessageBuilder builder}) async {
     await _datastore.interaction.updateMessage(_id, _token, builder);
     return this;
+  }
+
+  @override
+  Future<bool> confirm({
+    required MessageBuilder builder,
+    String confirmLabel = 'Confirm',
+    String cancelLabel = 'Cancel',
+    Duration timeout = const Duration(minutes: 1),
+  }) async {
+    if (timeout > _maxConfirmation) {
+      throw ArgumentError.value(
+        timeout,
+        'timeout',
+        'must be at most ${_maxConfirmation.inMinutes} minutes',
+      );
+    }
+
+    final confirmations = _runtimeState.confirmations;
+    final answer = confirmations.open(_id);
+    try {
+      final question = builder.copy()
+        ..addButtons([
+          Button.success(
+            confirmations.customId(_id, confirmed: true),
+            label: confirmLabel,
+          ),
+          Button.secondary(
+            confirmations.customId(_id, confirmed: false),
+            label: cancelLabel,
+          ),
+        ]);
+      await reply(builder: question, ephemeral: true);
+
+      final click = await answer
+          .then<ConfirmationClick?>((click) => click)
+          .timeout(timeout, onTimeout: () => null);
+      if (click == null) {
+        await editReply(builder: builder, ephemeral: true).nullIfNotFound();
+        return false;
+      }
+
+      await _datastore.interaction.updateMessage(
+        click.interactionId,
+        click.token,
+        builder,
+      );
+      return click.confirmed;
+    } finally {
+      confirmations.close(_id);
+    }
   }
 
   @override

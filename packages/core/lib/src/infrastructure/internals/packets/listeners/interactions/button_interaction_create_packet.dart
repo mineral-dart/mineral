@@ -45,6 +45,10 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
     final payload = message.payload as Map<String, dynamic>;
     if (type == InteractionType.messageComponent &&
         componentType == ComponentType.button) {
+      if (_ctx.runtimeState.confirmations.resolve(payload)) {
+        return;
+      }
+
       final guildId = Snowflake.nullable(
         (payload['guild'] as Map<String, dynamic>?)?['id'] as String?,
       );

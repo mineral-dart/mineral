@@ -25,6 +25,30 @@ abstract class InteractionContract {
   /// ```
   Future<InteractionContract> update({required MessageBuilder builder});
 
+  /// Replies with a question that only the user sees, and waits for their click
+  /// on one of its two buttons.
+  ///
+  /// Returns `false` when they cancel or do not click before [timeout], at most
+  /// 14 minutes. The question then stays without its buttons: use [editReply]
+  /// to show the outcome.
+  ///
+  /// The wait is kept in memory: a restart of the bot ends it.
+  /// ```dart
+  /// final confirmed = await ctx.interaction.confirm(
+  ///   builder: MessageBuilder.text('Ban this member?'),
+  /// );
+  /// if (confirmed) {
+  ///   await member.ban();
+  ///   await ctx.interaction.editReply(builder: MessageBuilder.text('Banned.'));
+  /// }
+  /// ```
+  Future<bool> confirm({
+    required MessageBuilder builder,
+    String confirmLabel = 'Confirm',
+    String cancelLabel = 'Cancel',
+    Duration timeout = const Duration(minutes: 1),
+  });
+
   /// Use to edit the reply to the interaction.
   /// Usage:
   ///
