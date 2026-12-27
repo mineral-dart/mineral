@@ -4,6 +4,7 @@ import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/api/common/commands/command_type.dart';
 import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/commands/command_handler.dart';
+import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
 
 final class SubCommandBuilder {
@@ -14,6 +15,7 @@ final class SubCommandBuilder {
   String? _description;
   Map<String, String>? _descriptionLocalizations;
   final List<CommandOption> options = [];
+  final List<Guard> guards = [];
   Function? handle;
 
   SubCommandBuilder();
@@ -54,6 +56,18 @@ final class SubCommandBuilder {
 
   SubCommandBuilder addOption<T extends CommandOption>(T option) {
     options.add(option);
+    return this;
+  }
+
+  /// Adds a condition to run the sub-command. The guards run in the order they were
+  /// added and stop at the first refusal.
+  /// ```dart
+  /// command
+  ///   ..addGuard(RequirePermissions([Permission.banMembers]))
+  ///   ..addGuard(Cooldown(Duration(seconds: 30)));
+  /// ```
+  SubCommandBuilder addGuard(Guard guard) {
+    guards.add(guard);
     return this;
   }
 

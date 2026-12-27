@@ -1,0 +1,20 @@
+import 'package:mineral/src/domains/guards/guard.dart';
+import 'package:mineral/src/domains/guards/guarded_interaction.dart';
+import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
+
+/// Answers [reply] with the first refusal of [guards], if there is one.
+/// Returns whether every guard let the interaction through.
+Future<bool> runGuards(
+  List<Guard> guards,
+  GuardedInteraction interaction,
+  InteractionContract reply,
+) async {
+  for (final guard in guards) {
+    final refusal = await guard.check(interaction);
+    if (refusal != null) {
+      await reply.reply(builder: refusal, ephemeral: true);
+      return false;
+    }
+  }
+  return true;
+}

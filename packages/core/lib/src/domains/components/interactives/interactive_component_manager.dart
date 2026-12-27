@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/guards/run_guards.dart';
 
 abstract interface class InteractiveComponentService {
   /// The component registered with [customId], or else the first one
@@ -26,6 +27,7 @@ final class InteractiveComponentManager
     implements InteractiveComponentManagerContract {
   final Map<String, InteractiveComponent> _components = {};
   final Map<String, CustomIdPattern> _patterns = {};
+  final Map<InteractiveComponent, List<Guard>> _guards = Map.identity();
 
   @override
   void Function(
@@ -43,7 +45,11 @@ final class InteractiveComponentManager
   @override
   void register(InteractiveComponent component) {
     final pattern = CustomIdPattern(component.customId);
+    _guards.remove(_components[pattern.pattern]);
     _components[pattern.pattern] = component;
+    if (component case final Guarded guarded) {
+      _guards[component] = List.unmodifiable(guarded.guards);
+    }
     if (pattern.parameters.isNotEmpty) {
       _patterns[pattern.pattern] = pattern;
     }
@@ -67,6 +73,10 @@ final class InteractiveComponentManager
     }
 
     try {
+      if (!await _isAllowed(component, params)) {
+        return;
+      }
+
       switch (component) {
         case final InteractiveButton button when params.isNotEmpty:
           await button.handle(params[0] as ButtonContext);
@@ -89,6 +99,20 @@ final class InteractiveComponentManager
         ..trace('$stackTrace');
       onComponentError?.call(component, e, stackTrace);
     }
+  }
+
+  Future<bool> _isAllowed(InteractiveComponent component, List params) async {
+    final guards = _guards[component];
+    if (guards == null || params.isEmpty) {
+      return true;
+    }
+
+    final context = params.first as ComponentContextBase;
+    return runGuards(
+      guards,
+      GuardedInteraction(context.customId, context.details),
+      context.interaction,
+    );
   }
 
   @override

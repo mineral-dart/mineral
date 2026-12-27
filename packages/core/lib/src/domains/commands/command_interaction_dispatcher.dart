@@ -4,7 +4,10 @@ import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
+import 'package:mineral/src/domains/guards/run_guards.dart';
+import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
 final class CommandInteractionDispatcher
     implements InteractionDispatcherContract {
@@ -99,7 +102,11 @@ final class CommandInteractionDispatcher
       return;
     }
 
-    await _guard(registration, () => _runCommand(registration, data, dataData));
+    await _run(
+      registration,
+      data,
+      () => _runCommand(registration, data, dataData),
+    );
   }
 
   Future<void> _runCommand(
@@ -225,7 +232,7 @@ final class CommandInteractionDispatcher
       return;
     }
 
-    await _guard(registration, () async {
+    await _run(registration, data, () async {
       final commandContext = await switch (kind) {
         CommandKind.user => UserCommandContext.fromMap(
           _marshaller,
@@ -246,12 +253,15 @@ final class CommandInteractionDispatcher
     });
   }
 
-  Future<void> _guard(
+  Future<void> _run(
     CommandRegistration registration,
+    Map<String, dynamic> data,
     Future<void> Function() run,
   ) async {
     try {
-      await run();
+      if (await _isAllowed(registration, data)) {
+        await run();
+      }
     } on Exception catch (e, stackTrace) {
       _report(registration, e, stackTrace);
       // ignore: avoid_catching_errors, crash-safety boundary for command handlers
@@ -259,6 +269,22 @@ final class CommandInteractionDispatcher
       _report(registration, e, stackTrace);
     }
   }
+
+  Future<bool> _isAllowed(
+    CommandRegistration registration,
+    Map<String, dynamic> data,
+  ) async =>
+      registration.guards.isEmpty ||
+      await runGuards(
+        registration.guards,
+        GuardedInteraction(registration.name, InteractionDetails(data)),
+        Interaction(
+          data['token'] as String,
+          Snowflake.parse(data['id']),
+          datastore: _ctx.datastore,
+          runtimeState: _ctx.runtimeState,
+        ),
+      );
 
   void _report(
     CommandRegistration registration,

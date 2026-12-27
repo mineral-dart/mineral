@@ -14,6 +14,7 @@ import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/commands/command_handler.dart';
 import 'package:mineral/src/domains/commands/command_registration.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
+import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_method_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
@@ -34,6 +35,7 @@ final class CommandDeclarationBuilder implements CommandBuilder {
   final List<CommandOption> options = [];
   final List<SubCommandBuilder> subCommands = [];
   final List<CommandGroupBuilder> groups = [];
+  final List<Guard> guards = [];
   Function? _handle;
 
   CommandDeclarationBuilder setName(String name, {Translation? translation}) {
@@ -104,6 +106,20 @@ final class CommandDeclarationBuilder implements CommandBuilder {
 
   CommandDeclarationBuilder addOption<T extends CommandOption>(T option) {
     options.add(option);
+    return this;
+  }
+
+  /// Adds a condition to run the command. The guards run in the order they were
+  /// added and stop at the first refusal.
+  ///
+  /// They also apply to the sub-commands, before their own guards.
+  /// ```dart
+  /// command
+  ///   ..addGuard(RequirePermissions([Permission.banMembers]))
+  ///   ..addGuard(Cooldown(Duration(seconds: 30)));
+  /// ```
+  CommandDeclarationBuilder addGuard(Guard guard) {
+    guards.add(guard);
     return this;
   }
 
@@ -192,6 +208,7 @@ final class CommandDeclarationBuilder implements CommandBuilder {
           name: '$name',
           handler: handler,
           declaredOptions: List.unmodifiable(options),
+          guards: List.unmodifiable(guards),
         ),
       ];
     }
@@ -210,6 +227,7 @@ final class CommandDeclarationBuilder implements CommandBuilder {
           name: '$name.${subCommand.name}',
           handler: subCommand.handle!,
           declaredOptions: List.unmodifiable(subCommand.options),
+          guards: List.unmodifiable([...guards, ...subCommand.guards]),
         ),
       );
     }
@@ -228,6 +246,11 @@ final class CommandDeclarationBuilder implements CommandBuilder {
             name: '$name.${group.name}.${subCommand.name}',
             handler: handler,
             declaredOptions: List.unmodifiable(subCommand.options),
+            guards: List.unmodifiable([
+              ...guards,
+              ...group.guards,
+              ...subCommand.guards,
+            ]),
           ),
         );
       }
