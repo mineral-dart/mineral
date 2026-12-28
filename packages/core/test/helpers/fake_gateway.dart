@@ -9,12 +9,23 @@ final class GatewayConnection {
   final WebSocket _webSocket;
   final Socket _socket;
 
+  bool _isClosed = false;
+
   GatewayConnection._(this.number, this._webSocket, this._socket);
 
-  void send(int op, {dynamic data, int? sequence, String? type}) => _webSocket
-      .add(jsonEncode({'op': op, 'd': data, 's': sequence, 't': type}));
+  /// Does nothing once [close] was called: a frame of the client can still
+  /// arrive during the closing handshake.
+  void send(int op, {dynamic data, int? sequence, String? type}) {
+    if (_isClosed) {
+      return;
+    }
+    _webSocket.add(jsonEncode({'op': op, 'd': data, 's': sequence, 't': type}));
+  }
 
-  Future<void> close([int? code]) => _webSocket.close(code);
+  Future<void> close([int? code]) {
+    _isClosed = true;
+    return _webSocket.close(code);
+  }
 
   void drop() => _socket.destroy();
 }

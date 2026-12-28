@@ -1,9 +1,9 @@
 # 5.4.0
 
-Minor release on top of 5.3.0. Requests are spread over Discord's limits, errors
-that used to stay silent reach your code, and a component can carry data in its
-`customId`. Two checks can stop a bot that started on 5.3.0: read "Before you
-upgrade".
+Minor release on top of 5.3.0. Scheduled tasks and guild settings survive
+restarts, guards, pagination and confirmation are built in, requests are spread
+over Discord's limits and errors that used to stay silent reach your code. Some
+checks can stop a bot that started on 5.3.0: read "Before you upgrade".
 
 ## Before you upgrade
 
@@ -22,10 +22,37 @@ upgrade".
   `InteractionContract.wait` takes `ephemeral` (#698); `ButtonContext`,
   `SelectContext`, `ModalContext`, `BaseMessage` and `GuildMessage` have more
   members (#704); `ShardAuthenticationContract` has `shutdown` (#689);
-  `WebsocketOrchestratorContract` has `onFatalError` (#701).
+  `WebsocketOrchestratorContract` has `onFatalError` (#701);
+  `DataStoreContract` has `ban` and `MessagePartContract` has `bulkDelete`
+  (#714); `InteractionContract`, `InteractionPartContract` and
+  `ComponentContext` have more members (#720).
+- `CacheKey.voiceState`, `CacheKey.voiceStateIndex` and the `voice_states/` rule
+  of `CacheTtlPolicy` are removed: voice states are no longer written in the
+  cache (#719).
 
 ## Added
 
+- `ClientBuilder.setStorage` with `FileStorage` or your own `StorageContract`,
+  used by `client.scheduler` and `client.guildStore`. Without it both stay in
+  memory. `every` and `daily` jobs are not persisted (#718).
+- Guards decide before a command or a component handler runs: `addGuard` on the
+  command builders, `Guarded` on components, with `Cooldown`,
+  `RequirePermissions` and `RequirePremium`. `Cooldown` starts again with the bot
+  (#723).
+- `Paginator` for lists longer than one message, and `interaction.confirm` to ask
+  a yes or no question (#724).
+- `interaction.update` replaces a component message in one request. Every context
+  has `locale`, `guildLocale`, `entitlements` and `hasEntitlement`, and
+  `Lang.esLA` is added (#720).
+- `guild.bans` and `channel.messages.bulkDelete`. `message.delete` takes a
+  `reason` (#714).
+- `member.isAbove`, `role.isAbove` and `member.roles.highest()` compare the role
+  hierarchy (#716).
+- `setPermissionOverwrite` and `removePermissionOverwrite` on channels,
+  `addMember` and `removeMember` on threads, `channel.messages.history()` and
+  `transcript()`, and `message.authorName` (#721).
+- `HttpStatusException.code` gives the error code of Discord (#722).
+- At startup the bot warns about each handler whose intent is missing (#715).
 - `setDefaultPermissions([Permission.banMembers])` on slash, user and message
   commands: only the members who have these permissions see the command. An empty
   list keeps it for administrators (#709).
@@ -43,6 +70,9 @@ upgrade".
 
 ## Fixed
 
+- Muting a microphone no longer emits `voiceConnect` again, and
+  `voiceDisconnect` is no longer missed (#719).
+- `member.ban` no longer sends `delete_message_seconds: null` (#714).
 - The bot sends at most 50 requests per second, the global limit of Discord. A
   bot in several hundred guilds no longer starts with guilds that have no
   commands (#711).
