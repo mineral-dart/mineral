@@ -3,7 +3,7 @@ description: Mineral is a Discord framework for designing discord bots in Dart.
 version: 5.4.0
 
 repository: https://github.com/mineral-dart/core
-# homepage: https://www.example.com
+homepage: https://mineral-dart.dev
 
 platforms:
   linux:
