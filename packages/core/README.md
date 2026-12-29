@@ -86,6 +86,25 @@ Variables are read from the process environment, then from `.env.<DART_ENV>`, or
 
 ---
 
+## Interactions over HTTP
+
+A bot that only has commands and components can run without a gateway connection. Discord then sends each interaction to the bot over HTTP:
+
+```dart
+final client = ClientBuilder()
+  .receiveInteractionsOverHttp(port: 8080)
+  .registerProvider(MyProvider.new)
+  .build();
+
+await client.run();
+```
+
+Place the port behind a proxy that has a certificate. While the bot runs, save the public address as *Interactions Endpoint URL* in the Discord developer portal. Mineral checks the signature of each request.
+
+`INTENT` is not needed. No other event arrives, and a cache cannot be used.
+
+---
+
 ## Features
 
 ### Events

@@ -44,6 +44,8 @@ final class Kernel {
 
   final void Function()? _onDisposed;
 
+  final Future<void> Function()? _onDisposing;
+
   Future<void>? _disposal;
 
   bool _isStarted = false;
@@ -68,8 +70,10 @@ final class Kernel {
     required this.runtimeState,
     this.cache,
     StorageContract? storage,
+    Future<void> Function()? onDisposing,
     void Function()? onDisposed,
   }) : storage = storage ?? MemoryStorage(),
+       _onDisposing = onDisposing,
        _onDisposed = onDisposed {
     _watch.start();
     httpClient.config.headers.add(
@@ -134,6 +138,8 @@ final class Kernel {
       _disposal ??= _dispose().whenComplete(_disposed.complete);
 
   Future<void> _dispose() async {
+    await _onDisposing?.call();
+
     for (final shard in wss.shards.values) {
       shard.authentication.shutdown();
     }

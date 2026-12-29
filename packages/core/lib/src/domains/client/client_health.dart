@@ -13,20 +13,20 @@ enum ShardState {
 final class ClientHealth {
   final bool _isStarted;
 
-  /// The shards by index. Empty until the first connection opens.
+  /// The shards by index. Empty until the first connection opens, and in a bot
+  /// that receives its interactions over HTTP.
   final Map<int, ShardHealth> shards;
 
   ClientHealth({required bool isStarted, required Map<int, ShardHealth> shards})
     : _isStarted = isStarted,
       shards = Map.unmodifiable(shards);
 
-  /// Whether every shard of the bot receives events.
+  /// Whether the bot is started and every shard receives events.
   ///
   /// It goes back to `false` while a shard reconnects, which Discord asks for
   /// several times a day.
   bool get isReady =>
       _isStarted &&
-      shards.isNotEmpty &&
       shards.values.every((shard) => shard.state == ShardState.connected);
 }
 

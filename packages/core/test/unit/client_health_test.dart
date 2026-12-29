@@ -28,7 +28,6 @@ void main() {
       _health([ShardState.connected, ShardState.stopped]).isReady,
       isFalse,
     );
-    expect(_health([]).isReady, isFalse);
     expect(_health([ShardState.connected], isStarted: false).isReady, isFalse);
   });
 
