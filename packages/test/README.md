@@ -9,28 +9,13 @@
 
 ## Install
 
-`mineral_test` is not published on pub.dev yet. Depend on it from Git:
-
 ```yaml
 dev_dependencies:
-  mineral_test:
-    git:
-      url: https://github.com/mineral-dart/mineral.git
-      path: packages/test
+  mineral_test: ^0.1.0
   test: ^1.28.0
 ```
 
-Add `ref: <commit>` under `git:` to pin a revision.
-
-The simulators run the `mineral` version your project resolves. `mineral` 5.1.0 fails on a slash command invoked in a DM (fixed on `main`), so that simulation fails there too. To test against `main`, take `mineral` from the same Git source:
-
-```yaml
-dependency_overrides:
-  mineral:
-    git:
-      url: https://github.com/mineral-dart/mineral.git
-      path: packages/core
-```
+`mineral_test` uses the internals of `mineral`, so each of its releases accepts one minor version of `mineral`: `0.1.0` works with `mineral` 5.4.
 
 ---
 
