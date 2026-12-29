@@ -12,6 +12,7 @@ import 'package:mineral/src/domains/container/ioc_container.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
+import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/infrastructure/internals/http_interactions/interaction_endpoint.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_listener.dart';
 import 'package:mineral/src/infrastructure/internals/wss/sharding_config.dart';
@@ -57,6 +58,8 @@ AppComposition composeApp({
   WebsocketEncoder wssEncoder = WebsocketEncoder.json,
   AllowedMentions? allowedMentions,
   InteractionAddress? interactionAddress,
+  ShardPlan? shardPlan,
+  IdentifyLimiterContract? identifyLimiter,
 }) {
   final resolvedCacheConfig = cacheConfig ?? CacheConfig.defaults();
 
@@ -128,9 +131,16 @@ AppComposition composeApp({
           httpClient: http,
           logger: labelled('interactions'),
         );
-  final wssOrchestrator =
-      endpoint ??
-      WebsocketOrchestrator(shardConfig, logger: wssLogger, httpClient: http);
+  final gateway = endpoint == null
+      ? WebsocketOrchestrator(
+          shardConfig,
+          logger: wssLogger,
+          httpClient: http,
+          plan: shardPlan,
+          identifyLimiter: identifyLimiter,
+        )
+      : null;
+  final WebsocketOrchestratorContract wssOrchestrator = endpoint ?? gateway!;
 
   final runtimeState = RuntimeState();
 
@@ -165,6 +175,7 @@ AppComposition composeApp({
     entityContext: entityContext,
     runtimeState: runtimeState,
     cacheConfig: resolvedCacheConfig,
+    registersGlobalCommands: shardPlan?.isPrimary ?? true,
   );
 
   final kernel = Kernel(
@@ -179,15 +190,14 @@ AppComposition composeApp({
     runtimeState: runtimeState,
     cache: cache,
     storage: storage,
-    onDisposing: endpoint?.close,
+    shardPlan: shardPlan,
+    onDisposing: endpoint?.close ?? gateway?.close,
     onDisposed: httpClient.close,
   );
 
   // Close the cycle: the orchestrator was built before the kernel, so its
   // fatal-disconnect hook is wired here once the kernel exists.
-  if (wssOrchestrator is WebsocketOrchestrator) {
-    wssOrchestrator.onFatalDisconnect = kernel.dispose;
-  }
+  gateway?.onFatalDisconnect = kernel.dispose;
   endpoint?.registerGuildCommands = (applicationId, guildId) async {
     try {
       await commandManager.registerGuild(applicationId, guildId);
@@ -248,6 +258,8 @@ final class ClientBuilder {
   int? _discordWssVersion;
   AllowedMentions? _allowedMentions;
   InteractionAddress? _interactionAddress;
+  ShardPlan? _shardPlan;
+  IdentifyLimiterContract? _identifyLimiter;
 
   ClientBuilder setToken(String token) {
     _token = token;
@@ -321,6 +333,36 @@ final class ClientBuilder {
     return this;
   }
 
+  /// Opens the shards [ids], among the [total] shards of the bot, so that the
+  /// other ones run in other processes.
+  ///
+  /// Each shard must be in one process, and every process must have the same
+  /// [total]. Without this method, the process opens every shard.
+  ///
+  /// The global commands, the recurring jobs of the scheduler and the events
+  /// without a guild (direct messages, entitlements) are handled by the process
+  /// of shard 0: see [Client.isPrimary]. A storage shared by the processes, set
+  /// with [setStorage], keeps the scheduled tasks and the settings of guilds.
+  ///
+  /// Discord limits how often the shards of a bot start a session.
+  /// [identifyLimiter] holds this limit across the processes. Without it, start
+  /// the processes one after the other.
+  /// ```dart
+  /// final process = int.parse(Platform.environment['PROCESS_INDEX']!);
+  /// ClientBuilder().setShards(total: 4, ids: [process * 2, process * 2 + 1]);
+  /// ```
+  /// Throws an [ArgumentError] when [ids] is empty, or has an id that is not
+  /// between 0 and [total] - 1.
+  ClientBuilder setShards({
+    required int total,
+    required Iterable<int> ids,
+    ConstructableWithArgs<IdentifyLimiterContract, Env>? identifyLimiter,
+  }) {
+    _shardPlan = ShardPlan(total: total, ids: ids);
+    _identifyLimiter = identifyLimiter?.call(env);
+    return this;
+  }
+
   ClientBuilder setCache(
     ConstructableWithArgs<CacheProviderContract, Env> cache, {
     CacheConfig? config,
@@ -388,6 +430,12 @@ final class ClientBuilder {
   }
 
   Client build() {
+    if (_interactionAddress != null && _shardPlan != null) {
+      throw StateError(
+        'setShards cannot be used with receiveInteractionsOverHttp, which opens '
+        'no shard.',
+      );
+    }
     if (_interactionAddress != null && _cache != null) {
       throw StateError(
         'setCache cannot be used with receiveInteractionsOverHttp: without the '
@@ -409,6 +457,8 @@ final class ClientBuilder {
       wssEncoder: _wssEncoder,
       allowedMentions: _allowedMentions,
       interactionAddress: _interactionAddress,
+      shardPlan: _shardPlan,
+      identifyLimiter: _identifyLimiter,
     );
     final appState = composition.appState;
 

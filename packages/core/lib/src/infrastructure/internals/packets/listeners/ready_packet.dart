@@ -29,6 +29,7 @@ final class ReadyPacket implements ListenablePacket {
   final WebsocketOrchestratorContract _wss;
   final RuntimeState _runtimeState;
   final CacheConfig? _cacheConfig;
+  final bool _registersGlobalCommands;
   final EntityContext _entityContext;
 
   ReadyPacket({
@@ -38,12 +39,14 @@ final class ReadyPacket implements ListenablePacket {
     required RuntimeState runtimeState,
     required EntityContext entityContext,
     CacheConfig? cacheConfig,
+    bool registersGlobalCommands = true,
   }) : _marshaller = marshaller,
        _commandManager = commandManager,
        _wss = wss,
        _runtimeState = runtimeState,
        _entityContext = entityContext,
-       _cacheConfig = cacheConfig;
+       _cacheConfig = cacheConfig,
+       _registersGlobalCommands = registersGlobalCommands;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -70,6 +73,10 @@ final class ReadyPacket implements ListenablePacket {
   }
 
   Future<bool> _registerCommands(Bot bot) async {
+    if (!_registersGlobalCommands) {
+      return true;
+    }
+
     try {
       await _commandManager.registerGlobal(bot);
       return true;

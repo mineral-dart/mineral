@@ -5,9 +5,9 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral_cache/src/providers/redis/redis_commands.dart';
 import 'package:mineral_cache/src/providers/redis/redis_env_keys.dart';
+import 'package:mineral_cache/src/providers/redis/redis_session.dart';
 import 'package:mineral_cache/src/providers/redis/redis_settings.dart';
 import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
-import 'package:redis/redis.dart' show RedisError;
 
 /// Keeps the storage of the bot in Redis: its scheduled tasks and the settings
 /// of its guilds survive the loss of the container.
@@ -23,20 +23,10 @@ import 'package:redis/redis.dart' show RedisError;
 ///   .setStorage(RedisStorage.fromEnvironment)
 /// ```
 final class RedisStorage implements StorageContract {
-  static const Duration _timeout = Duration(seconds: 10);
+  final RedisSession _session;
 
   /// Where and how the storage connects.
-  final RedisSettings settings;
-
-  final String? _password;
-
-  final RedisTransport Function() _createTransport;
-
-  RedisTransport? _transport;
-
-  Future<void>? _connection;
-
-  bool _isDisposed = false;
+  RedisSettings get settings => _session.settings;
 
   /// [keyPrefix] can be the prefix of the cache. Give each bot its own when
   /// several bots share a database, or they share their scheduled tasks.
@@ -51,15 +41,17 @@ final class RedisStorage implements StorageContract {
     int db = 0,
     String keyPrefix = 'mineral:',
     RedisTransport Function() transport = SocketRedisTransport.new,
-  }) : _password = password,
-       _createTransport = transport,
-       settings = RedisSettings(
-         host,
-         port,
-         hasPassword: password != null,
-         tls: tls,
-         db: db,
-         keyPrefix: keyPrefix,
+  }) : _session = RedisSession(
+         RedisSettings(
+           host,
+           port,
+           hasPassword: password != null,
+           tls: tls,
+           db: db,
+           keyPrefix: keyPrefix,
+         ),
+         password: password,
+         transport: transport,
        ) {
     if (keyPrefix.isEmpty) {
       throw ArgumentError.value(keyPrefix, 'keyPrefix', 'must not be empty');
@@ -93,11 +85,11 @@ final class RedisStorage implements StorageContract {
   String get _key => 'storage:${settings.keyPrefix}';
 
   @override
-  Future<void> init() => _connect();
+  Future<void> init() => _session.open();
 
   @override
   Future<Map<String, dynamic>?> read(String key) async =>
-      switch (await _send(['HGET', _key, key])) {
+      switch (await _session.send(['HGET', _key, key])) {
         final String value => _decode(value),
         _ => null,
       };
@@ -108,7 +100,7 @@ final class RedisStorage implements StorageContract {
     var cursor = '0';
     do {
       final page =
-          await _send([
+          await _session.send([
                 'HSCAN',
                 _key,
                 cursor,
@@ -129,65 +121,22 @@ final class RedisStorage implements StorageContract {
 
   @override
   Future<void> write(String key, Map<String, dynamic> value) =>
-      _send(['HSET', _key, key, jsonEncode(value)]);
+      _session.send(['HSET', _key, key, jsonEncode(value)]);
 
   @override
-  Future<void> delete(String key) => _send(['HDEL', _key, key]);
+  Future<void> delete(String key) => _session.send(['HDEL', _key, key]);
 
   @override
   Future<void> deleteAll(String prefix) async {
     final keys = (await readAll(prefix)).keys;
     if (keys.isNotEmpty) {
-      await _send(['HDEL', _key, ...keys]);
+      await _session.send(['HDEL', _key, ...keys]);
     }
   }
 
   @override
-  Future<void> dispose() async {
-    _isDisposed = true;
-    await _transport?.close();
-  }
+  Future<void> dispose() => _session.close();
 
   Map<String, dynamic> _decode(String value) =>
       jsonDecode(value) as Map<String, dynamic>;
-
-  /// Every command of the storage gives the same result when it runs twice, so
-  /// one that failed with the connection is sent again.
-  Future<dynamic> _send(List<Object?> command) async {
-    final transport = _transport;
-    if (transport == null || _isDisposed) {
-      throw StateError('The storage is not connected');
-    }
-
-    try {
-      return await transport.send(command).timeout(_timeout);
-    } on RedisError {
-      rethrow;
-    } on Object {
-      if (_isDisposed) {
-        rethrow;
-      }
-      if (identical(transport, _transport)) {
-        await _connect();
-      }
-      return _transport!.send(command).timeout(_timeout);
-    }
-  }
-
-  Future<void> _connect() =>
-      _connection ??= _open().whenComplete(() => _connection = null);
-
-  Future<void> _open() async {
-    final transport = _createTransport();
-    await transport
-        .connect(settings.host, settings.port, tls: settings.tls)
-        .timeout(_timeout);
-    if (_password case final password?) {
-      await transport.send(['AUTH', password]);
-    }
-    if (settings.db != 0) {
-      await transport.send(['SELECT', settings.db]);
-    }
-    _transport = transport;
-  }
 }

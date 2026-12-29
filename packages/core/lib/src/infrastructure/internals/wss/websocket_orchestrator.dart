@@ -6,7 +6,9 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
+import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/infrastructure/internals/wss/builders/discord_message_builder.dart';
+import 'package:mineral/src/infrastructure/internals/wss/local_identify_limiter.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
 import 'package:mineral/src/infrastructure/internals/wss/websocket_isolate_message_transfert.dart';
 import 'package:uuid/uuid.dart';
@@ -62,6 +64,16 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
 
   final LoggerContract _logger;
 
+  final ShardPlan? _plan;
+
+  final IdentifyLimiterContract _identifyLimiter;
+
+  int? _totalShards;
+
+  int _maxConcurrency = 1;
+
+  bool _isClosed = false;
+
   @override
   final ShardingConfigContract config;
 
@@ -82,8 +94,12 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
     this.config, {
     required LoggerContract logger,
     required HttpClientContract httpClient,
+    ShardPlan? plan,
+    IdentifyLimiterContract? identifyLimiter,
   }) : _logger = logger,
-       _httpClient = httpClient;
+       _httpClient = httpClient,
+       _plan = plan,
+       _identifyLimiter = identifyLimiter ?? LocalIdentifyLimiter();
 
   @override
   void send(WebsocketIsolateMessageTransfert message) {
@@ -148,11 +164,24 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
     return (int.parse(guildId) >> 22) % shardCount;
   }
 
-  int _shardForGuild(String guildId) =>
-      shardIndexForGuild(guildId, shards.length);
+  /// Throws when the guild is served by the shard of another process: Discord
+  /// would not answer.
+  int _shardForGuild(String guildId) {
+    final index = shardIndexForGuild(
+      guildId,
+      _plan?.total ?? _totalShards ?? shards.length,
+    );
+    if (_plan case final plan? when !plan.owns(index)) {
+      throw StateError(
+        'The guild $guildId is served by the shard $index, which runs in '
+        'another process.',
+      );
+    }
+    return index;
+  }
 
   @override
-  Future<Presence> getMemberPresence(String guildId, String id) {
+  Future<Presence> getMemberPresence(String guildId, String id) async {
     final completer = Completer<Presence>();
     final uid = _uuid.v4();
     final message = ShardMessageBuilder()
@@ -172,7 +201,7 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
         targetKeys: ['presences'],
         completer: completer,
       ));
-      targetShard.client.send(json.encode(message.toJson()));
+      unawaited(targetShard.client.send(json.encode(message.toJson())));
     } else {
       _logger.warn(
         'Shard $targetIndex not found for guild $guildId, broadcasting',
@@ -258,31 +287,56 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
       );
     }
 
-    final totalShards = config.shardCount ?? shardCount;
+    final totalShards = _plan?.total ?? config.shardCount ?? shardCount;
+    _totalShards = totalShards;
+    _maxConcurrency = maxConcurrency;
 
-    for (int bucket = 0; bucket < totalShards; bucket += maxConcurrency) {
-      if (bucket > 0) {
-        await Future<void>.delayed(const Duration(seconds: 5));
+    await _identifyLimiter.init();
+
+    final ids = _plan?.ids ?? List.generate(totalShards, (index) => index);
+    for (final id in ids) {
+      await _identifyLimiter.acquire(id % maxConcurrency);
+      if (_isClosed) {
+        return;
       }
 
-      final end = (bucket + maxConcurrency).clamp(0, totalShards);
-      for (int i = bucket; i < end; i++) {
-        final url = config.gatewayUrl(endpoint);
+      final shard = shards[id] = Shard(
+        shardName: 'shard #$id',
+        shardIndex: id,
+        shardCount: totalShards,
+        url: config.gatewayUrl(endpoint),
+        wss: this,
+        logger: _logger,
+        strategy: strategy,
+        waitForIdentify: () => _waitForIdentify(id),
+      );
 
-        final shard = Shard(
-          shardName: 'shard #$i',
-          shardIndex: i,
-          shardCount: totalShards,
-          url: url,
-          wss: this,
-          logger: _logger,
-          strategy: strategy,
-        );
+      await shard.init();
+    }
+  }
 
-        shards.putIfAbsent(i, () => shard);
+  /// A limiter that fails must not keep the shard offline: an IDENTIFY that
+  /// Discord refuses is tried again.
+  Future<void> _waitForIdentify(int shard) async {
+    try {
+      await _identifyLimiter.acquire(shard % _maxConcurrency);
+      // ignore: avoid_catches_without_on_clauses, the limiter can come from the user
+    } catch (error) {
+      _logger.warn('The shard #$shard identifies without the limiter: $error');
+    }
+  }
 
-        await shard.init();
-      }
+  /// Opens no more connection, and releases the identify limiter.
+  Future<void> close() async {
+    _isClosed = true;
+    for (final shard in shards.values) {
+      shard.authentication.shutdown();
+    }
+    try {
+      await _identifyLimiter.dispose();
+      // ignore: avoid_catches_without_on_clauses, the limiter can come from the user
+    } catch (error) {
+      _logger.error('Error disposing the identify limiter: $error');
     }
   }
 }

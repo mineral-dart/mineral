@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:mineral/src/domains/scheduler/scheduled_task.dart';
 import 'package:mineral/src/domains/services/logger/logger_contract.dart';
+import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/domains/storage/storage_contract.dart';
 import 'package:uuid/uuid.dart';
 
@@ -25,6 +27,9 @@ final class _Job {
 ///
 /// The tasks only survive a restart when the bot has a storage on disk: see
 /// `ClientBuilder.setStorage`.
+///
+/// When the shards of the bot run in several processes, a persisted task runs in
+/// the process that created it, and a recurring job in the one of shard 0.
 final class Scheduler {
   static const Duration _maxArm = Duration(hours: 24);
   static const List<Duration> _retryDelays = [
@@ -40,6 +45,7 @@ final class Scheduler {
   final DateTime Function() _now;
   final Timer Function(Duration delay, void Function() run) _createTimer;
   final Duration _shutdownGrace;
+  final ShardPlan? _shardPlan;
   final Uuid _uuid = const Uuid();
 
   final Map<String, FutureOr<void> Function(ScheduledTask task)> _handlers = {};
@@ -63,11 +69,15 @@ final class Scheduler {
     DateTime Function() now = DateTime.now,
     Timer Function(Duration delay, void Function() run) createTimer = Timer.new,
     Duration shutdownGrace = const Duration(seconds: 5),
+    ShardPlan? shardPlan,
   }) : _storage = storage,
        _logger = logger,
        _now = now,
        _createTimer = createTimer,
-       _shutdownGrace = shutdownGrace;
+       _shutdownGrace = shutdownGrace,
+       _shardPlan = shardPlan;
+
+  bool get _isSplit => _shardPlan?.isSplit ?? false;
 
   /// Registers the code that runs the tasks called [name].
   void handle(String name, FutureOr<void> Function(ScheduledTask task) run) {
@@ -98,6 +108,7 @@ final class Scheduler {
       name: name,
       runAt: date,
       data: data,
+      shard: _shardPlan?.ids.first,
     );
 
     _tasks[task.id] = task;
@@ -127,7 +138,7 @@ final class Scheduler {
   /// Drops a task. Returns whether a task with this [id] existed.
   Future<bool> cancel(String id) async {
     var existed = _tasks.remove(id) != null;
-    if (!_started && !existed) {
+    if (!existed && (!_started || _isSplit)) {
       existed = await _storage.read(_key(id)) != null;
     }
 
@@ -136,13 +147,14 @@ final class Scheduler {
     return existed;
   }
 
-  /// Tasks waiting to run, the nearest first.
+  /// Tasks waiting to run, the nearest first, including the ones that other
+  /// processes of the bot run.
   Future<List<ScheduledTask>> pending({String? name}) async {
     if (!_started) {
       await _loadPersisted();
     }
 
-    return _tasks.values
+    return (_isSplit ? await _readPersisted() : _tasks.values)
         .where((task) => name == null || task.name == name)
         .toList()
       ..sort((a, b) => a.runAt.compareTo(b.runAt));
@@ -150,29 +162,40 @@ final class Scheduler {
 
   /// Runs [run] every [interval], the first time after one interval. A tick
   /// is skipped while the previous run is not finished. Not persisted.
+  ///
+  /// When the shards of the bot run in several processes, the job runs in the
+  /// one of shard 0, or in each one with [everyProcess].
   void every(
     Duration interval,
     FutureOr<void> Function() run, {
     required String name,
+    bool everyProcess = false,
   }) {
     if (interval <= Duration.zero) {
       throw ArgumentError.value(interval, 'interval', 'Must be positive');
     }
 
-    _addJob(name, run, (now) => now.add(interval));
+    _addJob(name, run, (now) => now.add(interval), everyProcess: everyProcess);
   }
 
-  /// Runs [run] every day at [hour]:[minute], local time. Not persisted.
+  /// Runs [run] every day at [hour]:[minute], local time. Not persisted. See
+  /// [every] for [everyProcess].
   void daily({
     required int hour,
     required FutureOr<void> Function() run,
     required String name,
     int minute = 0,
+    bool everyProcess = false,
   }) {
     RangeError.checkValueInInterval(hour, 0, 23, 'hour');
     RangeError.checkValueInInterval(minute, 0, 59, 'minute');
 
-    _addJob(name, run, (now) => _nextDaily(now.toLocal(), hour, minute));
+    _addJob(
+      name,
+      run,
+      (now) => _nextDaily(now.toLocal(), hour, minute),
+      everyProcess: everyProcess,
+    );
   }
 
   /// Loads the persisted tasks, runs the overdue ones and arms the timers.
@@ -211,15 +234,36 @@ final class Scheduler {
   }
 
   Future<void> _loadPersisted() async {
+    for (final task in await _readPersisted()) {
+      if (_shardPlan?.owns(task.shard ?? 0) ?? true) {
+        _tasks.putIfAbsent(task.id, () => task);
+      }
+    }
+  }
+
+  Future<List<ScheduledTask>> _readPersisted() async {
     final stored = await _storage.readAll(_prefix);
 
+    final tasks = <ScheduledTask>[];
     for (final entry in stored.entries) {
       try {
-        final task = ScheduledTask.fromJson(entry.value);
-        _tasks.putIfAbsent(task.id, () => task);
+        tasks.add(ScheduledTask.fromJson(entry.value));
       } on Object catch (error) {
         _logger.error('Unreadable scheduled task ${entry.key}: $error');
       }
+    }
+    return tasks;
+  }
+
+  /// Whether no other process cancelled or replaced [task]. A storage that does
+  /// not answer counts as yes: a task runs at least once.
+  Future<bool> _isStored(ScheduledTask task) async {
+    try {
+      final stored = await _storage.read(_key(task.id));
+      return stored != null && jsonEncode(stored) == jsonEncode(task.toJson());
+    } on Object catch (error) {
+      _logger.warn('Scheduled task ${task.id} could not be checked: $error');
+      return true;
     }
   }
 
@@ -288,6 +332,15 @@ final class Scheduler {
   }
 
   Future<void> _execute(ScheduledTask task) async {
+    if (_isSplit && !await _isStored(task)) {
+      _inFlight.remove(task);
+      if (_isCurrent(task)) {
+        _tasks.remove(task.id);
+      }
+      _rearm();
+      return;
+    }
+
     Object? error;
     StackTrace? stackTrace;
 
@@ -314,7 +367,9 @@ final class Scheduler {
   Future<void> _finish(ScheduledTask task) async {
     if (_isCurrent(task)) {
       _tasks.remove(task.id);
-      await _storage.delete(_key(task.id));
+      if (!_isSplit || await _isStored(task) && !_tasks.containsKey(task.id)) {
+        await _storage.delete(_key(task.id));
+      }
     }
   }
 
@@ -325,6 +380,12 @@ final class Scheduler {
   ) async {
     _notify(task, error, stackTrace);
     if (!_isCurrent(task)) {
+      return;
+    }
+    if (_isSplit && !await _isStored(task)) {
+      if (_isCurrent(task)) {
+        _tasks.remove(task.id);
+      }
       return;
     }
 
@@ -360,8 +421,13 @@ final class Scheduler {
   void _addJob(
     String name,
     FutureOr<void> Function() run,
-    DateTime Function(DateTime now) next,
-  ) {
+    DateTime Function(DateTime now) next, {
+    required bool everyProcess,
+  }) {
+    if (!everyProcess && !(_shardPlan?.isPrimary ?? true)) {
+      return;
+    }
+
     final job = _Job(name, run, next, next(_now()));
     _jobs.add(job);
     if (_started) {

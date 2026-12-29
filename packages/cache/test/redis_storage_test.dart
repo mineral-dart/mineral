@@ -111,19 +111,27 @@ void main() {
       'REDIS_HOST=redis\nREDIS_PORT=6380\nREDIS_DB=3\nREDIS_KEY_PREFIX=bot:\n',
     );
 
-    final (cache, storage) = IOOverrides.runZoned(() {
+    final (cache, storage, limiter, own) = IOOverrides.runZoned(() {
       final env = Env();
       return (
         RedisProvider.fromEnvironment(env),
         RedisStorage.fromEnvironment(env),
+        RedisIdentifyLimiter.fromEnvironment(env),
+        RedisProvider.fromEnvironment(env, keyPrefix: 'bot:0:'),
       );
     }, getCurrentDirectory: () => dir);
 
-    for (final settings in [cache.settings, storage.settings]) {
+    for (final settings in [
+      cache.settings,
+      storage.settings,
+      limiter.settings,
+    ]) {
       expect(settings.host, 'redis');
       expect(settings.port, 6380);
       expect(settings.db, 3);
       expect(settings.keyPrefix, 'bot:');
     }
+    expect(own.settings.host, 'redis');
+    expect(own.settings.keyPrefix, 'bot:0:');
   });
 }

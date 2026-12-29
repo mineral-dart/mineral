@@ -37,6 +37,9 @@ final class Shard implements ShardContract {
   /// The url Discord gave for new sessions.
   final String gatewayUrl;
 
+  /// Completes when Discord accepts a new session for this shard.
+  final Future<void> Function()? waitForIdentify;
+
   late final ShardData dispatchEvent;
 
   late final ShardNetworkError networkError;
@@ -49,6 +52,7 @@ final class Shard implements ShardContract {
     required this.wss,
     required this.logger,
     required RunningStrategy strategy,
+    this.waitForIdentify,
   }) : gatewayUrl = url {
     authentication = ShardAuthentication(this);
     networkError = ShardNetworkError(this);

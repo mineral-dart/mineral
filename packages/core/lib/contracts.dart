@@ -21,6 +21,7 @@ export 'package:mineral/src/domains/services/packets/packet_listener.dart';
 export 'package:mineral/src/domains/services/packets/packet_type.dart';
 export 'package:mineral/src/domains/services/placeholder/placeholder.dart';
 export 'package:mineral/src/domains/services/wss/encoding_strategy.dart';
+export 'package:mineral/src/domains/services/wss/identify_limiter.dart';
 export 'package:mineral/src/domains/services/wss/shard.dart';
 export 'package:mineral/src/domains/services/wss/shard_authentication.dart';
 export 'package:mineral/src/domains/services/wss/sharding_config.dart';

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:mineral/src/domains/scheduler/scheduled_task.dart';
 import 'package:mineral/src/domains/scheduler/scheduler.dart';
+import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/infrastructure/services/storage/memory_storage.dart';
 import 'package:test/test.dart';
 
@@ -36,7 +37,10 @@ void main() {
   late List<_FakeTimer> timers;
   late Scheduler scheduler;
 
-  Scheduler build({Duration grace = const Duration(milliseconds: 20)}) {
+  Scheduler build({
+    Duration grace = const Duration(milliseconds: 20),
+    ShardPlan? plan,
+  }) {
     return Scheduler(
       storage: storage,
       logger: logger,
@@ -47,6 +51,7 @@ void main() {
         return timer;
       },
       shutdownGrace: grace,
+      shardPlan: plan,
     );
   }
 
@@ -470,6 +475,127 @@ void main() {
         () => scheduler.daily(hour: 1, minute: 60, run: () {}, name: 'd'),
         throwsRangeError,
       );
+    });
+  });
+
+  group('shards in several processes', () {
+    late List<String> ran;
+
+    Scheduler process(List<int> ids, {int total = 4}) {
+      final scheduler = build(
+        plan: ShardPlan(total: total, ids: ids),
+      );
+      return scheduler
+        ..handle('a', (task) => ran.add('${ids.first}:${task.id}'));
+    }
+
+    setUp(() => ran = []);
+
+    test('a task runs in the process that created it', () async {
+      await process([0, 1]).at(clock, 'a', id: 'first');
+      await process([2, 3]).at(clock, 'a', id: 'second');
+
+      await process([0, 1]).start();
+      await pumpEventQueue();
+      expect(ran, ['0:first']);
+
+      await process([2, 3]).start();
+      await pumpEventQueue();
+      expect(ran, ['0:first', '2:second']);
+      expect(await storage.readAll('scheduler/'), isEmpty);
+    });
+
+    test('a task saved without a shard runs with shard 0', () async {
+      scheduler.handle('a', (_) {});
+      await scheduler.at(clock, 'a', id: 'old');
+
+      await process([1]).start();
+      await process([0]).start();
+      await pumpEventQueue();
+
+      expect(ran, ['0:old']);
+    });
+
+    test('a task is kept when its shard no longer exists', () async {
+      await process([3]).at(clock, 'a', id: 'one');
+
+      await process([0], total: 2).start();
+      await process([1], total: 2).start();
+      await pumpEventQueue();
+
+      expect(ran, ['1:one']);
+    });
+
+    test('a process sees, cancels and replaces the tasks of another', () async {
+      final owner = process([0]);
+      final other = process([1]);
+      await owner.start();
+      final ownerTimers = [...timers];
+      await other.start();
+      final later = clock.add(const Duration(minutes: 1));
+      await owner.at(later, 'a', id: 'cancelled');
+      await owner.at(later, 'a', id: 'replaced');
+      ownerTimers.addAll(timers);
+      final ownerTimer = ownerTimers.lastWhere((timer) => timer.active);
+
+      expect(await other.pending(), hasLength(2));
+      expect(await other.cancel('cancelled'), isTrue);
+      expect(await other.cancel('missing'), isFalse);
+      await other.at(later, 'a', id: 'replaced');
+      final otherTimer = timers.lastWhere((timer) => timer.active);
+
+      clock = later;
+      ownerTimer.fire();
+      await pumpEventQueue();
+      expect(ran, isEmpty);
+
+      otherTimer.fire();
+      await pumpEventQueue();
+      expect(ran, ['1:replaced']);
+      expect(await storage.readAll('scheduler/'), isEmpty);
+    });
+
+    test('a task cancelled by another process while it fails is not '
+        'saved again', () async {
+      final gate = Completer<void>();
+      final owner = build(plan: ShardPlan(total: 2, ids: [0]))
+        ..handle('a', (_) async {
+          await gate.future;
+          throw StateError('boom');
+        });
+      await owner.at(clock, 'a', id: 'one');
+      await owner.start();
+      await pumpEventQueue();
+
+      await process([1], total: 2).cancel('one');
+      gate.complete();
+      await pumpEventQueue();
+
+      expect(await storage.readAll('scheduler/'), isEmpty);
+    });
+
+    test('a job runs with shard 0, or everywhere when asked', () async {
+      for (final id in [0, 1]) {
+        final scheduler = process([id]);
+        await scheduler.start();
+        scheduler
+          ..every(const Duration(minutes: 1), () => ran.add('$id'), name: 'x')
+          ..daily(hour: 1, run: () {}, name: 'y')
+          ..every(
+            const Duration(minutes: 1),
+            () => ran.add('$id everywhere'),
+            name: 'z',
+            everyProcess: true,
+          );
+      }
+      expect(timers.where((timer) => timer.active), hasLength(4));
+
+      clock = clock.add(const Duration(minutes: 1));
+      for (final timer in timers.where((timer) => timer.active).toList()) {
+        timer.fire();
+      }
+
+      expect(ran, ['0', '0 everywhere', '1 everywhere']);
     });
   });
 

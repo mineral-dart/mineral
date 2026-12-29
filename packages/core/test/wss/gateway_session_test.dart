@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/wss/encoding_strategies/json_encoder.dart';
+import 'package:mineral/src/infrastructure/internals/wss/local_identify_limiter.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
 import 'package:mineral/src/infrastructure/internals/wss/sharding_config.dart';
 import 'package:mineral/src/infrastructure/internals/wss/websocket_orchestrator.dart';
@@ -35,6 +36,7 @@ void main() {
         maxReconnectDelay: Duration.zero,
       ),
       logger: logger,
+      identifyLimiter: LocalIdentifyLimiter(window: Duration.zero),
       httpClient: FakeHttpClient(
         const [],
         (_) => <String, dynamic>{'url': gateway.url, 'shards': 1},

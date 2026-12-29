@@ -285,6 +285,10 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       );
       await _waitBackoff(delay);
 
+      if (!resume && !shuttingDown) {
+        await shard.waitForIdentify?.call();
+      }
+
       if (shuttingDown) {
         return;
       }

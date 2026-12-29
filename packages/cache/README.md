@@ -83,6 +83,24 @@ final client = ClientBuilder()
 - Turn on the persistence of Redis (RDB or AOF), and do not use an `allkeys-*` eviction policy: it can delete the storage.
 - The connection is opened again when it is lost. A command sent while Redis is down throws.
 
+## Shards in several processes
+
+When the shards of the bot run in several processes (`ClientBuilder.setShards`), each process needs its own cache prefix: it deletes the other keys under its prefix. The storage and the identify limiter keep the shared one:
+
+```dart
+final client = ClientBuilder()
+  .setShards(
+    total: 4,
+    ids: [0, 1],
+    identifyLimiter: RedisIdentifyLimiter.fromEnvironment,
+  )
+  .setCache((env) => RedisProvider.fromEnvironment(env, keyPrefix: 'bot:0:'))
+  .setStorage(RedisStorage.fromEnvironment)
+  .build();
+```
+
+`RedisIdentifyLimiter` makes the shards of all the processes start their sessions one after the other, as Discord requires.
+
 ## Cache strategy
 
 `CacheConfig.defaults()` is applied automatically when `setCache(provider)` is called without a config. It enables four behaviors:

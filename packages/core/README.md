@@ -105,6 +105,34 @@ Place the port behind a proxy that has a certificate. While the bot runs, save t
 
 ---
 
+## Shards in several processes
+
+One process opens every shard by default. `setShards` gives each process its own shards, so each event is handled once:
+
+```dart
+final index = int.parse(Platform.environment['PROCESS_INDEX']!);
+
+final client = ClientBuilder()
+  .setShards(
+    total: 4,
+    ids: [index * 2, index * 2 + 1],
+    identifyLimiter: RedisIdentifyLimiter.fromEnvironment,
+  )
+  .setCache((env) => RedisProvider.fromEnvironment(env, keyPrefix: 'bot:$index:'))
+  .setStorage(RedisStorage.fromEnvironment)
+  .build();
+```
+
+The Redis classes come from `mineral_cache`.
+
+- `total` is the same in every process. Stop them all before it changes.
+- The limiter holds the limit of Discord on new sessions across the processes. Without it, start them one after the other.
+- Global commands, `scheduler.every`, `scheduler.daily` and direct messages are handled by the process of shard 0. For your own work that must happen once, check `client.isPrimary`.
+- A task saved with `scheduler.at` or `scheduler.after` runs in the process that created it.
+- Each process has its own cache, global states and presence. Share data through the storage.
+
+---
+
 ## Features
 
 ### Events

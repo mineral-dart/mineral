@@ -11,6 +11,7 @@ import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
 import 'package:mineral/src/domains/scheduler/scheduler.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
+import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/infrastructure/internals/wss/running_strategies/default_running_strategy.dart';
 
 final class Kernel {
@@ -40,7 +41,14 @@ final class Kernel {
 
   final StorageContract storage;
 
-  late final Scheduler scheduler = Scheduler(storage: storage, logger: logger);
+  /// The shards of this process, or `null` when it has them all.
+  final ShardPlan? shardPlan;
+
+  late final Scheduler scheduler = Scheduler(
+    storage: storage,
+    logger: logger,
+    shardPlan: shardPlan,
+  );
 
   final void Function()? _onDisposed;
 
@@ -70,6 +78,7 @@ final class Kernel {
     required this.runtimeState,
     this.cache,
     StorageContract? storage,
+    this.shardPlan,
     Future<void> Function()? onDisposing,
     void Function()? onDisposed,
   }) : storage = storage ?? MemoryStorage(),

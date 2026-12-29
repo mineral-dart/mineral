@@ -39,6 +39,13 @@ final class FakeGateway {
   final List<String> paths = [];
   final List<GatewayFrame> frames = [];
 
+  /// When each shard identified, by index.
+  final Map<int, List<Duration>> identifies = {};
+  final Stopwatch _clock = Stopwatch()..start();
+
+  /// Added to the data of READY.
+  Map<String, dynamic> readyData = const {};
+
   Duration heartbeatInterval = const Duration(minutes: 1);
   bool acknowledgesHeartbeats = true;
 
@@ -113,11 +120,15 @@ final class FakeGateway {
       data: json['d'],
     ));
     if (op == 2) {
+      if (json['d'] case {'shard': [final int shard, _]}) {
+        identifies.putIfAbsent(shard, () => []).add(_clock.elapsed);
+      }
       connection.send(
         0,
         type: 'READY',
         sequence: 1,
         data: {
+          ...readyData,
           'session_id': 'session-${connection.number}',
           'resume_gateway_url':
               resumeUrl ?? 'ws://127.0.0.1:${_sockets.port}/resume',

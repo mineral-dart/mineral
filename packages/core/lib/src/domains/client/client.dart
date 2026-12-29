@@ -61,6 +61,12 @@ final class Client {
     },
   );
 
+  /// Whether this process does the work that must happen once for the whole bot.
+  ///
+  /// It is the process with shard 0, and always this one without
+  /// `ClientBuilder.setShards`.
+  bool get isPrimary => _kernel.shardPlan?.isPrimary ?? true;
+
   /// Where the bot keeps its data between two runs.
   StorageContract get storage => _kernel.storage;
 
