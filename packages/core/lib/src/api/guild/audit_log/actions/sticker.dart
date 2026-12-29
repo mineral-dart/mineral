@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class StickerCreateAuditLog extends AuditLog {
   final Snowflake stickerId;
@@ -8,10 +7,10 @@ final class StickerCreateAuditLog extends AuditLog {
   StickerCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.stickerId,
     required this.sticker,
-  }) : super(AuditLogType.stickerCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.stickerCreate, guildId, userId);
 }
 
 final class StickerUpdateAuditLog extends AuditLog {
@@ -22,11 +21,11 @@ final class StickerUpdateAuditLog extends AuditLog {
   StickerUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.stickerId,
     required this.changes,
     required this.sticker,
-  }) : super(AuditLogType.stickerUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.stickerUpdate, guildId, userId);
 }
 
 final class StickerDeleteAuditLog extends AuditLog {
@@ -35,7 +34,7 @@ final class StickerDeleteAuditLog extends AuditLog {
   StickerDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.stickerId,
-  }) : super(AuditLogType.stickerDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.stickerDelete, guildId, userId);
 }

@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class CreatorMonetizationRequestCreatedAuditLog extends AuditLog {
   final String requestId;
@@ -7,14 +6,9 @@ final class CreatorMonetizationRequestCreatedAuditLog extends AuditLog {
   CreatorMonetizationRequestCreatedAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.requestId,
-  }) : super(
-         AuditLogType.creatorMonetizationRequestCreated,
-         guildId,
-         userId,
-         ctx: ctx,
-       );
+  }) : super(AuditLogType.creatorMonetizationRequestCreated, guildId, userId);
 }
 
 final class CreatorMonetizationTermsAcceptedAuditLog extends AuditLog {
@@ -23,14 +17,9 @@ final class CreatorMonetizationTermsAcceptedAuditLog extends AuditLog {
   CreatorMonetizationTermsAcceptedAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.termsId,
-  }) : super(
-         AuditLogType.creatorMonetizationTermsAccepted,
-         guildId,
-         userId,
-         ctx: ctx,
-       );
+  }) : super(AuditLogType.creatorMonetizationTermsAccepted, guildId, userId);
 }
 
 final class OnboardingPromptCreateAuditLog extends AuditLog {
@@ -40,10 +29,10 @@ final class OnboardingPromptCreateAuditLog extends AuditLog {
   OnboardingPromptCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.promptId,
     required this.promptTitle,
-  }) : super(AuditLogType.onboardingPromptCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.onboardingPromptCreate, guildId, userId);
 }
 
 final class OnboardingPromptUpdateAuditLog extends AuditLog {
@@ -53,10 +42,10 @@ final class OnboardingPromptUpdateAuditLog extends AuditLog {
   OnboardingPromptUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.promptId,
     required this.changes,
-  }) : super(AuditLogType.onboardingPromptUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.onboardingPromptUpdate, guildId, userId);
 }
 
 final class OnboardingPromptDeleteAuditLog extends AuditLog {
@@ -66,10 +55,10 @@ final class OnboardingPromptDeleteAuditLog extends AuditLog {
   OnboardingPromptDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.promptId,
     required this.promptTitle,
-  }) : super(AuditLogType.onboardingPromptDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.onboardingPromptDelete, guildId, userId);
 }
 
 final class OnboardingCreateAuditLog extends AuditLog {
@@ -78,9 +67,9 @@ final class OnboardingCreateAuditLog extends AuditLog {
   OnboardingCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.changes,
-  }) : super(AuditLogType.onboardingCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.onboardingCreate, guildId, userId);
 }
 
 final class OnboardingUpdateAuditLog extends AuditLog {
@@ -89,9 +78,9 @@ final class OnboardingUpdateAuditLog extends AuditLog {
   OnboardingUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.changes,
-  }) : super(AuditLogType.onboardingUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.onboardingUpdate, guildId, userId);
 }
 
 final class HomeSettingsCreateAuditLog extends AuditLog {
@@ -100,9 +89,9 @@ final class HomeSettingsCreateAuditLog extends AuditLog {
   HomeSettingsCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.changes,
-  }) : super(AuditLogType.homeSettingsCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.homeSettingsCreate, guildId, userId);
 }
 
 final class HomeSettingsUpdateAuditLog extends AuditLog {
@@ -111,7 +100,7 @@ final class HomeSettingsUpdateAuditLog extends AuditLog {
   HomeSettingsUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.changes,
-  }) : super(AuditLogType.homeSettingsUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.homeSettingsUpdate, guildId, userId);
 }

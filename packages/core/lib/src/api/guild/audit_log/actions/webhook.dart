@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class WebhookCreateAuditLog extends AuditLog {
   final Snowflake webhookId;
@@ -9,11 +8,11 @@ final class WebhookCreateAuditLog extends AuditLog {
   WebhookCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.webhookId,
     required this.webhookName,
     this.channelId,
-  }) : super(AuditLogType.webhookCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.webhookCreate, guildId, userId);
 }
 
 final class WebhookUpdateAuditLog extends AuditLog {
@@ -23,10 +22,10 @@ final class WebhookUpdateAuditLog extends AuditLog {
   WebhookUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.webhookId,
     required this.changes,
-  }) : super(AuditLogType.webhookUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.webhookUpdate, guildId, userId);
 }
 
 final class WebhookDeleteAuditLog extends AuditLog {
@@ -37,9 +36,9 @@ final class WebhookDeleteAuditLog extends AuditLog {
   WebhookDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.webhookId,
     required this.webhookName,
     this.channelId,
-  }) : super(AuditLogType.webhookDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.webhookDelete, guildId, userId);
 }

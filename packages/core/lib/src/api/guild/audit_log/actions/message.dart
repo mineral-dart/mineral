@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class MessageDeleteAuditLog extends AuditLog {
   final Snowflake messageId;
@@ -9,10 +8,10 @@ final class MessageDeleteAuditLog extends AuditLog {
   MessageDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.messageId,
     this.channelId,
-  }) : super(AuditLogType.messageDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.messageDelete, guildId, userId);
 }
 
 final class MessageBulkDeleteAuditLog extends AuditLog {
@@ -22,10 +21,10 @@ final class MessageBulkDeleteAuditLog extends AuditLog {
   MessageBulkDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.count,
     this.channelId,
-  }) : super(AuditLogType.messageBulkDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.messageBulkDelete, guildId, userId);
 }
 
 final class MessagePinAuditLog extends AuditLog {
@@ -37,10 +36,10 @@ final class MessagePinAuditLog extends AuditLog {
   MessagePinAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.messageId,
     this.channelId,
-  }) : super(AuditLogType.messagePin, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.messagePin, guildId, userId);
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
     final message = await _datastore.message.get<GuildMessage>(
@@ -62,10 +61,10 @@ final class MessageUnpinAuditLog extends AuditLog {
   MessageUnpinAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.messageId,
     this.channelId,
-  }) : super(AuditLogType.messageUnpin, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.messageUnpin, guildId, userId);
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
     final message = await _datastore.message.get<GuildMessage>(

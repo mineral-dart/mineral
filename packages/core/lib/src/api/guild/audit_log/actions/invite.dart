@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class InviteCreateAuditLog extends AuditLog {
   final String inviteCode;
@@ -11,13 +10,13 @@ final class InviteCreateAuditLog extends AuditLog {
   InviteCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.inviteCode,
     required this.maxAge,
     required this.maxUses,
     required this.temporary,
     this.channelId,
-  }) : super(AuditLogType.inviteCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.inviteCreate, guildId, userId);
 }
 
 final class InviteUpdateAuditLog extends AuditLog {
@@ -27,10 +26,10 @@ final class InviteUpdateAuditLog extends AuditLog {
   InviteUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.inviteCode,
     required this.changes,
-  }) : super(AuditLogType.inviteUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.inviteUpdate, guildId, userId);
 }
 
 final class InviteDeleteAuditLog extends AuditLog {
@@ -40,8 +39,8 @@ final class InviteDeleteAuditLog extends AuditLog {
   InviteDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.inviteCode,
     this.channelId,
-  }) : super(AuditLogType.inviteDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.inviteDelete, guildId, userId);
 }
