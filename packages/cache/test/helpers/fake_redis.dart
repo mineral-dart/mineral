@@ -89,10 +89,15 @@ final class FakeRedisTransport implements RedisTransport {
       case 'PING':
         return 'PONG';
       case 'SET':
+        if (args.contains('NX') && db.containsKey(args[1])) {
+          return null;
+        }
         store.set(selectedDb, args[1], args[2]);
         final px = args.indexOf('PX');
         if (px != -1) pxByKey[args[1]] = int.parse(args[px + 1]);
         return 'OK';
+      case 'PTTL':
+        return pxByKey[args[1]] ?? (db.containsKey(args[1]) ? -1 : -2);
       case 'GET':
         return store.read(selectedDb, args[1]);
       case 'MGET':

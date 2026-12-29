@@ -343,8 +343,19 @@ final class RedisProvider implements CacheProviderContract {
     await _transport.close();
   }
 
-  /// Reads the variables listed in [RedisEnv].
-  factory RedisProvider.fromEnvironment(Env env, {LoggerContract? logger}) {
+  /// Reads the variables listed in [RedisEnv]. A [keyPrefix] replaces the one of
+  /// the environment.
+  ///
+  /// When the shards of the bot run in several processes, give each process its
+  /// own [keyPrefix]:
+  /// ```dart
+  /// .setCache((env) => RedisProvider.fromEnvironment(env, keyPrefix: 'bot:0:'))
+  /// ```
+  factory RedisProvider.fromEnvironment(
+    Env env, {
+    LoggerContract? logger,
+    String? keyPrefix,
+  }) {
     RedisEnv.define(env);
 
     return RedisProvider(
@@ -354,7 +365,8 @@ final class RedisProvider implements CacheProviderContract {
       port: env.get<int>(RedisEnv.redisPort),
       password: env.get<String?>(RedisEnv.redisPassword),
       db: env.get<int?>(RedisEnv.redisDb) ?? 0,
-      keyPrefix: env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
+      keyPrefix:
+          keyPrefix ?? env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
     );
   }
 }

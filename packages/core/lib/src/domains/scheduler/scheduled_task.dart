@@ -11,6 +11,10 @@ final class ScheduledTask {
 
   final Map<String, dynamic> data;
 
+  /// The first shard of the process that created the task, when the shards of
+  /// the bot run in several processes. This process also runs the task.
+  final int? shard;
+
   /// Number of failed runs so far.
   final int attempts;
 
@@ -20,6 +24,7 @@ final class ScheduledTask {
     required DateTime runAt,
     this.data = const {},
     this.attempts = 0,
+    this.shard,
   }) : runAt = runAt.toUtc();
 
   factory ScheduledTask.fromJson(Map<String, dynamic> json) {
@@ -29,6 +34,7 @@ final class ScheduledTask {
       runAt: DateTime.parse(json['runAt'] as String),
       data: Map<String, dynamic>.from(json['data'] as Map),
       attempts: json['attempts'] as int? ?? 0,
+      shard: json['shard'] as int?,
     );
   }
 
@@ -39,6 +45,7 @@ final class ScheduledTask {
       runAt: runAt ?? this.runAt,
       data: data,
       attempts: attempts ?? this.attempts,
+      shard: shard,
     );
   }
 
@@ -49,6 +56,7 @@ final class ScheduledTask {
       'runAt': runAt.toIso8601String(),
       'data': data,
       'attempts': attempts,
+      if (shard != null) 'shard': shard,
     };
   }
 }

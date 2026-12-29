@@ -141,6 +141,9 @@ final class PacketListener implements PacketListenerContract {
   final RuntimeState runtimeState;
   final CacheConfig? cacheConfig;
 
+  /// `false` in the processes that do not have shard 0.
+  final bool registersGlobalCommands;
+
   late final PacketQueue _queue = PacketQueue(logger: marshaller.logger);
 
   PacketListener({
@@ -151,6 +154,7 @@ final class PacketListener implements PacketListenerContract {
     required this.entityContext,
     required this.runtimeState,
     this.cacheConfig,
+    this.registersGlobalCommands = true,
   });
 
   void subscribe(ListenablePacket packet) {
@@ -247,6 +251,7 @@ final class PacketListener implements PacketListenerContract {
         runtimeState: runtimeState,
         entityContext: entityContext,
         cacheConfig: cacheConfig,
+        registersGlobalCommands: registersGlobalCommands,
       ),
     );
     subscribe(

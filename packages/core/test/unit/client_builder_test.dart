@@ -8,6 +8,7 @@ import 'package:mineral/services.dart' hide HttpClient;
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
+import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/interaction_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/message_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/webhook_part.dart';
@@ -188,6 +189,26 @@ void main() {
       final composition = composeApp(env: _isolatedEnv(), cache: cache);
 
       expect(composition.kernel.cache, same(cache));
+    });
+
+    test('a process without shard 0 is not the primary one', () {
+      for (final (ids, isPrimary) in [
+        ([0, 1], true),
+        ([1], false),
+      ]) {
+        final app = composeApp(
+          env: _isolatedEnv(),
+          shardPlan: ShardPlan(total: 2, ids: ids),
+        );
+        final client = Client(
+          app.kernel,
+          rest: app.dataStore,
+          commandManager: app.appState.commandManager,
+        );
+
+        expect(client.isPrimary, isPrimary);
+        expect(app.packetListener.registersGlobalCommands, isPrimary);
+      }
     });
 
     test('threads env-derived config into the constructed graph', () {
