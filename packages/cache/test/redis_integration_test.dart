@@ -105,6 +105,51 @@ void main() {
         final ttl = await raw.send(['PTTL', 'mineral:users/1']) as int;
         expect(ttl, greaterThan(0));
       });
+
+      test('the storage survives the clearing of a cache with the same '
+          'prefix', () async {
+        final cache = await connect();
+        final storage = RedisStorage(host: 'localhost', port: port!);
+        await storage.init();
+        addTearDown(storage.dispose);
+        for (var i = 0; i < 250; i++) {
+          await storage.write('scheduler/$i', {'task': i});
+        }
+        await storage.write('guilds/1/settings', {'locale': 'é'});
+        await cache.put('users/1', {'id': 1});
+
+        await cache.clear();
+
+        expect(await cache.length(), 0);
+        expect(await storage.readAll('scheduler/'), hasLength(250));
+        expect(await storage.read('guilds/1/settings'), {'locale': 'é'});
+        expect(await raw.send(['PTTL', 'storage:mineral:']), -1);
+
+        await storage.deleteAll('scheduler/');
+
+        expect(await storage.readAll(''), {
+          'guilds/1/settings': {'locale': 'é'},
+        });
+      });
+
+      test('the storage connects again when Redis closes the '
+          'connection', () async {
+        final storage = RedisStorage(host: 'localhost', port: port!, db: 2);
+        await storage.init();
+        addTearDown(storage.dispose);
+        await storage.write('a', {'v': 1});
+
+        await raw.send(['CLIENT', 'KILL', 'TYPE', 'normal']);
+        await [
+          storage.write('b', {'v': 2}),
+          storage.write('c', {'v': 3}),
+        ].wait;
+
+        expect(
+          (await storage.readAll('')).keys,
+          unorderedEquals(['a', 'b', 'c']),
+        );
+      });
     },
   );
 }

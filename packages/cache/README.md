@@ -64,6 +64,22 @@ Both providers accept an optional `logger:`; without one they use the container 
 ))
 ```
 
+## Storage
+
+`RedisStorage` keeps in Redis what `client.scheduler` and `client.guildStore` save, so a scheduled task still runs after the container is replaced. It reads the same variables as the cache:
+
+```dart
+final client = ClientBuilder()
+  .setCache(RedisProvider.fromEnvironment)
+  .setStorage(RedisStorage.fromEnvironment)
+  .build();
+```
+
+- The entries are the fields of one hash, `storage:<prefix>`. The clearing of the cache never deletes it.
+- Several bots on one database each need their own `REDIS_KEY_PREFIX`, or they share their scheduled tasks.
+- Turn on the persistence of Redis (RDB or AOF), and do not use an `allkeys-*` eviction policy: it can delete the storage.
+- The connection is opened again when it is lost. A command sent while Redis is down throws.
+
 ## Cache strategy
 
 `CacheConfig.defaults()` is applied automatically when `setCache(provider)` is called without a config. It enables four behaviors:
