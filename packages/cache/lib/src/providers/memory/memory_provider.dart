@@ -6,6 +6,11 @@ import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral_cache/src/noop_logger.dart';
 
+/// Keeps the cache in the memory of the process: it is lost on restart and not
+/// shared with other processes.
+/// ```dart
+/// ClientBuilder().setCache(MemoryProvider.new)
+/// ```
 final class MemoryProvider implements CacheProviderContract {
   final Map<String, _Entry> _storage = {};
   Timer? _sweeper;
@@ -15,6 +20,7 @@ final class MemoryProvider implements CacheProviderContract {
 
   LoggerContract? _logger;
 
+  /// The `logger` given to the constructor, else the logger of the client.
   LoggerContract get logger =>
       _logger ??= ioc.resolveOrNull<LoggerContract>() ?? const NoopLogger();
 
@@ -22,6 +28,7 @@ final class MemoryProvider implements CacheProviderContract {
 
   Duration get _sweeperInterval => config.sweeperInterval;
 
+  /// [env] is not read, it lets `setCache` take `MemoryProvider.new`.
   MemoryProvider(Env env, {LoggerContract? logger}) : _logger = logger;
 
   @override

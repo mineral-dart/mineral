@@ -11,9 +11,17 @@ import 'package:mineral_cache/src/providers/redis/redis_env_keys.dart';
 import 'package:mineral_cache/src/providers/redis/redis_settings.dart';
 import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 
+/// Keeps the cache in Redis, so that it is shared between processes.
+///
+/// Every key starts with a prefix, and [clear] deletes only those keys: the
+/// database can hold the data of other applications.
+/// ```dart
+/// ClientBuilder().setCache(RedisProvider.fromEnvironment)
+/// ```
 final class RedisProvider implements CacheProviderContract {
   final RedisTransport _transport;
 
+  /// Where and how the provider connects. The password is not part of it.
   late final RedisSettings settings;
 
   String? _password;
@@ -23,11 +31,15 @@ final class RedisProvider implements CacheProviderContract {
 
   LoggerContract? _logger;
 
+  /// The `logger` given to the constructor, else the logger of the client.
   LoggerContract get logger =>
       _logger ??= ioc.resolveOrNull<LoggerContract>() ?? const NoopLogger();
 
   CacheTtlPolicy get _ttlPolicy => config.ttlPolicy;
 
+  /// Give each bot its own [keyPrefix] when several bots share a database.
+  ///
+  /// Throws an [ArgumentError] when [keyPrefix] is empty or [db] is negative.
   RedisProvider({
     required String host,
     required int port,
@@ -296,6 +308,7 @@ final class RedisProvider implements CacheProviderContract {
     await _transport.close();
   }
 
+  /// Reads the variables listed in [RedisEnv].
   factory RedisProvider.fromEnvironment(Env env, {LoggerContract? logger}) {
     env.defineOf(RedisEnv.new);
 

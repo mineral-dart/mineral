@@ -2,10 +2,13 @@ import 'package:redis/redis.dart';
 
 /// Minimal Redis wire abstraction used by the provider.
 abstract interface class RedisTransport {
+  /// Opens the connection. [send] fails before it.
   Future<void> connect(String host, int port, {required bool tls});
 
+  /// Sends a command, such as `['GET', 'key']`, and returns the answer of Redis.
   Future<dynamic> send(List<Object?> command);
 
+  /// Closes the connection.
   Future<void> close();
 }
 
