@@ -4,9 +4,11 @@ import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/domains/common/answer_waits.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
+import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -83,6 +85,19 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
     }
   }
 
+  /// Gives the choice to the handler that waits for it, or to the registered
+  /// menu. Returns whether a handler waited for it.
+  Future<bool> _isTaken(SelectContext ctx, List<dynamic> values) async {
+    final waits = _entityContext.runtimeState.waits;
+    if (ctx is SelectContextBase &&
+        waits.resolve<ReceivedSelect>((ctx: ctx, values: values))) {
+      return true;
+    }
+
+    await _interactiveComponentManager.dispatch(ctx.customId, [ctx, values]);
+    return false;
+  }
+
   Future<void> _dispatchChannelSelectMenu(
     SelectContext ctx,
     Map<String, dynamic> payload,
@@ -98,7 +113,9 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
             (resolved['channels'] as Map<String, dynamic>).keys,
           );
 
-    await _interactiveComponentManager.dispatch(ctx.customId, [ctx, channels]);
+    if (await _isTaken(ctx, channels)) {
+      return;
+    }
 
     return switch (ctx) {
       GuildSelectContext() => dispatch<GuildChannelSelectArgs>(
@@ -153,10 +170,9 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       roleIds.map((id) => interaction.resolveRole(guildId, id)),
     );
 
-    await _interactiveComponentManager.dispatch(ctx.customId, [
-      ctx,
-      resolvedRoles,
-    ]);
+    if (await _isTaken(ctx, resolvedRoles)) {
+      return;
+    }
 
     dispatch<GuildRoleSelectArgs>(
       event: Event.guildRoleSelect,
@@ -202,10 +218,9 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       _ => Future.value([]),
     };
 
-    await _interactiveComponentManager.dispatch(ctx.customId, [
-      ctx,
-      resolvedResource,
-    ]);
+    if (await _isTaken(ctx, resolvedResource)) {
+      return;
+    }
 
     return switch (ctx) {
       GuildSelectContext() => dispatch(
@@ -257,10 +272,9 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       }
     }
 
-    await _interactiveComponentManager.dispatch(ctx.customId, [
-      ctx,
-      mentionables,
-    ]);
+    if (await _isTaken(ctx, mentionables)) {
+      return;
+    }
 
     return switch (ctx) {
       GuildSelectContext() => dispatch<GuildMentionableSelectArgs>(
@@ -288,10 +302,9 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       (payload['data'] as Map<String, dynamic>)['values'] as Iterable<dynamic>,
     );
 
-    await _interactiveComponentManager.dispatch(ctx.customId, [
-      ctx,
-      resolvedText,
-    ]);
+    if (await _isTaken(ctx, resolvedText)) {
+      return;
+    }
 
     return switch (ctx) {
       GuildSelectContext() => dispatch<GuildTextSelectArgs>(

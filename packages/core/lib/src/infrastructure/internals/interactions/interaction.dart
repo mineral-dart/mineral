@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/common/pending_confirmations.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
@@ -90,9 +89,7 @@ final class Interaction implements InteractionContract {
         ]);
       await reply(builder: question, ephemeral: true);
 
-      final click = await answer
-          .then<ConfirmationClick?>((click) => click)
-          .timeout(timeout, onTimeout: () => null);
+      final click = await answer.timeout(timeout, onTimeout: () => null);
       if (click == null) {
         await editReply(builder: builder, ephemeral: true).nullIfNotFound();
         return false;

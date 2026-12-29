@@ -14,7 +14,7 @@ typedef ConfirmationClick = ({
 final class PendingConfirmations {
   static final _pattern = CustomIdPattern('mineral:confirm:{id}:{confirmed}');
 
-  final Map<String, Completer<ConfirmationClick>> _pending = {};
+  final Map<String, Completer<ConfirmationClick?>> _pending = {};
 
   /// The interactions that wait for a click, oldest first.
   Iterable<Snowflake> get waiting => _pending.keys.map(Snowflake.parse);
@@ -22,10 +22,18 @@ final class PendingConfirmations {
   String customId(Snowflake id, {required bool confirmed}) =>
       _pattern.build({'id': id, 'confirmed': confirmed});
 
-  Future<ConfirmationClick> open(Snowflake id) =>
+  Future<ConfirmationClick?> open(Snowflake id) =>
       (_pending[id.value] = Completer()).future;
 
   void close(Snowflake id) => _pending.remove(id.value);
+
+  /// Ends every wait without a click.
+  void dispose() {
+    for (final completer in _pending.values) {
+      completer.complete();
+    }
+    _pending.clear();
+  }
 
   /// Gives the click of [payload] to the confirmation that waits for it.
   /// Returns whether there was one.

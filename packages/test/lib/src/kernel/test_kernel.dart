@@ -86,14 +86,17 @@ final class TestKernel {
 
   /// Creates a new kernel and installs it as the active [ioc] container.
   factory TestKernel.boot() {
+    final runtimeState = RuntimeState();
+    final tracker = PendingTracker(
+      () =>
+          runtimeState.waits.count + runtimeState.confirmations.waiting.length,
+    );
     final logger = FakeLogger();
     final actions = BotActions();
-    final tracker = PendingTracker();
     final seeds = SeedStore(actions);
     final errors = <HandlerError>[];
     final httpClient = RecordingHttpClient(actions, tracker, seeds);
     final wss = FakeWebsocketOrchestrator();
-    final runtimeState = RuntimeState();
 
     final realEventListener = EventListener();
     final eventListener = TrackingEventListener(realEventListener, tracker);
@@ -224,12 +227,20 @@ final class TestKernel {
       seeds,
       errors,
       client,
-      PacketPipeline(packetListener.dispatcher, tracker, logger),
+      PacketPipeline(
+        packetListener.dispatcher,
+        tracker,
+        logger,
+        runtimeState.waits,
+      ),
     );
   }
 
   /// The confirmations handlers are waiting for.
   PendingConfirmations get confirmations => _kernel.runtimeState.confirmations;
+
+  /// Completes when every handler is done, or waits for an answer.
+  Future<void> settle() => pipeline.settle();
 
   /// Restores the previous global container and disposes bindings.
   Future<void> dispose() async {

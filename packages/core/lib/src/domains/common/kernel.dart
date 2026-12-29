@@ -137,6 +137,8 @@ final class Kernel {
     for (final shard in wss.shards.values) {
       shard.authentication.shutdown();
     }
+    runtimeState.waits.dispose();
+    runtimeState.confirmations.dispose();
 
     await scheduler.dispose();
 

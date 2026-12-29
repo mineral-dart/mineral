@@ -1,11 +1,12 @@
 import 'package:mineral/src/api/common/channel.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/domains/common/answer_waits.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
-abstract class CommandContext with InteractionDetailsMixin {
+abstract class CommandContext with InteractionDetailsMixin, AnswerWaits {
   final Snowflake id;
   final Snowflake applicationId;
   final String token;
@@ -16,6 +17,7 @@ abstract class CommandContext with InteractionDetailsMixin {
 
   /// Entity context required to construct [Interaction]; subclasses pass
   /// their own [EntityContext] through `super.ctx`.
+  @override
   final EntityContext ctx;
 
   @override
