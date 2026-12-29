@@ -265,14 +265,21 @@ final class _Bot {
     final bot = _Bot._(
       PacketHarness(cache: cache, http: FakeHttpClient(const [], respond)),
     );
-    bot.harness.commands.commandsHandler.add(
-      CommandRegistration(
-        name: 'run',
-        handler: (CommandContext ctx, CommandOptions options) =>
-            bot.received.addAll([ctx, options]),
-        declaredOptions: [],
-      ),
-    );
+    for (final kind in [
+      CommandKind.chatInput,
+      CommandKind.user,
+      CommandKind.message,
+    ]) {
+      bot.harness.commands.commandsHandler.add(
+        CommandRegistration(
+          name: 'run',
+          kind: kind,
+          handler: (CommandContext ctx, CommandOptions options) =>
+              bot.received.addAll([ctx, options]),
+          declaredOptions: [],
+        ),
+      );
+    }
     bot.harness.commands.addCommand(
       CommandDeclarationBuilder()
         ..setName('find')
@@ -599,6 +606,68 @@ void main() {
       expect(cache.store, before);
     });
   }
+
+  group('commands with the same name', () {
+    late _Bot bot;
+
+    CommandDeclarationBuilder slash(CommandContextType context) =>
+        CommandDeclarationBuilder()
+          ..setName('report')
+          ..setDescription('Report')
+          ..setContext(context)
+          ..setHandle(
+            (CommandContext ctx, CommandOptions options) =>
+                bot.received.add(context),
+          );
+
+    setUp(() => bot = _Bot());
+
+    test('each kind runs its own handler', () async {
+      bot.harness.commands
+        ..addCommand(slash(CommandContextType.guild))
+        ..addCommand(
+          UserCommandBuilder()
+            ..setName('report')
+            ..setHandle((ctx, options) => bot.received.add('user')),
+        )
+        ..addCommand(
+          MessageCommandBuilder()
+            ..setName('report')
+            ..setHandle((ctx, options) => bot.received.add('message')),
+        );
+
+      for (final payload in [
+        _menuCommand(2, _target, _resolved),
+        _menuCommand(3, _message, {
+          'messages': {_message: _messageJson()},
+        }),
+        _command(const [], withResolved: false),
+      ]) {
+        payload['data']['name'] = 'report';
+        await bot.send(payload);
+      }
+
+      expect(bot.received, ['user', 'message', CommandContextType.guild]);
+    });
+
+    test('a global and a guild command run their own handler', () async {
+      bot.harness.commands
+        ..addCommand(slash(CommandContextType.global))
+        ..addCommand(slash(CommandContextType.guild));
+
+      for (final guildId in [_guild, null]) {
+        final payload = _command(const [], withResolved: false);
+        payload['data']['name'] = 'report';
+        payload['data']['guild_id'] = guildId;
+        await bot.send(payload);
+      }
+
+      expect(bot.received, [
+        CommandContextType.guild,
+        CommandContextType.global,
+      ]);
+    });
+  });
 
   _Json resolvedChannel({String? bot = '2048', String? user = '4'}) => {
     'channels': {

@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
-import 'package:mineral/src/domains/commands/command_interaction_dispatcher.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/interaction_part.dart';
 import 'package:mocktail/mocktail.dart';
@@ -210,14 +209,12 @@ void main() {
       http = FakeHttpClient();
       logger = FakeLogger();
       final dataStore = _dataStore(http);
-      final manager = FakeCommandInteractionManager();
-      manager.commandsHandler.addAll(command.reduceHandlers());
-      await CommandInteractionDispatcher(
-        manager,
+      final manager = CommandInteractionManager(
         marshaller: FakeMarshaller(logger: logger, dataStore: dataStore),
         dataStore: dataStore,
         ctx: fakeEntityContext(dataStore: dataStore),
-      ).dispatch(_payload(guild: null, data: data));
+      )..addCommand(command);
+      await manager.dispatcher.dispatch(_payload(guild: null, data: data));
     }
 
     setUp(() {
@@ -229,6 +226,7 @@ void main() {
       await run(
         CommandDeclarationBuilder()
           ..setName('daily')
+          ..setDescription('Test')
           ..addGuard(_Named('first', calls))
           ..addGuard(_Named('second', calls, allows: false))
           ..addGuard(_Named('third', calls))
@@ -251,14 +249,17 @@ void main() {
         await run(
           CommandDeclarationBuilder()
             ..setName('shop')
+            ..setDescription('Test')
             ..addGuard(_Named('command', calls))
             ..createGroup(
               (group) => group
                 ..setName('admin')
+                ..setDescription('Test')
                 ..addGuard(_Named('group', calls))
                 ..addSubCommand(
                   (sub) => sub
                     ..setName('add')
+                    ..setDescription('Test')
                     ..addGuard(_Named('sub', calls, allows: false))
                     ..setHandle((ctx, options) => runs++),
                 ),

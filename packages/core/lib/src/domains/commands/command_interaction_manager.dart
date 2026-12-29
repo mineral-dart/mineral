@@ -95,7 +95,10 @@ final class CommandInteractionManager
     final handlers = command.reduceHandlers();
 
     commands.add(command);
-    commandsHandler.addAll(handlers);
+    final kind = commandKind(command.toJson());
+    commandsHandler.addAll(
+      handlers.map((handler) => handler.of(kind, command.context)),
+    );
 
     // Collect autocomplete handlers from option trees.
     _registerAutocompleteHandlers(name, command);
