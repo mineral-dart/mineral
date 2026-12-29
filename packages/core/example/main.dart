@@ -28,5 +28,5 @@ void main() async {
       );
     };
 
-  await client.init();
+  await client.run();
 }

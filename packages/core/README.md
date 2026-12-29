@@ -58,7 +58,7 @@ void main() async {
     .registerProvider(MyProvider.new)
     .build();
 
-  await client.init();
+  await client.run();
 }
 ```
 

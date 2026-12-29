@@ -4,13 +4,14 @@ import 'package:env_guard/env_guard.dart' show EnvGuardException;
 import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/services.dart';
+import 'package:mineral/services.dart' hide HttpClient;
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/interaction_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/message_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/webhook_part.dart';
+import 'package:test/fake.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_cache_provider.dart';
@@ -439,6 +440,19 @@ void main() {
       });
     });
   });
+
+  test('dispose closes the HTTP connections once their requests are '
+      'done', () async {
+    final connections = _Connections();
+    final app = HttpOverrides.runZoned(
+      () => composeApp(env: _isolatedEnv(), logger: FakeLogger()),
+      createHttpClient: (_) => connections,
+    );
+
+    await app.kernel.dispose();
+
+    expect(connections.closed, [false]);
+  });
 }
 
 final class _RequiresExtra implements DefineEnvironment {
@@ -458,4 +472,11 @@ final class _RecordingProvider implements ProviderContract {
 
   @override
   Future<void> dispose() async {}
+}
+
+final class _Connections extends Fake implements HttpClient {
+  final List<bool> closed = [];
+
+  @override
+  void close({bool force = false}) => closed.add(force);
 }
