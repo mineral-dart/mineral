@@ -10,6 +10,7 @@ import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/domains/commands/command_builder.dart';
+import 'package:mineral/src/domains/commands/command_failures.dart';
 import 'package:mineral/src/domains/commands/command_interaction_dispatcher.dart';
 import 'package:mineral/src/domains/commands/command_registration.dart';
 import 'package:mineral/src/domains/commands/command_result.dart';
@@ -25,7 +26,7 @@ abstract class CommandInteractionManagerContract {
   final List<CommandRegistration> commandsHandler = [];
   final List<CommandBuilder> commands = [];
   late InteractionDispatcherContract dispatcher;
-  void Function(CommandFailure failure)? onCommandError;
+  FutureOr<void> Function(CommandFailure failure)? onCommandError;
 
   Future<void> registerGlobal(Bot bot);
 
@@ -45,7 +46,7 @@ final class CommandInteractionManager
   final List<CommandBuilder> commands = [];
 
   @override
-  void Function(CommandFailure failure)? onCommandError;
+  FutureOr<void> Function(CommandFailure failure)? onCommandError;
 
   @override
   late InteractionDispatcherContract dispatcher;
@@ -157,23 +158,38 @@ final class CommandInteractionManager
       return;
     }
 
-    final ctx = await AutocompleteContext.fromMap(
-      _marshaller,
-      _dataStore,
-      payload,
-      name: optionName,
-      value: '${focused['value'] ?? ''}',
-      options: otherOptions,
-    );
+    try {
+      final ctx = await AutocompleteContext.fromMap(
+        _marshaller,
+        _dataStore,
+        payload,
+        name: optionName,
+        value: '${focused['value'] ?? ''}',
+        options: otherOptions,
+      );
 
-    final choices = await handler(ctx);
-    // Discord allows max 25 choices.
-    final capped = choices.length > 25 ? choices.take(25).toList() : choices;
+      final choices = await handler(ctx);
+      // Discord allows max 25 choices.
+      final capped = choices.length > 25 ? choices.take(25).toList() : choices;
 
-    final id = Snowflake.parse(payload['id'] as String);
-    final token = payload['token'] as String;
+      final id = Snowflake.parse(payload['id'] as String);
+      final token = payload['token'] as String;
 
-    await _dataStore.interaction.sendAutocompleteResult(id, token, capped);
+      await _dataStore.interaction.sendAutocompleteResult(id, token, capped);
+    } on Object catch (e, stackTrace) {
+      _marshaller.logger.error(
+        'Failed to autocomplete option "$optionName" of command "$path"',
+      );
+      await report(
+        CommandFailure(
+          commandName: path,
+          optionName: optionName,
+          error: e,
+          stackTrace: stackTrace,
+        ),
+        _marshaller.logger,
+      );
+    }
   }
 
   /// Follows the sub-command groups and sub-commands of [options], down to the

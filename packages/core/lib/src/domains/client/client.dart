@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
@@ -123,7 +125,9 @@ final class Client {
     return store;
   }
 
-  set onCommandError(void Function(CommandFailure failure) handler) {
+  /// Called when a command, or the `onAutocomplete` of one of its options,
+  /// throws. [CommandFailure.interaction] answers the member.
+  set onCommandError(FutureOr<void> Function(CommandFailure failure) handler) {
     _commands.onCommandError = handler;
   }
 
