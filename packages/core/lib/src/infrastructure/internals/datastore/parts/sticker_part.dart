@@ -2,6 +2,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/sticker.dart';
+import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
@@ -33,7 +34,10 @@ final class StickerPart extends BasePart implements StickerPartContract {
       stickerId,
     );
 
-    final cachedSticker = await marshaller.cache?.get(key);
+    final cachedSticker = await marshaller.cache.getIndexed(
+      marshaller.cacheKey.stickerIndex(parsedGuildId.value),
+      key,
+    );
     if (!force && cachedSticker != null) {
       final sticker = await marshaller.serializers.sticker.serialize(
         cachedSticker,

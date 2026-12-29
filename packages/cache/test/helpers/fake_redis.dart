@@ -102,7 +102,7 @@ final class FakeRedisTransport implements RedisTransport {
           store.set(selectedDb, args[i], args[i + 1]);
         }
         return 'OK';
-      case 'DEL':
+      case 'DEL' || 'UNLINK':
         var removed = 0;
         for (final key in args.skip(1)) {
           if (db.remove(key) != null) removed++;

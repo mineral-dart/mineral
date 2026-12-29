@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_cache_provider.dart';
+import '../helpers/fake_http_client.dart';
 import 'helpers/packet_harness.dart';
 
 const _guild = '100000000000000001';
@@ -245,8 +247,10 @@ final _cases = [
     },
     written: {
       'guild/$_guild/emojis/$_newEmoji': {'name': 'new'},
+      'guild/$_guild/emojis/index': {
+        'keys': ['guild/$_guild/emojis/$_newEmoji'],
+      },
     },
-    removed: {'guild/$_guild/emojis/$_emoji'},
   ),
   _Case(
     'replaces the guild stickers',
@@ -257,8 +261,10 @@ final _cases = [
     },
     written: {
       'guild/$_guild/stickers/$_newSticker': {'name': 'new'},
+      'guild/$_guild/stickers/index': {
+        'keys': ['guild/$_guild/stickers/$_newSticker'],
+      },
     },
-    removed: {'guild/$_guild/stickers/$_sticker'},
   ),
   _Case(
     'stores the new member',
@@ -539,6 +545,39 @@ void main() {
       });
     });
   }
+
+  test('an emoji and a sticker deleted by an update are no longer read from '
+      'the cache', () async {
+    final bot = PacketHarness(
+      cache: FakeCacheProvider(),
+      http: FakeHttpClient(const [], (_) => 404),
+    );
+    await _seed(bot);
+    final DataStoreContract(:emoji, :sticker) = bot.dataStore;
+    expect((await emoji.get(_guild, _emoji, false))?.name, 'old');
+    expect((await sticker.get(_guild, _sticker, false))?.name, 'old');
+
+    await bot.send(PacketType.guildEmojisUpdate, {
+      'guild_id': _guild,
+      'emojis': [_emojiJson(_newEmoji, 'new')],
+    });
+    await bot.send(PacketType.guildStickersUpdate, {
+      'guild_id': _guild,
+      'stickers': [_stickerJson(_newSticker, 'new')],
+    });
+
+    expect((await emoji.get(_guild, _newEmoji, false))?.name, 'new');
+    expect((await sticker.get(_guild, _newSticker, false))?.name, 'new');
+    expect(bot.http.calls, isEmpty);
+    await expectLater(
+      emoji.get(_guild, _emoji, false),
+      throwsA(isA<HttpStatusException>()),
+    );
+    await expectLater(
+      sticker.get(_guild, _sticker, false),
+      throwsA(isA<HttpStatusException>()),
+    );
+  });
 
   group('before', () {
     test('is the cached member, read before the cache is updated', () async {

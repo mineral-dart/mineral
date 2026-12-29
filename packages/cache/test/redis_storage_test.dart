@@ -68,8 +68,9 @@ void main() {
     await cache.put('users/1', {'id': 1});
 
     await cache.clear();
+    await pumpEventQueue();
 
-    expect(store.keys(0), ['storage:mineral:']);
+    expect(store.keys(0), {'storage:mineral:', 'mineral:generation'});
     expect(await storage.read('scheduler/1'), {'name': 'unban'});
   });
 

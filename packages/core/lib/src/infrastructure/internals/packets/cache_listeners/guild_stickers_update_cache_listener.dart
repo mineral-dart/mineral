@@ -1,5 +1,5 @@
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
+import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
@@ -23,19 +23,11 @@ final class GuildStickersUpdateCacheListener
           });
         }).wait;
 
-    final freshKeys = raws
-        .map(
-          (raw) => _marshaller.cacheKey.sticker(guildId, raw['id'] as Object),
-        )
-        .toSet();
-    final cachedKeys =
-        (await _marshaller.cache?.whereKeyStartsWith(
-          '${_marshaller.cacheKey.guild(guildId)}/stickers/',
-        ))?.keys.toSet() ??
-        const <String>{};
-    for (final key in cachedKeys.difference(freshKeys)) {
-      await _marshaller.cache.invalidate(key);
-    }
+    final cacheKey = _marshaller.cacheKey;
+    await _marshaller.cache.putIndex(
+      cacheKey.stickerIndex(guildId),
+      raws.map((raw) => cacheKey.sticker(guildId, raw['id'] as Object)),
+    );
 
     return raws;
   }

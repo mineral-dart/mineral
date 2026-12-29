@@ -21,6 +21,7 @@ final class PacketHarness {
   final PacketListener packets;
   final Kernel kernel;
   final MarshallerContract marshaller;
+  final DataStoreContract dataStore;
   final FakeHttpClient http;
   final FakeLogger logger;
   final CommandInteractionManagerContract commands;
@@ -30,6 +31,7 @@ final class PacketHarness {
     this.packets,
     this.kernel,
     this.marshaller,
+    this.dataStore,
     this.http,
     this.logger,
     this.commands,
@@ -83,6 +85,7 @@ final class PacketHarness {
       packets,
       app.kernel,
       data.marshaller,
+      data.dataStore,
       client,
       logger,
       commands,

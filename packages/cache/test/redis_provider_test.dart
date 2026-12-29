@@ -104,7 +104,8 @@ void main() {
 
       await provider.clear();
 
-      expect(transport.keys, {'other:app', 'session:42'});
+      await pumpEventQueue();
+      expect(transport.keys, {'other:app', 'session:42', 'mineral:generation'});
     });
 
     test('never sends FLUSHDB or FLUSHALL and skips empty DEL', () async {
@@ -115,8 +116,44 @@ void main() {
 
       expect(transport.commandNames, isNot(contains('FLUSHDB')));
       expect(transport.commandNames, isNot(contains('FLUSHALL')));
-      expect(transport.commandNames, isNot(contains('DEL')));
-      expect(transport.keys, {'other:app'});
+      await pumpEventQueue();
+      expect(transport.commandNames, isNot(contains('UNLINK')));
+      expect(transport.keys, {'other:app', 'mineral:generation'});
+    });
+
+    test('takes one command and keeps what is written meanwhile', () async {
+      final transport = FakeRedisTransport();
+      final provider = await _ready(transport);
+      for (var i = 0; i < 1000; i++) {
+        transport.seed('mineral:guild/$i', '{"old":true}');
+      }
+      transport.commands.clear();
+
+      final clearing = Future.value(provider.clear());
+      await provider.put('guild/1', {'old': false});
+      await clearing;
+
+      expect(transport.commandNames.where((name) => name != 'SCAN'), [
+        'SET',
+        'SET',
+      ]);
+      expect(await provider.has('guild/2'), isFalse);
+      await pumpEventQueue();
+      expect(await provider.get('guild/1'), {'old': false});
+      expect(await provider.length(), 1);
+      expect(transport.keys, hasLength(2));
+    });
+
+    test('another run reads the keys written after the clear', () async {
+      final store = FakeRedisStore();
+      final first = await _ready(FakeRedisTransport(store: store));
+      await first.clear();
+      await first.put('users/1', {'id': 1});
+      await first.dispose();
+
+      final second = await _ready(FakeRedisTransport(store: store));
+
+      expect(await second.get('users/1'), {'id': 1});
     });
 
     test('two providers with distinct prefixes are isolated', () async {
@@ -155,11 +192,13 @@ void main() {
       expect(await provider.length(), 2);
 
       await provider.clear();
+      await pumpEventQueue();
 
       expect(transport.keys, {
         'bot1x:foreign',
         'bot1:x:foreign',
         'bot1:foreign',
+        'bot[1]*:generation',
       });
     });
   });
@@ -210,6 +249,7 @@ void main() {
       expect(transport.commands, [
         ['AUTH', 'secret'],
         ['SELECT', 2],
+        ['GET', 'mineral:generation'],
       ]);
     });
 
@@ -217,7 +257,7 @@ void main() {
       final transport = FakeRedisTransport();
       await _provider(transport).init();
 
-      expect(transport.commands, isEmpty);
+      expect(transport.commandNames, ['GET']);
     });
 
     test('writes land in the selected db', () async {
