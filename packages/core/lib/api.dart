@@ -219,6 +219,7 @@ export 'package:mineral/src/domains/client/client.dart';
 // `ClientBuilder` remains the public entry point.
 export 'package:mineral/src/domains/client/client_builder.dart'
     hide AppComposition, composeApp;
+export 'package:mineral/src/domains/client/client_health.dart';
 export 'package:mineral/src/domains/commands/command_builder.dart';
 export 'package:mineral/src/domains/commands/command_context.dart';
 export 'package:mineral/src/domains/commands/command_handler.dart';

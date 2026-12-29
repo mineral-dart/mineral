@@ -42,6 +42,25 @@ final class Client {
   /// ```
   Scheduler get scheduler => _kernel.scheduler;
 
+  /// The state of the shards, for the probes of a container or a status command.
+  ///
+  /// Mineral opens no port, the bot serves its own route:
+  /// ```dart
+  /// final server = await HttpServer.bind(InternetAddress.anyIPv4, 8080);
+  /// server.listen((request) {
+  ///   request.response
+  ///     ..statusCode = client.health.isReady ? 200 : 503
+  ///     ..close();
+  /// });
+  /// ```
+  ClientHealth get health => ClientHealth(
+    isStarted: _kernel.isStarted,
+    shards: {
+      for (final MapEntry(:key, :value) in wss.shards.entries)
+        key: value.authentication.health,
+    },
+  );
+
   /// Where the bot keeps its data between two runs.
   StorageContract get storage => _kernel.storage;
 

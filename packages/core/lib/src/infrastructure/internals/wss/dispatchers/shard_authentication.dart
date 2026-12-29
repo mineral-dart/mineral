@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'dart:math';
 
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/client/client_health.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/wss/builders/discord_message_builder.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
@@ -54,6 +55,21 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   /// after every reconnect attempt, while this one stays true for good and
   /// suppresses any further reconnect scheduling.
   bool shuttingDown = false;
+
+  bool _isSessionOpen = false;
+
+  Stopwatch? _pendingHeartbeat;
+
+  Duration? _latency;
+
+  ShardHealth get health => ShardHealth(
+    state: switch (this) {
+      _ when shuttingDown => ShardState.stopped,
+      _ when _isSessionOpen => ShardState.connected,
+      _ => ShardState.connecting,
+    },
+    latency: _latency,
+  );
 
   Timer? _heartbeatTimer;
   Timer? _backoffTimer;
@@ -141,6 +157,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
     if (!requested) {
       attempts++;
     }
+    _pendingHeartbeat = Stopwatch()..start();
     await shard.client.send(message.build());
   }
 
@@ -148,6 +165,8 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   void ack() {
     shard.logger.trace('Received heartbeat ack');
     attempts = 0;
+    _latency = _pendingHeartbeat?.elapsed ?? _latency;
+    _pendingHeartbeat = null;
   }
 
   @override
@@ -213,6 +232,9 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       return;
     }
     _reconnecting = true;
+    _isSessionOpen = false;
+    _pendingHeartbeat = null;
+    _latency = null;
     var released = false;
     try {
       final maxAttempts = shard.wss.config.maxReconnectAttempts;
@@ -312,6 +334,11 @@ final class ShardAuthentication implements ShardAuthenticationContract {
     );
   }
 
+  void onResumed() {
+    _isSessionOpen = true;
+    resetReconnectAttempts();
+  }
+
   void resetReconnectAttempts() {
     _reconnectAttempts = 0;
   }
@@ -324,6 +351,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
 
   @override
   void setupRequirements(Map<String, dynamic> payload) {
+    _isSessionOpen = true;
     _reconnectAttempts = 0;
     sessionId = payload['session_id'] as String?;
     resumeUrl = payload['resume_gateway_url'] as String?;
