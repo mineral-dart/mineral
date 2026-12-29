@@ -14,6 +14,7 @@ Everything is organized around **providers** — isolated modules that register 
 | ------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [mineral](packages/core)        | Core framework — gateway, REST API, commands, events, components | [![pub](https://img.shields.io/pub/v/mineral.svg)](https://pub.dev/packages/mineral)             |
 | [mineral_cache](packages/cache) | Cache providers — in-memory and Redis                            | [![pub](https://img.shields.io/pub/v/mineral_cache.svg)](https://pub.dev/packages/mineral_cache) |
+| [mineral_test](packages/test)   | Testing utilities — run your real handlers without Discord       | Install from Git for now                                                                         |
 
 ---
 
@@ -26,7 +27,7 @@ Register providers and start the bot. Each provider groups related commands, eve
 ```dart
 void main() async {
   final client = ClientBuilder()
-    .setIntent(Intent.allNonPrivileged)
+    .setIntent(Intent.allNonPrivileged | Intent.guildMembers)
     .registerProvider(WelcomeProvider.new)
     .registerProvider(FeedbackProvider.new)
     .build();
@@ -52,6 +53,8 @@ final class WelcomeProvider extends Provider {
 ### Welcoming a new member
 
 React to a member joining the guild and send a message in the system channel.
+
+This event needs the privileged *Server Members* intent: enable it in the Discord developer portal and pass `Intent.guildMembers` to `setIntent`.
 
 ```dart
 final class OnMemberJoin extends GuildMemberAddEvent {
@@ -120,19 +123,22 @@ dart pub get
 # Run tests for a specific package
 dart test packages/core
 dart test packages/cache
+dart test packages/test
 
 # Analyze a specific package
 dart analyze packages/core
 dart analyze packages/cache
+dart analyze packages/test
 ```
 
 ---
 
 ## Publishing
 
-Each package is published independently, triggered by a git tag.
+Each package is published independently, triggered by a git tag. The commit must be on `main` and the version in the tag must match the `pubspec.yaml` of the package.
 
 ```bash
-git tag core-v4.3.0 && git push origin core-v4.3.0      # publishes mineral
-git tag cache-v1.3.0 && git push origin cache-v1.3.0    # publishes mineral_cache
+git tag core-v5.4.0 && git push origin core-v5.4.0      # publishes mineral
+git tag cache-v3.0.0 && git push origin cache-v3.0.0    # publishes mineral_cache
+git tag test-v0.1.0 && git push origin test-v0.1.0      # publishes mineral_test
 ```
