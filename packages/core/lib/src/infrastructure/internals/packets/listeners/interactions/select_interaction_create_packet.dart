@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -86,31 +89,21 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
     DispatchEvent dispatch,
   ) async {
     final guildId = payload['guild_id'] as String?;
-    Iterable<GuildChannel> channels = const [];
-
-    if (guildId != null) {
-      final guildChannels = await _dataStore.channel.fetch(guildId, false);
-
-      final data = payload['data'] as Map<String, dynamic>;
-      final resolvedData = data['resolved'] as Map<String, dynamic>;
-      final channelIds = Map.from(
-        resolvedData['channels'] as Map<dynamic, dynamic>,
-      ).keys;
-
-      channels = channelIds
-          .map((id) => guildChannels[id])
-          .whereType<GuildChannel>();
-    }
+    final data = payload['data'] as Map<String, dynamic>;
+    final resolved = data['resolved'] as Map<String, dynamic>;
+    final channels = guildId == null
+        ? const <GuildChannel>[]
+        : await _pickedChannels(
+            guildId,
+            (resolved['channels'] as Map<String, dynamic>).keys,
+          );
 
     await _interactiveComponentManager.dispatch(ctx.customId, [ctx, channels]);
 
     return switch (ctx) {
       GuildSelectContext() => dispatch<GuildChannelSelectArgs>(
         event: Event.guildChannelSelect,
-        payload: (
-          ctx: ctx,
-          channels: channels.whereType<GuildChannel>().toList(),
-        ),
+        payload: (ctx: ctx, channels: channels),
         constraint: (String? customId) =>
             customId == null || CustomIdPattern(customId).matches(ctx.customId),
       ),
@@ -120,6 +113,29 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       ),
       _ => _logger.warn('Select context $ctx not found'),
     };
+  }
+
+  Future<List<GuildChannel>> _pickedChannels(
+    String guildId,
+    Iterable<String> ids,
+  ) async {
+    late final guildChannels = _dataStore.channel.fetch(guildId, false);
+
+    // Discord refuses to give a channel the bot cannot view, but the list of
+    // the guild has it.
+    Future<Channel?> resolve(String id) async {
+      try {
+        return await _dataStore.channel.get(id, false).nullIfNotFound();
+      } on HttpStatusException catch (e) {
+        if (e.statusCode != HttpStatus.forbidden) {
+          rethrow;
+        }
+        return (await guildChannels)[Snowflake(id)];
+      }
+    }
+
+    final channels = await Future.wait(ids.map(resolve));
+    return channels.whereType<GuildChannel>().toList();
   }
 
   Future<void> _dispatchRoleSelectMenu(

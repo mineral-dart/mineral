@@ -252,6 +252,15 @@ final _channelOption = _option(
   _otherChannel,
 );
 
+const _Json _pickedChannel = {
+  'values': [_otherChannel],
+  'resolved': {
+    'channels': {
+      _otherChannel: {'id': _otherChannel, 'type': 0, 'name': 'general'},
+    },
+  },
+};
+
 final class _Bot {
   final PacketHarness harness;
   final List<Object?> received = [];
@@ -516,6 +525,13 @@ final _cases = [
     }),
     {},
     (bot) => expect(bot.get<List<Role>>().single.id.value, _role),
+  ),
+  _Case(
+    'channel select',
+    () => _component(ComponentType.channelSelectMenu, _pickedChannel),
+    {'channels/$_otherChannel'},
+    (bot) =>
+        expect(bot.get<List<GuildChannel>>().single.id.value, _otherChannel),
   ),
   _Case(
     'mentionable select',
@@ -798,6 +814,29 @@ void main() {
     );
 
     expectPermissions(bot.get<GuildCommandContext>().channelPermissions);
+  });
+
+  test('a picked channel that the bot cannot view is read from the list of the '
+      'guild', () async {
+    final bot = _Bot(
+      respond: (request) =>
+          _path(request) == 'channels/$_otherChannel' ? 403 : _discord(request),
+    );
+
+    await bot.send(_component(ComponentType.channelSelectMenu, _pickedChannel));
+
+    expect(bot.get<List<GuildChannel>>().single.id.value, _otherChannel);
+  });
+
+  test('a picked channel that no longer exists is left out', () async {
+    final bot = _Bot(
+      respond: (request) =>
+          _path(request) == 'channels/$_otherChannel' ? 404 : _discord(request),
+    );
+
+    await bot.send(_component(ComponentType.channelSelectMenu, _pickedChannel));
+
+    expect(bot.get<List<GuildChannel>>(), isEmpty);
   });
 
   test('a channel select gives the permissions of the bot and the '

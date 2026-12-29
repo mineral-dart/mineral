@@ -64,6 +64,13 @@ final class _RolePart implements RolePartContract {
 
 final class _ChannelPart implements ChannelPartContract {
   int fetches = 0;
+  final List<Object> gets = [];
+
+  @override
+  Future<T?> get<T extends Channel>(Object id, bool force) async {
+    gets.add(id);
+    return null;
+  }
 
   @override
   Future<Map<Snowflake, T>> fetch<T extends Channel>(
@@ -229,31 +236,35 @@ void main() {
         dispatch,
       );
 
-      expect(dataStore.channel.fetches, 0);
+      expect(dataStore.channel.gets, isEmpty);
       expect(log, ['component']);
       expect(components.params.single[1], isEmpty);
       expect(events, isEmpty);
     });
 
-    test('in a guild fetches channels and dispatches the guild event after '
-        'the component', () async {
-      await packet.listen(
-        _msg(
-          _payload(
-            type: ComponentType.channelSelectMenu,
-            guild: true,
-            resolved: {
-              'channels': {'1100000000000000020': {}},
-            },
+    test(
+      'in a guild gets the picked channel and dispatches the guild event after '
+      'the component',
+      () async {
+        await packet.listen(
+          _msg(
+            _payload(
+              type: ComponentType.channelSelectMenu,
+              guild: true,
+              resolved: {
+                'channels': {'1100000000000000020': {}},
+              },
+            ),
           ),
-        ),
-        dispatch,
-      );
+          dispatch,
+        );
 
-      expect(dataStore.channel.fetches, 1);
-      expect(log, ['component', 'event']);
-      expect(events, [Event.guildChannelSelect]);
-    });
+        expect(dataStore.channel.gets, ['1100000000000000020']);
+        expect(dataStore.channel.fetches, 0);
+        expect(log, ['component', 'event']);
+        expect(events, [Event.guildChannelSelect]);
+      },
+    );
   });
 
   group('constraint', () {
