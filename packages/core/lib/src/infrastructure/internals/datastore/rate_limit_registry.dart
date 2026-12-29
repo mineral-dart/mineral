@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math';
 
 import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
@@ -207,14 +208,19 @@ final class RateLimitRegistry {
     final profile = _hashProfiles[hash];
     final resetAt = parsed.resetAt ?? existing?.resetAt ?? DateTime.now();
     final limit = parsed.limit ?? existing?.limit ?? profile?.limit ?? 0;
-    final remaining = parsed.remaining ?? existing?.remaining ?? 0;
     final window =
         parsed.resetAfter ??
         existing?.window ??
         profile?.window ??
         Duration.zero;
+    final longestWindow = _longest(window, profile?.window);
+    final answered = parsed.remaining ?? existing?.remaining ?? 0;
+    final remaining =
+        existing != null && _isSameWindow(existing, resetAt, longestWindow)
+        ? min(answered, existing.remaining)
+        : answered;
 
-    _hashProfiles[hash] = (limit: limit, window: window);
+    _hashProfiles[hash] = (limit: limit, window: longestWindow);
     _buckets[key] = BucketState(
       id: hash,
       limit: limit,
@@ -223,6 +229,15 @@ final class RateLimitRegistry {
       window: window,
     );
   }
+
+  Duration _longest(Duration a, Duration? b) => b != null && b > a ? b : a;
+
+  /// Whether an answer that resets at [resetAt] belongs to the window [state]
+  /// already counts. Answers do not come back in the order of the requests, so
+  /// in one window the lowest `remaining` is the last one Discord gave.
+  bool _isSameWindow(BucketState state, DateTime resetAt, Duration window) =>
+      state.resetAt.isAfter(DateTime.now()) &&
+      resetAt.difference(state.resetAt) < window ~/ 2;
 
   /// Records a global lock from a 429 with `global=true`.
   void lockGlobal(Duration retryAfter) {
