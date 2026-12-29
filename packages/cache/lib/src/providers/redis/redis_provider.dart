@@ -15,6 +15,11 @@ import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 ///
 /// Every key starts with a prefix, and [clear] deletes only those keys: the
 /// database can hold the data of other applications.
+///
+/// [clear] gives the next keys a new generation, `<prefix><generation>:<key>`,
+/// so it takes one command whatever the number of keys. The keys of the former
+/// generations are no longer read and are deleted in the background. One
+/// process may use a given prefix.
 /// ```dart
 /// ClientBuilder().setCache(RedisProvider.fromEnvironment)
 /// ```
@@ -69,10 +74,25 @@ final class RedisProvider implements CacheProviderContract {
     );
   }
 
-  String _physicalKey(String key) => '${settings.keyPrefix}$key';
+  /// `null` until the first [clear]: the keys are then the ones of the versions
+  /// without generations.
+  String? _generation;
+
+  Future<void> _cleanup = Future.value();
+
+  bool _isDisposed = false;
+
+  String get _generationKey => '${settings.keyPrefix}generation';
+
+  String get _keyStart => switch (_generation) {
+    final generation? => '${settings.keyPrefix}$generation:',
+    null => settings.keyPrefix,
+  };
+
+  String _physicalKey(String key) => '$_keyStart$key';
 
   String _logicalKey(String physicalKey) =>
-      physicalKey.substring(settings.keyPrefix.length);
+      physicalKey.substring(_keyStart.length);
 
   @override
   String get name => 'RedisProvider';
@@ -90,6 +110,8 @@ final class RedisProvider implements CacheProviderContract {
       if (settings.db != 0) {
         await _transport.send(['SELECT', settings.db]);
       }
+
+      _generation = await _transport.send(['GET', _generationKey]) as String?;
 
       final Map<String, dynamic> credentials = {
         'service': 'cache',
@@ -114,14 +136,14 @@ final class RedisProvider implements CacheProviderContract {
   @override
   Future<int> length() async {
     var count = 0;
-    await for (final page in _scanPages('')) {
+    await for (final page in _scanPages(_keyStart)) {
       count += page.length;
     }
     return count;
   }
 
-  Stream<List<String>> _scanPages(String prefix) async* {
-    final match = escapeGlob(_physicalKey(prefix));
+  Stream<List<String>> _scanPages(String start) async* {
+    final match = escapeGlob(start);
     var cursor = '0';
     do {
       final result = await _transport.send([
@@ -139,7 +161,7 @@ final class RedisProvider implements CacheProviderContract {
 
   Future<Set<String>> _scanKeys(String prefix) async {
     final keys = <String>{};
-    await for (final page in _scanPages(prefix)) {
+    await for (final page in _scanPages(_physicalKey(prefix))) {
       keys.addAll(page);
     }
     return keys;
@@ -284,9 +306,27 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<void> clear() async {
-    await for (final page in _scanPages('')) {
-      if (page.isEmpty) continue;
-      await _transport.send(['DEL', ...page]);
+    final generation = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
+    _generation = generation;
+    await _transport.send(['SET', _generationKey, generation]);
+    _cleanup = _cleanup.then((_) => _deleteFormerGenerations());
+  }
+
+  Future<void> _deleteFormerGenerations() async {
+    try {
+      await for (final page in _scanPages(settings.keyPrefix)) {
+        if (_isDisposed) {
+          return;
+        }
+        final former = page.where(
+          (key) => key != _generationKey && !key.startsWith(_keyStart),
+        );
+        if (former.isNotEmpty) {
+          await _transport.send(['UNLINK', ...former]);
+        }
+      }
+    } on Object catch (error) {
+      logger.warn('Old cache keys were not all deleted: $error');
     }
   }
 
@@ -298,6 +338,8 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<void> dispose() async {
+    _isDisposed = true;
+    await _cleanup;
     await _transport.close();
   }
 

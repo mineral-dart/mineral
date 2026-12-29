@@ -48,7 +48,10 @@ final client = ClientBuilder()
 
 Programmatically: `RedisProvider(host: ..., port: ..., password: ..., tls: true, db: 1, keyPrefix: 'my-bot:')`.
 
-Every key is stored as `<prefix><key>`, and `clear()` only deletes the keys under that prefix (`SCAN` + `DEL`), so the Redis database can be shared with other applications. Give each bot its own prefix when several bots share a database. The prefix cannot be empty.
+Every key is stored under the prefix, so the Redis database can be shared with other applications. Give each bot its own prefix when several bots share a database. The prefix cannot be empty.
+
+`clear()` takes one command whatever the number of keys: it gives the next keys a new generation (`<prefix><generation>:<key>`), and the old keys are deleted in the background with `SCAN` and `UNLINK` (Redis 4 or later).
+
 Both providers accept an optional `logger:`; without one they use the container logger, or stay silent if none is bound yet.
 
 `setCache` accepts an optional `config:` to customize the runtime behavior:

@@ -56,6 +56,8 @@ final class CacheKey {
   String guildEmoji(Object guildId, Object emojiId) =>
       '${guild(guildId)}/emojis/$emojiId';
 
+  String guildEmojiIndex(Object guildId) => '${guild(guildId)}/emojis/index';
+
   String message(Object channelId, Object messageId) =>
       '${channel(channelId)}/messages/$messageId';
 
@@ -67,6 +69,8 @@ final class CacheKey {
 
   String sticker(Object guildId, Object stickerId) =>
       '${guild(guildId)}/stickers/$stickerId';
+
+  String stickerIndex(Object guildId) => '${guild(guildId)}/stickers/index';
 
   String thread(Object threadId) => 'threads/$threadId';
 

@@ -1,5 +1,5 @@
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
+import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
@@ -22,20 +22,11 @@ final class GuildEmojisUpdateCacheListener
         })
         .wait;
 
-    final freshKeys = raws
-        .map(
-          (raw) =>
-              _marshaller.cacheKey.guildEmoji(guildId, raw['id'] as Object),
-        )
-        .toSet();
-    final cachedKeys =
-        (await _marshaller.cache?.whereKeyStartsWith(
-          '${_marshaller.cacheKey.guild(guildId)}/emojis/',
-        ))?.keys.toSet() ??
-        const <String>{};
-    for (final key in cachedKeys.difference(freshKeys)) {
-      await _marshaller.cache.invalidate(key);
-    }
+    final cacheKey = _marshaller.cacheKey;
+    await _marshaller.cache.putIndex(
+      cacheKey.guildEmojiIndex(guildId),
+      raws.map((raw) => cacheKey.guildEmoji(guildId, raw['id'] as Object)),
+    );
 
     return raws;
   }

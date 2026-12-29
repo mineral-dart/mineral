@@ -6,6 +6,13 @@ import 'package:test/test.dart';
 
 const _portVariable = 'MINERAL_REDIS_TEST_PORT';
 
+/// Waits until the former generations are deleted and [size] keys remain.
+Future<void> cleaned(RedisTransport raw, int size) async {
+  while (await raw.send(['DBSIZE']) != size) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 void main() {
   final rawPort = Platform.environment[_portVariable];
   final port = rawPort == null ? null : int.parse(rawPort);
@@ -53,9 +60,11 @@ void main() {
         expect(await provider.length(), 1500);
 
         await provider.clear();
+        await provider.put('k/0', {'i': 'new'});
 
-        expect(await provider.length(), 0);
-        expect(await raw.send(['DBSIZE']), 2);
+        expect(await provider.length(), 1);
+        await cleaned(raw, 4);
+        expect(await provider.get('k/0'), {'i': 'new'});
         expect(await raw.send(['GET', 'other:app']), 'x');
         expect(await raw.send(['GET', 'users/9']), 'y');
       });
@@ -83,6 +92,7 @@ void main() {
 
         await provider.clear();
 
+        await cleaned(raw, 2);
         expect(await raw.send(['EXISTS', 'bot1x:k']), 1);
         expect(await raw.send(['EXISTS', 'bot[1]*:k']), 0);
       });

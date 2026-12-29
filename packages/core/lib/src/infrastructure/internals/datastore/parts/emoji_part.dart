@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -36,7 +37,10 @@ final class EmojiPart extends BasePart implements EmojiPartContract {
       emojiId,
     );
 
-    final cachedEmoji = await marshaller.cache?.get(key);
+    final cachedEmoji = await marshaller.cache.getIndexed(
+      marshaller.cacheKey.guildEmojiIndex(parsedGuildId.value),
+      key,
+    );
     if (!force && cachedEmoji != null) {
       final emoji = await marshaller.serializers.emojis.serialize(cachedEmoji);
       return emoji;
