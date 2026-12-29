@@ -937,4 +937,83 @@ void main() {
     expect(failures.single.commandName, 'run');
     expect(failures.single.error, same(failure));
   });
+
+  test('the hook of a failed command answers the member', () async {
+    final bot = _Bot(cache: await _seededCache());
+    bot.harness.commands.commandsHandler
+      ..clear()
+      ..add(
+        CommandRegistration(
+          name: 'run',
+          handler: (CommandContext ctx, CommandOptions options) =>
+              throw StateError('broken'),
+          declaredOptions: [],
+        ),
+      );
+    bot.harness.commands.onCommandError = (failure) async {
+      await failure.interaction?.reply(
+        builder: MessageBuilder.text('Something went wrong.'),
+      );
+    };
+
+    await bot.send(_command([]));
+
+    expect(bot.harness.http.calls, [
+      (
+        method: 'POST',
+        path: '/interactions/786008729715212338/interaction-token/callback',
+      ),
+    ]);
+  });
+
+  test('an error of the hook is logged and does not escape', () async {
+    final bot = _Bot(
+      respond: (request) => _path(request) == _guildPath
+          ? Exception('guild unavailable')
+          : _discord(request),
+    );
+    bot.harness.commands.onCommandError = (failure) async =>
+        throw StateError('refused answer');
+
+    await bot.harness.commands.dispatcher.dispatch(_command([]));
+
+    expect(
+      bot.harness.logger.errors,
+      contains(contains('onCommandError failed for "run"')),
+    );
+  });
+
+  test(
+    'a failed autocomplete reaches onCommandError with its option',
+    () async {
+      final bot = _Bot(cache: await _seededCache());
+      final failures = <CommandFailure>[];
+      bot.harness.commands
+        ..onCommandError = failures.add
+        ..addCommand(
+          CommandDeclarationBuilder()
+            ..setName('broken')
+            ..setDescription('Fails to suggest')
+            ..addOption(
+              Option.string(
+                name: 'query',
+                description: 'The query',
+                autocomplete: true,
+                onAutocomplete: (ctx) => throw StateError('no index'),
+              ),
+            )
+            ..setHandle((GuildCommandContext ctx, CommandOptions options) {}),
+        );
+      final payload = _autocomplete();
+      (payload['data'] as _Json)['name'] = 'broken';
+
+      await bot.send(payload);
+
+      final failure = failures.single;
+      expect(failure.commandName, 'broken');
+      expect(failure.optionName, 'query');
+      expect(failure.error, isA<StateError>());
+      expect(failure.interaction, isNull);
+    },
+  );
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/commands/command_failures.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
@@ -260,50 +261,42 @@ final class CommandInteractionDispatcher
     Map<String, dynamic> data,
     Future<void> Function() run,
   ) async {
+    InteractionContract? interaction;
     try {
-      if (await _isAllowed(registration, data)) {
+      interaction = Interaction(
+        data['token'] as String,
+        Snowflake.parse(data['id']),
+        datastore: _ctx.datastore,
+        runtimeState: _ctx.runtimeState,
+      );
+      if (await _isAllowed(registration, data, interaction)) {
         await run();
       }
-    } on Exception catch (e, stackTrace) {
-      _report(registration, e, stackTrace);
-      // ignore: avoid_catching_errors, crash-safety boundary for command handlers
-    } on Error catch (e, stackTrace) {
-      _report(registration, e, stackTrace);
+    } on Object catch (e, stackTrace) {
+      _marshaller.logger.error(
+        'Failed to execute command handler "${registration.name}"',
+      );
+      await _interactionManager.report(
+        CommandFailure(
+          commandName: registration.name,
+          error: e,
+          stackTrace: stackTrace,
+          interaction: interaction,
+        ),
+        _marshaller.logger,
+      );
     }
   }
 
   Future<bool> _isAllowed(
     CommandRegistration registration,
     Map<String, dynamic> data,
+    InteractionContract interaction,
   ) async =>
       registration.guards.isEmpty ||
       await runGuards(
         registration.guards,
         GuardedInteraction(registration.name, InteractionDetails(data)),
-        Interaction(
-          data['token'] as String,
-          Snowflake.parse(data['id']),
-          datastore: _ctx.datastore,
-          runtimeState: _ctx.runtimeState,
-        ),
+        interaction,
       );
-
-  void _report(
-    CommandRegistration registration,
-    Object error,
-    StackTrace stackTrace,
-  ) {
-    _marshaller.logger.error(
-      'Failed to execute command handler "${registration.name}"',
-    );
-    _marshaller.logger.error('$error');
-    _marshaller.logger.trace('$stackTrace');
-    _interactionManager.onCommandError?.call(
-      CommandFailure(
-        commandName: registration.name,
-        error: error,
-        stackTrace: stackTrace,
-      ),
-    );
-  }
 }
