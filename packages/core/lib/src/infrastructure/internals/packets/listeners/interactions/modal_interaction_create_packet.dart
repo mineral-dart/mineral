@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/api/common/attachment.dart';
+import 'package:mineral/src/api/common/color.dart';
 import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/components/custom_id_pattern.dart';
 import 'package:mineral/src/api/common/types/interaction_type.dart';
@@ -70,6 +71,9 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
           );
         } else if (component['type'] == ComponentType.checkbox.value) {
           parameters[customId] = component['value'] == true;
+        } else if (component['type'] == ComponentType.colorPicker.value) {
+          final value = component['value'];
+          parameters[customId] = value is int ? Color.of(value) : null;
         } else if (component['type'] == ComponentType.fileUpload.value) {
           parameters[customId] = _resolveFiles(
             resolved,

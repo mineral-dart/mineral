@@ -5,7 +5,6 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
-import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_entity_context.dart';
@@ -161,190 +160,6 @@ ShardMessage<dynamic> _dmMsg(Map<String, dynamic> payload) => ShardMessage(
 );
 
 void main() {
-  group('ButtonInteractionCreatePacket.findButtonByCustomId', () {
-    late ButtonInteractionCreatePacket packet;
-
-    setUp(() {
-      packet = ButtonInteractionCreatePacket(
-        logger: FakeLogger(),
-        marshaller: FakeMarshaller(),
-        dataStore: _memberDataStore(),
-        interactiveComponent: _NoopInteractiveComponent(),
-        ctx: fakeEntityContext(),
-      );
-    });
-
-    test('returns null when customId is not found in components', () {
-      final payload = {
-        'message': {
-          'components': [
-            {
-              'components': [
-                {'custom_id': 'other_button', 'type': 2},
-              ],
-            },
-          ],
-        },
-      };
-
-      // BEFORE fix: this test never completed (completer was never resolved)
-      // AFTER fix: returns null immediately
-      final result = packet.findButtonByCustomId(payload, 'missing_id');
-      expect(result, isNull);
-    });
-
-    test('returns null when components list is null', () {
-      final payload = {
-        'message': {'components': null},
-      };
-
-      final result = packet.findButtonByCustomId(payload, 'any');
-      expect(result, isNull);
-    });
-
-    test('returns the correct component when customId matches', () {
-      final payload = {
-        'message': {
-          'components': [
-            {
-              'components': [
-                {'custom_id': 'my_button', 'type': 2, 'style': 1},
-              ],
-            },
-          ],
-        },
-      };
-
-      final result = packet.findButtonByCustomId(payload, 'my_button');
-      expect(result, isNotNull);
-      expect(result!['custom_id'], equals('my_button'));
-    });
-
-    test(
-      'returns the first matching component when multiple buttons exist',
-      () {
-        final payload = {
-          'message': {
-            'components': [
-              {
-                'components': [
-                  {'custom_id': 'btn_a', 'type': 2},
-                  {'custom_id': 'btn_b', 'type': 2},
-                ],
-              },
-            ],
-          },
-        };
-
-        final result = packet.findButtonByCustomId(payload, 'btn_b');
-        expect(result, isNotNull);
-        expect(result!['custom_id'], equals('btn_b'));
-      },
-    );
-
-    test('finds component across multiple action rows', () {
-      final payload = {
-        'message': {
-          'components': [
-            {
-              'components': [
-                {'custom_id': 'row1_btn', 'type': 2},
-              ],
-            },
-            {
-              'components': [
-                {'custom_id': 'row2_btn', 'type': 2},
-              ],
-            },
-          ],
-        },
-      };
-
-      final result = packet.findButtonByCustomId(payload, 'row2_btn');
-      expect(result, isNotNull);
-      expect(result!['custom_id'], equals('row2_btn'));
-    });
-  });
-
-  group('ButtonInteractionCreatePacket.findButtonByCustomId nesting', () {
-    late ButtonInteractionCreatePacket packet;
-
-    setUp(() {
-      packet = ButtonInteractionCreatePacket(
-        logger: FakeLogger(),
-        marshaller: FakeMarshaller(),
-        dataStore: _memberDataStore(),
-        interactiveComponent: _NoopInteractiveComponent(),
-        ctx: fakeEntityContext(),
-      );
-    });
-
-    test('finds a button inside a container action row', () {
-      final payload = {
-        'message': {
-          'components': [
-            {
-              'type': 17,
-              'components': [
-                {'type': 10, 'content': 'hello'},
-                {
-                  'type': 1,
-                  'components': [
-                    {'type': 2, 'custom_id': 'in_container', 'style': 1},
-                  ],
-                },
-              ],
-            },
-          ],
-        },
-      };
-
-      final result = packet.findButtonByCustomId(payload, 'in_container');
-      expect(result?['custom_id'], equals('in_container'));
-    });
-
-    test('finds a button used as a section accessory', () {
-      final payload = {
-        'message': {
-          'components': [
-            {
-              'type': 9,
-              'components': [
-                {'type': 10, 'content': 'hello'},
-              ],
-              'accessory': {'type': 2, 'custom_id': 'accessory', 'style': 1},
-            },
-          ],
-        },
-      };
-
-      final result = packet.findButtonByCustomId(payload, 'accessory');
-      expect(result?['type'], equals(2));
-    });
-
-    test('finds a section accessory nested in a container', () {
-      final payload = {
-        'message': {
-          'components': [
-            {
-              'type': 17,
-              'components': [
-                {
-                  'type': 9,
-                  'components': [],
-                  'accessory': {'type': 2, 'custom_id': 'deep', 'style': 1},
-                },
-              ],
-            },
-          ],
-        },
-      };
-
-      expect(packet.findButtonByCustomId(payload, 'deep'), isNotNull);
-      expect(packet.findButtonByCustomId(payload, 'missing'), isNull);
-    });
-  });
-
   group(
     'ButtonInteractionCreatePacket.listen - private (DM) button clicks',
     () {
@@ -354,7 +169,6 @@ void main() {
       setUp(() {
         componentManager = _RecordingInteractiveComponent();
         packet = ButtonInteractionCreatePacket(
-          logger: FakeLogger(),
           marshaller: FakeMarshaller(),
           dataStore: _memberDataStore(),
           interactiveComponent: componentManager,
@@ -362,10 +176,6 @@ void main() {
         );
       });
 
-      // Regression test for defect 1: the enum lookup compared ButtonType
-      // against targetButton['custom_id'] (always a mismatch) instead of
-      // targetButton['type'], so the handler warned and returned before ever
-      // dispatching anything.
       test(
         'dispatches Event.privateButtonClick for a realistic DM button click',
         () async {
@@ -383,14 +193,7 @@ void main() {
 
           await packet.listen(_dmMsg(_dmButtonPayload()), dispatch);
 
-          expect(
-            capturedEvent,
-            equals(Event.privateButtonClick),
-            reason:
-                'a DM button click with a realistic custom_id must dispatch '
-                'Event.privateButtonClick; the enum lookup must compare '
-                "against targetButton['type'], not targetButton['custom_id']",
-          );
+          expect(capturedEvent, Event.privateButtonClick);
           expect(capturedCtx, isNotNull);
           expect(capturedCtx!.customId, equals('confirm_button'));
         },
@@ -414,11 +217,6 @@ void main() {
           await packet.listen(_dmMsg(payload), dispatch);
 
           expect(contexts.single.locale, Lang.fr);
-
-          (payload['message'] as Map)['components'] = <dynamic>[];
-          await packet.listen(_dmMsg(payload), dispatch);
-
-          expect(contexts, hasLength(1));
         },
       );
 
@@ -473,19 +271,16 @@ void main() {
   );
 
   group('ButtonInteractionCreatePacket.listen - guild button clicks', () {
-    // The guild and private paths share _resolveButtonType and
-    // _dispatchButtonClick; this guards that the shared helpers still
-    // behave correctly for the guild path (TCtx = GuildButtonContext),
-    // since no other test exercises _handleServerButton via listen().
-    Map<String, dynamic> guildButtonPayload({String customId = 'confirm'}) {
+    Map<String, dynamic> guildButtonPayload({
+      String customId = 'confirm',
+      ComponentType type = ComponentType.button,
+      List<Map<String, dynamic>>? components,
+    }) {
       return {
         'id': '2100000000000000001',
         'application_id': '2100000000000000002',
         'type': InteractionType.messageComponent.value,
-        'data': {
-          'component_type': ComponentType.button.value,
-          'custom_id': customId,
-        },
+        'data': {'component_type': type.value, 'custom_id': customId},
         'guild': {'id': '2100000000000000003', 'features': []},
         'guild_id': '2100000000000000003',
         'channel_id': '2100000000000000005',
@@ -510,19 +305,21 @@ void main() {
           'id': '2100000000000000004',
           'channel_id': '2100000000000000005',
           'interaction_metadata': {'id': '2100000000000000006', 'type': 2},
-          'components': [
-            {
-              'type': 1,
-              'components': [
+          'components':
+              components ??
+              [
                 {
-                  'type': ComponentType.button.value,
-                  'style': 1,
-                  'custom_id': customId,
-                  'label': 'Confirm',
+                  'type': 1,
+                  'components': [
+                    {
+                      'type': ComponentType.button.value,
+                      'style': 1,
+                      'custom_id': customId,
+                      'label': 'Confirm',
+                    },
+                  ],
                 },
               ],
-            },
-          ],
         },
       };
     }
@@ -532,7 +329,6 @@ void main() {
       () async {
         final componentManager = _RecordingInteractiveComponent();
         final packet = ButtonInteractionCreatePacket(
-          logger: FakeLogger(),
           marshaller: FakeMarshaller(),
           dataStore: _memberDataStore(),
           interactiveComponent: componentManager,
@@ -564,13 +360,89 @@ void main() {
         );
       },
     );
+
+    for (final (name, type, components) in [
+      (
+        'an item of an overflow menu',
+        ComponentType.menuActionItem,
+        [
+          {
+            'type': 1,
+            'components': [
+              {
+                'type': 25,
+                'groups': [
+                  {
+                    'components': [
+                      {'type': 26, 'custom_id': 'confirm', 'label': 'Confirm'},
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      ),
+      (
+        'a button inside a collapsible',
+        ComponentType.button,
+        [
+          {
+            'type': 24,
+            'items': [
+              {
+                'label': 'More',
+                'components': [
+                  {
+                    'type': 1,
+                    'components': [
+                      {
+                        'type': 2,
+                        'style': 1,
+                        'custom_id': 'confirm',
+                        'label': 'Confirm',
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      ),
+    ]) {
+      test('receives the click on $name', () async {
+        final componentManager = _RecordingInteractiveComponent();
+        final events = <Event>[];
+
+        void dispatch<T extends Object>({
+          required Event event,
+          required T payload,
+          bool Function(String?)? constraint,
+        }) {
+          events.add(event);
+        }
+
+        await ButtonInteractionCreatePacket(
+          marshaller: FakeMarshaller(),
+          dataStore: _memberDataStore(),
+          interactiveComponent: componentManager,
+          ctx: fakeEntityContext(),
+        ).listen(
+          _dmMsg(guildButtonPayload(type: type, components: components)),
+          dispatch,
+        );
+
+        expect(events, [Event.guildButtonClick]);
+        expect(componentManager.calls.single.customId, 'confirm');
+      });
+    }
   });
 
   group('ButtonInteractionCreatePacket.listen - guild click member', () {
     test('exposes the member who clicked, resolved from the payload', () async {
       final store = _memberDataStore();
       final packet = ButtonInteractionCreatePacket(
-        logger: FakeLogger(),
         marshaller: FakeMarshaller(),
         dataStore: store,
         interactiveComponent: _NoopInteractiveComponent(),
@@ -617,7 +489,6 @@ void main() {
     for (final guild in [true, false]) {
       test('accepts a null customId filter (guild: $guild)', () async {
         final packet = ButtonInteractionCreatePacket(
-          logger: FakeLogger(),
           marshaller: FakeMarshaller(),
           dataStore: _memberDataStore(),
           interactiveComponent: _NoopInteractiveComponent(),

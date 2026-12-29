@@ -166,21 +166,44 @@ final class MessageBuilder {
   /// ]);
   /// ```
   ///
-  /// Throws an [ArgumentError] if more than 5 buttons are provided.
+  /// An [overflowMenu] is placed after the buttons, and takes one of the
+  /// 5 places.
+  ///
+  /// Throws an [ArgumentError] if the row holds more than 5 components.
   ///
   /// See also:
   /// - [addButton] to add a single button
-  void addButtons(List<Button> buttons) {
-    if (buttons.length > 5) {
+  void addButtons(List<Button> buttons, {OverflowMenu? overflowMenu}) {
+    final components = [...buttons, if (overflowMenu != null) overflowMenu];
+    if (components.length > 5) {
       throw ArgumentError.value(
-        buttons.length,
+        components.length,
         'buttons',
-        'A row can contain at most 5 buttons (received ${buttons.length}).',
+        'A row can contain at most 5 buttons (received ${components.length}).',
       );
     }
 
-    final row = ActionRow(components: buttons);
+    final row = ActionRow(components: components);
     _components.add(row);
+  }
+
+  /// Adds headers that the user opens to read their content.
+  ///
+  /// The content of an item takes everything a message does, except a
+  /// container or another collapsible.
+  ///
+  /// ```dart
+  /// builder.addCollapsible([
+  ///   CollapsibleItem(
+  ///     label: 'Rules',
+  ///     builder: MessageBuilder.text('Be kind.'),
+  ///   ),
+  /// ]);
+  /// ```
+  ///
+  /// Throws an [ArgumentError] if [items] does not hold 1 to 10 items.
+  void addCollapsible(List<CollapsibleItem> items) {
+    _components.add(Collapsible(items));
   }
 
   /// Adds a container with nested content.
@@ -297,12 +320,12 @@ final class MessageBuilder {
   /// Adds a section to the message.
   ///
   /// A section is a top-level layout component that allows you to contextually
-  /// associate text content with an optional accessory component (either a button
-  /// or a thumbnail). Sections are useful for organizing related content with
+  /// associate text content with an optional accessory component (a button, a
+  /// thumbnail or an overflow menu). Sections are useful for organizing related content with
   /// interactive or visual elements.
   ///
   /// The section's [builder] should contain only text components. The optional accessory
-  /// can be either a [button] or a [thumbnail], but not both.
+  /// is only one of a [button], a [thumbnail] or an [overflowMenu].
   ///
   /// Example:
   /// ```dart
@@ -334,7 +357,7 @@ final class MessageBuilder {
   ///
   /// Throws:
   /// - [FormatException] if the section contains non-text components
-  /// - [FormatException] if both button and thumbnail are provided
+  /// - [ArgumentError] if more than one accessory is provided
   ///
   /// See also:
   /// - [addContainer] for general-purpose containers that support any component type
@@ -345,6 +368,7 @@ final class MessageBuilder {
     required MessageBuilder builder,
     Button? button,
     Thumbnail? thumbnail,
+    OverflowMenu? overflowMenu,
   }) {
     for (final component in builder._components) {
       if (component is! TextDisplay) {
@@ -353,7 +377,12 @@ final class MessageBuilder {
     }
 
     _components.add(
-      Section(builder: builder, button: button, thumbnail: thumbnail),
+      Section(
+        builder: builder,
+        button: button,
+        thumbnail: thumbnail,
+        overflowMenu: overflowMenu,
+      ),
     );
   }
 
@@ -391,6 +420,27 @@ final class MessageBuilder {
   void addSelectMenu(SelectMenu menu) {
     final row = ActionRow(components: [menu]);
     _components.add(row);
+  }
+
+  /// Adds a "…" button that opens a menu of actions.
+  ///
+  /// A click on an item is received like a click on a button with the same
+  /// custom id.
+  ///
+  /// ```dart
+  /// builder.addOverflowMenu(
+  ///   OverflowMenu([
+  ///     MenuActionItem('ticket:rename', label: 'Rename'),
+  ///     MenuActionItem.danger('ticket:delete', label: 'Delete'),
+  ///   ]),
+  /// );
+  /// ```
+  ///
+  /// See also:
+  /// - [addButtons] to place the menu next to buttons
+  /// - [addSection] to place the menu next to a text
+  void addOverflowMenu(OverflowMenu menu) {
+    _components.add(ActionRow(components: [menu]));
   }
 
   /// Adds a visual separator between content sections.

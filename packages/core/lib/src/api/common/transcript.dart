@@ -26,5 +26,12 @@ Iterable<String> _texts(Iterable<dynamic> components) sync* {
       yield content;
     }
     yield* _texts(component['components'] as List<dynamic>? ?? const []);
+    if (component['type'] == ComponentType.collapsible.value) {
+      final items = component['items'] as List<dynamic>? ?? const [];
+      for (final item in items.whereType<Map<dynamic, dynamic>>()) {
+        yield '${item['label']}';
+        yield* _texts(item['components'] as List<dynamic>? ?? const []);
+      }
+    }
   }
 }

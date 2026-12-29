@@ -407,6 +407,30 @@ final class ModalBuilder {
     );
   }
 
+  /// Adds a color picker to the modal.
+  ///
+  /// On submit, the handler reads a [Color] under [customId], or `null` when
+  /// nothing is chosen.
+  void addColorPicker({
+    required String customId,
+    required String label,
+    Color? defaultColor,
+    bool? isRequired,
+    String? description,
+  }) {
+    _components.add(
+      Label(
+        label: label,
+        component: ColorPicker(
+          customId,
+          defaultColor: defaultColor,
+          isRequired: isRequired,
+        ),
+        description: description,
+      ),
+    );
+  }
+
   /// Adds a file upload to the modal.
   ///
   /// The user uploads between [minValues] and [maxValues] files (0 to 10),

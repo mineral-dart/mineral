@@ -27,6 +27,9 @@ void _collectFiles(
       ...?component['items'] as List<dynamic>?,
     if (type == ComponentType.container.value)
       ...?component['components'] as List<dynamic>?,
+    if (type == ComponentType.collapsible.value)
+      for (final item in component['items'] as List<dynamic>)
+        ...(item as Map<String, dynamic>)['components'] as List<dynamic>,
     if (type == ComponentType.section.value) ?component['accessory'],
   ];
 

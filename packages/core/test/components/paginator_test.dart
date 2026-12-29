@@ -257,7 +257,6 @@ void main() {
       final manager = _NoDispatch();
 
       await ButtonInteractionCreatePacket(
-        logger: FakeLogger(),
         marshaller: FakeMarshaller(),
         dataStore: _dataStore(http),
         interactiveComponent: manager,

@@ -78,7 +78,8 @@ void main() {
           isA<ArgumentError>().having(
             (e) => e.message,
             'message',
-            'Accessory must be either a button or a thumbnail, not both.',
+            'Accessory must be only one of a button, a thumbnail or an overflow '
+                'menu.',
           ),
         ),
       );

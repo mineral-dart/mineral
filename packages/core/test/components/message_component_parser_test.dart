@@ -198,7 +198,7 @@ void main() {
       expect(MessageBuilder.fromComponents([c]).build().single, raw);
     });
 
-    test('thumbnail with a non-default size is unknown', () {
+    test('thumbnail reads its size, an unknown one is unknown', () {
       final raw = {
         'type': 11,
         'id': 1,
@@ -206,8 +206,145 @@ void main() {
         'size': 4,
       };
 
-      expect(_parse(raw), isA<UnknownComponent>());
-      expect(_parse({...raw, 'size': 0}), isA<Thumbnail>());
+      expect((_parse(raw) as Thumbnail).size, ThumbnailSize.small);
+      expect(
+        (_parse({...raw}..remove('size')) as Thumbnail).size,
+        ThumbnailSize.largeResponsive,
+      );
+      expect(_parse({...raw, 'size': 9}), isA<UnknownComponent>());
+    });
+
+    test('collapsible with its content', () {
+      final c = _parse({
+        'type': 24,
+        'id': 1,
+        'items': [
+          {
+            'label': 'Rules',
+            'description': null,
+            'expanded': true,
+            'components': [
+              {'type': 10, 'id': 2, 'content': 'Be kind.'},
+            ],
+          },
+          {
+            'label': 'Links',
+            'description': 'Outside',
+            'components': [
+              {'type': 14, 'id': 3},
+            ],
+          },
+        ],
+      });
+
+      final [rules, links] = (c as Collapsible).items;
+      expect(rules.isExpanded, isTrue);
+      expect(rules.description, isNull);
+      expect((rules.components.single as TextDisplay).content, 'Be kind.');
+      expect(links.isExpanded, isFalse);
+      expect(links.description, 'Outside');
+      expect(links.components.single, isA<Separator>());
+    });
+
+    test('overflow menu in a row and as an accessory', () {
+      final menu = {
+        'type': 25,
+        'id': 2,
+        'groups': [
+          {
+            'label': 'Ticket',
+            'components': [
+              {'type': 26, 'custom_id': 'rename', 'label': 'Rename'},
+              {
+                'type': 26,
+                'custom_id': 'delete',
+                'label': 'Delete',
+                'style': 2,
+                'disabled': true,
+                'emoji': {'name': '🗑️'},
+              },
+            ],
+          },
+          {
+            'components': [
+              {
+                'type': 26,
+                'label': 'Docs',
+                'style': 3,
+                'url': 'https://mineral-dart.dev',
+              },
+            ],
+          },
+        ],
+      };
+
+      final row = _parse({
+        'type': 1,
+        'components': [menu],
+      });
+      final [ticket, other] =
+          ((row as ActionRow).components.single as OverflowMenu).groups;
+      final [rename, delete] = ticket.items;
+      expect(ticket.label, 'Ticket');
+      expect(rename.style, MenuActionStyle.normal);
+      expect(rename.customId, 'rename');
+      expect(delete.style, MenuActionStyle.danger);
+      expect(delete.isDisabled, isTrue);
+      expect(delete.emoji!.name, '🗑️');
+      expect(other.label, isNull);
+      expect(other.items.single.url, 'https://mineral-dart.dev');
+      expect(other.items.single.customId, isNull);
+
+      final section = _parse({
+        'type': 9,
+        'components': [
+          {'type': 10, 'content': 'title'},
+        ],
+        'accessory': menu,
+      });
+      expect((section as Section).overflowMenu!.groups, hasLength(2));
+    });
+
+    test('components that do not fit their class are kept as received', () {
+      for (final raw in [
+        {'type': 24, 'items': <dynamic>[]},
+        {
+          'type': 24,
+          'items': [
+            {'components': <dynamic>[]},
+          ],
+        },
+        {'type': 25, 'groups': <dynamic>[]},
+        {
+          'type': 25,
+          'groups': [
+            {
+              'components': [
+                {
+                  'type': 26,
+                  'label': 'New style',
+                  'style': 7,
+                  'custom_id': 'a',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          'type': 25,
+          'groups': [
+            {
+              'components': [
+                {'type': 26, 'label': 'No id'},
+              ],
+            },
+          ],
+        },
+      ]) {
+        final c = _parse(raw);
+        expect(c, isA<UnknownComponent>(), reason: '$raw');
+        expect(MessageBuilder.fromComponents([c]).build().single, raw);
+      }
     });
 
     test('channel select menu with an unknown channel type is unknown', () {

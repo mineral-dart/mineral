@@ -21,6 +21,10 @@ enum ComponentType implements EnhancedEnum<int> {
   radioGroup(21),
   checkboxGroup(22),
   checkbox(23),
+  collapsible(24),
+  overflowMenu(25),
+  menuActionItem(26),
+  colorPicker(28),
   unknown(-1);
 
   static const selectMenus = [

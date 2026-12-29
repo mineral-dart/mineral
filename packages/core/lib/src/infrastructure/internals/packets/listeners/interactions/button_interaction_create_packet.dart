@@ -14,20 +14,17 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.interactionCreate;
 
-  final LoggerContract _logger;
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
   final InteractiveComponentManagerContract _interactiveComponentManager;
   final EntityContext _ctx;
 
   ButtonInteractionCreatePacket({
-    required LoggerContract logger,
     required MarshallerContract marshaller,
     required DataStoreContract dataStore,
     required InteractiveComponentManagerContract interactiveComponent,
     required EntityContext ctx,
-  }) : _logger = logger,
-       _marshaller = marshaller,
+  }) : _marshaller = marshaller,
        _dataStore = dataStore,
        _interactiveComponentManager = interactiveComponent,
        _ctx = ctx;
@@ -44,7 +41,8 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
 
     final payload = message.payload as Map<String, dynamic>;
     if (type == InteractionType.messageComponent &&
-        componentType == ComponentType.button) {
+        (componentType == ComponentType.button ||
+            componentType == ComponentType.menuActionItem)) {
       if (_ctx.runtimeState.confirmations.resolve(payload)) {
         return;
       }
@@ -52,19 +50,6 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       final guildId = Snowflake.nullable(
         (payload['guild'] as Map<String, dynamic>?)?['id'] as String?,
       );
-
-      final type = ComponentType.values.firstWhereOrNull(
-        (e) =>
-            e.value ==
-            (payload['data'] as Map<String, dynamic>)['component_type'],
-      );
-
-      if (type == null) {
-        _logger.warn(
-          'Component type ${(payload['data'] as Map<String, dynamic>)['component_type']} not found',
-        );
-        return;
-      }
 
       return switch (guildId) {
         String() => _handleServerButton(payload, dispatch),
@@ -77,11 +62,6 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {
-    final type = _resolveButtonType(payload);
-    if (type == null) {
-      return;
-    }
-
     final member = await InteractionPayload(
       _marshaller,
       _dataStore,
@@ -117,11 +97,6 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {
-    final type = _resolveButtonType(payload);
-    if (type == null) {
-      return;
-    }
-
     final ctx = PrivateButtonContext(
       ctx: _ctx,
       id: Snowflake.parse(payload['id']),
@@ -147,23 +122,6 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
     );
   }
 
-  /// Resolves the [ButtonType] of the button that was clicked, or logs a
-  /// warning and returns null if it cannot be found. Shared by the guild and
-  /// private paths so the lookup can only drift in one place.
-  ButtonType? _resolveButtonType(Map<String, dynamic> payload) {
-    final customId =
-        (payload['data'] as Map<String, dynamic>)['custom_id'] as String;
-    final targetButton = findButtonByCustomId(payload, customId);
-    final type = ButtonType.values.firstWhereOrNull(
-      (e) => e.value == targetButton?['type'],
-    );
-
-    if (type == null) {
-      _logger.warn('Button "$customId" not found in its message');
-    }
-    return type;
-  }
-
   /// Dispatches the click [event] and notifies any registered
   /// [InteractiveButton] for [ctx]. Shared by the guild and private paths so
   /// a fix to one can no longer land without the other — this is exactly how
@@ -181,48 +139,5 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
     );
 
     await _interactiveComponentManager.dispatch(ctx.customId, [ctx]);
-  }
-
-  Map<String, dynamic>? findButtonByCustomId(
-    Map<String, dynamic> payload,
-    String customId,
-  ) {
-    final components = payload['message']['components'] as List<dynamic>?;
-    if (components == null) {
-      return null;
-    }
-
-    return _searchComponents(components, customId);
-  }
-
-  Map<String, dynamic>? _searchComponents(
-    List<dynamic> components,
-    String customId,
-  ) {
-    for (final component in components) {
-      if (component is! Map<String, dynamic>) {
-        continue;
-      }
-      if (component['custom_id'] == customId) {
-        return component;
-      }
-
-      final accessory = component['accessory'];
-      if (accessory is Map<String, dynamic>) {
-        final found = _searchComponents([accessory], customId);
-        if (found != null) {
-          return found;
-        }
-      }
-
-      final children = component['components'];
-      if (children is List<dynamic>) {
-        final found = _searchComponents(children, customId);
-        if (found != null) {
-          return found;
-        }
-      }
-    }
-    return null;
   }
 }
