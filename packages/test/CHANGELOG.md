@@ -1,5 +1,7 @@
-## Unreleased
+## 0.1.0
 
+- Require `mineral` 5.4. Each minor release of `mineral` needs its own release of
+  `mineral_test`
 - Add `TestBot.simulateConfirmation` to answer `interaction.confirm`
 - Simulated commands carry the chosen users, members, roles and channels in
   `data.resolved`, like Discord

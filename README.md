@@ -14,7 +14,7 @@ Everything is organized around **providers** — isolated modules that register 
 | ------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | [mineral](packages/core)        | Core framework — gateway, REST API, commands, events, components | [![pub](https://img.shields.io/pub/v/mineral.svg)](https://pub.dev/packages/mineral)             |
 | [mineral_cache](packages/cache) | Cache providers — in-memory and Redis                            | [![pub](https://img.shields.io/pub/v/mineral_cache.svg)](https://pub.dev/packages/mineral_cache) |
-| [mineral_test](packages/test)   | Testing utilities — run your real handlers without Discord       | Install from Git for now                                                                         |
+| [mineral_test](packages/test)   | Testing utilities — run your real handlers without Discord       | [![pub](https://img.shields.io/pub/v/mineral_test.svg)](https://pub.dev/packages/mineral_test)   |
 
 ---
 
@@ -136,6 +136,8 @@ dart analyze packages/test
 ## Publishing
 
 Each package is published independently, triggered by a git tag. The commit must be on `main` and the version in the tag must match the `pubspec.yaml` of the package.
+
+A minor version of `mineral` also needs a release of `mineral_test`: `dart pub get` fails until its `mineral` constraint accepts the new version.
 
 ```bash
 git tag core-v5.4.0 && git push origin core-v5.4.0      # publishes mineral
