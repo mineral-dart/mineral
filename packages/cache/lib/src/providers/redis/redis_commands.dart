@@ -27,3 +27,11 @@ List<String> buildMsetCommand(Map<String, String> entries) {
     for (final entry in entries.entries) ...[entry.key, entry.value],
   ];
 }
+
+/// Makes `MATCH` read [value] literally.
+String escapeGlob(String value) => value
+    .replaceAll('\\', '\\\\')
+    .replaceAll('*', '\\*')
+    .replaceAll('?', '\\?')
+    .replaceAll('[', '\\[')
+    .replaceAll(']', '\\]');

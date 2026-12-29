@@ -11,7 +11,7 @@ environment:
 resolution: workspace
 
 dependencies:
-  mineral: ^5.0.0
+  mineral: ^5.4.0
   redis: ^4.1.0
 
 dev_dependencies:

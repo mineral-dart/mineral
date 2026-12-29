@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:mineral_cache/providers/redis.dart';
 
 /// Stored value with insertion order used as a stable SCAN cursor.
 final class FakeRedisEntry {
   String value;
   final int sequence;
+  final Map<String, String> fields = {};
 
   FakeRedisEntry(this.value, this.sequence);
 }
@@ -25,6 +28,10 @@ final class FakeRedisStore {
     database(db)[key] = FakeRedisEntry(value, ++_sequence);
   }
 
+  Map<String, String> hash(int db, String key) => database(
+    db,
+  ).putIfAbsent(key, () => FakeRedisEntry('', ++_sequence)).fields;
+
   Set<String> keys(int db) => database(db).keys.toSet();
 
   String? read(int db, String key) => database(db)[key]?.value;
@@ -39,6 +46,9 @@ final class FakeRedisTransport implements RedisTransport {
   int selectedDb = 0;
   bool connected = false;
   bool closed = false;
+
+  /// The connection is lost: every command fails.
+  bool dropped = false;
 
   FakeRedisTransport({FakeRedisStore? store})
     : store = store ?? FakeRedisStore();
@@ -63,6 +73,9 @@ final class FakeRedisTransport implements RedisTransport {
 
   @override
   Future<dynamic> send(List<Object?> command) async {
+    if (dropped) {
+      throw const SocketException('closed');
+    }
     commands.add(List<Object?>.unmodifiable(command));
     final args = command.map((e) => e.toString()).toList();
     final db = store.database(selectedDb);
@@ -104,6 +117,27 @@ final class FakeRedisTransport implements RedisTransport {
         return 'OK';
       case 'SCAN':
         return _scan(db, args);
+      case 'HSET':
+        store.hash(selectedDb, args[1])[args[2]] = args[3];
+        return 1;
+      case 'HGET':
+        return db[args[1]]?.fields[args[2]];
+      case 'HDEL':
+        final fields = store.hash(selectedDb, args[1]);
+        final removed = args.skip(2).map(fields.remove).nonNulls.length;
+        if (fields.isEmpty) {
+          db.remove(args[1]);
+        }
+        return removed;
+      case 'HSCAN':
+        return [
+          '0',
+          [
+            for (final MapEntry(:key, :value)
+                in (db[args[1]]?.fields ?? const {}).entries)
+              if (globMatch(args[4], key)) ...[key, value],
+          ],
+        ];
     }
 
     throw StateError('Unsupported command: ${args.join(' ')}');

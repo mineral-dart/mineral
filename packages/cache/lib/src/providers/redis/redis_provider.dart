@@ -121,7 +121,7 @@ final class RedisProvider implements CacheProviderContract {
   }
 
   Stream<List<String>> _scanPages(String prefix) async* {
-    final match = _escapeGlob(_physicalKey(prefix));
+    final match = escapeGlob(_physicalKey(prefix));
     var cursor = '0';
     do {
       final result = await _transport.send([
@@ -144,13 +144,6 @@ final class RedisProvider implements CacheProviderContract {
     }
     return keys;
   }
-
-  String _escapeGlob(String value) => value
-      .replaceAll('\\', '\\\\')
-      .replaceAll('*', '\\*')
-      .replaceAll('?', '\\?')
-      .replaceAll('[', '\\[')
-      .replaceAll(']', '\\]');
 
   Future<Map<String, dynamic>> _readScanned(String prefix) async {
     final keys = (await _scanKeys(prefix)).toList();
@@ -310,7 +303,7 @@ final class RedisProvider implements CacheProviderContract {
 
   /// Reads the variables listed in [RedisEnv].
   factory RedisProvider.fromEnvironment(Env env, {LoggerContract? logger}) {
-    env.defineOf(RedisEnv.new);
+    RedisEnv.define(env);
 
     return RedisProvider(
       logger: logger,

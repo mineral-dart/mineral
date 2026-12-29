@@ -29,4 +29,14 @@ final class RedisEnv implements DefineEnvironment {
     redisDb: env.number().optional(),
     redisKeyPrefix: env.string().optional(),
   };
+
+  /// Validates the variables once per [env], for the cache and the storage.
+  ///
+  /// env_guard refuses to validate an absent optional variable twice. The port
+  /// is text until it is validated.
+  static void define(Env env) {
+    if (env.get<Object?>(redisPort) is! num) {
+      env.defineOf(RedisEnv.new);
+    }
+  }
 }
