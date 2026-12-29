@@ -184,6 +184,17 @@ void main() {
               'type': 17,
               'components': [
                 {'type': 10, 'content': 'Ticket closed'},
+                {
+                  'type': 24,
+                  'items': [
+                    {
+                      'label': 'Reason',
+                      'components': [
+                        {'type': 10, 'content': 'Solved'},
+                      ],
+                    },
+                  ],
+                },
               ],
             },
           ],
@@ -225,7 +236,9 @@ void main() {
       '[2026-12-27T10:00:00.000Z] ada: Order\n'
       'Paid\n'
       'https://cdn.test/a.png\n'
-      '[2026-12-27T10:00:00.000Z] ada: Ticket closed\n',
+      '[2026-12-27T10:00:00.000Z] ada: Ticket closed\n'
+      'Reason\n'
+      'Solved\n',
     );
   });
 }

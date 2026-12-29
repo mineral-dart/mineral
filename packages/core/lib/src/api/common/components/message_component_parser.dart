@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
@@ -44,6 +45,8 @@ final class MessageComponentParser {
       ComponentType.file => _file(json),
       ComponentType.separator => _separator(json),
       ComponentType.container => _container(json),
+      ComponentType.collapsible => _collapsible(json),
+      ComponentType.overflowMenu => _overflowMenu(json),
       _ => null,
     };
 
@@ -155,6 +158,7 @@ final class MessageComponentParser {
         builder: builder,
         thumbnail: thumbnail,
       ),
+      final OverflowMenu menu => Section(builder: builder, overflowMenu: menu),
       _ => null,
     };
   }
@@ -167,11 +171,14 @@ final class MessageComponentParser {
   }
 
   static Thumbnail? _thumbnail(Map<String, dynamic> json) {
-    if (json['size'] case final Object size when size != 0) {
+    final size = ThumbnailSize.values.firstWhereOrNull(
+      (e) => e.value == (json['size'] ?? 0),
+    );
+    final media = _mediaItem(json['media'], json);
+    if (size == null || media == null) {
       return null;
     }
-    final media = _mediaItem(json['media'], json);
-    return media == null ? null : Thumbnail(media);
+    return Thumbnail(media, size: size);
   }
 
   static MediaGallery? _mediaGallery(Map<String, dynamic> json) {
@@ -206,6 +213,93 @@ final class MessageComponentParser {
     );
   }
 
+  static Collapsible? _collapsible(Map<String, dynamic> json) {
+    final items = [
+      for (final item in _list(json['items']))
+        if (item is Map<String, dynamic>) _collapsibleItem(item),
+    ];
+    if (items.isEmpty || items.length > 10 || items.contains(null)) {
+      return null;
+    }
+    return Collapsible(items.cast<CollapsibleItem>());
+  }
+
+  static CollapsibleItem? _collapsibleItem(Map<String, dynamic> json) {
+    final label = _string(json['label']);
+    final description = _text(json['description']);
+    if (!_fits(label, 100) || !_fits(description ?? '-', 100)) {
+      return null;
+    }
+    return CollapsibleItem(
+      label: label!,
+      description: description,
+      isExpanded: _bool(json['expanded']) ?? false,
+      builder: MessageBuilder.fromComponents(parseAll(json['components'])),
+    );
+  }
+
+  static OverflowMenu? _overflowMenu(Map<String, dynamic> json) {
+    final groups = <OverflowMenuGroup>[];
+    var count = 0;
+    for (final group in _list(json['groups']).whereType<Map>()) {
+      final label = _text(group['label']);
+      final items = [
+        for (final item in _list(group['components']))
+          if (item is Map<String, dynamic>) _menuActionItem(item),
+      ];
+      count += items.length;
+      if (items.isEmpty || items.contains(null) || !_fits(label ?? '-', 80)) {
+        return null;
+      }
+      groups.add(OverflowMenuGroup(items.cast<MenuActionItem>(), label: label));
+    }
+    return count == 0 || count > 8 ? null : OverflowMenu.groups(groups);
+  }
+
+  static MenuActionItem? _menuActionItem(Map<String, dynamic> json) {
+    final style = json['style'] ?? MenuActionStyle.normal.value;
+    final label = _string(json['label']);
+    final description = _text(json['description']);
+    final emoji = _emoji(json['emoji']);
+    final isDisabled = _bool(json['disabled']) ?? false;
+    if (json['type'] != ComponentType.menuActionItem.value ||
+        !_fits(label, 80) ||
+        !_fits(description ?? '-', 100)) {
+      return null;
+    }
+
+    if (style == MenuActionStyle.link.value) {
+      final url = _string(json['url']);
+      if (!_fits(url, 512)) {
+        return null;
+      }
+      return MenuActionItem.link(
+        url!,
+        label: label!,
+        description: description,
+        emoji: emoji,
+        isDisabled: isDisabled,
+      );
+    }
+
+    final customId = _string(json['custom_id']);
+    if (!_fits(customId, 100)) {
+      return null;
+    }
+    final create = switch (style) {
+      1 => MenuActionItem.new,
+      2 => MenuActionItem.danger,
+      _ => null,
+    };
+    return create?.call(
+      customId!,
+      label: label!,
+      description: description,
+      emoji: emoji,
+      isDisabled: isDisabled,
+    );
+  }
+
   static MediaItem? _mediaItem(Object? media, Map<dynamic, dynamic> holder) {
     if (media is! Map || media['url'] is! String) {
       return null;
@@ -235,6 +329,12 @@ final class MessageComponentParser {
   }
 
   static String? _string(Object? value) => value is String ? value : null;
+
+  static String? _text(Object? value) =>
+      value is String && value.isNotEmpty ? value : null;
+
+  static bool _fits(String? value, int max) =>
+      value != null && value.isNotEmpty && value.length <= max;
 
   static int? _int(Object? value) => value is int ? value : null;
 

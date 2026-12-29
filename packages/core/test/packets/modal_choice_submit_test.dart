@@ -215,6 +215,20 @@ void main() {
     expect(data['no'], isFalse);
   });
 
+  test('a color picker reaches the handler as a Color or null', () async {
+    final data = await received([
+      label({'type': 28, 'custom_id': 'accent', 'value': 0x00ff80}),
+      label({'type': 28, 'custom_id': 'black', 'value': 0}),
+      label({'type': 28, 'custom_id': 'none', 'value': null}),
+    ]);
+
+    expect(errors, isEmpty);
+    expect((data!['accent'] as Color).toInt(), 0x00ff80);
+    expect((data['black'] as Color).toInt(), 0);
+    expect(data.containsKey('none'), isTrue);
+    expect(data['none'], isNull);
+  });
+
   test(
     'choice components mix with text inputs in a Map<String, dynamic>',
     () async {

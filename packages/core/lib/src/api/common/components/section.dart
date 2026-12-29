@@ -6,13 +6,20 @@ final class Section implements MessageComponent {
   final MessageBuilder builder;
   final Button? _button;
   final Thumbnail? _thumbnail;
+  final OverflowMenu? _overflowMenu;
 
-  Section({required this.builder, Button? button, Thumbnail? thumbnail})
-    : _button = button,
-      _thumbnail = thumbnail {
-    if (button != null && thumbnail != null) {
+  Section({
+    required this.builder,
+    Button? button,
+    Thumbnail? thumbnail,
+    OverflowMenu? overflowMenu,
+  }) : _button = button,
+       _thumbnail = thumbnail,
+       _overflowMenu = overflowMenu {
+    if ([button, thumbnail, overflowMenu].nonNulls.length > 1) {
       throw ArgumentError(
-        'Accessory must be either a button or a thumbnail, not both.',
+        'Accessory must be only one of a button, a thumbnail or an overflow '
+        'menu.',
       );
     }
   }
@@ -26,12 +33,15 @@ final class Section implements MessageComponent {
   /// The thumbnail accessory, if any.
   Thumbnail? get thumbnail => _thumbnail;
 
+  /// The overflow menu accessory, if any.
+  OverflowMenu? get overflowMenu => _overflowMenu;
+
   @override
   Map<String, dynamic> toJson() {
+    final accessory = _button ?? _thumbnail ?? _overflowMenu;
     return {
       'type': type.value,
-      if (_button != null || _thumbnail != null)
-        'accessory': _button?.toJson() ?? _thumbnail?.toJson(),
+      if (accessory != null) 'accessory': accessory.toJson(),
       'components': builder.build(),
     };
   }
