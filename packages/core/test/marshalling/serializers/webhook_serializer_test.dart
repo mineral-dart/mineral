@@ -32,13 +32,27 @@ void main() {
       'url': 'https://discord.com/api/webhooks/111111111111111111/secret-token',
     };
 
-    test('normalize maps Discord fields and writes cache', () async {
+    test('normalize maps Discord fields', () async {
       final result = await serializer.normalize(discordPayload());
       expect(result['id'], equals('111111111111111111'));
       expect(result['type'], equals(1));
       expect(result['user_id'], equals('444444444444444444'));
       expect(result['name'], equals('My Webhook'));
-      expect(cache.store.containsKey('webhooks/111111111111111111'), isTrue);
+    });
+
+    test('a webhook with a token is not cached', () async {
+      await serializer.normalize(discordPayload());
+
+      expect(cache.store, isEmpty);
+    });
+
+    test('a webhook without a token is cached', () async {
+      final payload = discordPayload()
+        ..remove('token')
+        ..remove('url');
+      await serializer.normalize(payload);
+
+      expect(cache.store.keys, ['webhooks/111111111111111111']);
     });
 
     test('normalize handles missing user', () async {

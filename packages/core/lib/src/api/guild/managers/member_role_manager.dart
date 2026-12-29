@@ -17,7 +17,10 @@ final class MemberRoleManager {
     required EntityContext ctx,
   }) : _ctx = ctx;
 
-  Future<Map<Snowflake, Role>> fetch({bool force = false}) async {
+  Future<Map<Snowflake, Role>> fetch({
+    @Deprecated('It has no effect: fetch always asks Discord.')
+    bool force = false,
+  }) async {
     final roles = await _datastore.role.fetch(_guildId.value, force);
     return Map.fromEntries(
       roles.entries

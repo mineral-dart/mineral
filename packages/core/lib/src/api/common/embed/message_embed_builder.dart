@@ -1,5 +1,9 @@
 import 'package:mineral/api.dart';
 
+@Deprecated(
+  'Mineral sends Components V2 only, no message accepts this builder. '
+  'Use MessageBuilder.',
+)
 final class MessageEmbedBuilder {
   String? title;
   String? description;

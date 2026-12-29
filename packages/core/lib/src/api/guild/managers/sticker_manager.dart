@@ -16,8 +16,10 @@ final class StickerManager {
   /// ```dart
   /// final channels = await guild.assets.stickers.fetch();
   /// ```
-  Future<Map<Snowflake, Sticker>> fetch({bool force = false}) =>
-      _datastore.sticker.fetch(_guildId.value, force);
+  Future<Map<Snowflake, Sticker>> fetch({
+    @Deprecated('It has no effect: fetch always asks Discord.')
+    bool force = false,
+  }) => _datastore.sticker.fetch(_guildId.value, force);
 
   /// Get a sticker by its id, or `null` when it does not exist.
   /// ```dart

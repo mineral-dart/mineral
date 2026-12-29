@@ -28,8 +28,10 @@ final class ChannelManager<C extends Channel> {
   /// ```dart
   /// final channels = await guild.channels.fetch();
   /// ```
-  Future<Map<Snowflake, C>> fetch({bool force = false}) =>
-      _datastore.channel.fetch<C>(_guildId.value, force);
+  Future<Map<Snowflake, C>> fetch({
+    @Deprecated('It has no effect: fetch always asks Discord.')
+    bool force = false,
+  }) => _datastore.channel.fetch<C>(_guildId.value, force);
 
   /// Get a channel by its id, or `null` when it does not exist.
   /// ```dart
