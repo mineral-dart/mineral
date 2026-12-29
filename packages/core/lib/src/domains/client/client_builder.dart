@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
@@ -10,6 +12,7 @@ import 'package:mineral/src/domains/container/ioc_container.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
+import 'package:mineral/src/infrastructure/internals/http_interactions/interaction_endpoint.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_listener.dart';
 import 'package:mineral/src/infrastructure/internals/wss/sharding_config.dart';
 import 'package:mineral/src/infrastructure/internals/wss/websocket_orchestrator.dart';
@@ -53,6 +56,7 @@ AppComposition composeApp({
   int? discordWssVersion,
   WebsocketEncoder wssEncoder = WebsocketEncoder.json,
   AllowedMentions? allowedMentions,
+  InteractionAddress? interactionAddress,
 }) {
   final resolvedCacheConfig = cacheConfig ?? CacheConfig.defaults();
 
@@ -75,7 +79,9 @@ AppComposition composeApp({
   final marshallerLogger = labelled('marshaller');
 
   final resolvedToken = token ?? env.get<String>(AppEnv.token);
-  final resolvedIntent = intent ?? env.get<int>(AppEnv.intent);
+  final resolvedIntent = interactionAddress != null
+      ? 0
+      : intent ?? env.get<int>(AppEnv.intent);
 
   final httpVersion =
       discordRestHttpVersion ?? env.get<int>(AppEnv.discordRestHttpVersion);
@@ -114,11 +120,17 @@ AppComposition composeApp({
   final interactiveComponent = InteractiveComponentManager(
     logger: labelled('components'),
   );
-  final wssOrchestrator = WebsocketOrchestrator(
-    shardConfig,
-    logger: wssLogger,
-    httpClient: http,
-  );
+  final endpoint = interactionAddress == null
+      ? null
+      : InteractionEndpoint(
+          shardConfig,
+          address: interactionAddress,
+          httpClient: http,
+          logger: labelled('interactions'),
+        );
+  final wssOrchestrator =
+      endpoint ??
+      WebsocketOrchestrator(shardConfig, logger: wssLogger, httpClient: http);
 
   final runtimeState = RuntimeState();
 
@@ -167,12 +179,24 @@ AppComposition composeApp({
     runtimeState: runtimeState,
     cache: cache,
     storage: storage,
+    onDisposing: endpoint?.close,
     onDisposed: httpClient.close,
   );
 
   // Close the cycle: the orchestrator was built before the kernel, so its
   // fatal-disconnect hook is wired here once the kernel exists.
-  wssOrchestrator.onFatalDisconnect = kernel.dispose;
+  if (wssOrchestrator is WebsocketOrchestrator) {
+    wssOrchestrator.onFatalDisconnect = kernel.dispose;
+  }
+  endpoint?.registerGuildCommands = (applicationId, guildId) async {
+    try {
+      await commandManager.registerGuild(applicationId, guildId);
+    } on Exception catch (e) {
+      resolvedLogger.error(
+        'Command registration failed for guild $guildId: $e',
+      );
+    }
+  };
 
   final appState = AppState(
     logger: resolvedLogger,
@@ -223,6 +247,7 @@ final class ClientBuilder {
   int? _discordRestHttpVersion;
   int? _discordWssVersion;
   AllowedMentions? _allowedMentions;
+  InteractionAddress? _interactionAddress;
 
   ClientBuilder setToken(String token) {
     _token = token;
@@ -259,6 +284,40 @@ final class ClientBuilder {
   /// ```
   ClientBuilder setAllowedMentions(AllowedMentions mentions) {
     _allowedMentions = mentions;
+    return this;
+  }
+
+  /// Receives the interactions over HTTP, on [port], instead of opening the
+  /// gateway.
+  ///
+  /// Commands, components and guards work as usual. No other event arrives, and
+  /// `INTENT` is not needed. [build] throws a [StateError] when a cache is set,
+  /// because nothing would keep it up to date.
+  ///
+  /// The server speaks HTTP without TLS: place it behind a proxy, then save the
+  /// public address of the proxy as *Interactions Endpoint URL* in the Discord
+  /// developer portal, while the bot runs.
+  ///
+  /// [address] is an `InternetAddress` or a host name, all the IPv4 addresses
+  /// of the machine by default.
+  ///
+  /// The guild commands of a guild that adds the bot are registered at the next
+  /// start of the bot. Global commands have no such delay.
+  /// ```dart
+  /// final client = ClientBuilder()
+  ///     .receiveInteractionsOverHttp(port: 8080)
+  ///     .registerProvider(MyProvider.new)
+  ///     .build();
+  /// await client.run();
+  /// ```
+  ClientBuilder receiveInteractionsOverHttp({
+    int port = 8080,
+    Object? address,
+  }) {
+    _interactionAddress = (
+      host: address ?? InternetAddress.anyIPv4,
+      port: port,
+    );
     return this;
   }
 
@@ -318,7 +377,7 @@ final class ClientBuilder {
     env.defineOf(
       () => AppEnv(
         token: _token == null,
-        intent: _intent == null,
+        intent: _intent == null && _interactionAddress == null,
         discordRestHttpVersion: _discordRestHttpVersion == null,
         discordWssVersion: _discordWssVersion == null,
       ),
@@ -329,6 +388,12 @@ final class ClientBuilder {
   }
 
   Client build() {
+    if (_interactionAddress != null && _cache != null) {
+      throw StateError(
+        'setCache cannot be used with receiveInteractionsOverHttp: without the '
+        'gateway, no event keeps the cache up to date.',
+      );
+    }
     _validateEnvironment();
 
     final composition = composeApp(
@@ -343,6 +408,7 @@ final class ClientBuilder {
       discordWssVersion: _discordWssVersion,
       wssEncoder: _wssEncoder,
       allowedMentions: _allowedMentions,
+      interactionAddress: _interactionAddress,
     );
     final appState = composition.appState;
 

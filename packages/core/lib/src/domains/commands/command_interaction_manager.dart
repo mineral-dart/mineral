@@ -232,7 +232,11 @@ final class CommandInteractionManager
   }
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {
+  Future<void> registerServer(Bot bot, Guild guild) =>
+      registerGuild(bot.id, guild.id);
+
+  /// Registers the guild commands in a guild that is only known by its id.
+  Future<void> registerGuild(Snowflake applicationId, Snowflake guildId) async {
     final List<CommandBuilder> guildCommands = _getContext(
       CommandContextType.guild,
     );
@@ -243,18 +247,18 @@ final class CommandInteractionManager
 
     final payload = _serializeCommand(guildCommands);
     final fingerprint = jsonEncode(payload);
-    final guildKey = '${guild.id}';
+    final guildKey = guildId.value;
 
     if (_registeredGuildPayloads[guildKey] == fingerprint) {
       return;
     }
 
     final req = Request.json(
-      endpoint: '/applications/${bot.id}/guilds/${guild.id}/commands',
+      endpoint: '/applications/$applicationId/guilds/$guildId/commands',
       body: payload,
     );
 
-    // `registerServer` runs once per GUILD_CREATE, so a bot in N guilds
+    // This runs once per GUILD_CREATE, so a bot in N guilds
     // fires N PUTs at startup: routing through the bucket (instead of
     // `_dataStore.client` directly) throttles that burst, and any
     // non-success status (401/403/429/5xx — not just 400) raises instead of
@@ -263,7 +267,7 @@ final class CommandInteractionManager
       () => _dataStore.requestBucket.put<dynamic>(
         req,
         onError: (response) =>
-            _registrationFailure(response, scope: 'guild ${guild.id}'),
+            _registrationFailure(response, scope: 'guild $guildId'),
       ),
     );
 
