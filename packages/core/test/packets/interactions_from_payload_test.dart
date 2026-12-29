@@ -669,6 +669,69 @@ void main() {
     });
   });
 
+  test('each sub-command has its own autocomplete function', () async {
+    final bot = _Bot();
+    Option item(String name) => Option.string(
+      name: 'item',
+      description: 'The item',
+      autocomplete: true,
+      onAutocomplete: (ctx) {
+        bot.received.add('$name ${ctx.options}');
+        return [];
+      },
+    );
+    void Function(SubCommandBuilder) sub(String name, String path) =>
+        (command) => command
+          ..setName(name)
+          ..setDescription(name)
+          ..addOption(item(path))
+          ..setHandle((ctx, options) {});
+
+    bot.harness.commands.addCommand(
+      CommandDeclarationBuilder()
+        ..setName('shop')
+        ..setDescription('Shop')
+        ..addSubCommand(sub('buy', 'buy'))
+        ..addSubCommand(sub('sell', 'sell'))
+        ..createGroup(
+          (group) => group
+            ..setName('admin')
+            ..setDescription('Admin')
+            ..addSubCommand(sub('buy', 'admin.buy')),
+        ),
+    );
+
+    const typed = [
+      {'name': 'count', 'type': 4, 'value': 2},
+      {'name': 'item', 'type': 3, 'value': 'a', 'focused': true},
+    ];
+    const buy = {'name': 'buy', 'type': 1, 'options': typed};
+    for (final option in [
+      buy,
+      {...buy, 'name': 'sell'},
+      {
+        'name': 'admin',
+        'type': 2,
+        'options': [buy],
+      },
+    ]) {
+      await bot.send(
+        _interaction(InteractionType.applicationCommandAutocomplete, {
+          'id': '771825006014889984',
+          'name': 'shop',
+          'type': 1,
+          'options': [option],
+        }),
+      );
+    }
+
+    expect(bot.received, [
+      'buy {count: 2}',
+      'sell {count: 2}',
+      'admin.buy {count: 2}',
+    ]);
+  });
+
   _Json resolvedChannel({String? bot = '2048', String? user = '4'}) => {
     'channels': {
       _otherChannel: {

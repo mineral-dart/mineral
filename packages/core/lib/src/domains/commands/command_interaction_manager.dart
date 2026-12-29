@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/bot/bot.dart';
 import 'package:mineral/src/api/common/commands/command_context_type.dart';
+import 'package:mineral/src/api/common/commands/command_kind.dart';
 import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
@@ -53,10 +55,6 @@ final class CommandInteractionManager
 
   late final MarshallerContract _marshaller;
 
-  /// Registry: root command name → option name → handler.
-  final Map<String, Map<String, AutocompleteHandler>> _autocompleteHandlers =
-      {};
-
   final Map<String, String> _registeredGuildPayloads = {};
 
   /// Keeps the registration of many guilds from holding every slot of the
@@ -87,9 +85,10 @@ final class CommandInteractionManager
   void addCommand(CommandBuilder command) {
     validateCommand(command);
 
-    final name = command.name!;
     if (commands.any((other) => _isSameCommand(other, command))) {
-      throw InvalidCommandException('Command "$name" is already registered');
+      throw InvalidCommandException(
+        'Command "${command.name}" is already registered',
+      );
     }
 
     final handlers = command.reduceHandlers();
@@ -99,9 +98,6 @@ final class CommandInteractionManager
     commandsHandler.addAll(
       handlers.map((handler) => handler.of(kind, command.context)),
     );
-
-    // Collect autocomplete handlers from option trees.
-    _registerAutocompleteHandlers(name, command);
   }
 
   /// Discord keeps one command per name, type and scope.
@@ -109,49 +105,6 @@ final class CommandInteractionManager
       a.name == b.name &&
       a.context == b.context &&
       commandKind(a.toJson()) == commandKind(b.toJson());
-
-  /// Walks the command's option tree and registers any [AutocompleteHandler]s.
-  void _registerAutocompleteHandlers(String rootName, CommandBuilder command) {
-    final declaration = command.declaration;
-
-    if (declaration == null) {
-      return;
-    }
-
-    final handlers = _autocompleteHandlers.putIfAbsent(rootName, () => {});
-
-    // Top-level options.
-    for (final option in declaration.options) {
-      _collectFromOption(option, handlers);
-    }
-
-    // Sub-commands.
-    for (final sub in declaration.subCommands) {
-      for (final option in sub.options) {
-        _collectFromOption(option, handlers);
-      }
-    }
-
-    // Groups → sub-commands.
-    for (final group in declaration.groups) {
-      for (final sub in group.commands) {
-        for (final option in sub.options) {
-          _collectFromOption(option, handlers);
-        }
-      }
-    }
-  }
-
-  void _collectFromOption(
-    CommandOption option,
-    Map<String, AutocompleteHandler> handlers,
-  ) {
-    if (option is Option &&
-        option.autocomplete &&
-        option.onAutocomplete != null) {
-      handlers[option.name] = option.onAutocomplete!;
-    }
-  }
 
   @override
   Future<void> handleAutocomplete(Map<String, dynamic> payload) async {
@@ -173,8 +126,10 @@ final class CommandInteractionManager
       return;
     }
 
-    // Find focused option recursively.
-    final focused = _findFocused(rawOptions as Iterable<dynamic>);
+    final (path, options) = _leaf(rootName, _maps(rawOptions));
+    final focused = options.firstWhereOrNull(
+      (option) => option['focused'] == true,
+    );
     if (focused == null) {
       _marshaller.logger.warn(
         'No focused option found in autocomplete payload',
@@ -183,18 +138,21 @@ final class CommandInteractionManager
     }
 
     final optionName = focused['name'] as String;
-    final optionValue = '${focused['value'] ?? ''}';
+    final otherOptions = {
+      for (final option in options)
+        if (option['focused'] != true && option.containsKey('value'))
+          option['name'] as String: option['value'],
+    };
 
-    // Collect other options (non-focused).
-    final otherOptions = <String, dynamic>{};
-    _collectNonFocused(rawOptions, otherOptions);
-
-    // Look up handler.
-    final commandHandlers = _autocompleteHandlers[rootName];
-    final handler = commandHandlers?[optionName];
+    final handler = commandsHandler
+        .match({...data, 'name': path}, CommandKind.chatInput)
+        ?.declaredOptions
+        .whereType<Option>()
+        .firstWhereOrNull((option) => option.name == optionName)
+        ?.onAutocomplete;
     if (handler == null) {
       _marshaller.logger.warn(
-        'No autocomplete handler for command "$rootName" option "$optionName"',
+        'No autocomplete handler for command "$path" option "$optionName"',
       );
       return;
     }
@@ -204,7 +162,7 @@ final class CommandInteractionManager
       _dataStore,
       payload,
       name: optionName,
-      value: optionValue,
+      value: '${focused['value'] ?? ''}',
       options: otherOptions,
     );
 
@@ -218,45 +176,22 @@ final class CommandInteractionManager
     await _dataStore.interaction.sendAutocompleteResult(id, token, capped);
   }
 
-  /// Recurses into options to find the one with `focused == true`.
-  Map<String, dynamic>? _findFocused(Iterable<dynamic> options) {
-    for (final raw in options) {
-      if (raw is! Map<String, dynamic>) {
-        continue;
-      }
-      if (raw['focused'] == true) {
-        return raw;
-      }
-      // Sub-commands nest their own options list.
-      final nested = raw['options'];
-      if (nested != null) {
-        final result = _findFocused(nested as Iterable<dynamic>);
-        if (result != null) {
-          return result;
-        }
-      }
-    }
-    return null;
-  }
+  /// Follows the sub-command groups and sub-commands of [options], down to the
+  /// options the member fills.
+  (String, List<Map<String, dynamic>>) _leaf(
+    String path,
+    List<Map<String, dynamic>> options,
+  ) => switch (options) {
+    [{'type': 1 || 2, 'name': final name, 'options': final nested}] => _leaf(
+      '$path.$name',
+      _maps(nested),
+    ),
+    _ => (path, options),
+  };
 
-  /// Collects name→value for all non-focused options at any depth.
-  void _collectNonFocused(Iterable<dynamic> options, Map<String, dynamic> out) {
-    for (final raw in options) {
-      if (raw is! Map<String, dynamic>) {
-        continue;
-      }
-      if (raw['focused'] != true) {
-        final name = raw['name'] as String?;
-        if (name != null && raw.containsKey('value')) {
-          out[name] = raw['value'];
-        }
-      }
-      final nested = raw['options'];
-      if (nested != null) {
-        _collectNonFocused(nested as Iterable<dynamic>, out);
-      }
-    }
-  }
+  List<Map<String, dynamic>> _maps(Object? options) => options is Iterable
+      ? options.whereType<Map<String, dynamic>>().toList()
+      : const [];
 
   @override
   Future<void> registerGlobal(Bot bot) async {
