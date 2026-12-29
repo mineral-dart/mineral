@@ -19,7 +19,10 @@ final class MemberManager {
   /// print(members.humans);
   /// print(members.bots);
   /// ```
-  Future<MemberRecord> fetch({bool force = false}) async {
+  Future<MemberRecord> fetch({
+    @Deprecated('It has no effect: fetch always asks Discord.')
+    bool force = false,
+  }) async {
     final members = await _datastore.member.fetch(_guildId.value, force);
     return MemberRecord(members);
   }

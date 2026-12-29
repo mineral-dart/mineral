@@ -15,8 +15,10 @@ final class EmojiManager {
   /// ```dart
   /// final channels = await guild.channels.fetch();
   /// ```
-  Future<Map<Snowflake, Emoji>> fetch({bool force = false}) =>
-      _datastore.emoji.fetch(_guildId.value, force);
+  Future<Map<Snowflake, Emoji>> fetch({
+    @Deprecated('It has no effect: fetch always asks Discord.')
+    bool force = false,
+  }) => _datastore.emoji.fetch(_guildId.value, force);
 
   /// Get an emoji by its id, or `null` when it does not exist.
   /// ```dart

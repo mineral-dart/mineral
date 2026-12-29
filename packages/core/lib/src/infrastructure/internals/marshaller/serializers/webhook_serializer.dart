@@ -27,8 +27,12 @@ final class WebhookSerializer implements SerializerContract<Webhook> {
       'url': json['url'],
     };
 
-    final cacheKey = _marshaller.cacheKey.webhook(json['id'] as String);
-    await _marshaller.cache?.put(cacheKey, payload);
+    // The token, also part of the url, lets anyone post as the webhook: it must
+    // not reach a cache that other programs can read.
+    if (json['token'] == null && json['url'] == null) {
+      final cacheKey = _marshaller.cacheKey.webhook(json['id'] as String);
+      await _marshaller.cache?.put(cacheKey, payload);
+    }
 
     return payload;
   }

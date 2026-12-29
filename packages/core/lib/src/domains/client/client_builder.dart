@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/client/mineral_version.dart';
 import 'package:mineral/src/domains/common/app_state.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
@@ -92,7 +93,9 @@ AppComposition composeApp({
       config: HttpClientConfigImpl(
         uri: Uri.parse('https://discord.com/api/v$httpVersion'),
         headers: {
-          Header.userAgent('Mineral'),
+          Header.userAgent(
+            'DiscordBot (https://mineral-dart.dev, $mineralVersion)',
+          ),
           Header.contentType('application/json'),
         },
       ),
