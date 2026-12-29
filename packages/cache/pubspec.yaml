@@ -1,5 +1,7 @@
 name: mineral_cache
-description: Cache for the Mineral framework.
+description: >-
+  Memory and Redis caches for bots made with Mineral, the Discord framework for
+  Dart. Bots keep their guilds, channels and members between two requests.
 version: 3.0.0
 repository: https://github.com/mineral-dart/core
 
