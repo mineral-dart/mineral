@@ -420,9 +420,11 @@ void main() {
       CommandRegistration register(
         String name, {
         List<Option> declaredOptions = const [],
+        CommandKind kind = CommandKind.chatInput,
       }) {
         final registration = CommandRegistration(
           name: name,
+          kind: kind,
           handler: (ctx, opts) {
             handlerCalled = true;
           },
@@ -492,7 +494,7 @@ void main() {
       });
 
       test('context menu context failure reaches onCommandError', () async {
-        register('Broken menu');
+        register('Broken menu', kind: CommandKind.user);
 
         await expectLater(
           dispatcher.dispatch({

@@ -91,8 +91,9 @@ final class CommandInteractionDispatcher
       }
     }
 
-    final registration = _interactionManager.commandsHandler.firstWhereOrNull(
-      (reg) => reg.name == dataData['name'],
+    final registration = _interactionManager.commandsHandler.match(
+      dataData,
+      kind,
     );
 
     if (registration == null) {
@@ -221,8 +222,9 @@ final class CommandInteractionDispatcher
   ) async {
     final dataData = data['data'] as Map<String, dynamic>;
 
-    final registration = _interactionManager.commandsHandler.firstWhereOrNull(
-      (reg) => reg.name == dataData['name'],
+    final registration = _interactionManager.commandsHandler.match(
+      dataData,
+      kind,
     );
 
     if (registration == null) {
