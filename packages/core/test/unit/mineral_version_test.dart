@@ -7,6 +7,6 @@ void main() {
   test('the version sent to Discord is the version of the package', () {
     final pubspec = File('pubspec.yaml').readAsLinesSync();
 
-    expect(pubspec, contains('version: $mineralVersion'));
+    expect(pubspec, contains('version: ${readMineralVersion()}'));
   });
 }

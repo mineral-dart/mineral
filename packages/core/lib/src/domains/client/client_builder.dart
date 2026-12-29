@@ -102,7 +102,7 @@ AppComposition composeApp({
       uri: Uri.parse('https://discord.com/api/v$httpVersion'),
       headers: {
         Header.userAgent(
-          'DiscordBot (https://mineral-dart.dev, $mineralVersion)',
+          'DiscordBot (https://mineral-dart.dev, ${readMineralVersion()})',
         ),
         Header.contentType('application/json'),
       },
