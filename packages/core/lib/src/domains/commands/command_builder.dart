@@ -22,8 +22,7 @@ abstract interface class CommandBuilder {
   /// paths) this builder produces.
   List<CommandRegistration> reduceHandlers();
 
-  /// The declarative option tree backing this command, used to discover
-  /// autocomplete handlers.
+  /// The declarative option tree backing this command.
   ///
   /// `null` for builders with no option tree to walk (user and message
   /// commands).
