@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class RoleCreateAuditLog extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
@@ -30,10 +29,10 @@ final class RoleCreateAuditLog extends AuditLog {
   RoleCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.roleId,
     required this.changes,
-  }) : super(AuditLogType.roleCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.roleCreate, guildId, userId);
 
   Future<Role> resolveRole({bool force = false}) async {
     final role = await _datastore.role.get(guildId.value, roleId.value, force);
@@ -95,10 +94,10 @@ final class RoleUpdateAuditLog extends AuditLog {
   RoleUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.roleId,
     required this.changes,
-  }) : super(AuditLogType.roleCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.roleCreate, guildId, userId);
 }
 
 final class RoleDeleteAuditLog extends AuditLog {
@@ -108,8 +107,8 @@ final class RoleDeleteAuditLog extends AuditLog {
   RoleDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.roleId,
     required this.roleName,
-  }) : super(AuditLogType.emojiDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.emojiDelete, guildId, userId);
 }

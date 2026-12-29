@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class AutoModerationRuleCreateAuditLog extends AuditLog {
   final Snowflake ruleId;
@@ -7,9 +6,9 @@ final class AutoModerationRuleCreateAuditLog extends AuditLog {
   AutoModerationRuleCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.ruleId,
-  }) : super(AuditLogType.autoModerationRuleCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.autoModerationRuleCreate, guildId, userId);
 }
 
 final class AutoModerationRuleUpdateAuditLog extends AuditLog {
@@ -19,10 +18,10 @@ final class AutoModerationRuleUpdateAuditLog extends AuditLog {
   AutoModerationRuleUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.ruleId,
     required this.changes,
-  }) : super(AuditLogType.autoModerationRuleUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.autoModerationRuleUpdate, guildId, userId);
 }
 
 final class AutoModerationRuleDeleteAuditLog extends AuditLog {
@@ -31,9 +30,9 @@ final class AutoModerationRuleDeleteAuditLog extends AuditLog {
   AutoModerationRuleDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.ruleId,
-  }) : super(AuditLogType.autoModerationRuleDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.autoModerationRuleDelete, guildId, userId);
 }
 
 final class AutoModerationBlockMessageAuditLog extends AuditLog {
@@ -43,15 +42,10 @@ final class AutoModerationBlockMessageAuditLog extends AuditLog {
   AutoModerationBlockMessageAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.messageId,
     required this.ruleTriggerType,
-  }) : super(
-         AuditLogType.autoModerationBlockMessage,
-         guildId,
-         userId,
-         ctx: ctx,
-       );
+  }) : super(AuditLogType.autoModerationBlockMessage, guildId, userId);
 }
 
 final class AutoModerationFlagToChannelAuditLog extends AuditLog {
@@ -61,15 +55,10 @@ final class AutoModerationFlagToChannelAuditLog extends AuditLog {
   AutoModerationFlagToChannelAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.messageId,
     this.channelId,
-  }) : super(
-         AuditLogType.autoModerationFlagToChannel,
-         guildId,
-         userId,
-         ctx: ctx,
-       );
+  }) : super(AuditLogType.autoModerationFlagToChannel, guildId, userId);
 }
 
 final class AutoModerationUserCommunicationDisabledAuditLog extends AuditLog {
@@ -78,13 +67,12 @@ final class AutoModerationUserCommunicationDisabledAuditLog extends AuditLog {
   AutoModerationUserCommunicationDisabledAuditLog({
     required Snowflake guildId,
     required Snowflake moderatorId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.duration,
     required Snowflake userId,
   }) : super(
          AuditLogType.autoModerationUserCommunicationDisabled,
          guildId,
          moderatorId,
-         ctx: ctx,
        );
 }

@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class ChannelOverwriteCreateAuditLog extends AuditLog {
   final Snowflake channelId;
@@ -10,12 +9,12 @@ final class ChannelOverwriteCreateAuditLog extends AuditLog {
   ChannelOverwriteCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.channelId,
     required this.overwriteId,
     required this.overwriteType,
     required this.changes,
-  }) : super(AuditLogType.channelOverwriteCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.channelOverwriteCreate, guildId, userId);
 }
 
 final class ChannelOverwriteUpdateAuditLog extends AuditLog {
@@ -27,12 +26,12 @@ final class ChannelOverwriteUpdateAuditLog extends AuditLog {
   ChannelOverwriteUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.channelId,
     required this.overwriteId,
     required this.overwriteType,
     required this.changes,
-  }) : super(AuditLogType.channelOverwriteUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.channelOverwriteUpdate, guildId, userId);
 }
 
 final class ChannelOverwriteDeleteAuditLog extends AuditLog {
@@ -43,9 +42,9 @@ final class ChannelOverwriteDeleteAuditLog extends AuditLog {
   ChannelOverwriteDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.channelId,
     required this.overwriteId,
     required this.overwriteType,
-  }) : super(AuditLogType.channelOverwriteDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.channelOverwriteDelete, guildId, userId);
 }

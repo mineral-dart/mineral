@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class IntegrationCreateAuditLog extends AuditLog {
   final Snowflake integrationId;
@@ -8,10 +7,10 @@ final class IntegrationCreateAuditLog extends AuditLog {
   IntegrationCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.integrationId,
     required this.integrationType,
-  }) : super(AuditLogType.integrationCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.integrationCreate, guildId, userId);
 }
 
 final class IntegrationUpdateAuditLog extends AuditLog {
@@ -21,10 +20,10 @@ final class IntegrationUpdateAuditLog extends AuditLog {
   IntegrationUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.integrationId,
     required this.changes,
-  }) : super(AuditLogType.integrationUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.integrationUpdate, guildId, userId);
 }
 
 final class IntegrationDeleteAuditLog extends AuditLog {
@@ -34,8 +33,8 @@ final class IntegrationDeleteAuditLog extends AuditLog {
   IntegrationDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.integrationId,
     required this.integrationType,
-  }) : super(AuditLogType.integrationDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.integrationDelete, guildId, userId);
 }

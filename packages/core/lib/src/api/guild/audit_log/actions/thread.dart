@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class ThreadCreateAuditLog extends AuditLog {
   final Snowflake threadId;
@@ -9,11 +8,11 @@ final class ThreadCreateAuditLog extends AuditLog {
   ThreadCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.threadId,
     required this.threadName,
     this.channelId,
-  }) : super(AuditLogType.threadCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.threadCreate, guildId, userId);
 }
 
 final class ThreadUpdateAuditLog extends AuditLog {
@@ -23,10 +22,10 @@ final class ThreadUpdateAuditLog extends AuditLog {
   ThreadUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.threadId,
     required this.changes,
-  }) : super(AuditLogType.threadUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.threadUpdate, guildId, userId);
 }
 
 final class ThreadDeleteAuditLog extends AuditLog {
@@ -37,9 +36,9 @@ final class ThreadDeleteAuditLog extends AuditLog {
   ThreadDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.threadId,
     required this.threadName,
     this.channelId,
-  }) : super(AuditLogType.threadDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.threadDelete, guildId, userId);
 }

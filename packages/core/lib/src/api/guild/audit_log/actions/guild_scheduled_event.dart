@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class GuildScheduledEventCreateAuditLog extends AuditLog {
   final Snowflake eventId;
@@ -7,9 +6,9 @@ final class GuildScheduledEventCreateAuditLog extends AuditLog {
   GuildScheduledEventCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.eventId,
-  }) : super(AuditLogType.guildScheduledEventCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.guildScheduledEventCreate, guildId, userId);
 }
 
 final class GuildScheduledEventUpdateAuditLog extends AuditLog {
@@ -19,10 +18,10 @@ final class GuildScheduledEventUpdateAuditLog extends AuditLog {
   GuildScheduledEventUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.eventId,
     required this.changes,
-  }) : super(AuditLogType.guildScheduledEventUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.guildScheduledEventUpdate, guildId, userId);
 }
 
 final class GuildScheduledEventDeleteAuditLog extends AuditLog {
@@ -31,7 +30,7 @@ final class GuildScheduledEventDeleteAuditLog extends AuditLog {
   GuildScheduledEventDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.eventId,
-  }) : super(AuditLogType.guildScheduledEventDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.guildScheduledEventDelete, guildId, userId);
 }

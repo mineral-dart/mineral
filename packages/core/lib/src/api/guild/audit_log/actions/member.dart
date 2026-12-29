@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class MemberKickAuditLog extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
@@ -11,10 +10,10 @@ final class MemberKickAuditLog extends AuditLog {
   MemberKickAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
     this.reason,
-  }) : super(AuditLogType.memberKick, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberKick, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -37,10 +36,10 @@ final class MemberPruneAuditLog extends AuditLog {
   MemberPruneAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.deleteMemberDays,
     required this.membersRemoved,
-  }) : super(AuditLogType.memberPrune, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberPrune, guildId, userId);
 }
 
 final class MemberBanAddAuditLog extends AuditLog {
@@ -52,10 +51,10 @@ final class MemberBanAddAuditLog extends AuditLog {
   MemberBanAddAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
     this.reason,
-  }) : super(AuditLogType.memberBanAdd, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberBanAdd, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -78,9 +77,9 @@ final class MemberBanRemoveAuditLog extends AuditLog {
   MemberBanRemoveAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
-  }) : super(AuditLogType.memberBanRemove, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberBanRemove, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -105,10 +104,10 @@ final class MemberUpdateAuditLog extends AuditLog {
   MemberUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
     required this.changes,
-  }) : super(AuditLogType.memberUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberUpdate, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -133,10 +132,10 @@ final class MemberRoleUpdateAuditLog extends AuditLog {
   MemberRoleUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
     required this.changes,
-  }) : super(AuditLogType.memberRoleUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberRoleUpdate, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -161,10 +160,10 @@ final class MemberMoveAuditLog extends AuditLog {
   MemberMoveAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
     this.channelId,
-  }) : super(AuditLogType.memberMove, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberMove, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -197,9 +196,9 @@ final class MemberDisconnectAuditLog extends AuditLog {
   MemberDisconnectAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.memberId,
-  }) : super(AuditLogType.memberDisconnect, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.memberDisconnect, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -223,9 +222,9 @@ final class BotAddAuditLog extends AuditLog {
   BotAddAuditLog({
     required Snowflake guildId,
     required Snowflake? userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.botId,
-  }) : super(AuditLogType.botAdd, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.botAdd, guildId, userId);
 
   Future<Member?> resolveBot({bool force = false}) async {
     if (botId == null) {

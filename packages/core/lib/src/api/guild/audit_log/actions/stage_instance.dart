@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class StageInstanceCreateAuditLog extends AuditLog {
   final Snowflake stageInstanceId;
@@ -9,11 +8,11 @@ final class StageInstanceCreateAuditLog extends AuditLog {
   StageInstanceCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.stageInstanceId,
     required this.topic,
     this.channelId,
-  }) : super(AuditLogType.stageInstanceCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.stageInstanceCreate, guildId, userId);
 }
 
 final class StageInstanceUpdateAuditLog extends AuditLog {
@@ -23,10 +22,10 @@ final class StageInstanceUpdateAuditLog extends AuditLog {
   StageInstanceUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.stageInstanceId,
     required this.changes,
-  }) : super(AuditLogType.stageInstanceUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.stageInstanceUpdate, guildId, userId);
 }
 
 final class StageInstanceDeleteAuditLog extends AuditLog {
@@ -37,9 +36,9 @@ final class StageInstanceDeleteAuditLog extends AuditLog {
   StageInstanceDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.stageInstanceId,
     required this.topic,
     this.channelId,
-  }) : super(AuditLogType.stageInstanceDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.stageInstanceDelete, guildId, userId);
 }

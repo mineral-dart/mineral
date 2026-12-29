@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class EmojiCreateAuditLog extends AuditLog {
   final String emojiName;
@@ -7,9 +6,9 @@ final class EmojiCreateAuditLog extends AuditLog {
   EmojiCreateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.emojiName,
-  }) : super(AuditLogType.emojiCreate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.emojiCreate, guildId, userId);
 }
 
 final class EmojiUpdateAuditLog extends AuditLog {
@@ -19,10 +18,10 @@ final class EmojiUpdateAuditLog extends AuditLog {
   EmojiUpdateAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.beforeEmojiName,
     required this.afterEmojiName,
-  }) : super(AuditLogType.emojiUpdate, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.emojiUpdate, guildId, userId);
 }
 
 final class EmojiDeleteAuditLog extends AuditLog {
@@ -31,7 +30,7 @@ final class EmojiDeleteAuditLog extends AuditLog {
   EmojiDeleteAuditLog({
     required Snowflake guildId,
     required Snowflake userId,
-    required EntityContext ctx,
+    required super.ctx,
     required this.emojiName,
-  }) : super(AuditLogType.emojiDelete, guildId, userId, ctx: ctx);
+  }) : super(AuditLogType.emojiDelete, guildId, userId);
 }
