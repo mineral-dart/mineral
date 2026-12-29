@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/wss/encoding_strategies/json_encoder.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
@@ -85,6 +86,31 @@ void main() {
     expect(frame.op, _identify);
     expect(frame.path, '/main/');
   }
+
+  test(
+    'the health of a shard follows its session and its heartbeats',
+    () async {
+      gateway.heartbeatInterval = const Duration(milliseconds: 50);
+      final shard = await connect();
+      expect(shard.authentication.health.state, ShardState.connected);
+      await until(() => shard.authentication.health.latency != null);
+
+      gateway
+        ..heartbeatInterval = const Duration(minutes: 1)
+        ..connections.last.drop();
+
+      await until(
+        () => shard.authentication.health.state == ShardState.connecting,
+      );
+      expect(shard.authentication.health.latency, isNull);
+      await until(
+        () => shard.authentication.health.state == ShardState.connected,
+      );
+
+      shard.authentication.shutdown();
+      expect(shard.authentication.health.state, ShardState.stopped);
+    },
+  );
 
   group('resumes the session', () {
     for (final (name, interrupt) in <(String, void Function(FakeGateway))>[

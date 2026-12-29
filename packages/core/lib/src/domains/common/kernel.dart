@@ -46,6 +46,11 @@ final class Kernel {
 
   Future<void>? _disposal;
 
+  bool _isStarted = false;
+
+  /// Whether every shard was asked to connect.
+  bool get isStarted => _isStarted;
+
   final Completer<void> _disposed = Completer();
 
   /// Completes when [dispose] is done, whoever called it.
@@ -107,6 +112,8 @@ final class Kernel {
       }
       rethrow;
     }
+
+    _isStarted = true;
 
     await scheduler.start();
   }

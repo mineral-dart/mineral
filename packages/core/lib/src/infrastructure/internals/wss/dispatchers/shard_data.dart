@@ -29,7 +29,7 @@ final class ShardData implements ShardDataContract {
     if (message.content case ShardMessage(
       :final type,
     ) when type == PacketType.resumed.name) {
-      _shard.authentication.resetReconnectAttempts();
+      _shard.authentication.onResumed();
     }
 
     _dispatchStrategy.dispatch(message);
