@@ -39,6 +39,46 @@ void main() {
       expect(registry.reserve(route), greaterThan(Duration.zero));
     });
 
+    group('answers of one bucket', () {
+      final route = RouteKey('GET', '/users/@me');
+      late RateLimitRegistry registry;
+
+      void answer({required int remaining, required double resetAfter}) =>
+          registry.updateFromHeaders(route, {
+            Header('X-RateLimit-Bucket', 'b1'),
+            Header('X-RateLimit-Limit', '5'),
+            Header('X-RateLimit-Remaining', '$remaining'),
+            Header('X-RateLimit-Reset-After', '$resetAfter'),
+          });
+
+      setUp(() => registry = RateLimitRegistry());
+
+      test('an older answer does not free an exhausted bucket', () {
+        answer(remaining: 0, resetAfter: 2);
+        answer(remaining: 4, resetAfter: 2.1);
+
+        expect(registry.reserve(route), greaterThan(Duration.zero));
+      });
+
+      test('an answer does not forget the requests on their way', () {
+        answer(remaining: 4, resetAfter: 2);
+        for (var i = 0; i < 4; i++) {
+          expect(registry.reserve(route), Duration.zero);
+        }
+        answer(remaining: 3, resetAfter: 1.9);
+
+        expect(registry.reserve(route), greaterThan(Duration.zero));
+      });
+
+      test('an answer of the next window frees the bucket', () {
+        answer(remaining: 0, resetAfter: 2);
+        answer(remaining: 0, resetAfter: 0.1);
+        answer(remaining: 4, resetAfter: 2);
+
+        expect(registry.reserve(route), Duration.zero);
+      });
+    });
+
     test('headers without bucket id are ignored', () {
       final registry = RateLimitRegistry();
       final route = RouteKey('GET', '/users/@me');
