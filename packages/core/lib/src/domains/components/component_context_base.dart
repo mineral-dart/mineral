@@ -1,4 +1,5 @@
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/domains/common/answer_waits.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/components/component_context.dart';
@@ -6,7 +7,7 @@ import 'package:mineral/src/domains/services/interactions/interaction_contract.d
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
 abstract class ComponentContextBase
-    with InteractionDetailsMixin
+    with InteractionDetailsMixin, AnswerWaits
     implements ComponentContext {
   @override
   final Snowflake id;
@@ -26,6 +27,7 @@ abstract class ComponentContextBase
   /// Entity context required to construct [Interaction]; subclasses
   /// (button/select/modal contexts) pass their own [EntityContext.ctx]
   /// through `super.ctx`.
+  @override
   final EntityContext ctx;
 
   @override

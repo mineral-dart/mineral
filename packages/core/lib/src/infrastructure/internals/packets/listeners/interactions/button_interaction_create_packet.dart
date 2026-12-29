@@ -131,6 +131,10 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
     required Event event,
     required DispatchEvent dispatch,
   }) async {
+    if (_ctx.runtimeState.waits.resolve<ButtonContextBase>(ctx)) {
+      return;
+    }
+
     dispatch<({TCtx ctx})>(
       event: event,
       payload: (ctx: ctx),

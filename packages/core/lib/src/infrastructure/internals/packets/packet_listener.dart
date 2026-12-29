@@ -212,7 +212,9 @@ final class PacketListener implements PacketListenerContract {
     DispatchEvent dispatch,
   ) {
     if (packet is! EventPacket ||
-        packet.events.any(kernel.eventListener.dispatcher.hasListener)) {
+        packet.events.any(kernel.eventListener.dispatcher.hasListener) ||
+        packet.packetType == PacketType.messageCreate &&
+            runtimeState.waits.expectsMessage) {
       return packet.listen(message, dispatch);
     }
 
@@ -250,7 +252,7 @@ final class PacketListener implements PacketListenerContract {
     subscribe(
       CachedEventPacket(
         MessageCreateCacheListener(marshaller: m),
-        MessageCreatePacket(marshaller: m),
+        MessageCreatePacket(marshaller: m, waits: runtimeState.waits),
       ),
     );
     subscribe(

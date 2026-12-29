@@ -213,20 +213,8 @@ final class InteractionPayloads {
     required Map<String, dynamic> component,
   }) {
     return {
-      'id': _ids.next(),
-      'channel_id': channel.id,
-      'type': 0,
-      'content': '',
+      ..._message(channel: channel),
       'flags': _messageFlagComponentsV2,
-      'tts': false,
-      'pinned': false,
-      'mention_everyone': false,
-      'mentions': <dynamic>[],
-      'mention_roles': <dynamic>[],
-      'attachments': <dynamic>[],
-      'embeds': <dynamic>[],
-      'timestamp': DateTime.now().toUtc().toIso8601String(),
-      'edited_timestamp': null,
       'author': {
         'id': SimulationIds.applicationId,
         'username': 'mineral_test',
@@ -249,6 +237,39 @@ final class InteractionPayloads {
       ],
     };
   }
+
+  /// A message that [user] writes.
+  Map<String, dynamic> message({
+    required String content,
+    required TestUser user,
+    required TestChannel channel,
+    TestGuild? guild,
+    TestMember? member,
+  }) => {
+    ..._message(channel: channel),
+    'content': content,
+    'author': user.toRawJson(),
+    if (guild != null) 'guild_id': guild.id,
+    if (member != null) 'member': _partialMember(member)..remove('permissions'),
+  };
+
+  Map<String, dynamic> _message({required TestChannel channel}) => {
+    'id': _ids.next(),
+    'channel_id': channel.id,
+    'type': 0,
+    'content': '',
+    'flags': 0,
+    'tts': false,
+    'pinned': false,
+    'mention_everyone': false,
+    'mentions': <dynamic>[],
+    'mention_roles': <dynamic>[],
+    'attachments': <dynamic>[],
+    'embeds': <dynamic>[],
+    'components': <dynamic>[],
+    'timestamp': DateTime.now().toUtc().toIso8601String(),
+    'edited_timestamp': null,
+  };
 
   int _selectType(List<Object> values) {
     final types = {

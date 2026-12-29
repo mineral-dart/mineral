@@ -148,7 +148,7 @@ Every builder generates a snowflake-shaped id when you don't supply one.
 
 ### Simulators
 
-Each simulator builds the gateway payload Discord would send, pushes it through Mineral's packet pipeline and returns once every handler it triggered has finished.
+Each simulator builds the gateway payload Discord would send, pushes it through Mineral's packet pipeline and returns once every handler it triggered has finished, or waits for an answer.
 
 ```dart
 await bot.simulateCommand('echo',
@@ -165,9 +165,19 @@ await bot.simulateSelect('ticket:category',
 await bot.simulateModalSubmit('feedback',
     submittedBy: user, fields: {'comment': 'nice'}, in_: guild);
 
+await bot.simulateMessage('hello', from: user, in_: guild);
+
 await bot.simulateMemberJoin(member: member, guild: guild);
 
 await bot.simulateGateway('GUILD_MEMBER_REMOVE', rawPayload); // any event
+```
+
+A handler that waits with `ctx.waitForMessage`, `ctx.waitForButton`, `ctx.waitForSelect` or `interaction.confirm` goes on with the next simulation:
+
+```dart
+await bot.simulateCommand('setup', invokedBy: user, in_: guild);
+await bot.simulateMessage('My event', from: user, in_: guild);
+await bot.simulateButton('setup:ok', clickedBy: user, in_: guild);
 ```
 
 With `in_:` the interaction happens in that guild (`GuildCommandContext`, `GuildButtonContext`, ...). Without it, it happens in a DM with the bot (`GlobalCommandContext`, `PrivateButtonContext`, ...). Pass `channel:` to choose the channel; a default one is provided otherwise.

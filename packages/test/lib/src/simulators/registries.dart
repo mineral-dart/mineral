@@ -177,6 +177,25 @@ final class Simulator {
     await _runComponent(customId, () => listener.handle(click));
   }
 
+  Future<void> simulateMessage({
+    required String content,
+    required TestUser from,
+    TestGuild? guild,
+    TestChannel? channel,
+  }) async {
+    final scene = _prepare(from, guild, channel);
+    await _pipeline.send(
+      'MESSAGE_CREATE',
+      _payloads.message(
+        content: content,
+        user: from,
+        channel: scene.channel,
+        guild: guild,
+        member: scene.member,
+      ),
+    );
+  }
+
   Future<void> simulateSelect({
     required String customId,
     required TestUser selectedBy,

@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/domains/common/pending_waits.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
@@ -109,7 +110,7 @@ void main() {
       marshaller = FakeMarshaller(cache: cache);
       packet = CachedEventPacket(
         MessageCreateCacheListener(marshaller: marshaller),
-        MessageCreatePacket(marshaller: marshaller),
+        MessageCreatePacket(marshaller: marshaller, waits: PendingWaits()),
       );
     });
 

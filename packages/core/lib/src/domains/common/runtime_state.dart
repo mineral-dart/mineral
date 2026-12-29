@@ -1,5 +1,6 @@
 import 'package:mineral/src/api/common/bot/bot.dart';
 import 'package:mineral/src/domains/common/pending_confirmations.dart';
+import 'package:mineral/src/domains/common/pending_waits.dart';
 
 /// Mutable runtime state populated as the gateway lifecycle progresses.
 ///
@@ -14,4 +15,6 @@ final class RuntimeState {
   Bot? bot;
 
   final PendingConfirmations confirmations = PendingConfirmations();
+
+  final PendingWaits waits = PendingWaits();
 }

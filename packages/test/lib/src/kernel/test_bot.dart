@@ -146,6 +146,27 @@ final class TestBot {
     entitlements: entitlements,
   );
 
+  /// Sends a message, as [from] would write it in [channel].
+  ///
+  /// It calls the handlers of the message events, and answers a handler that
+  /// waits with `ctx.waitForMessage`:
+  /// ```dart
+  /// await bot.simulateCommand('setup', invokedBy: user, in_: guild);
+  /// await bot.simulateMessage('My event', from: user, in_: guild);
+  /// ```
+  Future<void> simulateMessage(
+    String content, {
+    required TestUser from,
+    // ignore: non_constant_identifier_names
+    TestGuild? in_,
+    TestChannel? channel,
+  }) => _simulator.simulateMessage(
+    content: content,
+    from: from,
+    guild: in_,
+    channel: channel,
+  );
+
   /// Picks [values] in the select menu [customId].
   ///
   /// [values] are all strings (text menu), all users or members, all roles or
@@ -197,11 +218,9 @@ final class TestBot {
   /// Clicks a button of the question a handler asks with
   /// `interaction.confirm`, the oldest one when there are several.
   ///
-  /// The handler waits for this click, so do not await its simulation first:
   /// ```dart
-  /// final command = bot.simulateCommand('ban', invokedBy: user);
+  /// await bot.simulateCommand('ban', invokedBy: user);
   /// await bot.simulateConfirmation(confirmed: true);
-  /// await command;
   /// ```
   /// Throws a [StateError] when no handler asks a question.
   Future<void> simulateConfirmation({required bool confirmed}) async {
@@ -219,6 +238,7 @@ final class TestBot {
       'token': 'confirmation',
       'data': {'custom_id': confirmations.customId(id, confirmed: confirmed)},
     });
+    await _kernel.settle();
   }
 
   /// Tears down the kernel and restores the previous global IoC container.
