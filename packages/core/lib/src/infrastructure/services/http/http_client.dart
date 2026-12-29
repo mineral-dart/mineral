@@ -1,11 +1,14 @@
 import 'dart:convert';
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import 'package:mineral/services.dart';
 
 class HttpClient implements HttpClientContract {
-  final http.Client _client = http.Client();
+  final http.Client _client;
+
+  final io.HttpClient _connections;
 
   @override
   final HttpClientStatus status = HttpClientStatusImpl();
@@ -16,7 +19,16 @@ class HttpClient implements HttpClientContract {
   @override
   final HttpClientConfig config;
 
-  HttpClient({required this.config}) {
+  HttpClient({required HttpClientConfig config})
+    : this._(config, io.HttpClient());
+
+  // `IOClient.close` cuts the current requests, so [_connections] is kept to be
+  // closed directly. A client set by `http.runWithClient` stays in place.
+  HttpClient._(this.config, this._connections)
+    : _client = switch (http.Client()) {
+        IOClient() => IOClient(_connections),
+        final other => other,
+      } {
     if (config.uri.scheme != 'https') {
       throw ArgumentError.value(
         config.uri,
@@ -54,11 +66,15 @@ class HttpClient implements HttpClientContract {
   @override
   Future<Response<T>> send<T>(RequestContract request) async {
     if (request.method == null) {
-      throw HttpException('Method is required');
+      throw io.HttpException('Method is required');
     }
 
     return _request(request);
   }
+
+  /// Requests already sent finish, those still connecting are cut. Without it,
+  /// the idle connections hold the process for 15 seconds.
+  void close() => _connections.close();
 
   Future<Response<T>> _request<T>(RequestContract request) async {
     request.headers.addAll(config.headers);

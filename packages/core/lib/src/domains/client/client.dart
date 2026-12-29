@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
@@ -159,6 +160,44 @@ final class Client {
     _kernel.wss.onFatalError = handler;
   }
 
+  /// Starts the bot, then disposes the client when the process receives
+  /// `SIGINT` (Ctrl+C) or `SIGTERM` (`docker stop`, Kubernetes, systemd).
+  ///
+  /// Completes when the client is disposed, including by [dispose] or by a fatal
+  /// gateway error. A second signal stops the process without waiting.
+  ///
+  /// Windows has no `SIGTERM`: only Ctrl+C is handled there.
+  /// ```dart
+  /// void main() async {
+  ///   final client = ClientBuilder().build();
+  ///   await client.run();
+  /// }
+  /// ```
+  Future<void> run() async {
+    await init();
+
+    final stop = Completer<void>();
+    final signals = [
+      for (final signal in [
+        ProcessSignal.sigint,
+        if (!Platform.isWindows) ProcessSignal.sigterm,
+      ])
+        signal.watch().listen((signal) {
+          if (!stop.isCompleted) {
+            logger.info('$signal received, stopping the bot');
+            stop.complete();
+          }
+        }),
+    ];
+
+    await Future.any([stop.future, _kernel.disposed]);
+    for (final signal in signals) {
+      await signal.cancel();
+    }
+    await dispose();
+  }
+
+  /// Starts the bot. The caller disposes the client, [run] does both.
   Future<void> init() async {
     await _cache?.init();
     await _kernel.init();

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
@@ -40,7 +42,14 @@ final class Kernel {
 
   late final Scheduler scheduler = Scheduler(storage: storage, logger: logger);
 
+  final void Function()? _onDisposed;
+
   Future<void>? _disposal;
+
+  final Completer<void> _disposed = Completer();
+
+  /// Completes when [dispose] is done, whoever called it.
+  Future<void> get disposed => _disposed.future;
 
   Kernel({
     required this.logger,
@@ -54,7 +63,9 @@ final class Kernel {
     required this.runtimeState,
     this.cache,
     StorageContract? storage,
-  }) : storage = storage ?? MemoryStorage() {
+    void Function()? onDisposed,
+  }) : storage = storage ?? MemoryStorage(),
+       _onDisposed = onDisposed {
     _watch.start();
     httpClient.config.headers.add(
       Header.authorization('Bot ${wss.config.token}'),
@@ -112,7 +123,8 @@ final class Kernel {
   }
 
   /// Idempotent: later and concurrent calls return the same future.
-  Future<void> dispose() => _disposal ??= _dispose();
+  Future<void> dispose() =>
+      _disposal ??= _dispose().whenComplete(_disposed.complete);
 
   Future<void> _dispose() async {
     for (final shard in wss.shards.values) {
@@ -147,5 +159,6 @@ final class Kernel {
     }
 
     await ioc.dispose();
+    _onDisposed?.call();
   }
 }

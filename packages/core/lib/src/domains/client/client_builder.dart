@@ -88,19 +88,18 @@ AppComposition composeApp({
     defaultValue: wssEncoder,
   );
 
-  final http = ResilientHttpClient(
-    HttpClient(
-      config: HttpClientConfigImpl(
-        uri: Uri.parse('https://discord.com/api/v$httpVersion'),
-        headers: {
-          Header.userAgent(
-            'DiscordBot (https://mineral-dart.dev, $mineralVersion)',
-          ),
-          Header.contentType('application/json'),
-        },
-      ),
+  final httpClient = HttpClient(
+    config: HttpClientConfigImpl(
+      uri: Uri.parse('https://discord.com/api/v$httpVersion'),
+      headers: {
+        Header.userAgent(
+          'DiscordBot (https://mineral-dart.dev, $mineralVersion)',
+        ),
+        Header.contentType('application/json'),
+      },
     ),
   );
+  final http = ResilientHttpClient(httpClient);
 
   final shardConfig = ShardingConfig(
     token: resolvedToken,
@@ -168,6 +167,7 @@ AppComposition composeApp({
     runtimeState: runtimeState,
     cache: cache,
     storage: storage,
+    onDisposed: httpClient.close,
   );
 
   // Close the cycle: the orchestrator was built before the kernel, so its
