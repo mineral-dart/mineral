@@ -1,15 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
 
+import 'package:mineral/api.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/services/wss/websocket_orchestrator.dart';
+import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
 import 'package:mineral/src/infrastructure/internals/wss/websocket_orchestrator.dart';
-import 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
-import 'package:mineral/src/infrastructure/io/exceptions/token_exception.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_response.dart';
 import '../helpers/fake_sharding_config.dart';
+import '../helpers/fake_websocket_client.dart';
+import '../helpers/mocks.dart';
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -204,6 +207,58 @@ void main() {
 
     test('returns 0 when there are no shards', () {
       expect(WebsocketOrchestrator.shardIndexForGuild('4194304', 0), equals(0));
+    });
+  });
+
+  group('WebsocketOrchestrator.setBotPresence', () {
+    late FakeWebsocketClient client;
+    late WebsocketOrchestrator wss;
+
+    setUp(() {
+      client = FakeWebsocketClient();
+      wss = WebsocketOrchestrator(
+        FakeShardingConfig(),
+        logger: FakeLogger(),
+        httpClient: _NoopHttpClient(),
+      );
+      wss.shards[0] = Shard(
+        shardName: 'shard-0',
+        shardIndex: 0,
+        shardCount: 1,
+        url: 'wss://fake',
+        wss: wss,
+        logger: FakeLogger(),
+        strategy: FakeRunningStrategy(),
+      )..client = client;
+    });
+
+    Map<String, dynamic> sent() =>
+        (jsonDecode(client.sentMessages.single) as Map<String, dynamic>)['d']
+            as Map<String, dynamic>;
+
+    test('sends the wire value of the status', () {
+      wss.setBotPresence(null, StatusType.doNotDerange, null);
+
+      expect(sent()['status'], equals('dnd'));
+    });
+
+    test('defaults to online without a status', () {
+      wss.setBotPresence(null, null, null);
+
+      expect(sent()['status'], equals('online'));
+    });
+
+    test('encodes the activities and the since', () {
+      wss.setBotPresence([BotActivity.playing('x')], StatusType.idle, true);
+
+      expect(sent()['status'], equals('idle'));
+      expect(sent()['since'], isA<int>());
+      expect(
+        sent()['activities'],
+        equals([
+          {'name': 'x', 'type': 0},
+        ]),
+      );
     });
   });
 }
