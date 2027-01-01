@@ -1,5 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/role_part.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/cache_key.dart';
+import 'package:mineral/src/testing/fake_cache_provider.dart';
 import 'package:test/test.dart';
 
 import '../../helpers/fake_datastore.dart';
@@ -58,6 +60,84 @@ void main() {
           expect(result.guildId, equals(Snowflake('222')));
         },
       );
+    });
+
+    group('getMany', () {
+      final key = CacheKey().guildRole;
+
+      late FakeCacheProvider cache;
+
+      RolePart build(List<String> listed) {
+        cache = FakeCacheProvider();
+        http = FakeHttpClient([
+          FakeResponse<List<Map<String, dynamic>>>(200, [
+            for (final id in listed) rawDiscordRolePayload(id: id),
+          ]),
+        ]);
+        dataStore = FakeDataStore(http);
+        return RolePart(FakeMarshaller(cache: cache), dataStore);
+      }
+
+      Future<void> cached(String id) async => cache.put(
+        key('222', id),
+        await FakeMarshaller().serializers.role.normalize({
+          ...rawDiscordRolePayload(id: id),
+          'guild_id': Snowflake('222'),
+        }),
+      );
+
+      test('sends no request when every role is cached', () async {
+        final part = build(['1', '2']);
+        await cached('1');
+        await cached('2');
+
+        final result = await part.getMany('222', ['1', '2']);
+
+        expect(result.keys, {Snowflake('1'), Snowflake('2')});
+        expect(http.calls, isEmpty);
+      });
+
+      test('sends one request when a role is missing', () async {
+        final part = build(['1', '2']);
+        await cached('1');
+
+        final result = await part.getMany('222', ['1', '2']);
+
+        expect(result.keys, {Snowflake('1'), Snowflake('2')});
+        expect(http.calls, hasLength(1));
+        expect(http.calls.single.path, equals('/guilds/222/roles'));
+      });
+
+      test('sends one request without a cache', () async {
+        http = FakeHttpClient([
+          FakeResponse<List<Map<String, dynamic>>>(200, [
+            rawDiscordRolePayload(id: '1'),
+            rawDiscordRolePayload(id: '2'),
+          ]),
+        ]);
+        dataStore = FakeDataStore(http);
+        role = RolePart(FakeMarshaller(), dataStore);
+
+        final result = await role.getMany('222', ['1']);
+
+        expect(result.keys, {Snowflake('1')});
+        expect(http.calls, hasLength(1));
+      });
+
+      test('leaves out a role the guild no longer has', () async {
+        final part = build(['1']);
+
+        final result = await part.getMany('222', ['1', '9']);
+
+        expect(result.keys, {Snowflake('1')});
+      });
+
+      test('sends no request without an id', () async {
+        final part = build([]);
+
+        expect(await part.getMany('222', const []), isEmpty);
+        expect(http.calls, isEmpty);
+      });
     });
 
     group('create', () {

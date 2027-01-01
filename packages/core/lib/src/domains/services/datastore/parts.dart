@@ -315,6 +315,10 @@ abstract interface class RolePartContract implements DataStorePart {
 
   Future<Role?> get(Object guildId, Object id, bool force);
 
+  /// Reads the roles [ids] of [guildId] from the cache, and asks Discord once
+  /// for the roles of the guild when one is missing. An unknown id is absent.
+  Future<Map<Snowflake, Role>> getMany(Object guildId, Iterable<Object> ids);
+
   /// Fetches the permissions of [roleId] combined with `@everyone` in [guildId].
   Future<Permissions> fetchPermissions(Object guildId, Object roleId);
 

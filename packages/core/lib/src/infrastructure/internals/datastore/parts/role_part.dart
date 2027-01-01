@@ -62,6 +62,39 @@ final class RolePart extends BasePart implements RolePartContract {
   }
 
   @override
+  Future<Map<Snowflake, Role>> getMany(
+    Object guildId,
+    Iterable<Object> ids,
+  ) async {
+    final parsedGuildId = Snowflake.parse(guildId);
+    final wanted = ids.map(Snowflake.parse).toSet().toList();
+    if (wanted.isEmpty) {
+      return {};
+    }
+
+    final cache = marshaller.cache;
+    if (cache != null) {
+      final raws = await cache.getMany([
+        for (final id in wanted)
+          marshaller.cacheKey.guildRole(parsedGuildId.value, id.value),
+      ]);
+      if (raws.every((raw) => raw != null)) {
+        final roles = await Future.wait([
+          for (final raw in raws)
+            Future.value(marshaller.serializers.role.serialize(raw!)),
+        ]);
+        return {for (final role in roles) role.id: role};
+      }
+    }
+
+    final roles = await fetch(parsedGuildId.value, false);
+    return {
+      for (final id in wanted)
+        if (roles[id] case final role?) id: role,
+    };
+  }
+
+  @override
   Future<Permissions> fetchPermissions(Object guildId, Object roleId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final parsedRoleId = Snowflake.parse(roleId);

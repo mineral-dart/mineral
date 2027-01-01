@@ -34,12 +34,20 @@ final class MemberRoleManager {
   /// ```dart
   /// final role = await member.roles.highest();
   /// ```
-  Future<Role?> highest() async => _highestOf((await fetch()).values);
+  Future<Role?> highest() async => _highestOf(
+    (await _datastore.role.getMany(
+      _guildId.value,
+      currentIds.map((id) => id.value),
+    )).values,
+  );
 
   /// Whether these roles are higher than those of [other], who is in the same
-  /// guild. Reads the roles of the guild once.
+  /// guild. Reads the cached roles, and asks Discord once for those missing.
   Future<bool> isAbove(MemberRoleManager other) async {
-    final roles = await _datastore.role.fetch(_guildId.value, false);
+    final roles = await _datastore.role.getMany(_guildId.value, [
+      ...currentIds.map((id) => id.value),
+      ...other.currentIds.map((id) => id.value),
+    ]);
     final mine = _highestOf(currentIds.map((id) => roles[id]).nonNulls);
     final theirs = _highestOf(other.currentIds.map((id) => roles[id]).nonNulls);
 
