@@ -18,7 +18,7 @@ final class SoundboardPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Map<Snowflake, SoundboardSound>> fetchForServer(Object guildId) async {
+  Future<Map<Snowflake, SoundboardSound>> fetchForGuild(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/soundboard-sounds',

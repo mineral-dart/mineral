@@ -61,7 +61,7 @@ final class FakeCommandInteractionManager
   Future<void> registerGlobal(Bot bot) async {}
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {}
+  Future<void> registerGuild(Bot bot, Guild guild) async {}
 
   @override
   void addCommand(CommandBuilder command) {}

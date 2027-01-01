@@ -45,13 +45,13 @@ final class ButtonInteractionCreatePacket({
       );
 
       return switch (guildId) {
-        String() => _handleServerButton(payload, dispatch),
+        String() => _handleGuildButton(payload, dispatch),
         _ => _handlePrivateButton(payload, dispatch),
       };
     }
   }
 
-  Future<void> _handleServerButton(
+  Future<void> _handleGuildButton(
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {

@@ -25,10 +25,10 @@ final class GuildCommandContext({
   /// Reads the guild from the cache, then from Discord.
   ///
   /// ```dart
-  /// final guild = await ctx.resolveServer();
+  /// final guild = await ctx.resolveGuild();
   /// ```
   @override
-  Future<Guild> resolveServer({bool force = false}) =>
+  Future<Guild> resolveGuild({bool force = false}) =>
       ctx.datastore.guild.getOrFail(guildId, force: force);
 
   static Future<GuildCommandContext> fromMap(

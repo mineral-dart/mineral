@@ -55,7 +55,7 @@ final class GuildScheduledEvent({
 }) {
   DataStoreContract get _datastore => _ctx.datastore;
 
-  Future<Guild> resolveServer() async {
+  Future<Guild> resolveGuild() async {
     return _datastore.guild.getOrFail(guildId.value);
   }
 

@@ -31,7 +31,7 @@ abstract class CommandContext({
 
   /// Reads the guild from the cache, then from Discord. `null` in a direct
   /// message.
-  Future<Guild?> resolveServer({bool force = false}) async => switch (guildId) {
+  Future<Guild?> resolveGuild({bool force = false}) async => switch (guildId) {
     final id? => await ctx.datastore.guild.getOrFail(id, force: force),
     null => null,
   };

@@ -14,9 +14,9 @@ final class GuildPart(super.marshaller, super.dataStore)
     final guildId = Snowflake.parse(id);
     final String key = marshaller.cacheKey.guild(guildId.value);
 
-    final cachedServer = await marshaller.cache?.get(key);
-    if (!force && cachedServer != null) {
-      final guild = await marshaller.serializers.guild.serialize(cachedServer);
+    final cachedGuild = await marshaller.cache?.get(key);
+    if (!force && cachedGuild != null) {
+      final guild = await marshaller.serializers.guild.serialize(cachedGuild);
 
       return guild;
     }
@@ -52,8 +52,8 @@ final class GuildPart(super.marshaller, super.dataStore)
       req,
     );
 
-    final rawServer = await marshaller.serializers.guild.normalize(result);
-    return marshaller.serializers.guild.serialize(rawServer);
+    final rawGuild = await marshaller.serializers.guild.normalize(result);
+    return marshaller.serializers.guild.serialize(rawGuild);
   }
 
   @override

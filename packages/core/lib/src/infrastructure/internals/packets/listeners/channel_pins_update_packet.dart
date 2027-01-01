@@ -26,7 +26,7 @@ final class ChannelPinsUpdatePacket({
     );
 
     return switch (channel) {
-      GuildChannel() => registerServerChannelPins(channel, dispatch),
+      GuildChannel() => registerGuildChannelPins(channel, dispatch),
       PrivateChannel() => registerPrivateChannelPins(channel, dispatch),
       _ => _logger.warn(
         "Unknown channel type: $channel contact Mineral's core team.",
@@ -34,7 +34,7 @@ final class ChannelPinsUpdatePacket({
     };
   }
 
-  Future<void> registerServerChannelPins(
+  Future<void> registerGuildChannelPins(
     GuildChannel channel,
     DispatchEvent dispatch,
   ) async {

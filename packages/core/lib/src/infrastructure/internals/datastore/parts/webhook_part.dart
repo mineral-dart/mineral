@@ -31,7 +31,7 @@ final class WebhookPart(
   }
 
   @override
-  Future<Map<Snowflake, Webhook>> fetchForServer(Object guildId) async {
+  Future<Map<Snowflake, Webhook>> fetchForGuild(Object guildId) async {
     final req = Request.json(
       endpoint: '/guilds/${idSegment(guildId)}/webhooks',
     );

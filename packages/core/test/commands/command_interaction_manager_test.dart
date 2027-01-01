@@ -18,7 +18,7 @@ import '../packets/helpers/packet_test_helpers.dart' show buildMinimalGuild;
 
 // ── Fakes ────────────────────────────────────────────────────────────────────
 //
-// Regression coverage for #470: registerGlobal/registerServer used to call
+// Regression coverage for #470: registerGlobal/registerGuild used to call
 // `dataStore.client.put(...)` directly (skipping RateLimitRegistry) and only
 // ever inspected `statusCode == 400`, so a 401/403/429/5xx completed as a
 // silent success. These fakes let the tests assert routing and error
@@ -164,7 +164,7 @@ void main() {
         );
       });
 
-      test('registerServer calls requestBucket.put exactly once', () async {
+      test('registerGuild calls requestBucket.put exactly once', () async {
         final bucket = _RecordingRequestBucket();
         final dataStore = _RoutingDataStore(bucket);
         final marshaller = FakeMarshaller(dataStore: dataStore);
@@ -173,7 +173,7 @@ void main() {
           marshaller: marshaller,
         );
 
-        await (manager..addCommand(_guildCommand())).registerServer(bot, guild);
+        await (manager..addCommand(_guildCommand())).registerGuild(bot, guild);
 
         expect(bucket.putCalls, equals(1));
         expect(
@@ -212,7 +212,7 @@ void main() {
           },
         );
 
-        test('registerServer throws on $status and names the guild instead of '
+        test('registerGuild throws on $status and names the guild instead of '
             'completing silently', () async {
           final bucket = _RecordingRequestBucket()
             ..failWith = FakeResponse<dynamic>(status, {
@@ -226,7 +226,7 @@ void main() {
           );
 
           await expectLater(
-            () => (manager..addCommand(_guildCommand())).registerServer(
+            () => (manager..addCommand(_guildCommand())).registerGuild(
               bot,
               guild,
             ),
@@ -257,7 +257,7 @@ void main() {
         await manager.registerGlobal(bot);
       });
 
-      test('registerServer completes on 200', () async {
+      test('registerGuild completes on 200', () async {
         final bucket = _RecordingRequestBucket();
         final dataStore = _RoutingDataStore(bucket);
         final marshaller = FakeMarshaller(dataStore: dataStore);
@@ -266,7 +266,7 @@ void main() {
           marshaller: marshaller,
         );
 
-        await (manager..addCommand(_guildCommand())).registerServer(bot, guild);
+        await (manager..addCommand(_guildCommand())).registerGuild(bot, guild);
       });
     });
 
@@ -332,7 +332,7 @@ void main() {
         );
       });
 
-      test('registerServer throws on a 500 and names the guild', () async {
+      test('registerGuild throws on a 500 and names the guild', () async {
         final http = FakeHttpClient([
           FakeResponse<dynamic>(500, {'message': 'Internal Server Error'}),
         ]);
@@ -345,7 +345,7 @@ void main() {
 
         await expectLater(
           () =>
-              (manager..addCommand(_guildCommand())).registerServer(bot, guild),
+              (manager..addCommand(_guildCommand())).registerGuild(bot, guild),
           throwsA(
             isA<InvalidCommandException>().having(
               (e) => e.message,
@@ -372,7 +372,7 @@ void main() {
     });
   });
 
-  group('registerServer skips redundant PUTs (#506)', () {
+  group('registerGuild skips redundant PUTs (#506)', () {
     late Bot bot;
     late _RecordingRequestBucket bucket;
     late CommandInteractionManager manager;
@@ -392,13 +392,13 @@ void main() {
     test('no guild command issues no PUT', () async {
       manager.addCommand(_guildCommand('only-global')..setContext(.global));
 
-      await manager.registerServer(bot, guildOf('222222222222222222'));
+      await manager.registerGuild(bot, guildOf('222222222222222222'));
 
       expect(bucket.putCalls, equals(0));
     });
 
     test('no command at all issues no PUT', () async {
-      await manager.registerServer(bot, guildOf('222222222222222222'));
+      await manager.registerGuild(bot, guildOf('222222222222222222'));
 
       expect(bucket.putCalls, equals(0));
     });
@@ -407,8 +407,8 @@ void main() {
       manager.addCommand(_guildCommand());
       final guild = guildOf('222222222222222222');
 
-      await manager.registerServer(bot, guild);
-      await manager.registerServer(bot, guild);
+      await manager.registerGuild(bot, guild);
+      await manager.registerGuild(bot, guild);
 
       expect(bucket.putCalls, equals(1));
     });
@@ -419,13 +419,13 @@ void main() {
 
       bucket.failWith = FakeResponse<dynamic>(500, {'message': 'boom'});
       await expectLater(
-        () => manager.registerServer(bot, guild),
+        () => manager.registerGuild(bot, guild),
         throwsA(isA<InvalidCommandException>()),
       );
 
       bucket.failWith = null;
-      await manager.registerServer(bot, guild);
-      await manager.registerServer(bot, guild);
+      await manager.registerGuild(bot, guild);
+      await manager.registerGuild(bot, guild);
 
       expect(bucket.putCalls, equals(2));
     });
@@ -433,9 +433,9 @@ void main() {
     test('different guilds each get their own PUT', () async {
       manager.addCommand(_guildCommand());
 
-      await manager.registerServer(bot, guildOf('222222222222222222'));
-      await manager.registerServer(bot, guildOf('333333333333333333'));
-      await manager.registerServer(bot, guildOf('333333333333333333'));
+      await manager.registerGuild(bot, guildOf('222222222222222222'));
+      await manager.registerGuild(bot, guildOf('333333333333333333'));
+      await manager.registerGuild(bot, guildOf('333333333333333333'));
 
       expect(bucket.putCalls, equals(2));
     });
@@ -446,7 +446,7 @@ void main() {
 
       final registrations = [
         for (var i = 0; i < 60; i++)
-          manager.registerServer(bot, guildOf('${222222222222222222 + i}')),
+          manager.registerGuild(bot, guildOf('${222222222222222222 + i}')),
       ];
       await pumpEventQueue();
       expect(bucket.putCalls, equals(25));
@@ -458,10 +458,10 @@ void main() {
 
     test('changed commands for a known guild are PUT again', () async {
       final guild = guildOf('222222222222222222');
-      await (manager..addCommand(_guildCommand())).registerServer(bot, guild);
+      await (manager..addCommand(_guildCommand())).registerGuild(bot, guild);
 
       manager.addCommand(_guildCommand('another'));
-      await manager.registerServer(bot, guild);
+      await manager.registerGuild(bot, guild);
 
       expect(bucket.putCalls, equals(2));
     });
@@ -475,7 +475,7 @@ void main() {
   // CommandDefinitionBuilder, UserCommandBuilder, MessageCommandBuilder)
   // through the manager to prove the polymorphic dispatch is equivalent —
   // previously only CommandDeclarationBuilder ever reached addCommand/
-  // registerGlobal/registerServer in this suite.
+  // registerGlobal/registerGuild in this suite.
   group('CommandBuilder interface unification (#478)', () {
     late Bot bot;
     late Guild guild;
@@ -563,7 +563,7 @@ void main() {
       );
     });
 
-    group('registerGlobal/registerServer filter by context and serialize every '
+    group('registerGlobal/registerGuild filter by context and serialize every '
         'builder type', () {
       test('registerGlobal sends only global-context commands, correctly '
           'serialized per type', () async {
@@ -618,7 +618,7 @@ void main() {
         expect(names, equals({'global-chat', 'Global User', 'global-defined'}));
       });
 
-      test('registerServer sends only guild-context commands, correctly '
+      test('registerGuild sends only guild-context commands, correctly '
           'serialized per type', () async {
         final bucket = _RecordingRequestBucket();
         final dataStore = _RoutingDataStore(bucket);
@@ -660,7 +660,7 @@ void main() {
           manager.addCommand(command);
         }
 
-        await manager.registerServer(bot, guild);
+        await manager.registerGuild(bot, guild);
 
         final payload = bucket.lastRequest!.body as List<dynamic>;
         final names = payload

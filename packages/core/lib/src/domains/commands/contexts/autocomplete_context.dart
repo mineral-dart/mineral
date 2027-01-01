@@ -14,7 +14,7 @@ import 'package:mineral/src/domains/common/interaction_payload.dart';
 ///
 /// It exposes the focused option (name + partial value typed by the user),
 /// the other option values that the user has already filled in, and who is
-/// typing: the [member] and [guildId] in a server, the [user] in a DM.
+/// typing: the [member] and [guildId] in a guild, the [user] in a DM.
 final class const AutocompleteContext({
   required final EntityContext _ctx,
 
@@ -60,7 +60,7 @@ final class const AutocompleteContext({
   final Lang? guildLocale,
 }) {
   /// Reads the guild from the cache, then from Discord. `null` in a DM.
-  Future<Guild?> resolveServer({bool force = false}) async => switch (guildId) {
+  Future<Guild?> resolveGuild({bool force = false}) async => switch (guildId) {
     final id? => await _ctx.datastore.guild.getOrFail(id, force: force),
     null => null,
   };

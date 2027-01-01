@@ -43,10 +43,10 @@ void main() {
       ]);
     });
 
-    test('handles 4 hour TTL (server entries)', () {
-      expect(buildSetCommand('server/1', 'payload', const Duration(hours: 4)), [
+    test('handles 4 hour TTL (guild entries)', () {
+      expect(buildSetCommand('guild/1', 'payload', const Duration(hours: 4)), [
         'SET',
-        'server/1',
+        'guild/1',
         'payload',
         'PX',
         '14400000',

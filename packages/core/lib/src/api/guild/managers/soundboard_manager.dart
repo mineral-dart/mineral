@@ -13,7 +13,7 @@ final class SoundboardManager(
   /// final sounds = await guild.soundboardSounds.fetch();
   /// ```
   Future<Map<Snowflake, SoundboardSound>> fetch() =>
-      _datastore.soundboard.fetchForServer(_guildId.value);
+      _datastore.soundboard.fetchForGuild(_guildId.value);
 
   /// Fetch the list of default Discord soundboard sounds.
   /// ```dart

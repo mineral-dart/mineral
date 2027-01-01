@@ -13,7 +13,7 @@ final class ScheduledEventManager(
   /// final events = await guild.scheduledEvents.fetch();
   /// ```
   Future<Map<Snowflake, GuildScheduledEvent>> fetch({bool? withUserCount}) =>
-      _datastore.scheduledEvent.fetchForServer(
+      _datastore.scheduledEvent.fetchForGuild(
         _guildId.value,
         withUserCount: withUserCount,
       );

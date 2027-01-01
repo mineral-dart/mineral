@@ -17,7 +17,7 @@ void main() {
     late EventPacket packet;
 
     /// A minimal raw Discord MESSAGE_UPDATE payload for a guild (guild) message.
-    Map<String, dynamic> rawServerPayload() => {
+    Map<String, dynamic> rawGuildPayload() => {
       'id': '111222333444555666',
       'channel_id': '777888999000111222',
       'guild_id': '123456789012345678',
@@ -79,7 +79,7 @@ void main() {
         capturedPayload = payload;
       }
 
-      await packet.listen(buildMessage(rawServerPayload()), dispatch);
+      await packet.listen(buildMessage(rawGuildPayload()), dispatch);
 
       expect(capturedEvent, equals(Event.guildMessageUpdate));
       expect(capturedPayload, isA<GuildMessageUpdateArgs>());
@@ -102,7 +102,7 @@ void main() {
         }
       }
 
-      await packet.listen(buildMessage(rawServerPayload()), dispatch);
+      await packet.listen(buildMessage(rawGuildPayload()), dispatch);
 
       expect(capturedArgs, isNotNull);
       expect(capturedArgs!.before, isNull);
@@ -138,7 +138,7 @@ void main() {
         }
       }
 
-      await packet.listen(buildMessage(rawServerPayload()), dispatch);
+      await packet.listen(buildMessage(rawGuildPayload()), dispatch);
 
       expect(capturedArgs, isNotNull);
       expect(capturedArgs!.before, isNotNull);
@@ -239,7 +239,7 @@ void main() {
         bool Function(String?)? constraint,
       }) {}
 
-      await packet.listen(buildMessage(rawServerPayload()), dispatch);
+      await packet.listen(buildMessage(rawGuildPayload()), dispatch);
 
       final messageCacheKey = marshaller.cacheKey.message(
         '777888999000111222',

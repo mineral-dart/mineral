@@ -68,7 +68,7 @@ final class VoiceState({
     return MemberVoiceManager(guildId, userId, voiceState, ctx: _ctx);
   }
 
-  Future<Guild> resolveServer({bool force = false}) {
+  Future<Guild> resolveGuild({bool force = false}) {
     return _datastore.guild.getOrFail(guildId.value, force: force);
   }
 }

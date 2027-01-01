@@ -67,14 +67,14 @@ final class Typing({
   /// Example:
   /// ```dart
   /// client.events.typing((Typing typing) async {
-  ///   final guild = await typing.resolveServer();
+  ///   final guild = await typing.resolveGuild();
   ///   print('Someone is typing in ${guild?.name}');
   /// });
   /// ```
   ///
   /// Parameters:
   /// - [force] Whether to force fetch the guild from the API instead of cache. Defaults to false.
-  Future<Guild?> resolveServer({bool force = false}) {
+  Future<Guild?> resolveGuild({bool force = false}) {
     final guildId = this.guildId;
     return guildId == null
         ? Future.value()

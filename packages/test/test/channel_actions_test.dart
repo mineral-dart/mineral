@@ -58,8 +58,8 @@ void main() {
           deny: [.sendMessages],
         ),
       );
-    final server = await ctx.resolveServer();
-    return server.channels.create<GuildTextChannel>(builder, reason: 'ticket');
+    final guild = await ctx.resolveGuild();
+    return guild.channels.create<GuildTextChannel>(builder, reason: 'ticket');
   }
 
   group('creation', () {
@@ -152,7 +152,7 @@ void main() {
   group('deletion', () {
     test('is recorded and removes the channel', () async {
       await runInGuild(bot, guild, (ctx) async {
-        final channel = await (await ctx.resolveServer()).channels
+        final channel = await (await ctx.resolveGuild()).channels
             .get<GuildTextChannel>(existing.id);
         await channel!.delete(reason: 'done');
       });

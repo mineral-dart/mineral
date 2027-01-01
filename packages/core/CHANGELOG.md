@@ -8,7 +8,7 @@ in `docs/specs/api-rules.md` of the repository.
 - `reason` is always named. `ChannelMethods` and the `delete` and `update` of the
   data store took it by position (#793):
   `methods.setName('general', null)` becomes `methods.setName('general')`.
-- `channel.resolveServer()` reads the cache first, like every other `resolve`.
+- `channel.resolveGuild()` reads the cache first, like every other `resolve`.
   Pass `force: true` to ask Discord (#793).
 - `force` is a named parameter of `client.rest`, `false` by default (#793):
   `client.rest.user.get(id, false)` becomes `client.rest.user.get(id)`.
@@ -33,11 +33,15 @@ in `docs/specs/api-rules.md` of the repository.
   `AuditLogAction` read the cache first. Pass `force: true` to ask Discord (#793).
 - `ctx.guild` and `ctx.channel` are gone from the command and autocomplete
   contexts. They cost up to two requests before the handler (#779):
-  `ctx.guild` becomes `await ctx.resolveServer()`, `ctx.channel` becomes
+  `ctx.guild` becomes `await ctx.resolveGuild()`, `ctx.channel` becomes
   `await ctx.resolveChannel<GuildTextChannel>()`, `ctx.guild.id` becomes
   `ctx.guildId` and `ctx.channel?.id` becomes `ctx.channelId`.
 - `AutocompleteContext` takes a `ctx` parameter: only code that builds one, in a
   test for instance, changes (#779).
+- The API says "guild", as Discord does, and no longer "server":
+  `resolveServer()` becomes `resolveGuild()`, and `fetchForServer` of
+  `client.rest` becomes `fetchForGuild`. For a class that implements
+  `CommandInteractionManagerContract`, `registerServer` becomes `registerGuild`.
 
 # 5.5.0
 

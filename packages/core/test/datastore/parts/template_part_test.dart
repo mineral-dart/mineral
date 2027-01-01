@@ -59,16 +59,16 @@ void main() {
 
     tearDown(() => restoreIoc());
 
-    // ── fetchForServer ────────────────────────────────────────────────────────
+    // ── fetchForGuild ────────────────────────────────────────────────────────
 
-    group('fetchForServer()', () {
+    group('fetchForGuild()', () {
       test('sends GET to /guilds/:id/templates', () async {
         final client = FakeHttpClient([
           FakeResponse<List<Map<String, dynamic>>>(200, [_templatePayload()]),
         ]);
         final (p, restore) = _buildPart(client);
 
-        await p.fetchForServer(_guildId);
+        await p.fetchForGuild(_guildId);
         restore();
 
         expect(client.calls, hasLength(1));
@@ -85,7 +85,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final result = await p.fetchForServer(_guildId);
+        final result = await p.fetchForGuild(_guildId);
         restore();
 
         expect(result, hasLength(2));
@@ -100,7 +100,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final result = await p.fetchForServer(_guildId);
+        final result = await p.fetchForGuild(_guildId);
         restore();
 
         final t = result[_templateCode]!;
@@ -122,7 +122,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final result = await p.fetchForServer(_guildId);
+        final result = await p.fetchForGuild(_guildId);
         restore();
 
         expect(result[_templateCode]!.isDirty, isTrue);
@@ -136,7 +136,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final result = await p.fetchForServer(_guildId);
+        final result = await p.fetchForGuild(_guildId);
         restore();
 
         expect(result[_templateCode]!.description, isNull);
@@ -148,7 +148,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final result = await p.fetchForServer(_guildId);
+        final result = await p.fetchForGuild(_guildId);
         restore();
 
         expect(result, isEmpty);

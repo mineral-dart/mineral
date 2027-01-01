@@ -204,7 +204,7 @@ AppComposition composeApp({
   gateway?.onFatalDisconnect = kernel.dispose;
   endpoint?.registerGuildCommands = (applicationId, guildId) async {
     try {
-      await commandManager.registerGuild(applicationId, guildId);
+      await commandManager.registerGuildById(applicationId, guildId);
     } on Exception catch (e) {
       resolvedLogger.error(
         'Command registration failed for guild $guildId: $e',

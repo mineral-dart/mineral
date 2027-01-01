@@ -3,7 +3,7 @@ import 'package:mineral/api.dart';
 /// Demonstrates the **guild scheduled events** manager (`guild.scheduledEvents`).
 final class EventsCommand implements CommandDeclaration {
   Future<void> list(GuildCommandContext ctx, CommandOptions options) async {
-    final guild = await ctx.resolveServer();
+    final guild = await ctx.resolveGuild();
     final events = await guild.scheduledEvents.fetch();
 
     if (events.isEmpty) {

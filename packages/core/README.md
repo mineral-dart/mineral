@@ -137,7 +137,7 @@ The Redis classes come from `mineral_cache`.
 
 ### Events
 
-React to anything happening on your Discord server — member joins, message creation, voice state changes, and more. Each event is a dedicated class with a typed `handle()` method.
+React to anything happening on your Discord guild — member joins, message creation, voice state changes, and more. Each event is a dedicated class with a typed `handle()` method.
 
 ```dart
 import 'package:mineral/api.dart';

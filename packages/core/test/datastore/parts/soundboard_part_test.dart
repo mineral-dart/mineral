@@ -87,9 +87,9 @@ void main() {
       });
     });
 
-    // ── fetchForServer ────────────────────────────────────────────────────────
+    // ── fetchForGuild ────────────────────────────────────────────────────────
 
-    group('fetchForServer()', () {
+    group('fetchForGuild()', () {
       test('sends GET to /guilds/:guildId/soundboard-sounds', () async {
         final client = FakeHttpClient([
           FakeResponse<Map<String, dynamic>>(200, {
@@ -98,7 +98,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        await p.fetchForServer(_guildId);
+        await p.fetchForGuild(_guildId);
         restore();
 
         expect(client.calls, hasLength(1));
@@ -120,7 +120,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final sounds = await p.fetchForServer(_guildId);
+        final sounds = await p.fetchForGuild(_guildId);
         restore();
 
         expect(sounds, hasLength(2));
@@ -138,7 +138,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final sounds = await p.fetchForServer(_guildId);
+        final sounds = await p.fetchForGuild(_guildId);
         restore();
 
         final key = sounds.keys.single;
