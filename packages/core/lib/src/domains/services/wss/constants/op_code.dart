@@ -1,4 +1,4 @@
-enum OpCode {
+enum OpCode(final int value) {
   dispatch(0),
   heartbeat(1),
   identify(2),
@@ -13,8 +13,5 @@ enum OpCode {
   heartbeatAck(11),
   guildSync(12),
   requestChannelInfo(43),
-  unknown(-1);
-
-  final int value;
-  const OpCode(this.value);
+  unknown(-1),
 }

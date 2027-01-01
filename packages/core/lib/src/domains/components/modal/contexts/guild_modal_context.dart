@@ -8,29 +8,22 @@ import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/component_context_base.dart';
 import 'package:mineral/src/domains/components/modal/modal_context.dart';
 
-final class GuildModalContext extends ComponentContextBase
-    implements ModalContext {
-  @override
-  final Member member;
-
-  @override
-  Snowflake get guildId => member.guildId;
+final class GuildModalContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.customId,
+  required super.ctx,
+  @override required final Member member,
 
   /// The permissions of the bot and of the invoking user in each channel picked
   /// in the modal, by channel id.
-  final Map<Snowflake, ChannelPermissions> channelPermissions;
-
-  GuildModalContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.customId,
-    required super.ctx,
-    required this.member,
-    this.channelPermissions = const {},
-    super.details,
-  });
+  final Map<Snowflake, ChannelPermissions> channelPermissions = const {},
+  super.details,
+}) extends ComponentContextBase implements ModalContext {
+  @override
+  Snowflake get guildId => member.guildId;
 
   static Future<GuildModalContext> fromMap(
     MarshallerContract marshaller,

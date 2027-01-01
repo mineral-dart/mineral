@@ -4,10 +4,9 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class ApplicationEmojiPart extends BasePart
+final class ApplicationEmojiPart(super.marshaller, super.dataStore)
+    extends BasePart
     implements ApplicationEmojiPartContract {
-  ApplicationEmojiPart(super.marshaller, super.dataStore);
-
   /// Builds a normalized payload suitable for [EmojiSerializer.serialize]
   /// from a raw Discord application-emoji payload (which has no [guild_id]).
   ///

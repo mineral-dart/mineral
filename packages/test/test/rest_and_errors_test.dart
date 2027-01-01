@@ -34,11 +34,7 @@ final class _Boom implements CommandDeclaration {
   }
 }
 
-final class _AutoRole extends GuildMemberAddEvent {
-  final String roleId;
-
-  _AutoRole(this.roleId);
-
+final class _AutoRole(final String roleId) extends GuildMemberAddEvent {
   @override
   Future<void> handle(Member member, Guild guild) =>
       member.roles.add(roleId, reason: 'auto-role');

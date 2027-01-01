@@ -6,13 +6,11 @@ import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/events/buckets/guild_bucket.dart';
 import 'package:mineral/src/domains/events/buckets/private_bucket.dart';
 
-final class EventBucket {
-  final Kernel _kernel;
-
+final class EventBucket(final Kernel _kernel) {
   late final GuildBucket guild;
   late final PrivateBucket private;
 
-  EventBucket(this._kernel) {
+  this {
     guild = GuildBucket(this);
     private = PrivateBucket(this);
   }

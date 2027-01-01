@@ -24,7 +24,17 @@ import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 /// ```dart
 /// ClientBuilder().setCache(RedisProvider.fromEnvironment)
 /// ```
-final class RedisProvider implements CacheProviderContract {
+final class RedisProvider({
+  required String host,
+  required int port,
+  String? password,
+  bool tls = false,
+  int db = 0,
+  String keyPrefix = 'mineral:',
+  var LoggerContract? _logger,
+  RedisTransport? transport,
+  RedisTransport Function()? transportFactory,
+}) implements CacheProviderContract {
   late final RedisSession _session;
 
   /// Where and how the provider connects. The password is not part of it.
@@ -32,8 +42,6 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   CacheConfig config = CacheConfig.defaults();
-
-  LoggerContract? _logger;
 
   /// The `logger` given to the constructor, else the logger of the client.
   LoggerContract get logger =>
@@ -50,17 +58,7 @@ final class RedisProvider implements CacheProviderContract {
   /// clear the keys of `bot10`.
   ///
   /// Throws an [ArgumentError] when [keyPrefix] is empty or [db] is negative.
-  RedisProvider({
-    required String host,
-    required int port,
-    String? password,
-    bool tls = false,
-    int db = 0,
-    String keyPrefix = 'mineral:',
-    this._logger,
-    RedisTransport? transport,
-    RedisTransport Function()? transportFactory,
-  }) {
+  this {
     if (keyPrefix.isEmpty) {
       throw ArgumentError.value(keyPrefix, 'keyPrefix', 'must not be empty');
     }
@@ -365,7 +363,7 @@ final class RedisProvider implements CacheProviderContract {
   /// ```dart
   /// .setCache((env) => RedisProvider.fromEnvironment(env, keyPrefix: 'bot:0:'))
   /// ```
-  factory RedisProvider.fromEnvironment(
+  factory fromEnvironment(
     Env env, {
     LoggerContract? logger,
     String? keyPrefix,

@@ -20,7 +20,7 @@ import '../../helpers/ioc_test_helper.dart';
 import '../../helpers/mocks.dart';
 import '../../helpers/serializer_round_trip.dart';
 
-class _MockRolePart extends Mock implements RolePartContract {}
+class _MockRolePart extends Mock implements RolePartContract;
 
 Map<String, dynamic> _wireRole({Map<String, dynamic>? colors}) => {
   'id': '123456789',

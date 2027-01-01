@@ -1,6 +1,6 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum Permission implements EnhancedEnum<int> {
+enum Permission(@override final int value) implements EnhancedEnum<int> {
   createInstantInvite(1 << 0),
   kickMembers(1 << 1),
   banMembers(1 << 2),
@@ -60,10 +60,5 @@ enum Permission implements EnhancedEnum<int> {
   useExternalApps(1 << 50),
   pinMessages(1 << 51),
   bypassSlowmode(1 << 52),
-  unknown(-1);
-
-  @override
-  final int value;
-
-  const Permission(this.value);
+  unknown(-1),
 }

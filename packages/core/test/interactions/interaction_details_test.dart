@@ -41,11 +41,9 @@ Map<String, dynamic> _payload(Map<String, dynamic> data) => {
   'entitlements': [_entitlement()],
 };
 
-final class _Context with InteractionDetailsMixin {
+final class _Context(Map<String, dynamic> json) with InteractionDetailsMixin {
   @override
-  final InteractionDetails details;
-
-  _Context(Map<String, dynamic> json) : details = InteractionDetails(json);
+  final InteractionDetails details = InteractionDetails(json);
 }
 
 void main() {

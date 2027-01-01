@@ -6,7 +6,10 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ChannelUpdatePacket implements ChangePacket<CacheChange> {
+final class ChannelUpdatePacket({
+  required final LoggerContract _logger,
+  required final MarshallerContract _marshaller,
+}) implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.channelUpdate;
 
@@ -15,11 +18,6 @@ final class ChannelUpdatePacket implements ChangePacket<CacheChange> {
     Event.guildChannelUpdate,
     Event.privateChannelUpdate,
   };
-
-  final LoggerContract _logger;
-  final MarshallerContract _marshaller;
-
-  ChannelUpdatePacket({required this._logger, required this._marshaller});
 
   @override
   Future<void> listen(

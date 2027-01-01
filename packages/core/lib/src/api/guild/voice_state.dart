@@ -2,36 +2,21 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class VoiceState {
-  final EntityContext _ctx;
+final class VoiceState({
+  required final EntityContext _ctx,
+  required final Snowflake guildId,
+  required final Snowflake? channelId,
+  required final Snowflake userId,
+  required final String? sessionId,
+  required final bool isDeaf,
+  required final bool isMute,
+  required final bool isSelfDeaf,
+  required final bool isSelfMute,
+  required final bool hasSelfVideo,
+  required final bool isSuppress,
+  required final DateTime? requestToSpeakTimestamp,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake guildId;
-  final Snowflake? channelId;
-  final Snowflake userId;
-  final String? sessionId;
-  final bool isDeaf;
-  final bool isMute;
-  final bool isSelfDeaf;
-  final bool isSelfMute;
-  final bool hasSelfVideo;
-  final bool isSuppress;
-  final DateTime? requestToSpeakTimestamp;
-
-  VoiceState({
-    required this._ctx,
-    required this.guildId,
-    required this.channelId,
-    required this.userId,
-    required this.sessionId,
-    required this.isDeaf,
-    required this.isMute,
-    required this.isSelfDeaf,
-    required this.isSelfMute,
-    required this.hasSelfVideo,
-    required this.isSuppress,
-    required this.requestToSpeakTimestamp,
-  });
 
   /// Get related [User]
   /// ```dart

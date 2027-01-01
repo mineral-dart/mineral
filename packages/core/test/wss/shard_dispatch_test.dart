@@ -46,8 +46,9 @@ final class _SpyPacketDispatcher implements PacketDispatcherContract {
 
 /// A [DefaultRunningStrategy] subclass that short-circuits the filesystem
 /// pubspec read so tests do not need a real pubspec.yaml.
-final class _NoPubspecStrategy extends DefaultRunningStrategy {
-  _NoPubspecStrategy(super.packetDispatcher) : super(logger: FakeLogger());
+final class _NoPubspecStrategy(super.packetDispatcher)
+    extends DefaultRunningStrategy {
+  this : super(logger: FakeLogger());
 
   @override
   Future<Map> readPubspec(String location) async => {

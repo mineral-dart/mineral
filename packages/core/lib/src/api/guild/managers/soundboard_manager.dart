@@ -2,13 +2,11 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class SoundboardManager {
-  final EntityContext _ctx;
+final class SoundboardManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  SoundboardManager(this._guildId, {required this._ctx});
 
   /// Fetch all soundboard sounds for this guild, keyed by soundId.
   /// ```dart

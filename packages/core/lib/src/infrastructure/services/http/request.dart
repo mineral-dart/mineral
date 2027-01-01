@@ -1,38 +1,15 @@
 import 'package:http/http.dart';
 import 'package:mineral/src/domains/services/http/http.dart';
 
-final class Request<T> implements RequestContract {
-  @override
-  RequestType type;
-
-  @override
-  String? method;
-
-  @override
-  dynamic body;
-
-  @override
-  List<MultipartFile> files;
-
-  @override
-  Set<Header> headers;
-
-  @override
-  Uri url;
-
-  @override
-  Map<String, String> queryParameters;
-
-  Request({
-    required this.type,
-    required this.method,
-    required this.url,
-    required this.headers,
-    required this.body,
-    required this.queryParameters,
-    required this.files,
-  });
-
+final class Request<T>({
+  @override required var RequestType type,
+  @override required var String? method,
+  @override required var Uri url,
+  @override required var Set<Header> headers,
+  @override required var dynamic body,
+  @override required var Map<String, String> queryParameters,
+  @override required var List<MultipartFile> files,
+}) implements RequestContract {
   static Request json({
     required String endpoint,
     String? method,

@@ -50,13 +50,11 @@ final class _GatedCache implements CacheProviderContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _Probe implements ListenablePacket {
-  @override
-  final PacketType packetType;
-  final Future<void>? until;
+final class _Probe(
+  @override final PacketType packetType, {
+  final Future<void>? until,
+}) implements ListenablePacket {
   int calls = 0;
-
-  _Probe(this.packetType, {this.until});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

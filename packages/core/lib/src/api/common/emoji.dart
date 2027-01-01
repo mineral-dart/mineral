@@ -2,25 +2,19 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class Emoji extends PartialEmoji {
-  final EntityContext _ctx;
+final class Emoji(
+  final Snowflake guildId, {
+  required final EntityContext _ctx,
+  required Snowflake id,
+  required String name,
+  required final Map<Snowflake, Role> roles,
+  required final bool managed,
+  required final bool available,
+  required bool animated,
+}) extends PartialEmoji {
   DataStoreContract get _datastore => _ctx.datastore;
 
-  final Snowflake guildId;
-  final Map<Snowflake, Role> roles;
-  final bool managed;
-  final bool available;
-
-  Emoji(
-    this.guildId, {
-    required this._ctx,
-    required Snowflake id,
-    required String name,
-    required this.roles,
-    required this.managed,
-    required this.available,
-    required bool animated,
-  }) : super(id, name, animated);
+  this : super(id, name, animated);
 
   /// Update image
   /// ```dart

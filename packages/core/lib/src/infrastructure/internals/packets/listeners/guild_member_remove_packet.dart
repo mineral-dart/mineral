@@ -4,16 +4,14 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildMemberRemovePacket implements ChangePacket<void> {
+final class GuildMemberRemovePacket({
+  required final DataStoreContract _dataStore,
+}) implements ChangePacket<void> {
   @override
   PacketType get packetType => PacketType.guildMemberRemove;
 
   @override
   Set<Event> get events => const {Event.guildMemberRemove};
-
-  final DataStoreContract _dataStore;
-
-  GuildMemberRemovePacket({required this._dataStore});
 
   @override
   Future<void> listen(

@@ -7,7 +7,7 @@ extension type Snowflake(String value) {
     };
   }
 
-  factory Snowflake.parse(dynamic value) {
+  factory parse(dynamic value) {
     return switch (value) {
       final String value => Snowflake(value),
       final int value => Snowflake(value.toString()),

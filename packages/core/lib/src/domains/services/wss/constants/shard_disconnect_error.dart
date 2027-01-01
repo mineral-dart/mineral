@@ -1,6 +1,10 @@
 enum DisconnectAction { resume, reconnect, fatal }
 
-enum ShardDisconnectError {
+enum ShardDisconnectError(
+  final int code,
+  final String message,
+  final DisconnectAction action,
+) {
   // Closes the session on Discord's side -> reconnect
   normal(1000, 'Normal', DisconnectAction.reconnect),
 
@@ -38,11 +42,5 @@ enum ShardDisconnectError {
   shardingRequired(4011, 'Sharding required', DisconnectAction.fatal),
   invalidApiVersion(4012, 'Invalid API version', DisconnectAction.fatal),
   invalidIntents(4013, 'Invalid intent(s)', DisconnectAction.fatal),
-  disallowedIntents(4014, 'Disallowed intent(s)', DisconnectAction.fatal);
-
-  final int code;
-  final String message;
-  final DisconnectAction action;
-
-  const ShardDisconnectError(this.code, this.message, this.action);
+  disallowedIntents(4014, 'Disallowed intent(s)', DisconnectAction.fatal),
 }

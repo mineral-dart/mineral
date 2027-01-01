@@ -8,15 +8,13 @@ import 'package:mineral/contracts.dart';
 ///
 /// The entries may be out of date after a dropped write, so the cache is
 /// cleared before its first use once it is back.
-final class OutageTolerantCache implements CacheProviderContract {
-  final CacheProviderContract _cache;
-  final LoggerContract _logger;
-
+final class OutageTolerantCache(
+  final CacheProviderContract _cache,
+  final LoggerContract _logger,
+) implements CacheProviderContract {
   bool _isAvailable = true;
   bool _hasDroppedWrites = false;
   Future<void>? _recovery;
-
-  OutageTolerantCache(this._cache, this._logger);
 
   /// Whether the last command sent to the cache succeeded.
   bool get isAvailable => _isAvailable;

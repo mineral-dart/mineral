@@ -21,6 +21,12 @@ analyzer:
 
 linter:
   rules:
+    use_declaring_parameters: true
+    unnecessary_type_name_in_constructor: true
+    empty_container_bodies: true
+    initialize_in_field_declaration: true
+    unnecessary_const_in_enum_constructor: true
+    unnecessary_primary_constructor_body: true
     use_null_aware_elements: true
     simplify_variable_pattern: true
     simple_directive_paths: true

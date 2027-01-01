@@ -39,11 +39,8 @@ Bot _bot() => Bot.fromJson({
   'application': {'id': '11', 'flags': 0},
 }, wss: FakeWebsocketOrchestrator());
 
-final class _Numbers extends Paginator {
-  final int pages;
+final class _Numbers([final int pages = 3]) extends Paginator {
   final List<PageRequest> requests = [];
-
-  _Numbers([this.pages = 3]);
 
   @override
   String get name => 'numbers';

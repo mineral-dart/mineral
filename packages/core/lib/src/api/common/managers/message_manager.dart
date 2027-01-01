@@ -13,20 +13,18 @@ import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 const _pageSize = 100;
 
-final class MessageManager<T extends BaseMessage> {
+final class MessageManager<T extends BaseMessage>(
+  final Snowflake _channelId, {
+  required final EntityContext _ctx,
+  final Snowflake? _guildId,
+}) {
   static const _bulkSize = 100;
 
   /// Discord refuses the whole request when one message is over 14 days old.
   /// The minute covers the time the request takes.
   static const _bulkMaxAge = Duration(days: 13, hours: 23, minutes: 59);
 
-  final EntityContext _ctx;
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _channelId;
-  final Snowflake? _guildId;
-
-  MessageManager(this._channelId, {required this._ctx, this._guildId});
 
   /// Get a message by its id, or `null` when it does not exist.
   /// ```dart

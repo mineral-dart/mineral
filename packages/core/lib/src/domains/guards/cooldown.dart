@@ -25,30 +25,24 @@ enum CooldownScope {
 /// ```dart
 /// command.addGuard(Cooldown(Duration(minutes: 5)));
 /// ```
-final class Cooldown implements Guard {
-  final Duration duration;
-  final CooldownScope per;
-
+final class Cooldown(
+  final Duration duration, {
+  final CooldownScope per = CooldownScope.user,
+  MessageBuilder Function(GuardedInteraction interaction, DateTime availableAt)?
+  refusal,
+}) implements Guard {
   final MessageBuilder Function(
     GuardedInteraction interaction,
     DateTime availableAt,
   )
-  _refusal;
+  _refusal = refusal ?? _defaultRefusal;
 
   final Map<String, DateTime> _ends = {};
   DateTime? _nextSweep;
 
   /// [refusal] builds the message shown before the end of the cooldown, by
   /// default a sentence in English.
-  Cooldown(
-    this.duration, {
-    this.per = CooldownScope.user,
-    MessageBuilder Function(
-      GuardedInteraction interaction,
-      DateTime availableAt,
-    )?
-    refusal,
-  }) : _refusal = refusal ?? _defaultRefusal;
+  this;
 
   @override
   MessageBuilder? check(GuardedInteraction interaction) {

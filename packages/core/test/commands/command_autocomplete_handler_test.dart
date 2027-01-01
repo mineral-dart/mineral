@@ -120,7 +120,7 @@ CommandInteractionManager _buildManager({
   );
 }
 
-final class _MockGuildPart extends Mock implements GuildPartContract {}
+final class _MockGuildPart extends Mock implements GuildPartContract;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 

@@ -1,4 +1,4 @@
-enum Lang {
+enum Lang(final String uid, final String label) {
   id('id', 'Indonesian'),
   da('da', 'Danish'),
   de('de', 'German'),
@@ -31,11 +31,6 @@ enum Lang {
   ja('ja', 'Japanese'),
   zhTW('zh-TW', 'Chinese'),
   ko('ko', 'Korean');
-
-  final String uid;
-  final String label;
-
-  const Lang(this.uid, this.label);
 
   /// The language of a Discord locale such as `fr` or `en-US`, or `null` when
   /// it is unknown.

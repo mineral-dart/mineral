@@ -2,7 +2,10 @@ import 'package:mineral/src/api/common/intent.dart';
 import 'package:mineral/src/domains/events/event.dart';
 
 /// Compares the intents sent to Discord with the events that have a handler.
-final class IntentCheck {
+final class const IntentCheck({
+  required final int _intents,
+  required final Set<Event> _listened,
+}) {
   static const _names = <int, String>{
     Intent.guilds: 'guilds',
     Intent.guildMembers: 'guildMembers',
@@ -27,12 +30,9 @@ final class IntentCheck {
     Intent.directMessagePolls: 'directMessagePolls',
   };
 
-  final int _intents;
-  final Set<Event> _listened;
-
   /// [intents] is the bitfield sent to Discord, [listened] the events that
   /// have a handler.
-  const IntentCheck({required this._intents, required this._listened});
+  this;
 
   /// One message per listened event that Discord will never send.
   List<String> get missing {

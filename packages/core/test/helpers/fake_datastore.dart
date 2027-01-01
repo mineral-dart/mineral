@@ -9,14 +9,14 @@ import 'package:mineral/src/testing/fake_logger.dart';
 /// Only [client] and [requestBucket] are functional.
 /// All Part getters throw [UnimplementedError] — override them in a subclass
 /// or use a real Part instance passed directly to the system under test.
-final class FakeDataStore implements DataStoreContract {
+final class FakeDataStore(
+  @override final HttpClientContract client, {
+  LoggerContract? logger,
+}) implements DataStoreContract {
   @override
   late final RequestBucketContract requestBucket;
 
-  @override
-  final HttpClientContract client;
-
-  FakeDataStore(this.client, {LoggerContract? logger}) {
+  this {
     requestBucket = RequestBucket(client, logger: logger ?? FakeLogger());
   }
 

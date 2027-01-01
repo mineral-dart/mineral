@@ -4,29 +4,21 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/domains/storage/storage_contract.dart';
 
 /// Settings of type [T] for each guild.
-final class GuildStore<T> {
+final class GuildStore<T>(
+  final StorageContract _storage, {
+  required final String _name,
+  required final T Function(Map<String, dynamic> json) _decode,
+  required final Map<String, dynamic> Function(T value) _encode,
+  required final T Function() _defaults,
+}) {
   static final RegExp _validName = RegExp(r'^[a-z0-9_-]+$');
 
-  final StorageContract _storage;
-  final String _name;
-  final T Function(Map<String, dynamic> json) _decode;
-  final Map<String, dynamic> Function(T value) _encode;
-  final T Function() _defaults;
-
   static final Expando<Map<String, Future<void>>> _tailsByStorage = Expando();
-  final Map<String, Future<void>> _tails;
+  final Map<String, Future<void>> _tails = _tailsByStorage[_storage] ??= {};
 
-  GuildStore(
-    StorageContract storage, {
-    required String name,
-    required this._decode,
-    required this._encode,
-    required this._defaults,
-  }) : _storage = storage,
-       _tails = _tailsByStorage[storage] ??= {},
-       _name = name {
-    if (!_validName.hasMatch(name)) {
-      throw ArgumentError.value(name, 'name', 'must match ^[a-z0-9_-]+\$');
+  this {
+    if (!_validName.hasMatch(_name)) {
+      throw ArgumentError.value(_name, 'name', 'must match ^[a-z0-9_-]+\$');
     }
   }
 

@@ -5,13 +5,11 @@ import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
-final class MemberManager {
-  final EntityContext _ctx;
+final class MemberManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  MemberManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's channels.
   /// ```dart
@@ -54,10 +52,7 @@ final class MemberManager {
   );
 }
 
-final class MemberRecord {
-  final Map<Snowflake, Member> members;
-  MemberRecord(this.members);
-
+final class MemberRecord(final Map<Snowflake, Member> members) {
   Map<Snowflake, Member> get humans => _where((member) => !member.isBot);
 
   Map<Snowflake, Member> get bots => _where((member) => member.isBot);

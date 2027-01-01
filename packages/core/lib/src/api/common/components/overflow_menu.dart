@@ -4,21 +4,21 @@ import 'package:mineral/api.dart';
 ///
 /// It is placed next to buttons or as the accessory of a section. A click on
 /// an item is received like a click on a button with the same custom id.
-final class OverflowMenu implements MessageComponent {
+final class OverflowMenu.groups(List<OverflowMenuGroup> groups)
+    implements MessageComponent {
   ComponentType get type => ComponentType.overflowMenu;
 
-  final List<OverflowMenuGroup> groups;
+  final List<OverflowMenuGroup> groups = List.unmodifiable(groups);
 
   /// Creates a menu with one group.
-  factory OverflowMenu(List<MenuActionItem> items) =>
+  factory(List<MenuActionItem> items) =>
       OverflowMenu.groups([OverflowMenuGroup(items)]);
 
   /// Creates a menu with a separator between each of the [groups].
   ///
   /// Throws an [ArgumentError] when [groups] is empty or holds more than
   /// 8 items in total.
-  OverflowMenu.groups(List<OverflowMenuGroup> groups)
-    : groups = List.unmodifiable(groups) {
+  this {
     final count = groups.fold(0, (sum, group) => sum + group.items.length);
     if (count == 0 || count > 8) {
       throw ArgumentError.value(count, 'groups', 'must hold 1-8 items in all');
@@ -35,14 +35,15 @@ final class OverflowMenu implements MessageComponent {
 }
 
 /// A group of actions in an [OverflowMenu], with an optional title.
-final class OverflowMenuGroup {
-  final String? label;
-  final List<MenuActionItem> items;
+final class OverflowMenuGroup(
+  List<MenuActionItem> items, {
+  final String? label,
+}) {
+  final List<MenuActionItem> items = List.unmodifiable(items);
 
   /// Throws an [ArgumentError] when [items] is empty or [label] is not 1-80
   /// characters.
-  OverflowMenuGroup(List<MenuActionItem> items, {this.label})
-    : items = List.unmodifiable(items) {
+  this {
     if (items.isEmpty) {
       throw ArgumentError.value(items, 'items', 'must not be empty');
     }
@@ -59,41 +60,29 @@ final class OverflowMenuGroup {
   }
 }
 
-enum MenuActionStyle {
+enum MenuActionStyle(final int value) {
   normal(1),
   danger(2),
-  link(3);
-
-  final int value;
-  const MenuActionStyle(this.value);
+  link(3),
 }
 
 /// An action of an [OverflowMenu].
-final class MenuActionItem implements Component {
-  ComponentType get type => ComponentType.menuActionItem;
-
-  final MenuActionStyle style;
-  final String label;
+final class MenuActionItem._(
+  final MenuActionStyle style, {
+  required final String label,
 
   /// The custom id sent on click, `null` for a link.
-  final String? customId;
+  final String? customId,
 
   /// The address opened on click, `null` unless the item is a link.
-  final String? url;
+  final String? url,
+  final String? description,
+  final PartialEmoji? emoji,
+  final bool isDisabled = false,
+}) implements Component {
+  ComponentType get type => ComponentType.menuActionItem;
 
-  final String? description;
-  final PartialEmoji? emoji;
-  final bool isDisabled;
-
-  MenuActionItem._(
-    this.style, {
-    required this.label,
-    this.customId,
-    this.url,
-    this.description,
-    this.emoji,
-    this.isDisabled = false,
-  }) {
+  this {
     if (label.isEmpty || label.length > 80) {
       throw ArgumentError.value(label, 'label', 'must be 1-80 characters');
     }
@@ -113,7 +102,7 @@ final class MenuActionItem implements Component {
     }
   }
 
-  factory MenuActionItem(
+  factory(
     String customId, {
     required String label,
     String? description,
@@ -129,7 +118,7 @@ final class MenuActionItem implements Component {
   );
 
   /// Creates an item shown in red, for an action that cannot be undone.
-  factory MenuActionItem.danger(
+  factory danger(
     String customId, {
     required String label,
     String? description,
@@ -145,7 +134,7 @@ final class MenuActionItem implements Component {
   );
 
   /// Creates an item that opens [url]. The bot does not receive the click.
-  factory MenuActionItem.link(
+  factory link(
     String url, {
     required String label,
     String? description,

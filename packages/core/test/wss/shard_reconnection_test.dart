@@ -44,20 +44,13 @@ Shard _createShard({required FakeLogger logger, int maxReconnectAttempts = 3}) {
 /// A [ShardingConfigContract] with a real, working [encoding] (unlike
 /// [FakeShardingConfig]), so `Shard.init()` can build its interceptor chain
 /// without throwing before ever attempting to connect.
-final class _WorkingShardingConfig implements ShardingConfigContract {
-  final int _maxReconnectAttempts;
-
+final class _WorkingShardingConfig({
+  required LoggerContract logger,
+  final int _maxReconnectAttempts = 5,
+  @override final Duration maxReconnectDelay = Duration.zero,
+}) implements ShardingConfigContract {
   @override
-  final Duration maxReconnectDelay;
-
-  @override
-  final EncodingStrategy encoding;
-
-  _WorkingShardingConfig({
-    required LoggerContract logger,
-    this._maxReconnectAttempts = 5,
-    this.maxReconnectDelay = Duration.zero,
-  }) : encoding = JsonEncoderStrategy(logger: logger);
+  final EncodingStrategy encoding = JsonEncoderStrategy(logger: logger);
 
   @override
   String get token => 'fake-token';
@@ -81,19 +74,17 @@ final class _WorkingShardingConfig implements ShardingConfigContract {
 /// so a reconnect/resume attempt can run through a real (failing)
 /// `WebsocketClientImpl.connect()` call. Everything besides `config` mirrors
 /// [FakeWebsocketOrchestrator]'s own no-op behaviour.
-final class _RealConnectOrchestrator implements WebsocketOrchestratorContract {
-  _RealConnectOrchestrator({
-    required LoggerContract logger,
-    int maxReconnectAttempts = 5,
-    Duration maxReconnectDelay = Duration.zero,
-  }) : config = _WorkingShardingConfig(
-         logger: logger,
-         maxReconnectAttempts: maxReconnectAttempts,
-         maxReconnectDelay: maxReconnectDelay,
-       );
-
+final class _RealConnectOrchestrator({
+  required LoggerContract logger,
+  int maxReconnectAttempts = 5,
+  Duration maxReconnectDelay = Duration.zero,
+}) implements WebsocketOrchestratorContract {
   @override
-  final ShardingConfigContract config;
+  final ShardingConfigContract config = _WorkingShardingConfig(
+    logger: logger,
+    maxReconnectAttempts: maxReconnectAttempts,
+    maxReconnectDelay: maxReconnectDelay,
+  );
 
   @override
   final List<RequestQueueEntry> requestQueue = [];

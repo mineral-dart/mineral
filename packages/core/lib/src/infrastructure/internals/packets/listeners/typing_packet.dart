@@ -6,16 +6,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class TypingPacket implements EventPacket {
+final class TypingPacket({required final EntityContext _ctx})
+    implements EventPacket {
   @override
   PacketType get packetType => PacketType.typingStart;
 
   @override
   Set<Event> get events => const {Event.typing};
-
-  final EntityContext _ctx;
-
-  TypingPacket({required this._ctx});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

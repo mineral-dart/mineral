@@ -2,29 +2,21 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-abstract class AuditLog {
-  final EntityContext ctx;
+abstract class AuditLog(
+  var AuditLogType type,
+  var Snowflake guildId,
+  var Snowflake? userId, {
+  required final EntityContext ctx,
+}) {
   DataStoreContract get _datastore => ctx.datastore;
-
-  AuditLogType type;
-  Snowflake guildId;
-  Snowflake? userId;
-
-  AuditLog(this.type, this.guildId, this.userId, {required this.ctx});
 
   Future<Guild> resolveServer({bool force = false}) {
     return _datastore.guild.get(guildId.value, force);
   }
 }
 
-final class Change<B, A> {
-  final String key;
-  final B before;
-  final A? after;
-
-  Change(this.key, this.before, this.after);
-
-  factory Change.fromJson(Map<String, dynamic> json) {
+final class Change<B, A>(final String key, final B before, final A? after) {
+  factory fromJson(Map<String, dynamic> json) {
     return Change(
       json['key'] as String,
       json['old_value'] as B,
@@ -33,7 +25,7 @@ final class Change<B, A> {
   }
 }
 
-enum AuditLogType implements EnhancedEnum<int> {
+enum AuditLogType(@override final int value) implements EnhancedEnum<int> {
   unknown(-1),
   guildUpdate(1),
   channelCreate(10),
@@ -101,10 +93,5 @@ enum AuditLogType implements EnhancedEnum<int> {
   homeSettingsCreate(190),
   homeSettingsUpdate(191),
   voiceChannelStatusCreate(192),
-  voiceChannelStatusDelete(193);
-
-  @override
-  final int value;
-
-  const AuditLogType(this.value);
+  voiceChannelStatusDelete(193),
 }

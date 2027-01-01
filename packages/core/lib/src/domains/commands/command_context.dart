@@ -6,22 +6,22 @@ import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
-abstract class CommandContext with InteractionDetailsMixin, AnswerWaits {
-  final Snowflake id;
-  final Snowflake applicationId;
-  final String token;
-  final int version;
-
-  /// The channel in which the command was invoked, if available.
-  final Channel? channel;
+abstract class CommandContext({
+  required final Snowflake id,
+  required final Snowflake applicationId,
+  required final String token,
+  required final int version,
 
   /// Entity context required to construct [Interaction]; subclasses pass
   /// their own [EntityContext] through `super.ctx`.
-  @override
-  final EntityContext ctx;
+  @override required final EntityContext ctx,
 
+  /// The channel in which the command was invoked, if available.
+  final Channel? channel,
+  InteractionDetails? details,
+}) with InteractionDetailsMixin, AnswerWaits {
   @override
-  final InteractionDetails details;
+  final InteractionDetails details = details ?? InteractionDetails(const {});
 
   late final InteractionContract interaction = Interaction(
     token,
@@ -29,14 +29,4 @@ abstract class CommandContext with InteractionDetailsMixin, AnswerWaits {
     datastore: ctx.datastore,
     runtimeState: ctx.runtimeState,
   );
-
-  CommandContext({
-    required this.id,
-    required this.applicationId,
-    required this.token,
-    required this.version,
-    required this.ctx,
-    this.channel,
-    InteractionDetails? details,
-  }) : details = details ?? InteractionDetails(const {});
 }

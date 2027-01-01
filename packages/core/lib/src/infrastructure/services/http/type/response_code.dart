@@ -1,4 +1,4 @@
-enum ResponseCode {
+enum ResponseCode(final int code, final String message) {
   success(200, 'The request is passed with success'),
   created(201, 'The request is created with success'),
   accepted(202, 'The request is accepted'),
@@ -15,11 +15,6 @@ enum ResponseCode {
   serviceUnavailable(503, 'The service is unavailable'),
   gatewayTimeout(504, 'The gateway is timeout'),
   unknown(0, 'An unknown error occurred');
-
-  final int code;
-  final String message;
-
-  const ResponseCode(this.code, this.message);
 
   @override
   String toString() {

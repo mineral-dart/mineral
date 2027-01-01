@@ -6,12 +6,10 @@ import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class PacketDispatcher implements PacketDispatcherContract {
+final class PacketDispatcher(final Kernel _kernel)
+    implements PacketDispatcherContract {
   final Map<String, StreamController<ShardMessage>> _controllers = {};
   final List<StreamSubscription> _subscriptions = [];
-  final Kernel _kernel;
-
-  PacketDispatcher(this._kernel);
 
   /// Synchronous, because each packet type has its own controller: with
   /// asynchronous ones, packets of different types received together would not

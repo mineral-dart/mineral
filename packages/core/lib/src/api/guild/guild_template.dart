@@ -1,51 +1,38 @@
 import 'package:mineral/src/api/common/snowflake.dart';
 
 /// A guild template that can be used to create a new guild.
-final class GuildTemplate {
+final class const GuildTemplate({
   /// The template code (unique identifier).
-  final String code;
+  required final String code,
 
   /// The name of the template.
-  final String name;
-
-  /// The description of the template.
-  final String? description;
+  required final String name,
 
   /// The number of times this template has been used.
-  final int usageCount;
+  required final int usageCount,
 
   /// The id of the user who created the template.
-  final Snowflake creatorId;
+  required final Snowflake creatorId,
 
   /// When this template was created.
-  final DateTime createdAt;
+  required final DateTime createdAt,
 
   /// When this template was last synced to the guild's current state.
-  final DateTime updatedAt;
+  required final DateTime updatedAt,
 
   /// The id of the guild this template is based on.
-  final Snowflake sourceGuildId;
+  required final Snowflake sourceGuildId,
 
   /// The guild snapshot this template contains.
-  final Map<String, dynamic> serializedSourceGuild;
+  required final Map<String, dynamic> serializedSourceGuild,
+
+  /// The description of the template.
+  final String? description,
 
   /// Whether the template has unsynced changes.
-  final bool? isDirty;
-
-  const GuildTemplate({
-    required this.code,
-    required this.name,
-    required this.usageCount,
-    required this.creatorId,
-    required this.createdAt,
-    required this.updatedAt,
-    required this.sourceGuildId,
-    required this.serializedSourceGuild,
-    this.description,
-    this.isDirty,
-  });
-
-  factory GuildTemplate.fromJson(Map<String, dynamic> json) {
+  final bool? isDirty,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     return GuildTemplate(
       code: json['code'] as String,
       name: json['name'] as String,

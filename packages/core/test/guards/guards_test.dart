@@ -53,13 +53,11 @@ DataStoreContract _dataStore(HttpClientContract http) {
   return dataStore;
 }
 
-final class _Named implements Guard {
-  final String name;
-  final bool allows;
-  final List<String> calls;
-
-  _Named(this.name, this.calls, {this.allows = true});
-
+final class _Named(
+  final String name,
+  final List<String> calls, {
+  final bool allows = true,
+}) implements Guard {
   @override
   MessageBuilder? check(GuardedInteraction interaction) {
     calls.add('$name ${interaction.name}');
@@ -67,13 +65,10 @@ final class _Named implements Guard {
   }
 }
 
-final class _Button implements InteractiveButton, Guarded {
+final class _Button(final List<Guard> _guards)
+    implements InteractiveButton, Guarded {
   int guardReads = 0;
   int runs = 0;
-  final List<Guard> _guards;
-
-  _Button(this._guards);
-
   @override
   String get customId => 'claim:{day}';
 

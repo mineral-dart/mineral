@@ -21,10 +21,9 @@ const _guildId = '123456789012345678';
 
 // ── Fake message part ─────────────────────────────────────────────────────────
 
-class _FakeMessagePart extends Mock implements MessagePartContract {
-  final Message _message;
-  _FakeMessagePart(this._message);
-
+class _FakeMessagePart(final Message _message)
+    extends Mock
+    implements MessagePartContract {
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,

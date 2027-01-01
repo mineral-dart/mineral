@@ -7,14 +7,9 @@ import 'package:test/test.dart';
 
 const _fakeToken = 'FAKE.SECRET.VALUE';
 
-enum _Mode implements Enumerable<String> {
+enum _Mode(@override final String value) implements Enumerable<String> {
   alpha('alpha'),
-  beta('beta');
-
-  @override
-  final String value;
-
-  const _Mode(this.value);
+  beta('beta'),
 }
 
 final class _FakeEnv implements DefineEnvironment {

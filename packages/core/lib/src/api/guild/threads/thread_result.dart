@@ -1,8 +1,6 @@
 import 'package:mineral/api.dart';
 
-final class ThreadResult {
-  final Map<Snowflake, GuildChannel> _channels;
-
+final class ThreadResult(final Map<Snowflake, GuildChannel> _channels) {
   Map<Snowflake, PublicThreadChannel> get publicChannels {
     return _channels.values
         .whereType<PublicThreadChannel>()
@@ -20,6 +18,4 @@ final class ThreadResult {
           return acc;
         });
   }
-
-  ThreadResult(this._channels);
 }

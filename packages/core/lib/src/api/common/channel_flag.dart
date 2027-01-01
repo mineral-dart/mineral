@@ -1,7 +1,7 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
 /// Flags carried by a channel in its `flags` bitfield.
-enum ChannelFlag implements EnhancedEnum<int> {
+enum ChannelFlag(@override final int value) implements EnhancedEnum<int> {
   /// The thread is pinned to the top of its parent forum or media channel.
   pinned(1 << 1),
 
@@ -15,10 +15,5 @@ enum ChannelFlag implements EnhancedEnum<int> {
   obfuscated(1 << 17),
 
   /// Attachments of the channel are marked as spoilers.
-  spoiler(1 << 21);
-
-  @override
-  final int value;
-
-  const ChannelFlag(this.value);
+  spoiler(1 << 21),
 }

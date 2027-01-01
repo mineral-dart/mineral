@@ -6,38 +6,22 @@ import 'package:mineral/src/api/common/types/message_reference_type.dart';
 import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class MessageProperties<T extends Channel> {
-  final Snowflake id;
-  final String content;
-  final Snowflake channelId;
-  final Snowflake? authorId;
-  final String? authorName;
-  final Snowflake? guildId;
-  final bool authorIsBot;
-  final List<MessageEmbed> embeds;
-  final DateTime createdAt;
-  final DateTime? updatedAt;
-  final MessageReferenceType? referenceType;
-  final List<MessageSnapshot> snapshots;
-  final List<Map<String, dynamic>> rawComponents;
-
-  MessageProperties({
-    required this.id,
-    required this.content,
-    required this.channelId,
-    required this.authorId,
-    required this.guildId,
-    required this.authorIsBot,
-    required this.embeds,
-    required this.createdAt,
-    required this.updatedAt,
-    this.authorName,
-    this.referenceType,
-    this.snapshots = const [],
-    this.rawComponents = const [],
-  });
-
-  factory MessageProperties.fromJson(
+final class MessageProperties<T extends Channel>({
+  required final Snowflake id,
+  required final String content,
+  required final Snowflake channelId,
+  required final Snowflake? authorId,
+  required final Snowflake? guildId,
+  required final bool authorIsBot,
+  required final List<MessageEmbed> embeds,
+  required final DateTime createdAt,
+  required final DateTime? updatedAt,
+  final String? authorName,
+  final MessageReferenceType? referenceType,
+  final List<MessageSnapshot> snapshots = const [],
+  final List<Map<String, dynamic>> rawComponents = const [],
+}) {
+  factory fromJson(
     Map<String, dynamic> json, {
     required SerializerContract<MessageEmbed> embedSerializer,
     List<MessageSnapshot> snapshots = const [],

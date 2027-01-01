@@ -16,7 +16,10 @@ final class FakeInterceptor implements Interceptor {
   request = [];
 }
 
-final class FakeWebsocketClient implements WebsocketClient {
+final class FakeWebsocketClient({
+  @override final String name = 'test-shard',
+  @override final String url = 'wss://fake',
+}) implements WebsocketClient {
   bool disconnected = false;
   bool connected = false;
   int? lastDisconnectCode;
@@ -24,18 +27,10 @@ final class FakeWebsocketClient implements WebsocketClient {
   final List<String> sentMessages = [];
 
   @override
-  final String name;
-
-  @override
-  final String url;
-
-  @override
   Stream? stream;
 
   @override
   final Interceptor interceptor = FakeInterceptor();
-
-  FakeWebsocketClient({this.name = 'test-shard', this.url = 'wss://fake'});
 
   @override
   Future<void> connect() async {

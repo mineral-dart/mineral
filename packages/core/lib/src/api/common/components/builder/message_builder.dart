@@ -91,7 +91,7 @@ import 'package:mineral/api.dart';
 ///     spoiler: false,
 ///   );
 /// ```
-final class MessageBuilder {
+final class MessageBuilder() {
   final List<MessageComponent> _components = [];
 
   /// The mentions allowed to ping when the message is sent.
@@ -101,7 +101,7 @@ final class MessageBuilder {
   AllowedMentions? allowedMentions;
 
   /// Creates an empty [MessageBuilder].
-  MessageBuilder();
+  this;
 
   /// Creates a builder holding [components], such as the components of a
   /// fetched message.
@@ -110,7 +110,7 @@ final class MessageBuilder {
   ///   ..addText('Edited');
   /// await message.edit(builder);
   /// ```
-  factory MessageBuilder.fromComponents(Iterable<MessageComponent> components) {
+  factory fromComponents(Iterable<MessageComponent> components) {
     return MessageBuilder().._components.addAll(components);
   }
 
@@ -129,7 +129,7 @@ final class MessageBuilder {
   /// // Equivalent to:
   /// final builder = MessageBuilder()..addText('Hello, world!');
   /// ```
-  factory MessageBuilder.text(String text) {
+  factory text(String text) {
     return MessageBuilder()..addText(text);
   }
 

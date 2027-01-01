@@ -533,13 +533,10 @@ final class _RequiresExtra implements DefineEnvironment {
   final Map<String, EnvSchema> schema = {'EXTRA_REQUIRED': env.string()};
 }
 
-final class _StateUser with State {}
+final class _StateUser with State;
 
-final class _RecordingProvider implements ProviderContract {
-  _RecordingProvider(this._onReady);
-
-  final void Function() _onReady;
-
+final class _RecordingProvider(final void Function() _onReady)
+    implements ProviderContract {
   @override
   Future<void> ready() async => _onReady();
 

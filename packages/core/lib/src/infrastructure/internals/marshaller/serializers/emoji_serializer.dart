@@ -6,12 +6,10 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class EmojiSerializer implements SerializerContract<Emoji> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  EmojiSerializer(this._marshaller, this._ctx);
-
+final class EmojiSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<Emoji> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final payload = {

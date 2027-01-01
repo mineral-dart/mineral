@@ -8,19 +8,11 @@ abstract interface class HttpClientConfig {
   Duration get requestTimeout;
 }
 
-final class HttpClientConfigImpl implements HttpClientConfig {
+final class HttpClientConfigImpl({
+  @override required final Uri uri,
+  Set<Header>? headers,
+  @override final Duration requestTimeout = const Duration(seconds: 30),
+}) implements HttpClientConfig {
   @override
-  final Uri uri;
-
-  @override
-  final Set<Header> headers;
-
-  @override
-  final Duration requestTimeout;
-
-  HttpClientConfigImpl({
-    required this.uri,
-    Set<Header>? headers,
-    this.requestTimeout = const Duration(seconds: 30),
-  }) : headers = headers ?? {};
+  final Set<Header> headers = headers ?? {};
 }

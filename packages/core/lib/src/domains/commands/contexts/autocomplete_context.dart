@@ -13,59 +13,46 @@ import 'package:mineral/src/domains/common/interaction_payload.dart';
 /// It exposes the focused option (name + partial value typed by the user),
 /// the other option values that the user has already filled in, and who is
 /// typing: the [member] and [guild] in a server, the [user] in a DM.
-final class AutocompleteContext {
+final class const AutocompleteContext({
   /// The name of the focused option (the one triggering autocomplete).
-  final String name;
+  required final String name,
 
   /// The partial string value that the user has typed so far.
   ///
   /// For integer/number options Discord still sends the partial input as a
   /// string, so this is always [String].
-  final String value;
+  required final String value,
 
   /// All other options that the user has filled in, keyed by option name.
   ///
   /// The focused option itself is NOT included in this map.
-  final Map<String, dynamic> options;
+  required final Map<String, dynamic> options,
 
   /// The id of the interaction, `null` only when the payload carries none.
-  final Snowflake? interactionId;
+  final Snowflake? interactionId,
 
   /// The id of the user who is typing, read straight from the payload.
   ///
   /// `null` only when the payload carries no invoker. [member] and [user] are
   /// built from the payload. [guild] comes from the cache, or from a request,
   /// and is `null` when the lookup fails.
-  final Snowflake? userId;
+  final Snowflake? userId,
 
   /// The member who is typing, `null` outside a guild.
-  final Member? member;
+  final Member? member,
 
   /// The user who is typing, `null` in a guild (use [member] there).
-  final User? user;
-
-  /// The language of the user's Discord client.
-  final Lang? locale;
-
-  /// The preferred language of the guild, `null` in a DM.
-  final Lang? guildLocale;
+  final User? user,
 
   /// The guild the command is being typed in, `null` in a DM.
-  final Guild? guild;
+  final Guild? guild,
 
-  const AutocompleteContext({
-    required this.name,
-    required this.value,
-    required this.options,
-    this.interactionId,
-    this.userId,
-    this.member,
-    this.user,
-    this.guild,
-    this.locale,
-    this.guildLocale,
-  });
+  /// The language of the user's Discord client.
+  final Lang? locale,
 
+  /// The preferred language of the guild, `null` in a DM.
+  final Lang? guildLocale,
+}) {
   static Future<AutocompleteContext> fromMap(
     MarshallerContract marshaller,
     DataStoreContract datastore,

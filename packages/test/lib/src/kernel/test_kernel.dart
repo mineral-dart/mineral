@@ -43,51 +43,38 @@ import 'tracking_decorators.dart';
 /// Each kernel owns a fresh [IocContainer] and uses [scopedIoc] to swap it in
 /// for the duration of the test. Call [dispose] in `tearDown` to restore the
 /// previous global container and release resources.
-final class TestKernel {
-  final IocContainer container;
-  final IocContainer Function() _restore;
-  final Kernel _kernel;
+final class TestKernel._(
+  final IocContainer container,
+  final IocContainer Function() _restore,
+  final Kernel _kernel,
 
   /// The fake logger backing this kernel.
-  final FakeLogger logger;
+  final FakeLogger logger,
 
   /// Recorder of every observable bot side-effect.
-  final BotActions actions;
+  final BotActions actions,
 
   /// Seeded data served by the recording HTTP client.
-  final TestDataStoreFacade dataStore;
+  final TestDataStoreFacade dataStore,
 
   /// Seeded and simulator-provided data behind [dataStore].
-  final SeedStore seeds;
+  final SeedStore seeds,
 
   /// Errors collected from command, event and component handlers.
-  final List<HandlerError> errors;
+  final List<HandlerError> errors,
 
   /// Real client registered on this kernel.
-  final Client client;
+  final Client client,
 
   /// Entry point used to push raw gateway payloads through the packets.
-  final PacketPipeline pipeline;
-
+  final PacketPipeline pipeline,
+) {
   bool _disposed = false;
-
-  TestKernel._(
-    this.container,
-    this._restore,
-    this._kernel,
-    this.logger,
-    this.actions,
-    this.dataStore,
-    this.seeds,
-    this.errors,
-    this.client,
-    this.pipeline,
-  );
 
   /// Creates a new kernel and installs it as the active [ioc] container.
   ///
   /// [intents] is the bitfield the bot is configured with.
-  factory TestKernel.boot({int intents = Intent.all}) {
+  factory boot({int intents = Intent.all}) {
     final runtimeState = RuntimeState();
     final tracker = PendingTracker(
       () =>

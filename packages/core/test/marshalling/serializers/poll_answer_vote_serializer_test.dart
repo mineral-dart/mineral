@@ -12,11 +12,9 @@ import '../../helpers/fake_websocket_orchestrator.dart';
 import '../../helpers/serializer_round_trip.dart';
 import '../../packets/helpers/packet_test_helpers.dart';
 
-final class _MessagePart implements MessagePartContract {
-  final Future<Message> Function() _build;
+final class _MessagePart(final Future<Message> Function() _build)
+    implements MessagePartContract {
   final List<(Object, Object)> requested = [];
-
-  _MessagePart(this._build);
 
   @override
   Future<T?> get<T extends BaseMessage>(
@@ -34,11 +32,9 @@ final class _MessagePart implements MessagePartContract {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class _GuildPart implements GuildPartContract {
-  final Guild Function() _build;
+final class _GuildPart(final Guild Function() _build)
+    implements GuildPartContract {
   final List<Object> requested = [];
-
-  _GuildPart(this._build);
 
   @override
   Future<Guild> get(Object id, bool force) async {
@@ -51,15 +47,10 @@ final class _GuildPart implements GuildPartContract {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class _DataStore implements DataStoreContract {
-  @override
-  final MessagePartContract message;
-
-  @override
-  final GuildPartContract guild;
-
-  _DataStore(this.message, this.guild);
-
+final class _DataStore(
+  @override final MessagePartContract message,
+  @override final GuildPartContract guild,
+) implements DataStoreContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());

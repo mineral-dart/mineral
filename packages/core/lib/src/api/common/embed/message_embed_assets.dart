@@ -1,21 +1,13 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/utils/helper.dart';
 
-final class MessageEmbedAssets {
-  final MessageEmbedImage? image;
-  final MessageEmbedImage? thumbnail;
-  final MessageEmbedImage? video;
-  final MessageEmbedFooter? footer;
-  final MessageEmbedAuthor? author;
-
-  const MessageEmbedAssets({
-    required this.image,
-    required this.thumbnail,
-    required this.video,
-    required this.footer,
-    required this.author,
-  });
-
+final class const MessageEmbedAssets({
+  required final MessageEmbedImage? image,
+  required final MessageEmbedImage? thumbnail,
+  required final MessageEmbedImage? video,
+  required final MessageEmbedFooter? footer,
+  required final MessageEmbedAuthor? author,
+}) {
   Map<String, dynamic> toJson() {
     return {
       'image': image?.toJson(),
@@ -26,7 +18,7 @@ final class MessageEmbedAssets {
     };
   }
 
-  factory MessageEmbedAssets.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return MessageEmbedAssets(
       image: Helper.createOrNull(
         field: json['image'],

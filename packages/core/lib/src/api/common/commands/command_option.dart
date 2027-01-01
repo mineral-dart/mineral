@@ -25,48 +25,24 @@ abstract interface class CommandOption {
   Map<String, dynamic> toJson();
 }
 
-final class Option implements CommandOption {
-  @override
-  final String name;
-
-  @override
-  final String description;
-
-  @override
-  final bool isRequired;
-
-  @override
-  final CommandOptionType type;
-
-  @override
-  final List<ChannelType>? channelTypes;
-
-  final bool autocomplete;
+final class const Option._(
+  @override final String name,
+  @override final String description,
+  @override final CommandOptionType type,
+  @override final List<ChannelType>? channelTypes,
+  @override final bool isRequired, {
+  final bool autocomplete = false,
 
   /// The file types an attachment option is restricted to, if any.
-  final List<String>? fileTypes;
-
-  final AutocompleteHandler? onAutocomplete;
+  final List<String>? fileTypes,
+  final AutocompleteHandler? onAutocomplete,
 
   /// Localized option names, keyed by [Lang].
-  final Map<Lang, String>? nameLocalizations;
+  final Map<Lang, String>? nameLocalizations,
 
   /// Localized option descriptions, keyed by [Lang].
-  final Map<Lang, String>? descriptionLocalizations;
-
-  const Option._(
-    this.name,
-    this.description,
-    this.type,
-    this.channelTypes,
-    this.isRequired, {
-    this.autocomplete = false,
-    this.fileTypes,
-    this.onAutocomplete,
-    this.nameLocalizations,
-    this.descriptionLocalizations,
-  });
-
+  final Map<Lang, String>? descriptionLocalizations,
+}) implements CommandOption {
   @override
   Map<String, dynamic> toJson() {
     return {
@@ -88,7 +64,7 @@ final class Option implements CommandOption {
     };
   }
 
-  factory Option.string({
+  factory string({
     required String name,
     required String description,
     bool required = false,
@@ -115,7 +91,7 @@ final class Option implements CommandOption {
     );
   }
 
-  factory Option.integer({
+  factory integer({
     required String name,
     required String description,
     bool required = false,
@@ -142,7 +118,7 @@ final class Option implements CommandOption {
     );
   }
 
-  factory Option.double({
+  factory double({
     required String name,
     required String description,
     bool required = false,
@@ -169,7 +145,7 @@ final class Option implements CommandOption {
     );
   }
 
-  factory Option.boolean({
+  factory boolean({
     required String name,
     required String description,
     bool required = false,
@@ -185,7 +161,7 @@ final class Option implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
-  factory Option.user({
+  factory user({
     required String name,
     required String description,
     bool required = false,
@@ -201,7 +177,7 @@ final class Option implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
-  factory Option.channel({
+  factory channel({
     required String name,
     required String description,
     List<ChannelType> channels = const [],
@@ -218,7 +194,7 @@ final class Option implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
-  factory Option.role({
+  factory role({
     required String name,
     required String description,
     bool required = false,
@@ -234,7 +210,7 @@ final class Option implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
-  factory Option.mentionable({
+  factory mentionable({
     required String name,
     required String description,
     bool required = false,
@@ -254,7 +230,7 @@ final class Option implements CommandOption {
   ///
   /// Each entry is `image`, `video`, `audio` or a dot-prefixed extension, with
   /// at most 10 entries. Throws an [ArgumentError] otherwise.
-  factory Option.attachment({
+  factory attachment({
     required String name,
     required String description,
     bool required = false,

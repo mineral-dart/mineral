@@ -5,16 +5,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class WebhooksUpdatePacket implements EventPacket {
+final class WebhooksUpdatePacket({required final DataStoreContract _dataStore})
+    implements EventPacket {
   @override
   PacketType get packetType => PacketType.webhooksUpdate;
 
   @override
   Set<Event> get events => const {Event.guildWebhooksUpdate};
-
-  final DataStoreContract _dataStore;
-
-  WebhooksUpdatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

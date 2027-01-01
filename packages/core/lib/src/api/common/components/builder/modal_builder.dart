@@ -174,10 +174,9 @@ import 'package:mineral/api.dart';
 /// - [TextInput] for text input field configuration
 /// - [SelectMenu] for dropdown selection components
 /// - [TextInputStyle] for input style options (short vs paragraph)
-final class ModalBuilder {
+final class ModalBuilder(final String _customId) {
   final List<ModalComponent> _components = [];
 
-  final String _customId;
   String? _title;
 
   /// Creates a new [ModalBuilder] with the specified [customId].
@@ -189,7 +188,7 @@ final class ModalBuilder {
   /// ```dart
   /// final modal = ModalBuilder('feedback_form');
   /// ```
-  ModalBuilder(this._customId);
+  this;
 
   /// Adds a select menu (dropdown) to the modal.
   ///
@@ -490,12 +489,10 @@ final class ModalBuilder {
   }
 }
 
-final class _ModalSelect implements Component {
-  final SelectMenu menu;
-  final bool isRequired;
-
-  _ModalSelect(this.menu, {required this.isRequired});
-
+final class _ModalSelect(
+  final SelectMenu menu, {
+  required final bool isRequired,
+}) implements Component {
   @override
   Map<String, dynamic> toJson() => {...menu.toJson(), 'required': isRequired};
 }

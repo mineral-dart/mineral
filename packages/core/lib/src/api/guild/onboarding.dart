@@ -6,43 +6,32 @@ export 'package:mineral/src/api/guild/enums/onboarding_mode.dart';
 export 'package:mineral/src/api/guild/enums/onboarding_prompt_type.dart';
 
 /// An option inside an [OnboardingPrompt].
-final class OnboardingPromptOption {
+final class const OnboardingPromptOption({
   /// The option's unique id.
-  final Snowflake id;
+  required final Snowflake id,
 
   /// Channel ids that a member gains access to when this option is selected.
-  final List<Snowflake> channelIds;
+  required final List<Snowflake> channelIds,
 
   /// Role ids assigned to the member when this option is selected.
-  final List<Snowflake> roleIds;
-
-  /// The emoji id if the emoji is custom.
-  final Snowflake? emojiId;
-
-  /// The emoji name if custom, the unicode character if standard, or null.
-  final String? emojiName;
-
-  /// Whether the emoji is animated.
-  final bool? emojiAnimated;
+  required final List<Snowflake> roleIds,
 
   /// The title of the option.
-  final String title;
+  required final String title,
+
+  /// The emoji id if the emoji is custom.
+  final Snowflake? emojiId,
+
+  /// The emoji name if custom, the unicode character if standard, or null.
+  final String? emojiName,
+
+  /// Whether the emoji is animated.
+  final bool? emojiAnimated,
 
   /// The description of the option.
-  final String? description;
-
-  const OnboardingPromptOption({
-    required this.id,
-    required this.channelIds,
-    required this.roleIds,
-    required this.title,
-    this.emojiId,
-    this.emojiName,
-    this.emojiAnimated,
-    this.description,
-  });
-
-  factory OnboardingPromptOption.fromJson(Map<String, dynamic> json) {
+  final String? description,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     final emoji = json['emoji'] as Map<String, dynamic>?;
     final rawChannelIds = (json['channel_ids'] as List<dynamic>? ?? [])
         .cast<String>();
@@ -79,39 +68,29 @@ final class OnboardingPromptOption {
 }
 
 /// A single onboarding prompt shown to new members.
-final class OnboardingPrompt {
+final class const OnboardingPrompt({
   /// The prompt's unique id.
-  final Snowflake id;
+  required final Snowflake id,
 
   /// The type of prompt (multiple choice or dropdown).
-  final OnboardingPromptType type;
+  required final OnboardingPromptType type,
 
   /// The options available in this prompt.
-  final List<OnboardingPromptOption> options;
+  required final List<OnboardingPromptOption> options,
 
   /// The title displayed for this prompt.
-  final String title;
+  required final String title,
 
   /// Whether only one option can be selected at a time.
-  final bool singleSelect;
+  required final bool singleSelect,
 
   /// Whether the prompt is required before a member can finish onboarding.
-  final bool required;
+  required final bool required,
 
   /// Whether the prompt is present in the onboarding flow.
-  final bool inOnboarding;
-
-  const OnboardingPrompt({
-    required this.id,
-    required this.type,
-    required this.options,
-    required this.title,
-    required this.singleSelect,
-    required this.required,
-    required this.inOnboarding,
-  });
-
-  factory OnboardingPrompt.fromJson(Map<String, dynamic> json) {
+  required final bool inOnboarding,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawOptions = (json['options'] as List<dynamic>? ?? [])
         .cast<Map<String, dynamic>>();
     final typeValue = json['type'] as int;
@@ -143,32 +122,24 @@ final class OnboardingPrompt {
 }
 
 /// A guild's onboarding configuration.
-final class Onboarding {
+final class const Onboarding({
   /// The id of the guild this onboarding belongs to.
-  final Snowflake guildId;
+  required final Snowflake guildId,
 
   /// The prompts shown during onboarding and in the community customization
   /// menu.
-  final List<OnboardingPrompt> prompts;
+  required final List<OnboardingPrompt> prompts,
 
   /// The channel ids that members get opted into automatically.
-  final List<Snowflake> defaultChannelIds;
+  required final List<Snowflake> defaultChannelIds,
 
   /// Whether onboarding is enabled in the guild.
-  final bool enabled;
+  required final bool enabled,
 
   /// The mode for onboarding.
-  final OnboardingMode mode;
-
-  const Onboarding({
-    required this.guildId,
-    required this.prompts,
-    required this.defaultChannelIds,
-    required this.enabled,
-    required this.mode,
-  });
-
-  factory Onboarding.fromJson(Map<String, dynamic> json) {
+  required final OnboardingMode mode,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawPrompts = (json['prompts'] as List<dynamic>? ?? [])
         .cast<Map<String, dynamic>>();
     final rawChannelIds = (json['default_channel_ids'] as List<dynamic>? ?? [])

@@ -4,9 +4,15 @@ import 'package:mineral/src/domains/events/contracts/guild_events.dart';
 import 'package:mineral/src/domains/events/contracts/private_events.dart';
 import 'package:mineral/src/domains/events/contracts/voice_status_events.dart';
 
-interface class EventType {}
+interface class EventType;
 
-enum Event implements EnhancedEnum<Type>, EventType {
+enum Event(
+  @override final Type value,
+
+  /// The `[type, name]` of each parameter of the `handle` method, in order.
+  /// `mineral_cli` reads them to generate event classes.
+  final List<List<String>> parameters,
+) implements EnhancedEnum<Type>, EventType {
   ready(ReadyEvent, [
     ['Bot', 'bot'],
   ]),
@@ -429,14 +435,5 @@ enum Event implements EnhancedEnum<Type>, EventType {
   guildChannelInfo(GuildChannelInfoEvent, [
     ['Guild', 'guild'],
     ['List<ChannelInfo>', 'channels'],
-  ]);
-
-  @override
-  final Type value;
-
-  /// The `[type, name]` of each parameter of the `handle` method, in order.
-  /// `mineral_cli` reads them to generate event classes.
-  final List<List<String>> parameters;
-
-  const Event(this.value, this.parameters);
+  ]),
 }

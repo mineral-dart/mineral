@@ -15,8 +15,8 @@ import 'package:mineral/src/domains/storage/storage_contract.dart';
 /// running are grouped into one more save.
 ///
 /// Only one process may use a given file.
-final class FileStorage implements StorageContract {
-  final File _file;
+final class FileStorage(String path) implements StorageContract {
+  final File _file = File(path);
   Map<String, Map<String, dynamic>>? _entries;
 
   int _requested = 0;
@@ -25,7 +25,7 @@ final class FileStorage implements StorageContract {
   final List<(int, Completer<void>)> _waiters = [];
 
   /// The folder of [path] is created when it does not exist.
-  FileStorage(String path) : _file = File(path);
+  this;
 
   @override
   Future<void> init() async {

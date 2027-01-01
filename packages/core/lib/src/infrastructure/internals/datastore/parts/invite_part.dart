@@ -7,9 +7,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class InvitePart extends BasePart implements InvitePartContract {
-  InvitePart(super.marshaller, super.dataStore);
-
+final class InvitePart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements InvitePartContract {
   @override
   Future<Invite?> get(String code, bool force) async {
     final String key = marshaller.cacheKey.invite(code);

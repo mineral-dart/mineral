@@ -5,9 +5,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class RulesPart extends BasePart implements RulesPartContract {
-  RulesPart(super.marshaller, super.dataStore);
-
+final class RulesPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements RulesPartContract {
   @override
   Future<Map<Snowflake, AutoModerationRule>> fetch(
     Object guildId,

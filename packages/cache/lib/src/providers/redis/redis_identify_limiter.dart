@@ -18,42 +18,40 @@ import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 ///   identifyLimiter: RedisIdentifyLimiter.fromEnvironment,
 /// )
 /// ```
-final class RedisIdentifyLimiter implements IdentifyLimiterContract {
+final class RedisIdentifyLimiter({
+  required String host,
+  required int port,
+  String? password,
+  bool tls = false,
+  int db = 0,
+  String keyPrefix = 'mineral:',
+  final Duration _window = IdentifyLimiterContract.window,
+  RedisTransport Function() transport = SocketRedisTransport.new,
+}) implements IdentifyLimiterContract {
   static const Duration _shortestWait = Duration(milliseconds: 50);
 
-  final RedisSession _session;
-
-  final Duration _window;
+  final RedisSession _session = RedisSession(
+    RedisSettings(
+      host,
+      port,
+      hasPassword: password != null,
+      tls: tls,
+      db: db,
+      keyPrefix: keyPrefix,
+    ),
+    password: password,
+    transport: transport,
+  );
 
   bool _isDisposed = false;
 
   /// Every process of the bot has the same [keyPrefix]. Give each bot its own
   /// when several bots share a database.
-  RedisIdentifyLimiter({
-    required String host,
-    required int port,
-    String? password,
-    bool tls = false,
-    int db = 0,
-    String keyPrefix = 'mineral:',
-    this._window = IdentifyLimiterContract.window,
-    RedisTransport Function() transport = SocketRedisTransport.new,
-  }) : _session = RedisSession(
-         RedisSettings(
-           host,
-           port,
-           hasPassword: password != null,
-           tls: tls,
-           db: db,
-           keyPrefix: keyPrefix,
-         ),
-         password: password,
-         transport: transport,
-       );
+  this;
 
   /// Reads the variables listed in [RedisEnv], the same as the cache. A
   /// [keyPrefix] replaces the one of the environment.
-  factory RedisIdentifyLimiter.fromEnvironment(Env env, {String? keyPrefix}) {
+  factory fromEnvironment(Env env, {String? keyPrefix}) {
     RedisEnv.define(env);
 
     return RedisIdentifyLimiter(

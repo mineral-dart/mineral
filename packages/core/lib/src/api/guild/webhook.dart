@@ -2,47 +2,30 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-enum WebhookType {
+enum WebhookType(final int value) {
   incoming(1),
   channelFollower(2),
   application(3),
   unknown(-1);
 
-  const WebhookType(this.value);
-  final int value;
-
-  factory WebhookType.of(int value) =>
+  factory of(int value) =>
       values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
-final class Webhook {
-  final EntityContext _ctx;
+final class Webhook({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final WebhookType type,
+  final Snowflake? guildId,
+  final Snowflake? channelId,
+  final Snowflake? userId,
+  final String? name,
+  final String? avatar,
+  final String? token,
+  final Snowflake? applicationId,
+  final String? url,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake id;
-  final WebhookType type;
-  final Snowflake? guildId;
-  final Snowflake? channelId;
-  final Snowflake? userId;
-  final String? name;
-  final String? avatar;
-  final String? token;
-  final Snowflake? applicationId;
-  final String? url;
-
-  Webhook({
-    required this._ctx,
-    required this.id,
-    required this.type,
-    this.guildId,
-    this.channelId,
-    this.userId,
-    this.name,
-    this.avatar,
-    this.token,
-    this.applicationId,
-    this.url,
-  });
 
   Future<T?> resolveChannel<T extends Channel>() async {
     if (channelId == null) {

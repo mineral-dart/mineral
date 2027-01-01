@@ -1,9 +1,8 @@
 import 'package:mineral/api.dart';
 
-final class GuildStageChannel extends GuildChannel implements MessageChannel {
-  @override
-  final ChannelProperties properties;
-
+final class GuildStageChannel(@override final ChannelProperties properties)
+    extends GuildChannel
+    implements MessageChannel {
   @override
   late final ChannelMethods methods;
 
@@ -20,7 +19,7 @@ final class GuildStageChannel extends GuildChannel implements MessageChannel {
   @Deprecated('Use resolveCategory() instead.')
   GuildCategoryChannel? category;
 
-  GuildStageChannel(this.properties) {
+  this {
     methods = ChannelMethods(
       properties.guildId!,
       properties.id,

@@ -12,25 +12,22 @@ import 'fake_websocket_orchestrator.dart';
 /// Has no cache by default; pass a [CacheProviderContract] to enable caching.
 /// Pass a [logger] to share the same [FakeLogger] instance with the test so
 /// that log assertions work correctly.
-final class FakeMarshaller implements MarshallerContract {
+final class FakeMarshaller({
+  LoggerContract? logger,
+  @override final CacheProviderContract? cache,
+  EntityContext? entityContext,
+  DataStoreContract? dataStore,
+}) implements MarshallerContract {
   @override
-  final LoggerContract logger;
+  final LoggerContract logger = logger ?? FakeLogger();
 
   @override
   late final SerializerBucket serializers;
 
   @override
-  final CacheProviderContract? cache;
-
-  @override
   final CacheKey cacheKey = CacheKey();
 
-  FakeMarshaller({
-    LoggerContract? logger,
-    this.cache,
-    EntityContext? entityContext,
-    DataStoreContract? dataStore,
-  }) : logger = logger ?? FakeLogger() {
+  this {
     final ctx =
         entityContext ??
         EntityContext(

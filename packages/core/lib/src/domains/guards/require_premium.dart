@@ -9,13 +9,13 @@ import 'package:mineral/src/domains/guards/guarded_interaction.dart';
 /// ```dart
 /// command.addGuard(RequirePremium(premiumSkuId));
 /// ```
-final class RequirePremium implements Guard {
-  final Snowflake skuId;
-  final MessageBuilder Function(GuardedInteraction interaction)? _refusal;
-
+final class RequirePremium(
+  final Snowflake skuId, {
+  final MessageBuilder Function(GuardedInteraction interaction)? _refusal,
+}) implements Guard {
   /// [refusal] builds the message shown to the others, by default a sentence in
   /// English and `Button.premium`.
-  RequirePremium(this.skuId, {this._refusal});
+  this;
 
   @override
   MessageBuilder? check(GuardedInteraction interaction) {

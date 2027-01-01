@@ -386,12 +386,9 @@ void main() {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-final class _CountingCommandManager
-    implements CommandInteractionManagerContract {
-  final void Function() onRegisterGlobal;
-
-  _CountingCommandManager({required this.onRegisterGlobal});
-
+final class _CountingCommandManager({
+  required final void Function() onRegisterGlobal,
+}) implements CommandInteractionManagerContract {
   @override
   final List<CommandRegistration> commandsHandler = [];
   @override
@@ -425,13 +422,10 @@ final class _CountingCommandManager
 /// `registerGlobal` is entered -- awaiting the future it completes tells a
 /// test "the call is now blocked on `gate`" without any sleeps or arbitrary
 /// microtask pumping.
-final class _BlockingCommandManager
-    implements CommandInteractionManagerContract {
-  _BlockingCommandManager({required this.gate, this.onEnter});
-
-  final Future<void> gate;
-  final void Function()? onEnter;
-
+final class _BlockingCommandManager({
+  required final Future<void> gate,
+  final void Function()? onEnter,
+}) implements CommandInteractionManagerContract {
   int registerGlobalCallCount = 0;
 
   @override

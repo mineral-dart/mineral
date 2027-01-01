@@ -2,36 +2,21 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class Guild {
-  final EntityContext _ctx;
+final class Guild({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final String name,
+  required final Snowflake ownerId,
+  required final MemberManager members,
+  required final GuildSettings settings,
+  required final RoleManager roles,
+  required final ChannelManager channels,
+  required final String? description,
+  required final String? applicationId,
+  required final GuildAsset assets,
+  required final GuildThreadManager threads,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake id;
-  final String? applicationId;
-  final String name;
-  final String? description;
-  final Snowflake ownerId;
-  final MemberManager members;
-  final GuildSettings settings;
-  final RoleManager roles;
-  final ChannelManager channels;
-  final GuildThreadManager threads;
-  final GuildAsset assets;
-
-  Guild({
-    required this._ctx,
-    required this.id,
-    required this.name,
-    required this.ownerId,
-    required this.members,
-    required this.settings,
-    required this.roles,
-    required this.channels,
-    required this.description,
-    required this.applicationId,
-    required this.assets,
-    required this.threads,
-  });
 
   DateTime get createdAt => id.createdAt;
 

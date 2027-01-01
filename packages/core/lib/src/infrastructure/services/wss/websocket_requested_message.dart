@@ -6,18 +6,10 @@ abstract interface class WebsocketRequestedMessage {
   dynamic content;
 }
 
-final class WebsocketRequestedMessageImpl implements WebsocketRequestedMessage {
+final class WebsocketRequestedMessageImpl({
+  @override required final String channelName,
+  @override required var dynamic content,
+}) implements WebsocketRequestedMessage {
   @override
   final DateTime createdAt = DateTime.now();
-
-  @override
-  final String channelName;
-
-  @override
-  dynamic content;
-
-  WebsocketRequestedMessageImpl({
-    required this.channelName,
-    required this.content,
-  });
 }

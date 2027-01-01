@@ -6,17 +6,15 @@
 /// treated as a prefix (e.g. `users/` matches `users/789`).
 ///
 /// `null` TTL means "never expire".
-final class CacheTtlPolicy {
-  const CacheTtlPolicy._(this._rules, this._fallback);
-
-  final List<_Rule> _rules;
-  final Duration? _fallback;
-
+final class const CacheTtlPolicy._(
+  final List<_Rule> _rules,
+  final Duration? _fallback,
+) {
   /// Default policy aligned on the cache keys produced by `CacheKey`.
-  factory CacheTtlPolicy.defaults() => _defaults;
+  factory defaults() => _defaults;
 
   /// Disables expiration entirely (legacy v4 behavior).
-  factory CacheTtlPolicy.disabled() => _disabled;
+  factory disabled() => _disabled;
 
   /// Returns the TTL for [key], or `null` if the key should never expire.
   Duration? ttlFor(String key) {
@@ -71,11 +69,10 @@ const _defaultRules = <_Rule>[
 ];
 
 final class _Rule {
-  const _Rule._prefix(this.pattern, this.ttl) : isSegment = false;
-  const _Rule._segment(this.pattern, this.ttl) : isSegment = true;
+  const new _prefix(this.pattern, this.ttl) : isSegment = false;
+  const new _segment(this.pattern, this.ttl) : isSegment = true;
 
-  factory _Rule._fromPattern(String pattern, Duration? ttl) =>
-      pattern.startsWith('/')
+  factory _fromPattern(String pattern, Duration? ttl) => pattern.startsWith('/')
       ? _Rule._segment(pattern, ttl)
       : _Rule._prefix(pattern, ttl);
 

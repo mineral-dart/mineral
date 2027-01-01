@@ -11,14 +11,13 @@ import 'package:mineral_cache/src/noop_logger.dart';
 /// ```dart
 /// ClientBuilder().setCache(MemoryProvider.new)
 /// ```
-final class MemoryProvider implements CacheProviderContract {
+final class MemoryProvider(Env env, {var LoggerContract? _logger})
+    implements CacheProviderContract {
   final Map<String, _Entry> _storage = {};
   Timer? _sweeper;
 
   @override
   CacheConfig config = CacheConfig.defaults();
-
-  LoggerContract? _logger;
 
   /// The `logger` given to the constructor, else the logger of the client.
   LoggerContract get logger =>
@@ -29,7 +28,7 @@ final class MemoryProvider implements CacheProviderContract {
   Duration get _sweeperInterval => config.sweeperInterval;
 
   /// [env] is not read, it lets `setCache` take `MemoryProvider.new`.
-  MemoryProvider(Env env, {this._logger});
+  this;
 
   @override
   void init() {
@@ -194,16 +193,10 @@ final class MemoryProvider implements CacheProviderContract {
   }
 }
 
-final class _Entry {
-  _Entry(this.value, Duration? ttl)
-    // Duration.zero is treated as "no expiry", matching Redis semantics
-    // where buildSetCommand omits PX for non-positive durations.
-    : expiresAt = (ttl == null || ttl <= Duration.zero)
-          ? null
-          : DateTime.now().add(ttl);
-
-  final dynamic value;
-  final DateTime? expiresAt;
+final class _Entry(final dynamic value, Duration? ttl) {
+  final DateTime? expiresAt = (ttl == null || ttl <= Duration.zero)
+      ? null
+      : DateTime.now().add(ttl);
 
   bool get isExpired {
     final at = expiresAt;

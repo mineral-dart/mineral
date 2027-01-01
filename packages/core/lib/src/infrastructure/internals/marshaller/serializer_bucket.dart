@@ -39,65 +39,60 @@ import 'package:mineral/src/infrastructure/internals/marshaller/serializers/webh
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/voice_states.dart';
 
-final class SerializerBucket {
-  final SerializerContract<Channel> channels;
+final class SerializerBucket(MarshallerContract marshaller, EntityContext ctx) {
+  final SerializerContract<Channel> channels = ChannelSerializer(
+    marshaller,
+    ctx,
+  );
 
-  final SerializerContract<Guild> guild;
+  final SerializerContract<Guild> guild = GuildSerializer(marshaller, ctx);
 
-  final PayloadSerializerContract<Member> member;
+  final PayloadSerializerContract<Member> member = MemberSerializer(
+    marshaller,
+    ctx,
+  );
 
-  final PayloadSerializerContract<User> user;
+  final PayloadSerializerContract<User> user = UserSerializer(marshaller, ctx);
 
-  final PayloadSerializerContract<Role> role;
+  final PayloadSerializerContract<Role> role = RoleSerializer(marshaller, ctx);
 
-  final SerializerContract<Emoji> emojis;
+  final SerializerContract<Emoji> emojis = EmojiSerializer(marshaller, ctx);
 
-  final SerializerContract<Sticker> sticker;
+  final SerializerContract<Sticker> sticker = StickerSerializer(marshaller);
 
-  final SerializerContract<Invite> invite;
+  final SerializerContract<Invite> invite = InviteSerializer(marshaller, ctx);
 
   final SerializerContract<ChannelPermissionOverwrite>
-  channelPermissionOverwrite;
+  channelPermissionOverwrite = ChannelPermissionOverwriteSerializer(marshaller);
 
-  final SerializerContract<Message> message;
+  final SerializerContract<Message> message = MessageSerializer(
+    marshaller,
+    ctx,
+  );
 
-  final SerializerContract<MessageEmbed> embed;
+  final SerializerContract<MessageEmbed> embed = EmbedSerializer(marshaller);
 
-  final SerializerContract<Poll> poll;
+  final SerializerContract<Poll> poll = PollSerializer(marshaller);
 
-  final SerializerContract<VoiceState> voice;
+  final SerializerContract<VoiceState> voice = VoiceStateSerializer(ctx);
 
   final VoiceStates voiceStates = VoiceStates();
 
-  final SerializerContract<MessageReaction> reaction;
+  final SerializerContract<MessageReaction> reaction =
+      MessageReactionSerializer(marshaller, ctx);
 
-  final SerializerContract<PollAnswerVote> pollAnswerVote;
+  final SerializerContract<PollAnswerVote> pollAnswerVote =
+      PollAnswerVoteSerializer(marshaller, ctx);
 
-  final SerializerContract<AutoModerationRule> rules;
+  final SerializerContract<AutoModerationRule> rules = RuleSerializer(
+    marshaller,
+  );
 
-  final SerializerContract<Webhook> webhook;
+  final SerializerContract<Webhook> webhook = WebhookSerializer(
+    marshaller,
+    ctx,
+  );
 
-  final SerializerContract<GuildScheduledEvent> scheduledEvent;
-
-  SerializerBucket(MarshallerContract marshaller, EntityContext ctx)
-    : channels = ChannelSerializer(marshaller, ctx),
-      guild = GuildSerializer(marshaller, ctx),
-      member = MemberSerializer(marshaller, ctx),
-      user = UserSerializer(marshaller, ctx),
-      role = RoleSerializer(marshaller, ctx),
-      emojis = EmojiSerializer(marshaller, ctx),
-      sticker = StickerSerializer(marshaller),
-      channelPermissionOverwrite = ChannelPermissionOverwriteSerializer(
-        marshaller,
-      ),
-      message = MessageSerializer(marshaller, ctx),
-      embed = EmbedSerializer(marshaller),
-      poll = PollSerializer(marshaller),
-      voice = VoiceStateSerializer(ctx),
-      reaction = MessageReactionSerializer(marshaller, ctx),
-      pollAnswerVote = PollAnswerVoteSerializer(marshaller, ctx),
-      rules = RuleSerializer(marshaller),
-      invite = InviteSerializer(marshaller, ctx),
-      webhook = WebhookSerializer(marshaller, ctx),
-      scheduledEvent = GuildScheduledEventSerializer(marshaller, ctx);
+  final SerializerContract<GuildScheduledEvent> scheduledEvent =
+      GuildScheduledEventSerializer(marshaller, ctx);
 }

@@ -1,24 +1,15 @@
 import 'package:mineral/src/api/common/monetization/sku_type.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
-final class Sku {
-  final Snowflake id;
-  final SkuType type;
-  final Snowflake applicationId;
-  final String name;
-  final String slug;
-  final int flags;
-
-  const Sku({
-    required this.id,
-    required this.type,
-    required this.applicationId,
-    required this.name,
-    required this.slug,
-    required this.flags,
-  });
-
-  factory Sku.fromJson(Map<String, dynamic> json) {
+final class const Sku({
+  required final Snowflake id,
+  required final SkuType type,
+  required final Snowflake applicationId,
+  required final String name,
+  required final String slug,
+  required final int flags,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     return Sku(
       id: Snowflake.parse(json['id']),
       type: SkuType.from(json['type'] as int),

@@ -7,28 +7,17 @@ import 'package:mineral/src/api/guild/managers/emoji_manager.dart';
 import 'package:mineral/src/api/guild/managers/sticker_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class GuildAsset {
-  final EntityContext _ctx;
+final class GuildAsset(
+  final Snowflake guildId, {
+  required final EntityContext _ctx,
+  required final EmojiManager emojis,
+  required final StickerManager stickers,
+  required final ImageAsset? icon,
+  required final ImageAsset? splash,
+  required final ImageAsset? banner,
+  required final ImageAsset? discoverySplash,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake guildId;
-  final ImageAsset? icon;
-  final ImageAsset? splash;
-  final ImageAsset? banner;
-  final ImageAsset? discoverySplash;
-  final EmojiManager emojis;
-  final StickerManager stickers;
-
-  GuildAsset(
-    this.guildId, {
-    required this._ctx,
-    required this.emojis,
-    required this.stickers,
-    required this.icon,
-    required this.splash,
-    required this.banner,
-    required this.discoverySplash,
-  });
 
   /// Set the guild's icon.
   ///

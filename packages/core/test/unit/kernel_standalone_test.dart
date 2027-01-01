@@ -58,9 +58,8 @@ final class _FakeHttpClient implements HttpClientContract {
   Future<Response<T>> send<T>(RequestContract r) => throw UnimplementedError();
 }
 
-final class _FakeEventDispatcher implements EventDispatcherContract {
-  final Set<Event> listened;
-  _FakeEventDispatcher(this.listened);
+final class _FakeEventDispatcher(final Set<Event> listened)
+    implements EventDispatcherContract {
   @override
   bool hasListener(Event event) => listened.contains(event);
   @override
@@ -73,12 +72,11 @@ final class _FakeEventDispatcher implements EventDispatcherContract {
   void dispose() {}
 }
 
-final class _FakeEventListener implements EventListenerContract {
+final class _FakeEventListener([Set<Event> listened = const {}])
+    implements EventListenerContract {
   @override
   late Kernel kernel;
-  final _FakeEventDispatcher _dispatcher;
-  _FakeEventListener([Set<Event> listened = const {}])
-    : _dispatcher = _FakeEventDispatcher(listened);
+  final _FakeEventDispatcher _dispatcher = _FakeEventDispatcher(listened);
   @override
   EventDispatcherContract get dispatcher => _dispatcher;
   @override
@@ -155,19 +153,17 @@ final class _RecordingProvider implements ProviderContract {
   }
 }
 
-final class _OrderedProvider implements ProviderContract {
-  _OrderedProvider(this.log);
-  final List<String> log;
+final class _OrderedProvider(final List<String> log)
+    implements ProviderContract {
   @override
   Future<void> ready() async => log.add('provider ready');
   @override
   Future<void> dispose() async => log.add('provider');
 }
 
-final class _OrderedCache extends Fake implements CacheProviderContract {
-  _OrderedCache(this.log, {this.fail = false});
-  final List<String> log;
-  final bool fail;
+final class _OrderedCache(final List<String> log, {final bool fail = false})
+    extends Fake
+    implements CacheProviderContract {
   @override
   Future<void> dispose() async {
     log.add('cache');
@@ -177,9 +173,9 @@ final class _OrderedCache extends Fake implements CacheProviderContract {
   }
 }
 
-final class _OrderedStorage extends Fake implements StorageContract {
-  _OrderedStorage(this.log);
-  final List<String> log;
+final class _OrderedStorage(final List<String> log)
+    extends Fake
+    implements StorageContract {
   @override
   Future<void> init() async => log.add('storage init');
   @override

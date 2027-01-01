@@ -95,11 +95,8 @@ final class _GatedHttpClient implements HttpClientContract {
       _dispatch<T>(r.method ?? 'SEND', r);
 }
 
-final class _ThrowingHttpClient implements HttpClientContract {
-  final Object error;
-
-  _ThrowingHttpClient(this.error);
-
+final class _ThrowingHttpClient(final Object error)
+    implements HttpClientContract {
   @override
   HttpClientStatus get status => HttpClientStatusImpl();
 

@@ -3,12 +3,10 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/message_factory.dart';
 
-final class GuildMessageFactory implements MessageFactory<GuildMessage> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  GuildMessageFactory(this._marshaller, this._ctx);
-
+final class GuildMessageFactory(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements MessageFactory<GuildMessage> {
   @override
   Future<GuildMessage> serialize(Map<String, dynamic> json) async {
     final messageProperties = MessageProperties<GuildChannel>.fromJson(

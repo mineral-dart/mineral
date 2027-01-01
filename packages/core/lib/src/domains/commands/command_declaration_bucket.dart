@@ -3,11 +3,7 @@ import 'package:mineral/src/api/common/commands/builder/command_definition_build
 import 'package:mineral/src/domains/commands/command_context.dart';
 import 'package:mineral/src/domains/commands/command_interaction_manager.dart';
 
-final class CommandBucket {
-  final CommandInteractionManagerContract _commands;
-
-  CommandBucket(this._commands);
-
+final class CommandBucket(final CommandInteractionManagerContract _commands) {
   void declare(Function(CommandDeclarationBuilder) fn) {
     final builder = CommandDeclarationBuilder();
     fn(builder);

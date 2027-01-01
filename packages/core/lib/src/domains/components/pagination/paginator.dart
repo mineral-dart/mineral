@@ -5,25 +5,21 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 
 /// The page a [Paginator] has to load.
-final class PageRequest {
+final class const PageRequest(
   /// The index of the page, from 0.
-  final int page;
+  final int page, {
 
   /// The value given to [Paginator.open], `null` without one.
-  final String? argument;
-
-  const PageRequest(this.page, {this.argument});
-}
+  final String? argument,
+});
 
 /// A page of a [Paginator]: its message, without the buttons.
-final class PaginatedMessage {
-  final MessageBuilder builder;
+final class const PaginatedMessage(
+  final MessageBuilder builder, {
 
   /// Whether another page follows this one.
-  final bool hasNext;
-
-  const PaginatedMessage(this.builder, {required this.hasNext});
-}
+  required final bool hasNext,
+});
 
 /// A message read page by page with two buttons.
 ///

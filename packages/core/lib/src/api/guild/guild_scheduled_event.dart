@@ -2,90 +2,58 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-enum GuildScheduledEventStatus {
+enum GuildScheduledEventStatus(final int value) {
   scheduled(1),
   active(2),
   completed(3),
   canceled(4),
   unknown(-1);
 
-  const GuildScheduledEventStatus(this.value);
-  final int value;
-
-  factory GuildScheduledEventStatus.of(int value) =>
+  factory of(int value) =>
       values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
-enum GuildScheduledEventEntityType {
+enum GuildScheduledEventEntityType(final int value) {
   stageInstance(1),
   voice(2),
   external(3),
   unknown(-1);
 
-  const GuildScheduledEventEntityType(this.value);
-  final int value;
-
-  factory GuildScheduledEventEntityType.of(int value) =>
+  factory of(int value) =>
       values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
-enum GuildScheduledEventPrivacyLevel {
+enum GuildScheduledEventPrivacyLevel(final int value) {
   guildOnly(2),
   unknown(-1);
 
-  const GuildScheduledEventPrivacyLevel(this.value);
-  final int value;
-
-  factory GuildScheduledEventPrivacyLevel.of(int value) =>
+  factory of(int value) =>
       values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
-final class GuildScheduledEventEntityMetadata {
-  final String? location;
-
-  GuildScheduledEventEntityMetadata({this.location});
-
+final class GuildScheduledEventEntityMetadata({final String? location}) {
   Map<String, dynamic> toJson() => {if (location != null) 'location': location};
 }
 
-final class GuildScheduledEvent {
-  final EntityContext _ctx;
+final class GuildScheduledEvent({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final Snowflake guildId,
+  required final String name,
+  required final DateTime scheduledStartTime,
+  required final GuildScheduledEventPrivacyLevel privacyLevel,
+  required final GuildScheduledEventStatus status,
+  required final GuildScheduledEventEntityType entityType,
+  final Snowflake? channelId,
+  final Snowflake? creatorId,
+  final String? description,
+  final DateTime? scheduledEndTime,
+  final Snowflake? entityId,
+  final GuildScheduledEventEntityMetadata? entityMetadata,
+  final int? userCount,
+  final String? image,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake id;
-  final Snowflake guildId;
-  final Snowflake? channelId;
-  final Snowflake? creatorId;
-  final String name;
-  final String? description;
-  final DateTime scheduledStartTime;
-  final DateTime? scheduledEndTime;
-  final GuildScheduledEventPrivacyLevel privacyLevel;
-  final GuildScheduledEventStatus status;
-  final GuildScheduledEventEntityType entityType;
-  final Snowflake? entityId;
-  final GuildScheduledEventEntityMetadata? entityMetadata;
-  final int? userCount;
-  final String? image;
-
-  GuildScheduledEvent({
-    required this._ctx,
-    required this.id,
-    required this.guildId,
-    required this.name,
-    required this.scheduledStartTime,
-    required this.privacyLevel,
-    required this.status,
-    required this.entityType,
-    this.channelId,
-    this.creatorId,
-    this.description,
-    this.scheduledEndTime,
-    this.entityId,
-    this.entityMetadata,
-    this.userCount,
-    this.image,
-  });
 
   Future<Guild> resolveServer() async {
     return _datastore.guild.get(guildId.value, false);
@@ -160,14 +128,8 @@ final class GuildScheduledEvent {
   }
 }
 
-final class GuildScheduledEventUser {
-  final Snowflake eventId;
-  final Snowflake userId;
-  final Snowflake? memberId;
-
-  GuildScheduledEventUser({
-    required this.eventId,
-    required this.userId,
-    this.memberId,
-  });
-}
+final class GuildScheduledEventUser({
+  required final Snowflake eventId,
+  required final Snowflake userId,
+  final Snowflake? memberId,
+});

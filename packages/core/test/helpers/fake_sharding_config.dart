@@ -1,10 +1,7 @@
 import 'package:mineral/contracts.dart';
 
-final class FakeShardingConfig implements ShardingConfigContract {
-  final int _maxReconnectAttempts;
-
-  FakeShardingConfig({this._maxReconnectAttempts = 3});
-
+final class FakeShardingConfig({final int _maxReconnectAttempts = 3})
+    implements ShardingConfigContract {
   @override
   String get token => 'fake-token';
   @override

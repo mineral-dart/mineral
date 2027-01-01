@@ -271,13 +271,10 @@ const _Json _pickedChannel = {
   },
 };
 
-final class _Bot {
-  final PacketHarness harness;
+final class _Bot._(final PacketHarness harness) {
   final List<Object?> received = [];
 
-  _Bot._(this.harness);
-
-  factory _Bot({
+  factory({
     CacheProviderContract? cache,
     FutureOr<Object> Function(RequestContract request) respond = _discord,
   }) {
@@ -380,14 +377,12 @@ Future<FakeCacheProvider> _seededCache({
   return cache;
 }
 
-final class _Case {
-  final String name;
-  final _Json Function() payload;
-  final Set<String> requests;
-  final void Function(_Bot bot) verify;
-
-  const _Case(this.name, this.payload, this.requests, this.verify);
-}
+final class const _Case(
+  final String name,
+  final _Json Function() payload,
+  final Set<String> requests,
+  final void Function(_Bot bot) verify,
+);
 
 final _cases = [
   _Case('slash command', () => _command([]), {_guildPath, _channelPath}, (bot) {

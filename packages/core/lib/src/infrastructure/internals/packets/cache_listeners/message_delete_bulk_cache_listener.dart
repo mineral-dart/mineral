@@ -2,12 +2,9 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageDeleteBulkCacheListener
-    implements CacheListener<List<Map<String, dynamic>>> {
-  final MarshallerContract _marshaller;
-
-  MessageDeleteBulkCacheListener({required this._marshaller});
-
+final class MessageDeleteBulkCacheListener({
+  required final MarshallerContract _marshaller,
+}) implements CacheListener<List<Map<String, dynamic>>> {
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {
     final cache = _marshaller.cache;

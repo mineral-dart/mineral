@@ -1,38 +1,25 @@
 import 'package:mineral/api.dart';
 
-enum ButtonType implements EnhancedEnum<int> {
+enum ButtonType(@override final int value) implements EnhancedEnum<int> {
   primary(1),
   secondary(2),
   success(3),
   danger(4),
   link(5),
   premium(6),
-  unknown(-1);
-
-  @override
-  final int value;
-
-  const ButtonType(this.value);
+  unknown(-1),
 }
 
-final class Button implements MessageComponent {
-  final ButtonType _type;
-  final String? _customId;
-  final String? _label;
-  final String? _url;
-  final String? _skuId;
-  final PartialEmoji? _emoji;
-  final bool _disabled;
-
-  Button({
-    required this._type,
-    this._customId,
-    this._label,
-    this._url,
-    this._skuId,
-    this._emoji,
-    bool? disabled,
-  }) : _disabled = disabled ?? false;
+final class Button({
+  required final ButtonType _type,
+  final String? _customId,
+  final String? _label,
+  final String? _url,
+  final String? _skuId,
+  final PartialEmoji? _emoji,
+  bool? disabled,
+}) implements MessageComponent {
+  final bool _disabled = disabled ?? false;
 
   /// The style of the button.
   ButtonType get style => _type;
@@ -55,7 +42,7 @@ final class Button implements MessageComponent {
   /// Whether the button is disabled.
   bool get disabled => _disabled;
 
-  factory Button.primary(
+  factory primary(
     String customId, {
     String? label,
     PartialEmoji? emoji,
@@ -68,7 +55,7 @@ final class Button implements MessageComponent {
     disabled: disabled,
   );
 
-  factory Button.secondary(
+  factory secondary(
     String customId, {
     String? label,
     PartialEmoji? emoji,
@@ -81,7 +68,7 @@ final class Button implements MessageComponent {
     disabled: disabled,
   );
 
-  factory Button.success(
+  factory success(
     String customId, {
     String? label,
     PartialEmoji? emoji,
@@ -94,7 +81,7 @@ final class Button implements MessageComponent {
     disabled: disabled,
   );
 
-  factory Button.danger(
+  factory danger(
     String customId, {
     String? label,
     PartialEmoji? emoji,
@@ -107,7 +94,7 @@ final class Button implements MessageComponent {
     disabled: disabled,
   );
 
-  factory Button.link(
+  factory link(
     String url, {
     String? label,
     PartialEmoji? emoji,
@@ -120,7 +107,7 @@ final class Button implements MessageComponent {
     disabled: disabled,
   );
 
-  factory Button.premium(
+  factory premium(
     String skuId, {
     String? label,
     PartialEmoji? emoji,

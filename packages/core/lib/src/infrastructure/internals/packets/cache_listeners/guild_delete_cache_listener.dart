@@ -3,12 +3,9 @@ import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildDeleteCacheListener
-    implements CacheListener<Map<String, dynamic>?>, KeepsState {
-  final MarshallerContract _marshaller;
-
-  GuildDeleteCacheListener({required this._marshaller});
-
+final class GuildDeleteCacheListener({
+  required final MarshallerContract _marshaller,
+}) implements CacheListener<Map<String, dynamic>?>, KeepsState {
   @override
   Future<Map<String, dynamic>?> update(ShardMessage message) async {
     if (message.payload['unavailable'] == true) {

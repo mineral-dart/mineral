@@ -18,21 +18,14 @@ const int _optionSubCommandGroup = 2;
 const int _messageFlagComponentsV2 = 1 << 15;
 
 /// What a simulated interaction says about its sender, besides who they are.
-final class InteractionSettings {
-  final String locale;
-  final String guildLocale;
-  final List<Map<String, dynamic>> entitlements;
+final class const InteractionSettings({
+  final String locale = 'en-US',
+  final String guildLocale = 'en-US',
+  final List<Map<String, dynamic>> entitlements = const [],
 
   /// The invoking member's permission bitfield, as Discord sends it.
-  final String permissions;
-
-  const InteractionSettings({
-    this.locale = 'en-US',
-    this.guildLocale = 'en-US',
-    this.entitlements = const [],
-    this.permissions = '0',
-  });
-
+  final String permissions = '0',
+}) {
   InteractionSettings withPermissions(String permissions) =>
       InteractionSettings(
         locale: locale,
@@ -51,11 +44,7 @@ final class SimulationIds {
   String next() => (_base + ++_counter).toString();
 }
 
-final class InteractionPayloads {
-  final SimulationIds _ids;
-
-  InteractionPayloads(this._ids);
-
+final class InteractionPayloads(final SimulationIds _ids) {
   List<Map<String, dynamic>> _options(Map<String, Object?> options) {
     return [
       for (final entry in options.entries)

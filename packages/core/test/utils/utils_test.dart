@@ -7,16 +7,11 @@ import 'package:test/test.dart';
 /// `Permission.usePublicThreads` / `Permission.createPublicThreads` shape,
 /// but decoupled from `Permission` so these tests exercise `listToBitfield`
 /// and `bitfieldToList` generically.
-enum _Flag implements EnhancedEnum<int> {
+enum _Flag(@override final int value) implements EnhancedEnum<int> {
   a(1 << 0),
   aAlias(1 << 0),
   b(1 << 1),
-  c(1 << 2);
-
-  @override
-  final int value;
-
-  const _Flag(this.value);
+  c(1 << 2),
 }
 
 void main() {

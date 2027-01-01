@@ -19,34 +19,34 @@ import 'package:mocktail/mocktail.dart';
 // For stateful test doubles (FakeHttpClient, FakeDataStore, etc.) see the
 // other helpers in this directory.
 
-class MockLogger extends Mock implements LoggerContract {}
+class MockLogger extends Mock implements LoggerContract;
 
-class MockEventDispatcher extends Mock implements EventDispatcherContract {}
+class MockEventDispatcher extends Mock implements EventDispatcherContract;
 
-class MockEventListener extends Mock implements EventListenerContract {}
+class MockEventListener extends Mock implements EventListenerContract;
 
-class MockPacketDispatcher extends Mock implements PacketDispatcherContract {}
+class MockPacketDispatcher extends Mock implements PacketDispatcherContract;
 
-class MockPacketListener extends Mock implements PacketListenerContract {}
+class MockPacketListener extends Mock implements PacketListenerContract;
 
-class MockPacketType extends Mock implements PacketTypeContract {}
+class MockPacketType extends Mock implements PacketTypeContract;
 
-class MockProviderManager extends Mock implements ProviderManagerContract {}
+class MockProviderManager extends Mock implements ProviderManagerContract;
 
 class MockInteractiveComponentManager extends Mock
-    implements InteractiveComponentManagerContract {}
+    implements InteractiveComponentManagerContract;
 
-class MockChannelPart extends Mock implements ChannelPartContract {}
+class MockChannelPart extends Mock implements ChannelPartContract;
 
 /// A mocktail mock for [DataStoreContract].
 ///
 /// All getters are handled by mocktail's [noSuchMethod]; stub the ones you
 /// need with `when(() => ds.guild).thenReturn(myPart)`.
-class MockDataStore extends Mock implements DataStoreContract {}
+class MockDataStore extends Mock implements DataStoreContract;
 
-class MockRunningStrategy extends Mock implements RunningStrategy {}
+class MockRunningStrategy extends Mock implements RunningStrategy;
 
-class MockHttpClient extends Mock implements HttpClientContract {}
+class MockHttpClient extends Mock implements HttpClientContract;
 
 // ── Simple fakes for abstract classes with concrete fields ───────────────────
 //

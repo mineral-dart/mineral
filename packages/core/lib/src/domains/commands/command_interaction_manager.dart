@@ -40,7 +40,7 @@ abstract class CommandInteractionManagerContract {
   Future<void> handleAutocomplete(Map<String, dynamic> payload);
 }
 
-final class CommandInteractionManager
+final class CommandInteractionManager._()
     implements CommandInteractionManagerContract {
   @override
   final List<CommandRegistration> commandsHandler = [];
@@ -66,9 +66,7 @@ final class CommandInteractionManager
   /// until the last guild is done.
   final ConcurrencyLimiter _guildRegistrations = ConcurrencyLimiter(25);
 
-  CommandInteractionManager._();
-
-  factory CommandInteractionManager({
+  factory({
     required DataStoreContract dataStore,
     required MarshallerContract marshaller,
     required EntityContext ctx,

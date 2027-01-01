@@ -1,8 +1,6 @@
 import 'package:mineral/contracts.dart';
 
-final class NoopLogger implements LoggerContract {
-  const NoopLogger();
-
+final class const NoopLogger() implements LoggerContract {
   @override
   void trace(Object message) {}
 

@@ -7,12 +7,7 @@ import 'rest_answer.dart';
 const int _unknownBan = 10026;
 
 /// Kicks, unbans, bulk bans, ban lookups and bulk message deletion.
-final class ModerationRoutes {
-  final BotActions _actions;
-  final SeedStore _data;
-
-  ModerationRoutes(this._actions, this._data);
-
+final class ModerationRoutes(final BotActions _actions, final SeedStore _data) {
   RestAnswer? answer(
     String method,
     List<String> segments,

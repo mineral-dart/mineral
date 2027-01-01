@@ -5,27 +5,19 @@ import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
 
 /// State of a single Discord rate-limit bucket.
-final class BucketState {
-  final String id;
-  int limit;
-  int remaining;
-  DateTime resetAt;
+final class BucketState({
+  required final String id,
+  required var int limit,
+  required var int remaining,
+  required var DateTime resetAt,
 
   /// The bucket's last known window length (the `X-RateLimit-Reset-After`
   /// duration it was last updated with, or the `retry_after` of the last
   /// 429). Used to optimistically re-arm [remaining] once [resetAt] has
   /// elapsed but no fresh response has reconciled the state yet — see
   /// [RateLimitRegistry.reserve].
-  Duration window;
-
-  BucketState({
-    required this.id,
-    required this.limit,
-    required this.remaining,
-    required this.resetAt,
-    this.window = Duration.zero,
-  });
-
+  var Duration window = Duration.zero,
+}) {
   bool get isExhausted => remaining <= 0 && resetAt.isAfter(DateTime.now());
 
   Duration get timeUntilReset {
@@ -50,16 +42,15 @@ final class BucketState {
 /// [globalLimit] requests per second for one token, whatever their route.
 /// Interaction endpoints are not bound to that limit, so the routes that hold
 /// a token never wait for it.
-final class RateLimitRegistry {
+final class RateLimitRegistry({
   /// Grace period past [BucketState.resetAt] after which a state is
   /// considered stale and evicted (A21). Without this, a bot that keeps
   /// hitting new guilds/channels/interactions over a long uptime would
   /// grow the states forever.
-  final Duration _staleGrace;
-
-  final int globalLimit;
-  final Duration globalWindow;
-
+  final Duration _staleGrace = const Duration(minutes: 1),
+  final int globalLimit = 50,
+  final Duration globalWindow = const Duration(seconds: 1),
+}) {
   /// When the last [globalLimit] requests were authorised, oldest first, read
   /// on [_clock]: a change of the system time must not hold every request.
   final Queue<Duration> _recent = Queue();
@@ -73,12 +64,6 @@ final class RateLimitRegistry {
   final Map<(String, String), BucketState> _buckets = {};
   DateTime? _globalLockedUntil;
   DateTime? _lastEviction;
-
-  RateLimitRegistry({
-    this._staleGrace = const Duration(minutes: 1),
-    this.globalLimit = 50,
-    this.globalWindow = const Duration(seconds: 1),
-  });
 
   /// Number of distinct (hash, major parameter) states currently tracked.
   /// Exposed so callers (and tests) can assert the registry stays bounded.
@@ -290,22 +275,14 @@ final class RateLimitRegistry {
   }
 }
 
-class _RateLimitHeaders {
-  final String? bucketId;
-  final int? limit;
-  final int? remaining;
-  final DateTime? resetAt;
-  final Duration? resetAfter;
-
-  _RateLimitHeaders({
-    required this.bucketId,
-    required this.limit,
-    required this.remaining,
-    required this.resetAt,
-    required this.resetAfter,
-  });
-
-  factory _RateLimitHeaders.parse(Set<Header> headers) {
+class _RateLimitHeaders({
+  required final String? bucketId,
+  required final int? limit,
+  required final int? remaining,
+  required final DateTime? resetAt,
+  required final Duration? resetAfter,
+}) {
+  factory parse(Set<Header> headers) {
     String? bucketId;
     int? limit;
     int? remaining;

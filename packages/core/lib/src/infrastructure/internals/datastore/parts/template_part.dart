@@ -4,9 +4,9 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class TemplatePart extends BasePart implements TemplatePartContract {
-  TemplatePart(super.marshaller, super.dataStore);
-
+final class TemplatePart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements TemplatePartContract {
   @override
   Future<Map<String, GuildTemplate>> fetchForServer(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);

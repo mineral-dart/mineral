@@ -5,7 +5,9 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageReactionRemoveAllPacket implements EventPacket {
+final class MessageReactionRemoveAllPacket({
+  required final DataStoreContract _dataStore,
+}) implements EventPacket {
   @override
   PacketType get packetType => PacketType.messageReactionRemoveAll;
 
@@ -14,10 +16,6 @@ final class MessageReactionRemoveAllPacket implements EventPacket {
     Event.guildMessageReactionRemoveAll,
     Event.privateMessageReactionRemoveAll,
   };
-
-  final DataStoreContract _dataStore;
-
-  MessageReactionRemoveAllPacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

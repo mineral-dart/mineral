@@ -7,9 +7,7 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 ///
 /// Never throws on a payload: a component of an unknown type, or one whose
 /// fields do not fit its class, becomes an [UnknownComponent].
-final class MessageComponentParser {
-  const MessageComponentParser._();
-
+final class const MessageComponentParser._() {
   static List<MessageComponent> parseAll(Object? raw) {
     if (raw is! List) {
       return const [];

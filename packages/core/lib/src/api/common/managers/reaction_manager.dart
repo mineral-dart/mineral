@@ -2,14 +2,12 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class ReactionManager {
-  final EntityContext _ctx;
+final class ReactionManager(
+  final String _messageId,
+  final String _channelId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final String _messageId;
-  final String _channelId;
-
-  ReactionManager(this._messageId, this._channelId, {required this._ctx});
 
   Future<void> add(PartialEmoji emoji) =>
       _datastore.reaction.add(_channelId, _messageId, emoji);

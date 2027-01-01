@@ -9,11 +9,8 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class PollSerializer implements SerializerContract<Poll> {
-  final MarshallerContract _marshaller;
-
-  PollSerializer(this._marshaller);
-
+final class PollSerializer(final MarshallerContract _marshaller)
+    implements SerializerContract<Poll> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final payload = {

@@ -18,8 +18,6 @@ final class SubCommandBuilder {
   final List<Guard> guards = [];
   Function? handle;
 
-  SubCommandBuilder();
-
   SubCommandBuilder setName(String name, {Translation? translation}) {
     _helper.verifyName(name);
 

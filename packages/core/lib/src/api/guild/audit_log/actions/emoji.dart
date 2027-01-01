@@ -1,36 +1,29 @@
 import 'package:mineral/api.dart';
 
-final class EmojiCreateAuditLog extends AuditLog {
-  final String emojiName;
-
-  EmojiCreateAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.emojiName,
-  }) : super(AuditLogType.emojiCreate, guildId, userId);
+final class EmojiCreateAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final String emojiName,
+}) extends AuditLog {
+  this : super(AuditLogType.emojiCreate, guildId, userId);
 }
 
-final class EmojiUpdateAuditLog extends AuditLog {
-  final String beforeEmojiName;
-  final String afterEmojiName;
-
-  EmojiUpdateAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.beforeEmojiName,
-    required this.afterEmojiName,
-  }) : super(AuditLogType.emojiUpdate, guildId, userId);
+final class EmojiUpdateAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final String beforeEmojiName,
+  required final String afterEmojiName,
+}) extends AuditLog {
+  this : super(AuditLogType.emojiUpdate, guildId, userId);
 }
 
-final class EmojiDeleteAuditLog extends AuditLog {
-  final String emojiName;
-
-  EmojiDeleteAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.emojiName,
-  }) : super(AuditLogType.emojiDelete, guildId, userId);
+final class EmojiDeleteAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final String emojiName,
+}) extends AuditLog {
+  this : super(AuditLogType.emojiDelete, guildId, userId);
 }

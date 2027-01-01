@@ -16,7 +16,13 @@ import 'package:uuid/uuid.dart';
 const _uuid = Uuid();
 const _requestQueueTtl = Duration(seconds: 30);
 
-final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
+final class WebsocketOrchestrator(
+  @override final ShardingConfigContract config, {
+  required final LoggerContract _logger,
+  required final HttpClientContract _httpClient,
+  final ShardPlan? _plan,
+  IdentifyLimiterContract? identifyLimiter,
+}) implements WebsocketOrchestratorContract {
   final List<RequestQueueEntry> _requestQueue = [];
 
   @override
@@ -60,22 +66,14 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
     });
   }
 
-  final HttpClientContract _httpClient;
-
-  final LoggerContract _logger;
-
-  final ShardPlan? _plan;
-
-  final IdentifyLimiterContract _identifyLimiter;
+  final IdentifyLimiterContract _identifyLimiter =
+      identifyLimiter ?? LocalIdentifyLimiter();
 
   int? _totalShards;
 
   int _maxConcurrency = 1;
 
   bool _isClosed = false;
-
-  @override
-  final ShardingConfigContract config;
 
   @override
   final Map<int, Shard> shards = {};
@@ -89,14 +87,6 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
 
   @override
   void Function(FatalGatewayException error)? onFatalError;
-
-  WebsocketOrchestrator(
-    this.config, {
-    required this._logger,
-    required this._httpClient,
-    this._plan,
-    IdentifyLimiterContract? identifyLimiter,
-  }) : _identifyLimiter = identifyLimiter ?? LocalIdentifyLimiter();
 
   @override
   void send(WebsocketIsolateMessageTransfert message) {

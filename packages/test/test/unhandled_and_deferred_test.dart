@@ -4,11 +4,8 @@ import 'package:mineral/events.dart';
 import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 
-final class _Command implements CommandDeclaration {
-  final Future<void> Function(GlobalCommandContext ctx) run;
-
-  _Command(this.run);
-
+final class _Command(final Future<void> Function(GlobalCommandContext ctx) run)
+    implements CommandDeclaration {
   Future<void> handle(GlobalCommandContext ctx, CommandOptions options) =>
       run(ctx);
 

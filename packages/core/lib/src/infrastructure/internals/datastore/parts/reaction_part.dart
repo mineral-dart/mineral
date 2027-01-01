@@ -4,9 +4,9 @@ import 'package:mineral/services.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class ReactionPart extends BasePart implements ReactionPartContract {
-  ReactionPart(super.marshaller, super.dataStore);
-
+final class ReactionPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements ReactionPartContract {
   String _encodeEmoji(PartialEmoji emoji) {
     final name = textSegment(emoji.name);
     final id = emoji.id;

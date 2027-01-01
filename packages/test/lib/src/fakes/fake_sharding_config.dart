@@ -1,12 +1,8 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
-final class FakeShardingConfig implements ShardingConfigContract {
-  @override
-  final int intent;
-
-  FakeShardingConfig({this.intent = Intent.all});
-
+final class FakeShardingConfig({@override final int intent = Intent.all})
+    implements ShardingConfigContract {
   @override
   String get token => 'test-token';
   @override

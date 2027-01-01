@@ -1,7 +1,7 @@
 // ignore: implementation_imports
 import 'package:mineral/src/domains/events/event.dart';
 
-final class GatewayEvents {
+final class GatewayEvents._() {
   static const _guildOnly = <String, Event>{
     'GUILD_CREATE': Event.guildCreate,
     'GUILD_UPDATE': Event.guildUpdate,
@@ -38,8 +38,6 @@ final class GatewayEvents {
       Event.privateMessageReactionRemove,
     ),
   };
-
-  GatewayEvents._();
 
   static Event? of(String type, Map<String, dynamic> payload) {
     final scoped = _byScope[type];

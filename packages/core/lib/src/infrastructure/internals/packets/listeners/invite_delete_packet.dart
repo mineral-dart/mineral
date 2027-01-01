@@ -4,17 +4,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class InviteDeletePacket implements EventPacket {
+final class InviteDeletePacket({required DataStoreContract dataStore})
+    implements EventPacket {
   @override
   PacketType get packetType => PacketType.inviteDelete;
 
   @override
   Set<Event> get events => const {Event.inviteDelete};
 
-  final DataStoreContract _datastore;
-
-  InviteDeletePacket({required DataStoreContract dataStore})
-    : _datastore = dataStore;
+  final DataStoreContract _datastore = dataStore;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -8,27 +8,21 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
-final class GuildCommandContext extends CommandContext {
-  final Member member;
-  final Guild guild;
+final class GuildCommandContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.ctx,
+  required final Member member,
+  required final Guild guild,
+  super.channel,
 
   /// The permissions of the bot and of the invoking user in each channel picked
   /// as an option, by channel id.
-  final Map<Snowflake, ChannelPermissions> channelPermissions;
-
-  GuildCommandContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.ctx,
-    required this.member,
-    required this.guild,
-    super.channel,
-    this.channelPermissions = const {},
-    super.details,
-  });
-
+  final Map<Snowflake, ChannelPermissions> channelPermissions = const {},
+  super.details,
+}) extends CommandContext {
   static Future<GuildCommandContext> fromMap(
     MarshallerContract marshaller,
     DataStoreContract datastore,

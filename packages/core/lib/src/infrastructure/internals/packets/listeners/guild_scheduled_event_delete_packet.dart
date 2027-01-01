@@ -4,21 +4,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildScheduledEventDeletePacket
-    implements ChangePacket<Map<String, dynamic>> {
+final class GuildScheduledEventDeletePacket({
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+}) implements ChangePacket<Map<String, dynamic>> {
   @override
   PacketType get packetType => PacketType.guildScheduledEventDelete;
 
   @override
   Set<Event> get events => const {Event.guildScheduledEventDelete};
-
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-
-  GuildScheduledEventDeletePacket({
-    required this._marshaller,
-    required this._dataStore,
-  });
 
   @override
   Future<void> listen(

@@ -17,28 +17,17 @@ import '../../helpers/fake_http_client.dart';
 import '../../helpers/fake_logger.dart';
 import '../../helpers/fake_websocket_orchestrator.dart';
 
-final class PacketHarness {
-  final PacketListener packets;
-  final Kernel kernel;
-  final MarshallerContract marshaller;
-  final DataStoreContract dataStore;
-  final FakeHttpClient http;
-  final FakeLogger logger;
-  final CommandInteractionManagerContract commands;
-  final InteractiveComponentManagerContract components;
-
-  PacketHarness._(
-    this.packets,
-    this.kernel,
-    this.marshaller,
-    this.dataStore,
-    this.http,
-    this.logger,
-    this.commands,
-    this.components,
-  );
-
-  factory PacketHarness({CacheProviderContract? cache, FakeHttpClient? http}) {
+final class PacketHarness._(
+  final PacketListener packets,
+  final Kernel kernel,
+  final MarshallerContract marshaller,
+  final DataStoreContract dataStore,
+  final FakeHttpClient http,
+  final FakeLogger logger,
+  final CommandInteractionManagerContract commands,
+  final InteractiveComponentManagerContract components,
+) {
+  factory({CacheProviderContract? cache, FakeHttpClient? http}) {
     final root = Directory.systemTemp.createTempSync('unlistened');
     addTearDown(() => root.deleteSync(recursive: true));
     File('${root.path}/.env').writeAsStringSync(

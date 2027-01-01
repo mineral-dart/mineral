@@ -4,27 +4,21 @@ import 'package:mineral/api.dart';
 ///
 /// It must be placed inside a [Label]. On submit, the handler receives the
 /// uploaded files as a `List<Attachment>`, empty when nothing is uploaded.
-final class FileUpload implements ModalComponent {
+final class FileUpload(
+  final String customId, {
+  final int? minValues,
+  final int? maxValues,
+  final bool? isRequired,
+  final List<String>? fileTypes,
+}) implements ModalComponent {
   ComponentType get type => ComponentType.fileUpload;
-
-  final String customId;
-  final int? minValues;
-  final int? maxValues;
-  final bool? isRequired;
-  final List<String>? fileTypes;
 
   /// Creates a file upload.
   ///
   /// [fileTypes] holds at most 10 entries, each `image`, `video`, `audio` or a
   /// dot-prefixed extension. Throws an [ArgumentError] when a limit is
   /// exceeded, or when [minValues] is 0 while the upload is required.
-  FileUpload(
-    this.customId, {
-    this.minValues,
-    this.maxValues,
-    this.isRequired,
-    this.fileTypes,
-  }) {
+  this {
     if (customId.isEmpty || customId.length > 100) {
       throw ArgumentError.value(
         customId,

@@ -9,7 +9,8 @@ const _packetListenerFile =
     'lib/src/infrastructure/internals/packets/packet_listener.dart';
 
 final _classPattern = RegExp(
-  r'final class (\w+)\s+implements (ListenablePacket|EventPacket|ChangePacket)\b',
+  r'final class (\w+)(?:\([^)]*\))?\s+implements '
+  r'(ListenablePacket|EventPacket|ChangePacket)\b',
 );
 final _eventsPattern = RegExp(r'Set<Event> get events =>\s+const \{([^}]*)\}');
 final _eventPattern = RegExp(r'Event\.(\w+)');

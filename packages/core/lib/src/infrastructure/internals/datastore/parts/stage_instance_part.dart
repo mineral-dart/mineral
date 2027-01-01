@@ -5,10 +5,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class StageInstancePart extends BasePart
+final class StageInstancePart(super.marshaller, super.dataStore)
+    extends BasePart
     implements StageInstancePartContract {
-  StageInstancePart(super.marshaller, super.dataStore);
-
   @override
   Future<StageInstance> get(Object channelId) async {
     final id = Snowflake.parse(channelId);

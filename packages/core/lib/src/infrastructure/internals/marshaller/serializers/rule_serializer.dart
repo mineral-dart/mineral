@@ -3,11 +3,8 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class RuleSerializer implements SerializerContract<AutoModerationRule> {
-  final MarshallerContract _marshaller;
-
-  RuleSerializer(this._marshaller);
-
+final class RuleSerializer(final MarshallerContract _marshaller)
+    implements SerializerContract<AutoModerationRule> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final payload = {

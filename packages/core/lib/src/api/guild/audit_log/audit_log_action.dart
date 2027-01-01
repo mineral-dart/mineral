@@ -8,29 +8,22 @@ abstract interface class AuditLogChange<B, A> {
   A get after;
 }
 
-abstract class AuditLogActionContract {
-  final EntityContext ctx;
+abstract class AuditLogActionContract(
+  var AuditLogType type,
+  var Snowflake guildId,
+  var Snowflake? userId, {
+  required final EntityContext ctx,
+}) {
   DataStoreContract get _datastore => ctx.datastore;
-
-  AuditLogType type;
-  Snowflake guildId;
-  Snowflake? userId;
-
-  AuditLogActionContract(
-    this.type,
-    this.guildId,
-    this.userId, {
-    required this.ctx,
-  });
 
   Future<Guild> resolveServer() => _datastore.guild.get(guildId.value, true);
 }
 
-final class UnknownAuditLogAction extends AuditLog {
-  UnknownAuditLogAction({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required EntityContext ctx,
-    AuditLogType type = AuditLogType.unknown,
-  }) : super(type, guildId, userId, ctx: ctx);
+final class UnknownAuditLogAction({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required EntityContext ctx,
+  AuditLogType type = AuditLogType.unknown,
+}) extends AuditLog {
+  this : super(type, guildId, userId, ctx: ctx);
 }

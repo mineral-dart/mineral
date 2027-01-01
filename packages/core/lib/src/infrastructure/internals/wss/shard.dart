@@ -12,48 +12,35 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_client.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_message.dart';
 
-final class Shard implements ShardContract {
-  @override
-  final String shardName;
+final class Shard({
+  @override required final String shardName,
+  required final int shardIndex,
+  required final int shardCount,
 
-  @override
-  final WebsocketOrchestratorContract wss;
+  /// The url of the current connection. Differs from [gatewayUrl] while a
+  /// session is resumed.
+  required var String url,
+  @override required final WebsocketOrchestratorContract wss,
+  required final LoggerContract logger,
+  required RunningStrategy strategy,
 
+  /// Completes when Discord accepts a new session for this shard.
+  final Future<void> Function()? waitForIdentify,
+}) implements ShardContract {
   @override
   late WebsocketClient client;
 
   @override
   late final ShardAuthentication authentication;
 
-  final int shardIndex;
-  final int shardCount;
-
-  final LoggerContract logger;
-
-  /// The url of the current connection. Differs from [gatewayUrl] while a
-  /// session is resumed.
-  String url;
-
   /// The url Discord gave for new sessions.
-  final String gatewayUrl;
-
-  /// Completes when Discord accepts a new session for this shard.
-  final Future<void> Function()? waitForIdentify;
+  final String gatewayUrl = url;
 
   late final ShardData dispatchEvent;
 
   late final ShardNetworkError networkError;
 
-  Shard({
-    required this.shardName,
-    required this.shardIndex,
-    required this.shardCount,
-    required this.url,
-    required this.wss,
-    required this.logger,
-    required RunningStrategy strategy,
-    this.waitForIdentify,
-  }) : gatewayUrl = url {
+  this {
     authentication = ShardAuthentication(this);
     networkError = ShardNetworkError(this);
     dispatchEvent = ShardData(this, strategy);

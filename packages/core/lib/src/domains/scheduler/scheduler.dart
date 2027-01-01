@@ -7,15 +7,14 @@ import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/domains/storage/storage_contract.dart';
 import 'package:uuid/uuid.dart';
 
-final class _Job {
-  final String name;
-  final FutureOr<void> Function() run;
-  final DateTime Function(DateTime now) next;
-  DateTime target;
+final class _Job(
+  final String name,
+  final FutureOr<void> Function() run,
+  final DateTime Function(DateTime now) next,
+  var DateTime target,
+) {
   Timer? timer;
   bool busy = false;
-
-  _Job(this.name, this.run, this.next, this.target);
 }
 
 /// Runs tasks later, and again after a restart when they are persisted.
@@ -30,7 +29,15 @@ final class _Job {
 ///
 /// When the shards of the bot run in several processes, a persisted task runs in
 /// the process that created it, and a recurring job in the one of shard 0.
-final class Scheduler {
+final class Scheduler({
+  required final StorageContract _storage,
+  required final LoggerContract _logger,
+  final DateTime Function() _now = DateTime.now,
+  final Timer Function(Duration delay, void Function() run) _createTimer =
+      Timer.new,
+  final Duration _shutdownGrace = const Duration(seconds: 5),
+  final ShardPlan? _shardPlan,
+}) {
   static const Duration _maxArm = Duration(hours: 24);
   static const List<Duration> _retryDelays = [
     Duration(minutes: 1),
@@ -40,12 +47,6 @@ final class Scheduler {
   ];
   static const String _prefix = 'scheduler/';
 
-  final StorageContract _storage;
-  final LoggerContract _logger;
-  final DateTime Function() _now;
-  final Timer Function(Duration delay, void Function() run) _createTimer;
-  final Duration _shutdownGrace;
-  final ShardPlan? _shardPlan;
   final Uuid _uuid = const Uuid();
 
   final Map<String, FutureOr<void> Function(ScheduledTask task)> _handlers = {};
@@ -62,15 +63,6 @@ final class Scheduler {
   /// Called on every failed run of a persisted task.
   void Function(ScheduledTask task, Object error, StackTrace stackTrace)?
   onTaskError;
-
-  Scheduler({
-    required this._storage,
-    required this._logger,
-    this._now = DateTime.now,
-    this._createTimer = Timer.new,
-    this._shutdownGrace = const Duration(seconds: 5),
-    this._shardPlan,
-  });
 
   bool get _isSplit => _shardPlan?.isSplit ?? false;
 

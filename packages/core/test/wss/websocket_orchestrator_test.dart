@@ -41,11 +41,7 @@ final class _NoopHttpClient implements HttpClientContract {
   Future<Response<T>> send<T>(RequestContract r) => throw UnimplementedError();
 }
 
-final class _StatusHttpClient extends _NoopHttpClient {
-  final int statusCode;
-
-  _StatusHttpClient(this.statusCode);
-
+final class _StatusHttpClient(final int statusCode) extends _NoopHttpClient {
   @override
   HttpClientStatus get status => HttpClientStatusImpl();
 

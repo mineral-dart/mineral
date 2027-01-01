@@ -9,11 +9,11 @@ import '../helpers/fake_marshaller.dart';
 import '../helpers/mocks.dart';
 import '../packets/helpers/packet_test_helpers.dart';
 
-class _MockMemberPart extends Mock implements MemberPartContract {}
+class _MockMemberPart extends Mock implements MemberPartContract;
 
-class _MockGuildPart extends Mock implements GuildPartContract {}
+class _MockGuildPart extends Mock implements GuildPartContract;
 
-class _MockUserPart extends Mock implements UserPartContract {}
+class _MockUserPart extends Mock implements UserPartContract;
 
 User _user(EntityContext ctx, String id) => User(
   ctx: ctx,

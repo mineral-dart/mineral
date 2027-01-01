@@ -4,25 +4,16 @@ import 'package:mineral/src/api/common/commands/command_kind.dart';
 import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/domains/guards/guard.dart';
 
-final class CommandRegistration {
-  final String name;
-  final Function handler;
-  final List<CommandOption> declaredOptions;
-  final List<Guard> guards;
-  final CommandKind kind;
+final class const CommandRegistration({
+  required final String name,
+  required final Function handler,
+  required final List<CommandOption> declaredOptions,
+  final List<Guard> guards = const [],
+  final CommandKind kind = CommandKind.chatInput,
 
   /// Where the command is registered, `null` when it is not known.
-  final CommandContextType? context;
-
-  const CommandRegistration({
-    required this.name,
-    required this.handler,
-    required this.declaredOptions,
-    this.guards = const [],
-    this.kind = CommandKind.chatInput,
-    this.context,
-  });
-
+  final CommandContextType? context,
+}) {
   CommandRegistration of(CommandKind kind, CommandContextType context) =>
       CommandRegistration(
         name: name,

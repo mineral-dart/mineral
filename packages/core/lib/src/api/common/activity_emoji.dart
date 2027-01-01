@@ -1,7 +1,5 @@
-final class ActivityEmoji {
-  final String name;
-  final String? id;
-  final bool animated;
-
-  ActivityEmoji({required this.name, required this.id, required this.animated});
-}
+final class ActivityEmoji({
+  required final String name,
+  required final String? id,
+  required final bool animated,
+});

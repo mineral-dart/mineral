@@ -45,12 +45,8 @@ final class _FailingLimiter implements IdentifyLimiterContract {
   Future<void> dispose() async => isDisposed = true;
 }
 
-final class _Command implements CommandDeclaration {
-  _Command(this.name, this.context);
-
-  final String name;
-  final CommandContextType context;
-
+final class _Command(final String name, final CommandContextType context)
+    implements CommandDeclaration {
   @override
   CommandDeclarationBuilder build() => CommandDeclarationBuilder()
     ..setName(name)

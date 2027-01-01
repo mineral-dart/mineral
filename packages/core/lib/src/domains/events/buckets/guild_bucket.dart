@@ -6,11 +6,7 @@ import 'package:mineral/src/domains/events/contracts/voice_status_events.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 
-final class GuildBucket {
-  final EventBucket _events;
-
-  GuildBucket(this._events);
-
+final class GuildBucket(final EventBucket _events) {
   void guildCreate(FutureOr<void> Function(Guild guild) handle) =>
       _events.make(Event.guildCreate, (GuildCreateArgs p) => handle(p.guild));
 

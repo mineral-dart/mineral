@@ -9,7 +9,12 @@ import 'package:mineral/src/domains/services/logger/logger_contract.dart';
 import 'package:mineral/src/infrastructure/internals/http_interactions/interaction_signature.dart';
 
 /// The HTTP server that Discord sends the interactions to.
-final class InteractionServer {
+final class InteractionServer({
+  required final InteractionSignature _signature,
+  required final void Function(Map<String, dynamic> payload) _onInteraction,
+  required final LoggerContract _logger,
+  final Duration _bodyTimeout = const Duration(seconds: 5),
+}) {
   static const _maxBodyLength = 1024 * 1024;
 
   static const _maxReading = 256;
@@ -22,20 +27,8 @@ final class InteractionServer {
     HttpStatus.requestEntityTooLarge,
   };
 
-  final InteractionSignature _signature;
-  final void Function(Map<String, dynamic> payload) _onInteraction;
-  final Duration _bodyTimeout;
-  final LoggerContract _logger;
-
   HttpServer? _server;
   final Queue<Completer<Uint8List?>> _reading = Queue();
-
-  InteractionServer({
-    required this._signature,
-    required this._onInteraction,
-    required this._logger,
-    this._bodyTimeout = const Duration(seconds: 5),
-  });
 
   /// The port in use, once [open] is done.
   int get port => _server!.port;

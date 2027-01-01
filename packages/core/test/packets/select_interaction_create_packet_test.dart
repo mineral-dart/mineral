@@ -14,11 +14,9 @@ import 'package:test/test.dart';
 import '../helpers/fake_entity_context.dart';
 import '../helpers/fake_marshaller.dart';
 
-final class _Recorder implements InteractiveComponentManagerContract {
-  final List<String> log;
+final class _Recorder(final List<String> log)
+    implements InteractiveComponentManagerContract {
   final List<List> params = [];
-
-  _Recorder(this.log);
 
   @override
   void Function(

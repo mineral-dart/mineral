@@ -4,10 +4,10 @@ import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class MemberFlagsManager {
-  final EntityContext _ctx;
-  final List<MemberFlag> _flags;
-
+final class MemberFlagsManager(
+  final List<MemberFlag> _flags, {
+  required final EntityContext _ctx,
+}) {
   @Deprecated('Never set by Mineral. Use member.resolveServer() instead.')
   late final Guild guild;
 
@@ -19,8 +19,6 @@ final class MemberFlagsManager {
   List<MemberFlag> get list => _flags;
 
   int get _bitfield => _flags.fold(0, (acc, element) => acc | element.value);
-
-  MemberFlagsManager(this._flags, {required this._ctx});
 
   /// Allow the member to bypass verification.
   ///

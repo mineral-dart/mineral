@@ -5,13 +5,13 @@ import 'package:mineral/src/domains/common/utils/attachment.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class InteractionPart extends BasePart
-    implements InteractionPartContract {
+final class InteractionPart(
+  super.marshaller,
+  super.dataStore, {
+
   /// Sent when the builder has no allowed mentions of its own.
-  final AllowedMentions? allowedMentions;
-
-  InteractionPart(super.marshaller, super.dataStore, {this.allowedMentions});
-
+  final AllowedMentions? allowedMentions,
+}) extends BasePart implements InteractionPartContract {
   @override
   Future<void> replyInteraction(
     Snowflake id,

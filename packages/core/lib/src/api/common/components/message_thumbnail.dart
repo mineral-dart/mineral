@@ -1,6 +1,6 @@
 import 'package:mineral/api.dart';
 
-enum ThumbnailSize {
+enum ThumbnailSize(final int value) {
   /// Large, and smaller on a narrow screen. This is the default of Discord.
   largeResponsive(0),
   large(1),
@@ -8,19 +8,14 @@ enum ThumbnailSize {
   /// Medium, and smaller on a narrow screen.
   mediumResponsive(2),
   medium(3),
-  small(4);
-
-  final int value;
-  const ThumbnailSize(this.value);
+  small(4),
 }
 
-final class Thumbnail implements MessageComponent {
+final class Thumbnail(
+  final MediaItem media, {
+  final ThumbnailSize size = ThumbnailSize.largeResponsive,
+}) implements MessageComponent {
   ComponentType get type => ComponentType.thumbnail;
-  final MediaItem media;
-  final ThumbnailSize size;
-
-  Thumbnail(this.media, {this.size = ThumbnailSize.largeResponsive});
-
   @override
   Map<String, dynamic> toJson() {
     return {

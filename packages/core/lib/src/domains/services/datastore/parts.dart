@@ -1,6 +1,6 @@
 import 'package:mineral/api.dart';
 
-abstract interface class DataStorePart {}
+abstract interface class DataStorePart;
 
 abstract interface class ChannelPartContract implements DataStorePart {
   Future<Map<Snowflake, T>> fetch<T extends Channel>(

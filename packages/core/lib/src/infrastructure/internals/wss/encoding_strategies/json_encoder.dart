@@ -7,13 +7,10 @@ import 'package:mineral/src/infrastructure/io/exceptions/serialization_exception
 import 'package:mineral/src/infrastructure/services/wss/websocket_message.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_requested_message.dart';
 
-final class JsonEncoderStrategy implements EncodingStrategy {
+final class JsonEncoderStrategy({required final LoggerContract _logger})
+    implements EncodingStrategy {
   @override
   WsEncoder get encoder => WsEncoder.json;
-
-  final LoggerContract _logger;
-
-  JsonEncoderStrategy({required this._logger});
 
   @override
   WebsocketMessage decode(WebsocketMessage message) {

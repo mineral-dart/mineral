@@ -1,11 +1,10 @@
 import 'package:mineral/api.dart';
 
-final class MediaGallery implements MessageComponent {
+final class MediaGallery({required final List<MediaItem> _items})
+    implements MessageComponent {
   ComponentType get type => ComponentType.mediaGallery;
-  final List<MediaItem> _items;
-
-  MediaGallery({required List<MediaItem> items}) : _items = items {
-    if (items.isEmpty || items.length > 10) {
+  this {
+    if (_items.isEmpty || _items.length > 10) {
       throw ArgumentError('MediaGallery must contain between 1 and 10 items.');
     }
   }

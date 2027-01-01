@@ -4,18 +4,17 @@ import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
 
 /// Checks that Discord sent a request.
-final class InteractionSignature {
+final class InteractionSignature(String publicKey) {
   static final _ed25519 = DartEd25519();
 
-  final SimplePublicKey _publicKey;
+  final SimplePublicKey _publicKey = SimplePublicKey(
+    _bytesOf(publicKey, 32) ??
+        (throw FormatException('Invalid application key', publicKey)),
+    type: KeyPairType.ed25519,
+  );
 
   /// [publicKey] is the key of the application, in hexadecimal.
-  InteractionSignature(String publicKey)
-    : _publicKey = SimplePublicKey(
-        _bytesOf(publicKey, 32) ??
-            (throw FormatException('Invalid application key', publicKey)),
-        type: KeyPairType.ed25519,
-      );
+  this;
 
   static bool isWellFormed(String signature) => _bytesOf(signature, 64) != null;
 

@@ -8,13 +8,10 @@ import 'package:mineral/src/infrastructure/io/exceptions/serialization_exception
 import 'package:mineral/src/infrastructure/services/wss/websocket_message.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_requested_message.dart';
 
-final class EtfEncoderStrategy implements EncodingStrategy {
+final class EtfEncoderStrategy({required final LoggerContract _logger})
+    implements EncodingStrategy {
   @override
   WsEncoder get encoder => WsEncoder.etf;
-
-  final LoggerContract _logger;
-
-  EtfEncoderStrategy({required this._logger});
 
   @override
   WebsocketMessage decode(WebsocketMessage message) {

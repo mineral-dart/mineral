@@ -61,12 +61,8 @@ final class _RecordingMessagePart implements MessagePartContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeDataStore implements DataStoreContract {
-  @override
-  final MessagePartContract message;
-
-  _FakeDataStore(this.message);
-
+final class _FakeDataStore(@override final MessagePartContract message)
+    implements DataStoreContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');

@@ -2,16 +2,14 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/enums/integration_expire_behavior.dart';
 
 /// Minimal account info bundled with every Integration.
-final class IntegrationAccount {
+final class const IntegrationAccount({
   /// The account id (string — not a snowflake on Discord's side).
-  final String id;
+  required final String id,
 
   /// The account name.
-  final String name;
-
-  const IntegrationAccount({required this.id, required this.name});
-
-  factory IntegrationAccount.fromJson(Map<String, dynamic> json) {
+  required final String name,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     return IntegrationAccount(
       id: json['id'] as String,
       name: json['name'] as String,
@@ -20,27 +18,20 @@ final class IntegrationAccount {
 }
 
 /// Minimal application info optionally bundled with an Integration.
-final class IntegrationApplication {
+final class const IntegrationApplication({
   /// The application id.
-  final Snowflake id;
+  required final Snowflake id,
 
   /// The application name.
-  final String name;
-
-  /// Optional icon hash.
-  final String? icon;
+  required final String name,
 
   /// The application description.
-  final String description;
+  required final String description,
 
-  const IntegrationApplication({
-    required this.id,
-    required this.name,
-    required this.description,
-    this.icon,
-  });
-
-  factory IntegrationApplication.fromJson(Map<String, dynamic> json) {
+  /// Optional icon hash.
+  final String? icon,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     return IntegrationApplication(
       id: Snowflake.parse(json['id']),
       name: json['name'] as String,
@@ -51,50 +42,29 @@ final class IntegrationApplication {
 }
 
 /// A Discord guild integration (Twitch, YouTube, Discord, guild_subscription…).
-final class Integration {
-  final Snowflake id;
-  final String name;
+final class const Integration({
+  required final Snowflake id,
+  required final String name,
 
   /// Type string: `twitch`, `youtube`, `discord`, or `guild_subscription`.
-  final String type;
-
-  final bool enabled;
-  final bool? syncing;
-  final Snowflake? roleId;
-  final bool? enableEmoticons;
-  final IntegrationExpireBehavior? expireBehavior;
-  final int? expireGracePeriod;
+  required final String type,
+  required final bool enabled,
+  required final IntegrationAccount account,
+  final bool? syncing,
+  final Snowflake? roleId,
+  final bool? enableEmoticons,
+  final IntegrationExpireBehavior? expireBehavior,
+  final int? expireGracePeriod,
 
   /// The id of the user associated with the integration (if any).
-  final Snowflake? userId;
-
-  final IntegrationAccount account;
-  final DateTime? syncedAt;
-  final int? subscriberCount;
-  final bool? revoked;
-  final IntegrationApplication? application;
-  final List<String>? scopes;
-
-  const Integration({
-    required this.id,
-    required this.name,
-    required this.type,
-    required this.enabled,
-    required this.account,
-    this.syncing,
-    this.roleId,
-    this.enableEmoticons,
-    this.expireBehavior,
-    this.expireGracePeriod,
-    this.userId,
-    this.syncedAt,
-    this.subscriberCount,
-    this.revoked,
-    this.application,
-    this.scopes,
-  });
-
-  factory Integration.fromJson(Map<String, dynamic> json) {
+  final Snowflake? userId,
+  final DateTime? syncedAt,
+  final int? subscriberCount,
+  final bool? revoked,
+  final IntegrationApplication? application,
+  final List<String>? scopes,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     final expireBehaviorRaw = json['expire_behavior'] as int?;
     final expireBehavior = expireBehaviorRaw == null
         ? null

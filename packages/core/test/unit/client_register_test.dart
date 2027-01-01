@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 
 import '../helpers/fake_logger.dart';
 
-final class _Unknown implements Listenable {}
+final class _Unknown implements Listenable;
 
 void main() {
   test('register names the type it cannot handle', () {

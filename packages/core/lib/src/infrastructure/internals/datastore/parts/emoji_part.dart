@@ -6,9 +6,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class EmojiPart extends BasePart implements EmojiPartContract {
-  EmojiPart(super.marshaller, super.dataStore);
-
+final class EmojiPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements EmojiPartContract {
   @override
   Future<Map<Snowflake, Emoji>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);

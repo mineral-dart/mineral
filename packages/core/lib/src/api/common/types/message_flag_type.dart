@@ -1,4 +1,4 @@
-enum MessageFlagType {
+enum MessageFlagType(final int value) {
   none(0),
   crossPosted(1 << 1),
   suppressEmbeds(1 << 2),
@@ -11,8 +11,5 @@ enum MessageFlagType {
   suppressNotifications(1 << 12),
   voiceMessage(1 << 13),
   hasSnapshot(1 << 14),
-  isComponentV2(1 << 15);
-
-  final int value;
-  const MessageFlagType(this.value);
+  isComponentV2(1 << 15),
 }

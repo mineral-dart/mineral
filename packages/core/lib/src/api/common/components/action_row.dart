@@ -1,10 +1,7 @@
 import 'package:mineral/api.dart';
 
-final class ActionRow implements MessageComponent {
-  final List<Component> components;
-
-  ActionRow({this.components = const []});
-
+final class ActionRow({final List<Component> components = const []})
+    implements MessageComponent {
   @override
   Map<String, dynamic> toJson() {
     return {

@@ -8,39 +8,37 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 /// does not make the request fail.
 const _longestExclusion = Duration(days: 27, hours: 23, minutes: 59);
 
-final class Member implements UserClient {
-  final EntityContext _ctx;
-
-  DataStoreContract get _datastore => _ctx.datastore;
-  WebsocketOrchestratorContract get _wss => _ctx.wss;
-
-  final Snowflake id;
-  final String username;
-  final String? nickname;
-  final String? globalName;
-  final String? discriminator;
-  final MemberAssets assets;
-  final DateTime? premiumSince;
-  final int? publicFlags;
-  final MemberRoleManager roles;
-  final bool isBot;
-  final bool isPending;
-
+final class Member({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final String username,
+  required final String? nickname,
+  required final String? globalName,
+  required final String? discriminator,
+  required final MemberAssets assets,
+  required final MemberFlagsManager flags,
+  required final DateTime? premiumSince,
+  required final int? publicFlags,
+  required final MemberRoleManager roles,
+  required final bool isBot,
+  required final bool isPending,
   @Deprecated('Use isExcluded and excludedUntil instead.')
-  final MemberTimeout timeout;
-  final bool mfaEnabled;
-  final String? locale;
-  final PremiumTier premiumType;
-  final DateTime? joinedAt;
+  required final MemberTimeout timeout,
+  required final bool mfaEnabled,
+  required final String? locale,
+  required final PremiumTier premiumType,
+  required final DateTime? joinedAt,
 
   /// The permissions Discord sent with an interaction, in its channel.
   ///
   /// Everywhere else Discord does not send them, and this is empty even for an
   /// administrator: use [fetchPermissions] or [fetchPermissionsIn].
-  final Permissions permissions;
-  final int? accentColor;
-  final MemberFlagsManager flags;
-  final Snowflake guildId;
+  required final Permissions permissions,
+  required final int? accentColor,
+  required final Snowflake guildId,
+}) implements UserClient {
+  DataStoreContract get _datastore => _ctx.datastore;
+  WebsocketOrchestratorContract get _wss => _ctx.wss;
 
   /// Get related [Guild]
   /// ```dart
@@ -329,29 +327,7 @@ final class Member implements UserClient {
         },
       );
 
-  Member({
-    required this._ctx,
-    required this.id,
-    required this.username,
-    required this.nickname,
-    required this.globalName,
-    required this.discriminator,
-    required this.assets,
-    required this.flags,
-    required this.premiumSince,
-    required this.publicFlags,
-    required this.roles,
-    required this.isBot,
-    required this.isPending,
-    required this.timeout,
-    required this.mfaEnabled,
-    required this.locale,
-    required this.premiumType,
-    required this.joinedAt,
-    required this.permissions,
-    required this.accentColor,
-    required this.guildId,
-  }) {
+  this {
     flags.member = this;
   }
 

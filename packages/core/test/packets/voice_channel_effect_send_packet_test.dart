@@ -108,10 +108,9 @@ MockDataStore _buildWiredDs() {
 
 // ── Fake member part ──────────────────────────────────────────────────────────
 
-class _FakeMemberPart extends Mock implements MemberPartContract {
-  final Member _member;
-  _FakeMemberPart(this._member);
-
+class _FakeMemberPart(final Member _member)
+    extends Mock
+    implements MemberPartContract {
   @override
   Future<Member?> get(Object guildId, Object id, bool force) async => _member;
 }

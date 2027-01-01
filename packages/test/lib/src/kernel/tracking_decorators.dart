@@ -13,13 +13,10 @@ import 'package:mineral/src/domains/events/event_listener.dart';
 
 import 'pending_tracker.dart';
 
-final class TrackingInteractionDispatcher
-    implements InteractionDispatcherContract {
-  final InteractionDispatcherContract _inner;
-  final PendingTracker _tracker;
-
-  TrackingInteractionDispatcher(this._inner, this._tracker);
-
+final class TrackingInteractionDispatcher(
+  final InteractionDispatcherContract _inner,
+  final PendingTracker _tracker,
+) implements InteractionDispatcherContract {
   @override
   InteractionType get type => _inner.type;
 
@@ -31,13 +28,10 @@ final class TrackingInteractionDispatcher
   }
 }
 
-final class TrackingComponentManager
-    implements InteractiveComponentManagerContract {
-  final InteractiveComponentManagerContract _inner;
-  final PendingTracker _tracker;
-
-  TrackingComponentManager(this._inner, this._tracker);
-
+final class TrackingComponentManager(
+  final InteractiveComponentManagerContract _inner,
+  final PendingTracker _tracker,
+) implements InteractiveComponentManagerContract {
   @override
   void Function(
     InteractiveComponent component,
@@ -96,12 +90,10 @@ final class TrackingComponentManager
       _inner.get<T>(customId);
 }
 
-final class TrackingEventListener implements EventListenerContract {
-  final EventListener _inner;
-  final PendingTracker _tracker;
-
-  TrackingEventListener(this._inner, this._tracker);
-
+final class TrackingEventListener(
+  final EventListener _inner,
+  final PendingTracker _tracker,
+) implements EventListenerContract {
   @override
   Kernel get kernel => _inner.kernel;
 

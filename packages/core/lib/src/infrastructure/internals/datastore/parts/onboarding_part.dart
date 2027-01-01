@@ -5,9 +5,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class OnboardingPart extends BasePart implements OnboardingPartContract {
-  OnboardingPart(super.marshaller, super.dataStore);
-
+final class OnboardingPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements OnboardingPartContract {
   @override
   Future<Onboarding> fetch(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);

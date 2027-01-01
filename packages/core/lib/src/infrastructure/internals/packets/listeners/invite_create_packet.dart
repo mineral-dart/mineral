@@ -4,16 +4,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class InviteCreatePacket implements ChangePacket<Map<String, dynamic>> {
+final class InviteCreatePacket({required final MarshallerContract _marshaller})
+    implements ChangePacket<Map<String, dynamic>> {
   @override
   PacketType get packetType => PacketType.inviteCreate;
 
   @override
   Set<Event> get events => const {Event.inviteCreate};
-
-  final MarshallerContract _marshaller;
-
-  InviteCreatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

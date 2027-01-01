@@ -1,15 +1,15 @@
 import 'package:mineral/contracts.dart';
 
-class Placeholder implements PlaceholderContract {
+class Placeholder({
+  @override final String? identifier,
+  Map<String, dynamic>? values,
+}) implements PlaceholderContract {
   final Map<String, dynamic> _values = {};
-
-  @override
-  final String? identifier;
 
   @override
   Map<String, dynamic> get values => _values;
 
-  Placeholder({this.identifier, Map<String, dynamic>? values}) {
+  this {
     if (values != null) {
       _injectEntryMap(identifier, values);
     }

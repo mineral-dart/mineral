@@ -6,10 +6,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class GuildScheduledEventPart extends BasePart
+final class GuildScheduledEventPart(super.marshaller, super.dataStore)
+    extends BasePart
     implements GuildScheduledEventPartContract {
-  GuildScheduledEventPart(super.marshaller, super.dataStore);
-
   @override
   Future<Map<Snowflake, GuildScheduledEvent>> fetchForServer(
     Object guildId, {

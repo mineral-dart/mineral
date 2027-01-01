@@ -1,6 +1,7 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum MessageEmbedType implements EnhancedEnum<String> {
+enum MessageEmbedType(@override final String value)
+    implements EnhancedEnum<String> {
   rich('rich'),
   image('image'),
   video('video'),
@@ -9,10 +10,5 @@ enum MessageEmbedType implements EnhancedEnum<String> {
   link('link'),
   audio('audio'),
   components('components'),
-  unknown('unknown');
-
-  @override
-  final String value;
-
-  const MessageEmbedType(this.value);
+  unknown('unknown'),
 }

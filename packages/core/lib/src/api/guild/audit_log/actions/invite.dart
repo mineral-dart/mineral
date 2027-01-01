@@ -1,46 +1,34 @@
 import 'package:mineral/api.dart';
 
-final class InviteCreateAuditLog extends AuditLog {
-  final String inviteCode;
-  final int maxAge;
-  final int maxUses;
-  final bool temporary;
-  final Snowflake? channelId;
-
-  InviteCreateAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.inviteCode,
-    required this.maxAge,
-    required this.maxUses,
-    required this.temporary,
-    this.channelId,
-  }) : super(AuditLogType.inviteCreate, guildId, userId);
+final class InviteCreateAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final String inviteCode,
+  required final int maxAge,
+  required final int maxUses,
+  required final bool temporary,
+  final Snowflake? channelId,
+}) extends AuditLog {
+  this : super(AuditLogType.inviteCreate, guildId, userId);
 }
 
-final class InviteUpdateAuditLog extends AuditLog {
-  final String inviteCode;
-  final List<Change> changes;
-
-  InviteUpdateAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.inviteCode,
-    required this.changes,
-  }) : super(AuditLogType.inviteUpdate, guildId, userId);
+final class InviteUpdateAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final String inviteCode,
+  required final List<Change> changes,
+}) extends AuditLog {
+  this : super(AuditLogType.inviteUpdate, guildId, userId);
 }
 
-final class InviteDeleteAuditLog extends AuditLog {
-  final String inviteCode;
-  final Snowflake? channelId;
-
-  InviteDeleteAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.inviteCode,
-    this.channelId,
-  }) : super(AuditLogType.inviteDelete, guildId, userId);
+final class InviteDeleteAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final String inviteCode,
+  final Snowflake? channelId,
+}) extends AuditLog {
+  this : super(AuditLogType.inviteDelete, guildId, userId);
 }

@@ -11,13 +11,13 @@ import 'package:mineral/src/domains/guards/guarded_interaction.dart';
 /// ```dart
 /// command.addGuard(RequirePermissions([Permission.banMembers]));
 /// ```
-final class RequirePermissions implements Guard {
-  final List<Permission> permissions;
-  final MessageBuilder Function(GuardedInteraction interaction)? _refusal;
-
+final class RequirePermissions(
+  final List<Permission> permissions, {
+  final MessageBuilder Function(GuardedInteraction interaction)? _refusal,
+}) implements Guard {
   /// [refusal] builds the message shown to the others, by default a sentence in
   /// English.
-  RequirePermissions(this.permissions, {this._refusal});
+  this;
 
   @override
   MessageBuilder? check(GuardedInteraction interaction) {

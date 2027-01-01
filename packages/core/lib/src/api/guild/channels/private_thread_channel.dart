@@ -1,8 +1,22 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-class PrivateThreadChannel extends GuildChannel
-    implements ThreadChannel, MessageChannel {
+class PrivateThreadChannel({
+  required EntityContext ctx,
+  required final Snowflake _id,
+  required final String _name,
+  required final Snowflake _guildId,
+  required final String channelId,
+  required final ThreadMetadata metadata,
+  required final String? lastMessageId,
+  required final int rateLimitPerUser,
+  required final DateTime? lastPinTimestamp,
+  required final int messageCount,
+  required final int flags,
+  required final String ownerId,
+  required final List<ChannelPermissionOverwrite> _permissions,
+  ChannelProperties? properties,
+}) extends GuildChannel implements ThreadChannel, MessageChannel {
   @override
   late final ChannelProperties properties;
 
@@ -24,56 +38,18 @@ class PrivateThreadChannel extends GuildChannel
   @override
   Snowflake get guildId => _guildId;
 
-  final Snowflake _id;
-  final String _name;
-  final Snowflake _guildId;
-
-  final String channelId;
-
-  final ThreadMetadata metadata;
-
-  final String? lastMessageId;
-
-  final int rateLimitPerUser;
-
-  final DateTime? lastPinTimestamp;
-
-  final int messageCount;
-
-  final int flags;
-
-  final String ownerId;
-
   @override
   int get position => 0;
 
   @override
   List<ChannelPermissionOverwrite> get permissions => _permissions;
 
-  final List<ChannelPermissionOverwrite> _permissions;
-
-  PrivateThreadChannel({
-    required EntityContext ctx,
-    required Snowflake id,
-    required this._name,
-    required Snowflake guildId,
-    required this.channelId,
-    required this.metadata,
-    required this.lastMessageId,
-    required this.rateLimitPerUser,
-    required this.lastPinTimestamp,
-    required this.messageCount,
-    required this.flags,
-    required this.ownerId,
-    required this._permissions,
-    ChannelProperties? properties,
-  }) : _id = id,
-       _guildId = guildId {
+  this {
     if (properties != null) {
       this.properties = properties;
     }
-    methods = ChannelMethods(null, id, ctx: ctx);
-    messages = MessageManager(id, guildId: guildId, ctx: ctx);
+    methods = ChannelMethods(null, _id, ctx: ctx);
+    messages = MessageManager(_id, guildId: _guildId, ctx: ctx);
   }
 
   Future<void> setDescription(String description, {String? reason}) =>

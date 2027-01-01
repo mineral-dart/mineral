@@ -1,1 +1,1 @@
-abstract interface class UserClient {}
+abstract interface class UserClient;

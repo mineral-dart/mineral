@@ -2,20 +2,13 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class MemberRoleManager {
-  final EntityContext _ctx;
+final class MemberRoleManager(
+  final List<Snowflake> currentIds,
+  final Snowflake _guildId,
+  final Snowflake _memberId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final List<Snowflake> currentIds;
-  final Snowflake _guildId;
-  final Snowflake _memberId;
-
-  MemberRoleManager(
-    this.currentIds,
-    this._guildId,
-    this._memberId, {
-    required this._ctx,
-  });
 
   Future<Map<Snowflake, Role>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')

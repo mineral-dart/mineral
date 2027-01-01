@@ -1,20 +1,12 @@
 import 'package:mineral/api.dart';
 
-class BotActivity {
-  String? name;
-  GamePresence type;
-  String? url;
-  PartialEmoji? emoji;
-  String? state;
-
-  BotActivity({
-    required this.type,
-    this.name,
-    this.url,
-    this.emoji,
-    this.state,
-  });
-
+class BotActivity({
+  required var GamePresence type,
+  var String? name,
+  var String? url,
+  var PartialEmoji? emoji,
+  var String? state,
+}) {
   Object toJson() {
     return {
       'name': name,
@@ -24,19 +16,19 @@ class BotActivity {
     };
   }
 
-  factory BotActivity.playing(String name) {
+  factory playing(String name) {
     return BotActivity(name: name, type: GamePresence.game);
   }
 
-  factory BotActivity.watching(String name) {
+  factory watching(String name) {
     return BotActivity(name: name, type: GamePresence.watching);
   }
 
-  factory BotActivity.listening(String name) {
+  factory listening(String name) {
     return BotActivity(name: name, type: GamePresence.listening);
   }
 
-  factory BotActivity.streaming(String name, String url) {
+  factory streaming(String name, String url) {
     return BotActivity(name: name, type: GamePresence.streaming, url: url);
   }
 }

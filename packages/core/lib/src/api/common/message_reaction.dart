@@ -2,13 +2,9 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-enum MessageReactionType {
+enum MessageReactionType(final int value) {
   normal(0),
-  burst(1);
-
-  final int value;
-
-  const MessageReactionType(this.value);
+  burst(1),
 }
 
 abstract class BaseMessageReaction {
@@ -39,42 +35,17 @@ abstract interface class PrivateMessageReaction extends BaseMessageReaction {
   Future<User> resolveUser();
 }
 
-final class MessageReaction
-    implements GuildMessageReaction, PrivateMessageReaction {
-  final EntityContext _ctx;
+final class MessageReaction({
+  required final EntityContext _ctx,
+  @override required final Snowflake? guildId,
+  @override required final Snowflake channelId,
+  @override required final Snowflake userId,
+  @override required final Snowflake messageId,
+  @override required final PartialEmoji emoji,
+  @override required final bool isBurst,
+  @override required final MessageReactionType type,
+}) implements GuildMessageReaction, PrivateMessageReaction {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  @override
-  final Snowflake? guildId;
-
-  @override
-  final Snowflake channelId;
-
-  @override
-  final Snowflake userId;
-
-  @override
-  final Snowflake messageId;
-
-  @override
-  final PartialEmoji emoji;
-
-  @override
-  final bool isBurst;
-
-  @override
-  final MessageReactionType type;
-
-  MessageReaction({
-    required this._ctx,
-    required this.guildId,
-    required this.channelId,
-    required this.userId,
-    required this.messageId,
-    required this.emoji,
-    required this.isBurst,
-    required this.type,
-  });
 
   /// Get related [User]
   /// ```dart

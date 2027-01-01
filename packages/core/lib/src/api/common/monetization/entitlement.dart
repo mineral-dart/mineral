@@ -1,33 +1,19 @@
 import 'package:mineral/src/api/common/monetization/entitlement_type.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
-final class Entitlement {
-  final Snowflake id;
-  final Snowflake skuId;
-  final Snowflake applicationId;
-  final Snowflake? userId;
-  final EntitlementType type;
-  final bool deleted;
-  final DateTime? startsAt;
-  final DateTime? endsAt;
-  final Snowflake? guildId;
-  final bool? consumed;
-  final Snowflake? subscriptionId;
-
-  const Entitlement({
-    required this.id,
-    required this.skuId,
-    required this.applicationId,
-    required this.type,
-    required this.deleted,
-    this.userId,
-    this.startsAt,
-    this.endsAt,
-    this.guildId,
-    this.consumed,
-    this.subscriptionId,
-  });
-
+final class const Entitlement({
+  required final Snowflake id,
+  required final Snowflake skuId,
+  required final Snowflake applicationId,
+  required final EntitlementType type,
+  required final bool deleted,
+  final Snowflake? userId,
+  final DateTime? startsAt,
+  final DateTime? endsAt,
+  final Snowflake? guildId,
+  final bool? consumed,
+  final Snowflake? subscriptionId,
+}) {
   /// Whether it gives access right now: not deleted, not consumed, started and
   /// not ended.
   bool get isActive {
@@ -38,7 +24,7 @@ final class Entitlement {
         !(endsAt?.isBefore(now) ?? false);
   }
 
-  factory Entitlement.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final startsAtRaw = json['starts_at'] as String?;
     final endsAtRaw = json['ends_at'] as String?;
 

@@ -9,39 +9,45 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
-final class ChannelProperties {
-  final EntityContext _ctx;
-
+final class ChannelProperties({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final ChannelType type,
+  required final String? name,
+  required final String? description,
+  required final Snowflake? guildId,
+  required final Snowflake? categoryId,
+  required final int? position,
+  required final bool nsfw,
+  required final Snowflake? lastMessageId,
+  required final int? bitrate,
+  required final int? userLimit,
+  required final int? rateLimitPerUser,
+  required final List<User> recipients,
+  required final String? icon,
+  required final String? ownerId,
+  required final String? applicationId,
+  required final String? lastPinTimestamp,
+  required final String? rtcRegion,
+  required final int? videoQualityMode,
+  required final int? messageCount,
+  required final int? memberCount,
+  required final int? defaultAutoArchiveDuration,
+  required final List<ChannelPermissionOverwrite> permissions,
+  required final int? flags,
+  required final int? totalMessageSent,
+  required final dynamic available,
+  required final List<Snowflake> appliedTags,
+  required final dynamic defaultReactions,
+  required final int? defaultSortOrder,
+  required final int? defaultForumLayout,
+  required final ThreadsManager threads,
+}) {
   /// Exposed so channel subclasses can construct sub-managers
   /// ([ChannelMethods], [MessageManager]) without re-injecting the context.
   EntityContext get ctx => _ctx;
 
   ChannelPartContract get dataStoreChannel => _ctx.datastore.channel;
-
-  final Snowflake id;
-  final ChannelType type;
-  final String? name;
-  final String? description;
-  final Snowflake? guildId;
-  final Snowflake? categoryId;
-  final int? position;
-  final bool nsfw;
-  final Snowflake? lastMessageId;
-  final int? bitrate;
-  final int? userLimit;
-  final int? rateLimitPerUser;
-  final List<User> recipients;
-  final String? icon;
-  final String? ownerId;
-  final String? applicationId;
-  final String? lastPinTimestamp;
-  final String? rtcRegion;
-  final int? videoQualityMode;
-  final int? messageCount;
-  final int? memberCount;
-  final int? defaultAutoArchiveDuration;
-  final List<ChannelPermissionOverwrite> permissions;
-  final int? flags;
 
   /// Decodes the raw [flags] bitfield, empty when Discord sent none.
   List<ChannelFlag> get channelFlags =>
@@ -50,49 +56,6 @@ final class ChannelProperties {
   /// Whether the bot cannot view the channel and Discord only exposes its
   /// structure.
   bool get isObfuscated => channelFlags.contains(ChannelFlag.obfuscated);
-  final int? totalMessageSent;
-  final dynamic available;
-  final List<Snowflake> appliedTags;
-  final dynamic defaultReactions;
-  final int? defaultSortOrder;
-  final int? defaultForumLayout;
-  final ThreadsManager threads;
-
-  ChannelProperties({
-    required this._ctx,
-    required this.id,
-    required this.type,
-    required this.name,
-    required this.description,
-    required this.guildId,
-    required this.categoryId,
-    required this.position,
-    required this.nsfw,
-    required this.lastMessageId,
-    required this.bitrate,
-    required this.userLimit,
-    required this.rateLimitPerUser,
-    required this.recipients,
-    required this.icon,
-    required this.ownerId,
-    required this.applicationId,
-    required this.lastPinTimestamp,
-    required this.rtcRegion,
-    required this.videoQualityMode,
-    required this.messageCount,
-    required this.memberCount,
-    required this.defaultAutoArchiveDuration,
-    required this.permissions,
-    required this.flags,
-    required this.totalMessageSent,
-    required this.available,
-    required this.appliedTags,
-    required this.defaultReactions,
-    required this.defaultSortOrder,
-    required this.defaultForumLayout,
-    required this.threads,
-  });
-
   static Future<ChannelProperties> serializeCache(
     MarshallerContract marshaller,
     EntityContext ctx,

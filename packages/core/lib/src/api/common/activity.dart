@@ -4,42 +4,28 @@ import 'package:mineral/src/api/common/types/activity_status_display_type.dart';
 import 'package:mineral/src/api/common/types/activity_type.dart';
 import 'package:mineral/src/domains/common/utils/helper.dart';
 
-final class Activity {
-  final String name;
-  final ActivityType type;
-  final String? url;
-  final DateTime createdAt;
-  final String? details;
-  final String? state;
-  final ActivityEmoji? emoji;
+final class Activity({
+  required final String name,
+  required final ActivityType type,
+  required final String? url,
+  required final DateTime createdAt,
+  required final String? details,
+  required final String? state,
+  required final ActivityEmoji? emoji,
 
   /// URL linked when clicking on the state text.
-  final String? stateUrl;
+  final String? stateUrl,
 
   /// URL linked when clicking on the details text.
-  final String? detailsUrl;
+  final String? detailsUrl,
 
   /// Which field is displayed in the member list status text.
-  final ActivityStatusDisplayType? statusDisplayType;
+  final ActivityStatusDisplayType? statusDisplayType,
 
   /// Images and texts attached to the activity.
-  final ActivityAssets? assets;
-
-  Activity({
-    required this.name,
-    required this.type,
-    required this.url,
-    required this.createdAt,
-    required this.details,
-    required this.state,
-    required this.emoji,
-    this.stateUrl,
-    this.detailsUrl,
-    this.statusDisplayType,
-    this.assets,
-  });
-
-  factory Activity.fromJson(Map<String, dynamic> json) {
+  final ActivityAssets? assets,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     return Activity(
       name: json['name'] as String,
       type: ActivityType.values.firstWhere(

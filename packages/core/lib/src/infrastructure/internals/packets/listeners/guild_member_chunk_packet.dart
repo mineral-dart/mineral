@@ -7,19 +7,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildMemberChunkPacket implements ListenablePacket {
+final class GuildMemberChunkPacket({
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+  required final WebsocketOrchestratorContract _wss,
+}) implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.guildMemberChunk;
-
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-  final WebsocketOrchestratorContract _wss;
-
-  GuildMemberChunkPacket({
-    required this._marshaller,
-    required this._dataStore,
-    required this._wss,
-  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

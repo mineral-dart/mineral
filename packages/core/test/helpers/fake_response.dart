@@ -2,36 +2,19 @@ import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/services/http/response.dart';
 
 /// A configurable [Response] for use in tests.
-final class FakeResponse<T> implements Response<T> {
+final class FakeResponse<T>(
+  @override final int statusCode,
+  @override final T body, {
+  @override final String bodyString = '',
+  @override final String method = 'GET',
+  @override final Set<Header> headers = const {},
+  Uri? uri,
+}) implements Response<T> {
   @override
-  final int statusCode;
-
-  @override
-  final Set<Header> headers;
-
-  @override
-  final String bodyString;
-
-  @override
-  final T body;
-
-  @override
-  final Uri uri;
+  final Uri uri = uri ?? Uri.parse('https://discord.com/api/v10/test');
 
   @override
   final String? reasonPhrase = null;
-
-  @override
-  final String method;
-
-  FakeResponse(
-    this.statusCode,
-    this.body, {
-    this.bodyString = '',
-    this.method = 'GET',
-    this.headers = const {},
-    Uri? uri,
-  }) : uri = uri ?? Uri.parse('https://discord.com/api/v10/test');
 
   /// Convenience: a successful 200 response with an empty JSON body.
   static FakeResponse<Map<String, dynamic>> ok([

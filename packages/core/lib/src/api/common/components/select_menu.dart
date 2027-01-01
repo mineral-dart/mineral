@@ -16,7 +16,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
   final List<({Snowflake id, String type})> _typedDefaultValues;
   final List<ChannelType> _channelTypes;
 
-  SelectMenu(
+  new(
     this._type,
     this._customId, {
     this._placeholder,
@@ -33,7 +33,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
        _typedDefaultValues = const [],
        _channelTypes = channelTypes ?? [];
 
-  SelectMenu._mentionable(
+  new _mentionable(
     this._customId, {
     required this._defaultValues,
     required this._typedDefaultValues,
@@ -111,7 +111,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     channelTypes: channelTypes,
   );
 
-  factory SelectMenu.user(
+  factory user(
     String customId, {
     String? placeholder,
     int? minValues,
@@ -128,7 +128,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     defaultValues: defaultValues,
   );
 
-  factory SelectMenu.role(
+  factory role(
     String customId, {
     String? placeholder,
     int? minValues,
@@ -150,7 +150,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
   /// Discord requires each default value of a mentionable menu to be typed,
   /// so use [defaultUsers] and [defaultRoles]. Passing [defaultValues] is
   /// rejected with an [InvalidComponentException] when the menu is serialized.
-  factory SelectMenu.mentionable(
+  factory mentionable(
     String customId, {
     String? placeholder,
     int? minValues,
@@ -214,21 +214,13 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
   }
 }
 
-final class SelectMenuOption<T> {
-  final String label;
-  final String? description;
-  final T value;
-  final PartialEmoji? emoji;
-  final bool? isDefault;
-
-  SelectMenuOption({
-    required this.label,
-    required this.value,
-    this.description,
-    this.emoji,
-    this.isDefault = false,
-  });
-
+final class SelectMenuOption<T>({
+  required final String label,
+  required final T value,
+  final String? description,
+  final PartialEmoji? emoji,
+  final bool? isDefault = false,
+}) {
   Map<String, dynamic> toJson() {
     return {
       'label': label,

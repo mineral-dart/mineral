@@ -1,21 +1,17 @@
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 
-sealed class CommandResult {
-  const CommandResult();
-}
+sealed class const CommandResult();
 
-final class CommandSuccess extends CommandResult {
-  const CommandSuccess();
-}
+final class const CommandSuccess() extends CommandResult;
 
-final class CommandFailure extends CommandResult {
-  final String commandName;
-  final Object error;
-  final StackTrace stackTrace;
+final class const CommandFailure({
+  required final String commandName,
+  required final Object error,
+  required final StackTrace stackTrace,
 
   /// The option whose `onAutocomplete` failed, or `null` when the command
   /// itself failed.
-  final String? optionName;
+  final String? optionName,
 
   /// Answers the member who used the command, or `null` when an autocomplete
   /// failed: Discord accepts no message there.
@@ -30,16 +26,8 @@ final class CommandFailure extends CommandResult {
   ///   );
   /// };
   /// ```
-  final InteractionContract? interaction;
-
-  const CommandFailure({
-    required this.commandName,
-    required this.error,
-    required this.stackTrace,
-    this.optionName,
-    this.interaction,
-  });
-
+  final InteractionContract? interaction,
+}) extends CommandResult {
   @override
   String toString() => 'CommandFailure(command: "$commandName", error: $error)';
 }

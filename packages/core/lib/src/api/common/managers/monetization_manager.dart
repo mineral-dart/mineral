@@ -6,13 +6,11 @@ import 'package:mineral/src/api/common/monetization/subscription.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class MonetizationManager {
-  final EntityContext _ctx;
+final class MonetizationManager(
+  final Snowflake _applicationId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _applicationId;
-
-  MonetizationManager(this._applicationId, {required this._ctx});
 
   /// Fetch all SKUs for this application.
   /// ```dart

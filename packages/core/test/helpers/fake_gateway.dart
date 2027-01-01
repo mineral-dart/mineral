@@ -4,14 +4,12 @@ import 'dart:io';
 
 typedef GatewayFrame = ({int connection, String path, int op, dynamic data});
 
-final class GatewayConnection {
-  final int number;
-  final WebSocket _webSocket;
-  final Socket _socket;
-
+final class GatewayConnection._(
+  final int number,
+  final WebSocket _webSocket,
+  final Socket _socket,
+) {
   bool _isClosed = false;
-
-  GatewayConnection._(this.number, this._webSocket, this._socket);
 
   /// Does nothing once [close] was called: a frame of the client can still
   /// arrive during the closing handshake.
@@ -32,9 +30,8 @@ final class GatewayConnection {
 
 /// A local Discord gateway that answers IDENTIFY with READY and RESUME with
 /// RESUMED, and records every frame except heartbeats.
-final class FakeGateway {
-  final _RecordingServerSocket _sockets;
-  final HttpServer _server;
+final class FakeGateway._(final _RecordingServerSocket _sockets) {
+  final HttpServer _server = HttpServer.listenOn(_sockets);
   final List<GatewayConnection> connections = [];
   final List<String> paths = [];
   final List<GatewayFrame> frames = [];
@@ -58,7 +55,7 @@ final class FakeGateway {
   /// Called for each RESUME. Returning `true` skips RESUMED.
   bool Function(GatewayConnection connection)? onResume;
 
-  FakeGateway._(this._sockets) : _server = HttpServer.listenOn(_sockets) {
+  this {
     _server.listen(_accept);
   }
 
@@ -141,14 +138,12 @@ final class FakeGateway {
   }
 }
 
-final class _RecordingServerSocket extends StreamView<Socket>
-    implements ServerSocket {
-  final ServerSocket _inner;
-  final Map<int, Socket> accepted;
-
-  _RecordingServerSocket._(this._inner, this.accepted, super.stream);
-
-  factory _RecordingServerSocket(ServerSocket inner) {
+final class _RecordingServerSocket._(
+  final ServerSocket _inner,
+  final Map<int, Socket> accepted,
+  super.stream,
+) extends StreamView<Socket> implements ServerSocket {
+  factory(ServerSocket inner) {
     final accepted = <int, Socket>{};
     return _RecordingServerSocket._(
       inner,

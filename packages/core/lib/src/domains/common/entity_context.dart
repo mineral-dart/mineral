@@ -12,16 +12,9 @@ import 'package:mineral/src/domains/common/runtime_state.dart';
 ///
 /// [runtimeState] holds the bot identity and other late-bound runtime data;
 /// see [RuntimeState] for the lifecycle.
-final class EntityContext {
-  final DataStoreContract datastore;
-  final WebsocketOrchestratorContract wss;
-  final LoggerContract logger;
-  final RuntimeState runtimeState;
-
-  const EntityContext({
-    required this.datastore,
-    required this.wss,
-    required this.logger,
-    required this.runtimeState,
-  });
-}
+final class const EntityContext({
+  required final DataStoreContract datastore,
+  required final WebsocketOrchestratorContract wss,
+  required final LoggerContract logger,
+  required final RuntimeState runtimeState,
+});

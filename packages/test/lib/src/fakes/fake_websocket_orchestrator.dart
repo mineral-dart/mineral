@@ -7,11 +7,9 @@ import 'package:mineral/src/infrastructure/internals/wss/websocket_isolate_messa
 
 import 'fake_sharding_config.dart';
 
-final class FakeWebsocketOrchestrator extends WebsocketOrchestratorContract {
-  final FakeShardingConfig _config;
-
-  FakeWebsocketOrchestrator({int intents = Intent.all})
-    : _config = FakeShardingConfig(intent: intents);
+final class FakeWebsocketOrchestrator({int intents = Intent.all})
+    extends WebsocketOrchestratorContract {
+  final FakeShardingConfig _config = FakeShardingConfig(intent: intents);
 
   @override
   final List<RequestQueueEntry> requestQueue = [];

@@ -19,31 +19,22 @@ typedef InteractionAddress = ({Object host, int port});
 /// sends over HTTP.
 ///
 /// See `docs/specs/http-interactions.md`.
-final class InteractionEndpoint extends WebsocketOrchestratorContract {
+final class InteractionEndpoint(
+  @override final ShardingConfigContract config, {
+  required final InteractionAddress _address,
+  required final HttpClientContract _httpClient,
+  required final LoggerContract _logger,
+}) extends WebsocketOrchestratorContract {
   static const _guildsPerPage = 200;
-
-  final InteractionAddress _address;
-  final HttpClientContract _httpClient;
-  final LoggerContract _logger;
 
   InteractionServer? _server;
 
   bool _isClosed = false;
 
-  @override
-  final ShardingConfigContract config;
-
   /// Set by the composition root, which builds the command manager after the
   /// endpoint.
   late final Future<void> Function(Snowflake applicationId, Snowflake guildId)
   registerGuildCommands;
-
-  InteractionEndpoint(
-    this.config, {
-    required this._address,
-    required this._httpClient,
-    required this._logger,
-  });
 
   /// The port in use, once [createShards] is done.
   int get port => _server!.port;

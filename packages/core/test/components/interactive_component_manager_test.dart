@@ -16,11 +16,8 @@ final class _FakeInteraction implements InteractionContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeButtonContext implements ButtonContext {
-  @override
-  final String customId;
-  _FakeButtonContext(this.customId);
-
+final class _FakeButtonContext(@override final String customId)
+    implements ButtonContext {
   @override
   final InteractionContract interaction = _FakeInteraction();
 
@@ -29,21 +26,15 @@ final class _FakeButtonContext implements ButtonContext {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeModalContext implements ModalContext {
-  @override
-  final String customId;
-  _FakeModalContext(this.customId);
-
+final class _FakeModalContext(@override final String customId)
+    implements ModalContext {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeSelectContext implements SelectContext {
-  @override
-  final String customId;
-  _FakeSelectContext(this.customId);
-
+final class _FakeSelectContext(@override final String customId)
+    implements SelectContext {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -55,13 +46,11 @@ final class _FakeSelectContext implements SelectContext {
 // can pick the exact failure shape: returning normally, throwing
 // synchronously, or returning a Future that rejects.
 
-final class _ScriptedButton implements InteractiveButton {
-  @override
-  final String customId;
-  final FutureOr<void> Function(ButtonContext ctx) onHandle;
+final class _ScriptedButton(
+  @override final String customId,
+  final FutureOr<void> Function(ButtonContext ctx) onHandle,
+) implements InteractiveButton {
   ButtonContext? received;
-
-  _ScriptedButton(this.customId, this.onHandle);
 
   @override
   Button build() => throw UnimplementedError();
@@ -73,13 +62,10 @@ final class _ScriptedButton implements InteractiveButton {
   }
 }
 
-final class _ScriptedModal implements InteractiveModal<String> {
-  @override
-  final String customId;
-  final FutureOr<void> Function(ModalContext ctx, String values) onHandle;
-
-  _ScriptedModal(this.customId, this.onHandle);
-
+final class _ScriptedModal(
+  @override final String customId,
+  final FutureOr<void> Function(ModalContext ctx, String values) onHandle,
+) implements InteractiveModal<String> {
   @override
   ModalBuilder build() => throw UnimplementedError();
 
@@ -88,14 +74,11 @@ final class _ScriptedModal implements InteractiveModal<String> {
       onHandle(ctx, values);
 }
 
-final class _ScriptedSelectMenu implements InteractiveSelectMenu<List<String>> {
-  @override
-  final String customId;
+final class _ScriptedSelectMenu(
+  @override final String customId,
   final FutureOr<void> Function(SelectContext ctx, List<String> values)
-  onHandle;
-
-  _ScriptedSelectMenu(this.customId, this.onHandle);
-
+  onHandle,
+) implements InteractiveSelectMenu<List<String>> {
   @override
   SelectMenu<List<String>> build() => throw UnimplementedError();
 

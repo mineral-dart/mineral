@@ -8,7 +8,7 @@ import '../recorders/recorded_action.dart';
 /// It holds two kinds of entries: the ones a test seeded, and the ones a
 /// simulator provided on its own so the REST layer can answer (the invoking
 /// member, a default channel). `seededOnly` lookups ignore the second kind.
-final class SeedStore {
+final class SeedStore(BotActions actions) {
   final Map<String, TestUser> _users = {};
   final Map<String, TestGuild> _guilds = {};
   final Map<String, TestRole> _roles = {};
@@ -17,7 +17,7 @@ final class SeedStore {
   final Map<String, Map<String, dynamic>> _channelJson = {};
   final Set<(Map<String, Object>, String)> _provided = {};
 
-  SeedStore(BotActions actions) {
+  this {
     actions.onAction(_apply);
   }
 

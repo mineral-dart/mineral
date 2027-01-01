@@ -11,11 +11,8 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class EmbedSerializer implements SerializerContract<MessageEmbed> {
-  final MarshallerContract _marshaller;
-
-  EmbedSerializer(this._marshaller);
-
+final class EmbedSerializer(final MarshallerContract _marshaller)
+    implements SerializerContract<MessageEmbed> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final payload = {

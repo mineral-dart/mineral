@@ -8,14 +8,10 @@ abstract class Channel {
   T cast<T extends Channel>() => this as T;
 }
 
-final class UnknownChannel extends Channel {
-  @override
-  final Snowflake id;
-
+final class UnknownChannel({
+  @override required final Snowflake id,
+  required final String name,
+}) extends Channel {
   @override
   final ChannelType type = ChannelType.unknown;
-
-  final String name;
-
-  UnknownChannel({required this.id, required this.name});
 }

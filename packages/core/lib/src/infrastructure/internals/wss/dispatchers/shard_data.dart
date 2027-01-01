@@ -5,12 +5,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_message.dart';
 
-final class ShardData implements ShardDataContract {
-  final RunningStrategy _dispatchStrategy;
-  final Shard _shard;
-
-  ShardData(Shard shard, this._dispatchStrategy) : _shard = shard;
-
+final class ShardData(
+  final Shard _shard,
+  final RunningStrategy _dispatchStrategy,
+) implements ShardDataContract {
   @override
   void dispatch(WebsocketMessage message) {
     if (message.content case ShardMessage(:final sequence)

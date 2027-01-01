@@ -6,9 +6,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class ChannelPart extends BasePart implements ChannelPartContract {
-  ChannelPart(super.marshaller, super.dataStore);
-
+final class ChannelPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements ChannelPartContract {
   @override
   Future<Map<Snowflake, T>> fetch<T extends Channel>(
     Object guildId,

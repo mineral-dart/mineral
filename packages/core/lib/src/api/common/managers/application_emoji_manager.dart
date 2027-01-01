@@ -3,13 +3,11 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
-final class ApplicationEmojiManager {
-  final EntityContext _ctx;
+final class ApplicationEmojiManager(
+  final Snowflake _applicationId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _applicationId;
-
-  ApplicationEmojiManager(this._applicationId, {required this._ctx});
 
   /// Fetch all application-owned emojis.
   /// ```dart

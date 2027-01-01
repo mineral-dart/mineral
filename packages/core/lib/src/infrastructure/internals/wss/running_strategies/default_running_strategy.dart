@@ -8,12 +8,10 @@ import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_message.dart';
 import 'package:path/path.dart' as path;
 
-class DefaultRunningStrategy implements RunningStrategy {
-  final PacketDispatcherContract packetDispatcher;
-  final LoggerContract _logger;
-
-  DefaultRunningStrategy(this.packetDispatcher, {required this._logger});
-
+class DefaultRunningStrategy(
+  final PacketDispatcherContract packetDispatcher, {
+  required final LoggerContract _logger,
+}) implements RunningStrategy {
   @override
   Future<void> init(RunningStrategyFactory createShards) async {
     final version = await resolveVersion();

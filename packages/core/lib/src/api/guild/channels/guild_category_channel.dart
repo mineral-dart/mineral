@@ -3,16 +3,14 @@ import 'package:mineral/src/api/common/channel_properties.dart';
 import 'package:mineral/src/api/guild/channels/guild_channel.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 
-final class GuildCategoryChannel extends GuildChannel {
-  @override
-  final ChannelProperties properties;
-
+final class GuildCategoryChannel(@override final ChannelProperties properties)
+    extends GuildChannel {
   @override
   late final ChannelMethods methods;
 
   ThreadsManager get threads => properties.threads;
 
-  GuildCategoryChannel(this.properties) {
+  this {
     methods = ChannelMethods(
       properties.guildId!,
       properties.id,

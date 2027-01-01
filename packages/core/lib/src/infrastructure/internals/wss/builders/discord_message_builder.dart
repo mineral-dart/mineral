@@ -7,8 +7,6 @@ final class ShardMessageBuilder<OpCodeEnum extends OpCode> {
   dynamic _rawPayload;
   Map<String, dynamic>? _payload;
 
-  ShardMessageBuilder();
-
   void setOpCode(OpCodeEnum code) => _code = code;
 
   void setPayload(dynamic payload) => _rawPayload = payload;

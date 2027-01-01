@@ -5,29 +5,22 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 enum TypingType { guild, private }
 
 /// Represents a typing indicator in a channel.
-final class Typing {
-  final EntityContext _ctx;
-  DataStoreContract get _datastore => _ctx.datastore;
+final class Typing({
+  required final EntityContext _ctx,
 
   /// The ID of the guild where the typing occurred.
-  final Snowflake? guildId;
+  required final Snowflake? guildId,
 
   /// The ID of the channel where the typing occurred.
-  final Snowflake channelId;
+  required final Snowflake channelId,
 
   /// The ID of the user who is typing.
-  final Snowflake userId;
+  required final Snowflake userId,
 
   /// The timestamp when the typing started.
-  final DateTime timestamp;
-
-  Typing({
-    required this._ctx,
-    required this.guildId,
-    required this.channelId,
-    required this.userId,
-    required this.timestamp,
-  });
+  required final DateTime timestamp,
+}) {
+  DataStoreContract get _datastore => _ctx.datastore;
 
   TypingType get type =>
       guildId == null ? TypingType.private : TypingType.guild;

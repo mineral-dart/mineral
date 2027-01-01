@@ -1,8 +1,7 @@
 import 'package:mineral/api.dart';
 
-final class PrivateGroupChannel extends Channel {
-  final ChannelProperties _properties;
-
+final class PrivateGroupChannel(final ChannelProperties _properties)
+    extends Channel {
   late final MessageManager<PrivateMessage> messages;
 
   @override
@@ -13,7 +12,7 @@ final class PrivateGroupChannel extends Channel {
 
   List<User> get users => _properties.recipients;
 
-  PrivateGroupChannel(this._properties) {
+  this {
     messages = MessageManager(_properties.id, ctx: _properties.ctx);
   }
 }

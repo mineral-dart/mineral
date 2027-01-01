@@ -1,22 +1,17 @@
 import 'package:mineral/api.dart';
 
 /// A choice of a [CheckboxGroup].
-final class CheckboxGroupOption {
-  final String label;
-  final String value;
-  final String? description;
-  final bool? isDefault;
-
+final class CheckboxGroupOption({
+  required final String label,
+  required final String value,
+  final String? description,
+  final bool? isDefault,
+}) {
   /// Creates a checkbox group option.
   ///
   /// [label], [value] and [description] are limited to 100 characters.
   /// Throws an [ArgumentError] when a limit is exceeded.
-  CheckboxGroupOption({
-    required this.label,
-    required this.value,
-    this.description,
-    this.isDefault,
-  }) {
+  this {
     if (label.isEmpty || label.length > 100) {
       throw ArgumentError.value(label, 'label', 'must be 1-100 characters');
     }
@@ -46,14 +41,14 @@ final class CheckboxGroupOption {
 ///
 /// It must be placed inside a [Label]. On submit, the handler receives the
 /// selected values as a `List<String>`, empty when nothing is selected.
-final class CheckboxGroup implements ModalComponent {
+final class CheckboxGroup(
+  final String customId, {
+  required final List<CheckboxGroupOption> options,
+  final int? minValues,
+  final int? maxValues,
+  final bool? isRequired,
+}) implements ModalComponent {
   ComponentType get type => ComponentType.checkboxGroup;
-
-  final String customId;
-  final List<CheckboxGroupOption> options;
-  final int? minValues;
-  final int? maxValues;
-  final bool? isRequired;
 
   /// Creates a checkbox group.
   ///
@@ -61,13 +56,7 @@ final class CheckboxGroup implements ModalComponent {
   /// [options] does not hold between 1 and 10 entries, when [minValues] is
   /// outside 0-10 (or below 1 while the group is required), when [maxValues]
   /// is outside 1-10 or when [minValues] exceeds [maxValues].
-  CheckboxGroup(
-    this.customId, {
-    required this.options,
-    this.minValues,
-    this.maxValues,
-    this.isRequired,
-  }) {
+  this {
     if (customId.isEmpty || customId.length > 100) {
       throw ArgumentError.value(
         customId,
