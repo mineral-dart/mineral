@@ -234,6 +234,24 @@ void main() {
   });
 
   group('Kernel.init', () {
+    test('starts nothing more once the kernel is disposed', () async {
+      final log = <String>[];
+      final logger = FakeLogger();
+      final kernel = _kernelWith(
+        logger: logger,
+        providers: ProviderManager(logger: logger)
+          ..register(_OrderedProvider(log)),
+        storage: _OrderedStorage(log),
+      );
+
+      final start = kernel.init();
+      await kernel.dispose();
+      await start;
+
+      expect(log, isNot(contains('provider ready')));
+      expect(kernel.isStarted, isFalse);
+    });
+
     test('warns about an event whose intent is missing', () async {
       final logger = FakeLogger();
       final kernel = _kernelWith(

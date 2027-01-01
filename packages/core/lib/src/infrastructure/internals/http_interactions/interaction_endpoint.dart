@@ -28,6 +28,8 @@ final class InteractionEndpoint extends WebsocketOrchestratorContract {
 
   InteractionServer? _server;
 
+  bool _isClosed = false;
+
   @override
   final ShardingConfigContract config;
 
@@ -53,6 +55,9 @@ final class InteractionEndpoint extends WebsocketOrchestratorContract {
     final user = await _get<Map<String, dynamic>>('/users/@me');
     final application = await _get<Map<String, dynamic>>('/applications/@me');
     final guilds = await _guilds();
+    if (_isClosed) {
+      return;
+    }
 
     final server = _server = InteractionServer(
       signature: InteractionSignature(application['verify_key'] as String),
@@ -84,7 +89,10 @@ final class InteractionEndpoint extends WebsocketOrchestratorContract {
     }
   }
 
-  Future<void> close() async => _server?.close();
+  Future<void> close() async {
+    _isClosed = true;
+    await _server?.close();
+  }
 
   void _dispatch(
     RunningStrategy strategy,

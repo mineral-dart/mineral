@@ -195,7 +195,8 @@ final class Client {
   }
 
   /// Starts the bot, then disposes the client when the process receives
-  /// `SIGINT` (Ctrl+C) or `SIGTERM` (`docker stop`, Kubernetes, systemd).
+  /// `SIGINT` (Ctrl+C) or `SIGTERM` (`docker stop`, Kubernetes, systemd), also
+  /// while the bot is starting.
   ///
   /// Completes when the client is disposed, including by [dispose] or by a fatal
   /// gateway error. After a fatal gateway error, it sets `exitCode` to 1 unless
@@ -210,31 +211,39 @@ final class Client {
   /// }
   /// ```
   Future<void> run() async {
-    await init();
-
     final stop = Completer<void>();
-    final signals = [
-      for (final signal in [
-        ProcessSignal.sigint,
-        if (!Platform.isWindows) ProcessSignal.sigterm,
-      ])
-        signal.watch().listen((signal) {
-          if (!stop.isCompleted) {
-            logger.info('$signal received, stopping the bot');
-            stop.complete();
-          }
-        }),
-    ];
+    final signals = _watchSignals(stop);
 
-    await Future.any([stop.future, _kernel.disposed]);
-    for (final signal in signals) {
-      await signal.cancel();
+    try {
+      await Future.any([
+        init().then((_) => Future.any([stop.future, _kernel.disposed])),
+        stop.future,
+      ]);
+    } finally {
+      for (final signal in signals) {
+        await signal.cancel();
+      }
     }
+
     await dispose();
     if (_stoppedByFatalError && exitCode == 0) {
       exitCode = 1;
     }
   }
+
+  List<StreamSubscription<ProcessSignal>> _watchSignals(Completer<void> stop) =>
+      [
+        for (final signal in [
+          ProcessSignal.sigint,
+          if (!Platform.isWindows) ProcessSignal.sigterm,
+        ])
+          signal.watch().listen((signal) {
+            if (!stop.isCompleted) {
+              logger.info('$signal received, stopping the bot');
+              stop.complete();
+            }
+          }),
+      ];
 
   /// Starts the bot. The caller disposes the client, [run] does both.
   Future<void> init() async {
