@@ -23,7 +23,9 @@ abstract interface class ShardingConfigContract {
 
   int? get shardCount;
 
-  int get maxReconnectAttempts;
+  /// Consecutive failed reconnections before the shard stops. Without a limit
+  /// when null.
+  int? get maxReconnectAttempts;
 
   Duration get maxReconnectDelay;
 }

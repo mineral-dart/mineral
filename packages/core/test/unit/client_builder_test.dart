@@ -383,6 +383,54 @@ void main() {
       }, contents: 'DART_ENV=development\nLOG_LEVEL=INFO\n');
     });
 
+    test('setReconnection sets the reconnection of the shards', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          ClientBuilder()
+              .setIntent(7)
+              .setReconnection(
+                maxAttempts: 4,
+                maxDelay: const Duration(seconds: 9),
+              )
+              .build();
+
+          final config = ioc.resolve<WebsocketOrchestratorContract>().config;
+          expect(config.maxReconnectAttempts, 4);
+          expect(config.maxReconnectDelay, const Duration(seconds: 9));
+        });
+      }, contents: 'TOKEN=unit-test-token\n');
+    });
+
+    test('reconnects without a limit by default', () async {
+      await _withGlobalEnv(() async {
+        return runWithIoc(IocContainer(), () async {
+          ClientBuilder().setIntent(7).build();
+
+          final config = ioc.resolve<WebsocketOrchestratorContract>().config;
+          expect(config.maxReconnectAttempts, isNull);
+          expect(config.maxReconnectDelay, const Duration(seconds: 60));
+        });
+      }, contents: 'TOKEN=unit-test-token\n');
+    });
+
+    test('setReconnection refuses a limit below 1', () {
+      for (final attempts in [0, -1]) {
+        expect(
+          () => ClientBuilder().setReconnection(maxAttempts: attempts),
+          throwsArgumentError,
+        );
+      }
+    });
+
+    test('setReconnection refuses a delay that is not positive', () {
+      for (final delay in [Duration.zero, const Duration(seconds: -1)]) {
+        expect(
+          () => ClientBuilder().setReconnection(maxDelay: delay),
+          throwsArgumentError,
+        );
+      }
+    });
+
     test('API versions and log level have defaults', () async {
       await _withGlobalEnv(() async {
         return runWithIoc(IocContainer(), () async {

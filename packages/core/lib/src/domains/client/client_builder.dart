@@ -60,6 +60,8 @@ AppComposition composeApp({
   InteractionAddress? interactionAddress,
   ShardPlan? shardPlan,
   IdentifyLimiterContract? identifyLimiter,
+  int? maxReconnectAttempts,
+  Duration maxReconnectDelay = const Duration(seconds: 60),
 }) {
   final resolvedCacheConfig = cacheConfig ?? CacheConfig.defaults();
 
@@ -115,6 +117,8 @@ AppComposition composeApp({
     intent: resolvedIntent,
     version: shardVersion,
     encoding: wsEncodingStrategy.strategy(logger: wssLogger),
+    maxReconnectAttempts: maxReconnectAttempts,
+    maxReconnectDelay: maxReconnectDelay,
   );
 
   final eventListener = EventListener();
@@ -260,6 +264,8 @@ final class ClientBuilder {
   InteractionAddress? _interactionAddress;
   ShardPlan? _shardPlan;
   IdentifyLimiterContract? _identifyLimiter;
+  int? _maxReconnectAttempts;
+  Duration _maxReconnectDelay = const Duration(seconds: 60);
 
   ClientBuilder setToken(String token) {
     _token = token;
@@ -363,6 +369,36 @@ final class ClientBuilder {
     return this;
   }
 
+  /// Sets how a shard reconnects after a network failure: it waits longer after
+  /// each failure, up to [maxDelay], and never gives up unless [maxAttempts] is
+  /// set.
+  ///
+  /// A close code that retrying cannot fix, such as an invalid token, stops the
+  /// shard at once.
+  /// ```dart
+  /// ClientBuilder().setReconnection(maxAttempts: 20, maxDelay: Duration(minutes: 2));
+  /// ```
+  /// Throws an [ArgumentError] when [maxAttempts] is below 1, or [maxDelay] is
+  /// not positive.
+  ClientBuilder setReconnection({
+    int? maxAttempts,
+    Duration maxDelay = const Duration(seconds: 60),
+  }) {
+    if (maxAttempts != null && maxAttempts < 1) {
+      throw ArgumentError.value(
+        maxAttempts,
+        'maxAttempts',
+        'must be at least 1',
+      );
+    }
+    if (maxDelay <= Duration.zero) {
+      throw ArgumentError.value(maxDelay, 'maxDelay', 'must be positive');
+    }
+    _maxReconnectAttempts = maxAttempts;
+    _maxReconnectDelay = maxDelay;
+    return this;
+  }
+
   ClientBuilder setCache(
     ConstructableWithArgs<CacheProviderContract, Env> cache, {
     CacheConfig? config,
@@ -459,6 +495,8 @@ final class ClientBuilder {
       interactionAddress: _interactionAddress,
       shardPlan: _shardPlan,
       identifyLimiter: _identifyLimiter,
+      maxReconnectAttempts: _maxReconnectAttempts,
+      maxReconnectDelay: _maxReconnectDelay,
     );
     final appState = composition.appState;
 

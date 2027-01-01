@@ -44,6 +44,25 @@ void main() {
     );
   }
 
+  for (final (already, expected) in [(0, 1), (3, 3)]) {
+    test('a fatal gateway error ends the process with $expected '
+        'when the code was $already', () async {
+      final result = await Process.run(Platform.resolvedExecutable, [
+        'test/unit/fixtures/offline_client.dart',
+        root.path,
+        '$already',
+        'fatal',
+      ]);
+
+      expect((result.stdout as String).trim().split('\n'), [
+        'running',
+        'disposed',
+        'stopped',
+      ]);
+      expect(result.exitCode, expected);
+    }, timeout: const Timeout(Duration(minutes: 1)));
+  }
+
   test('run completes when the client is disposed by other means', () async {
     final client = offlineClient(root);
 

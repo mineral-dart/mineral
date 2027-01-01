@@ -36,6 +36,8 @@ final class WebsocketClientImpl implements WebsocketClient {
 
   final LoggerContract _logger;
 
+  final Duration _timeout;
+
   // Rate limiter: Discord allows 120 gateway commands per 60 seconds.
   static const int _rateLimitMax = 120;
   int _tokens = _rateLimitMax;
@@ -61,7 +63,9 @@ final class WebsocketClientImpl implements WebsocketClient {
     void Function(Object payload)? onError,
     void Function(int? exitCode)? onClose,
     void Function(WebsocketMessage)? onOpen,
+    Duration timeout = const Duration(seconds: 30),
   }) : _logger = logger,
+       _timeout = timeout,
        _onError = onError,
        _onClose = onClose,
        _onOpen = onOpen;
@@ -69,7 +73,7 @@ final class WebsocketClientImpl implements WebsocketClient {
   @override
   Future<void> connect() async {
     try {
-      _channel = await io.WebSocket.connect(url);
+      _channel = await _open();
       stream = _channel!.asBroadcastStream();
 
       _tokens = _rateLimitMax;
@@ -96,9 +100,15 @@ final class WebsocketClientImpl implements WebsocketClient {
       );
 
       if (_onOpen != null) {
-        final firstMessage = await stream?.first;
-        await _handleMessage(_onOpen, firstMessage);
+        final firstMessage = await _firstMessage();
+        if (firstMessage != null) {
+          await _handleMessage(_onOpen, firstMessage);
+        }
       }
+    } on TimeoutException catch (err) {
+      _logger.error('WebSocket connection timed out: $err');
+      await _abandon();
+      _onClose?.call(1006);
     } on io.WebSocketException catch (err) {
       _logger.error('WebSocket connection failed: $err');
       _onClose?.call(1006);
@@ -106,6 +116,32 @@ final class WebsocketClientImpl implements WebsocketClient {
       _logger.error('Socket connection failed: $err');
       _onClose?.call(1006);
     }
+  }
+
+  Future<io.WebSocket> _open() {
+    final pending = io.WebSocket.connect(url);
+    return pending.timeout(
+      _timeout,
+      onTimeout: () {
+        unawaited(
+          pending.then((socket) => socket.close(), onError: (Object _) {}),
+        );
+        throw TimeoutException('Opening $url', _timeout);
+      },
+    );
+  }
+
+  Future<dynamic> _firstMessage() async {
+    final messages = await stream?.take(1).toList().timeout(_timeout);
+    return messages?.firstOrNull;
+  }
+
+  Future<void> _abandon() async {
+    _refillTimer?.cancel();
+    final listener = _channelListener;
+    _channelListener = null;
+    await listener?.cancel();
+    _channel?.close().ignore();
   }
 
   @override
