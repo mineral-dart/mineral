@@ -99,10 +99,20 @@ void main() {
 
       gateway
         ..heartbeatInterval = const Duration(minutes: 1)
+        ..onResume = ((_) => true)
         ..connections.last.drop();
 
-      await until(() => shard.authentication.health.state == .connecting);
+      await until(() => gateway.frames.length == 2);
+      expectResumed(gateway.frames.last);
+      expect(shard.authentication.health.state, ShardState.connecting);
       expect(shard.authentication.health.latency, isNull);
+
+      gateway.connections.last.send(
+        OpCode.dispatch.value,
+        type: 'RESUMED',
+        sequence: 3,
+        data: <String, dynamic>{},
+      );
       await until(() => shard.authentication.health.state == .connected);
 
       shard.authentication.shutdown();
