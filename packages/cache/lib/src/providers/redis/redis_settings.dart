@@ -3,7 +3,7 @@ final class RedisSettings {
   final String host;
   final int port;
 
-  /// Whether a password was given. The password itself is erased once sent.
+  /// Whether a password was given. The password itself is not kept in the settings.
   final bool hasPassword;
 
   /// Whether the connection uses TLS.

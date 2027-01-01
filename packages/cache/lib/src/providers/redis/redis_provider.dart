@@ -8,6 +8,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral_cache/src/noop_logger.dart';
 import 'package:mineral_cache/src/providers/redis/redis_commands.dart';
 import 'package:mineral_cache/src/providers/redis/redis_env_keys.dart';
+import 'package:mineral_cache/src/providers/redis/redis_session.dart';
 import 'package:mineral_cache/src/providers/redis/redis_settings.dart';
 import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 
@@ -24,12 +25,10 @@ import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 /// ClientBuilder().setCache(RedisProvider.fromEnvironment)
 /// ```
 final class RedisProvider implements CacheProviderContract {
-  final RedisTransport _transport;
+  late final RedisSession _session;
 
   /// Where and how the provider connects. The password is not part of it.
   late final RedisSettings settings;
-
-  String? _password;
 
   @override
   CacheConfig config = CacheConfig.defaults();
@@ -44,6 +43,9 @@ final class RedisProvider implements CacheProviderContract {
 
   /// Give each bot its own [keyPrefix] when several bots share a database.
   ///
+  /// The connection is opened again when it is lost. [transportFactory] makes
+  /// the transport of each connection, where [transport] is reused.
+  ///
   /// Throws an [ArgumentError] when [keyPrefix] is empty or [db] is negative.
   RedisProvider({
     required String host,
@@ -54,9 +56,8 @@ final class RedisProvider implements CacheProviderContract {
     String keyPrefix = 'mineral:',
     LoggerContract? logger,
     RedisTransport? transport,
-  }) : _password = password,
-       _logger = logger,
-       _transport = transport ?? SocketRedisTransport() {
+    RedisTransport Function()? transportFactory,
+  }) : _logger = logger {
     if (keyPrefix.isEmpty) {
       throw ArgumentError.value(keyPrefix, 'keyPrefix', 'must not be empty');
     }
@@ -71,6 +72,16 @@ final class RedisProvider implements CacheProviderContract {
       tls: tls,
       db: db,
       keyPrefix: keyPrefix,
+    );
+
+    _session = RedisSession(
+      settings,
+      password: password,
+      transport: switch (transport) {
+        final transport? => () => transport,
+        null => transportFactory ?? SocketRedisTransport.new,
+      },
+      prepare: _restoreGeneration,
     );
   }
 
@@ -100,18 +111,9 @@ final class RedisProvider implements CacheProviderContract {
   @override
   Future<void> init() async {
     try {
-      await _transport.connect(settings.host, settings.port, tls: settings.tls);
+      await _session.open();
 
-      if (_password != null) {
-        await _transport.send(['AUTH', _password!]);
-        _password = null;
-      }
-
-      if (settings.db != 0) {
-        await _transport.send(['SELECT', settings.db]);
-      }
-
-      _generation = await _transport.send(['GET', _generationKey]) as String?;
+      _generation = await _session.send(['GET', _generationKey]) as String?;
 
       final Map<String, dynamic> credentials = {
         'service': 'cache',
@@ -133,6 +135,12 @@ final class RedisProvider implements CacheProviderContract {
     }
   }
 
+  Future<void> _restoreGeneration(RedisTransport transport) async {
+    if (_generation case final generation?) {
+      await transport.send(['SET', _generationKey, generation]);
+    }
+  }
+
   @override
   Future<int> length() async {
     var count = 0;
@@ -146,7 +154,7 @@ final class RedisProvider implements CacheProviderContract {
     final match = escapeGlob(start);
     var cursor = '0';
     do {
-      final result = await _transport.send([
+      final result = await _session.send([
         'SCAN',
         cursor,
         'MATCH',
@@ -171,7 +179,7 @@ final class RedisProvider implements CacheProviderContract {
     final keys = (await _scanKeys(prefix)).toList();
     if (keys.isEmpty) return {};
 
-    final values = await _transport.send(['MGET', ...keys]) as List;
+    final values = await _session.send(['MGET', ...keys]) as List;
 
     final result = <String, dynamic>{};
     for (var i = 0; i < keys.length; i++) {
@@ -205,7 +213,7 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<Map<String, dynamic>?> get(String? key) async {
-    final value = await _transport.send(['GET', _physicalKey(key ?? '')]);
+    final value = await _session.send(['GET', _physicalKey(key ?? '')]);
     return switch (value) {
       String() => jsonDecode(value),
       _ => value,
@@ -215,7 +223,7 @@ final class RedisProvider implements CacheProviderContract {
   @override
   Future<List<Map<String, dynamic>?>> getMany(List<String> keys) async {
     if (keys.isEmpty) return [];
-    final values = await _transport.send(['MGET', ...keys.map(_physicalKey)]);
+    final values = await _session.send(['MGET', ...keys.map(_physicalKey)]);
     if (values case final List values) {
       return List<Map<String, dynamic>?>.from(
         values.map((e) => e == null ? null : jsonDecode(e as String)).toList(),
@@ -244,7 +252,7 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<bool> has(String key) async {
-    final result = await _transport.send(['EXISTS', _physicalKey(key)]);
+    final result = await _session.send(['EXISTS', _physicalKey(key)]);
     return switch (result) {
       0 => false,
       _ => true,
@@ -259,7 +267,7 @@ final class RedisProvider implements CacheProviderContract {
       jsonEncode(object),
       effectiveTtl,
     );
-    await _transport.send(command);
+    await _session.send(command);
   }
 
   @override
@@ -276,13 +284,13 @@ final class RedisProvider implements CacheProviderContract {
         for (final entry in objects.entries)
           _physicalKey(entry.key): jsonEncode(entry.value),
       };
-      await _transport.send(buildMsetCommand(encoded));
+      await _session.send(buildMsetCommand(encoded));
       return;
     }
 
     await Future.wait(
       objects.entries.map(
-        (entry) => _transport.send(
+        (entry) => _session.send(
           buildSetCommand(
             _physicalKey(entry.key),
             jsonEncode(entry.value),
@@ -295,20 +303,20 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<void> remove(String key) async {
-    await _transport.send(['DEL', _physicalKey(key)]);
+    await _session.send(['DEL', _physicalKey(key)]);
   }
 
   @override
   Future<void> removeMany(List<String> keys) async {
     if (keys.isEmpty) return;
-    await _transport.send(['DEL', ...keys.map(_physicalKey)]);
+    await _session.send(['DEL', ...keys.map(_physicalKey)]);
   }
 
   @override
   Future<void> clear() async {
     final generation = DateTime.now().microsecondsSinceEpoch.toRadixString(36);
     _generation = generation;
-    await _transport.send(['SET', _generationKey, generation]);
+    await _session.send(['SET', _generationKey, generation]);
     _cleanup = _cleanup.then((_) => _deleteFormerGenerations());
   }
 
@@ -322,7 +330,7 @@ final class RedisProvider implements CacheProviderContract {
           (key) => key != _generationKey && !key.startsWith(_keyStart),
         );
         if (former.isNotEmpty) {
-          await _transport.send(['UNLINK', ...former]);
+          await _session.send(['UNLINK', ...former]);
         }
       }
     } on Object catch (error) {
@@ -332,15 +340,18 @@ final class RedisProvider implements CacheProviderContract {
 
   @override
   Future<bool> getHealth() async {
-    final value = await _transport.send(['PING']);
-    return value == 'PONG';
+    try {
+      return await _session.send(['PING']) == 'PONG';
+    } on Object {
+      return false;
+    }
   }
 
   @override
   Future<void> dispose() async {
     _isDisposed = true;
     await _cleanup;
-    await _transport.close();
+    await _session.close();
   }
 
   /// Reads the variables listed in [RedisEnv]. A [keyPrefix] replaces the one of

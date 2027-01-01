@@ -18,11 +18,16 @@ final class SocketRedisTransport implements RedisTransport {
 
   Command? _command;
 
+  bool _isClosed = false;
+
   @override
   Future<void> connect(String host, int port, {required bool tls}) async {
     _command = tls
         ? await _connection.connectSecure(host, port)
         : await _connection.connect(host, port);
+    if (_isClosed) {
+      await _connection.close();
+    }
   }
 
   @override
@@ -35,5 +40,10 @@ final class SocketRedisTransport implements RedisTransport {
   }
 
   @override
-  Future<void> close() => _connection.close();
+  Future<void> close() async {
+    _isClosed = true;
+    if (_command != null) {
+      await _connection.close();
+    }
+  }
 }

@@ -35,3 +35,32 @@ String escapeGlob(String value) => value
     .replaceAll('?', '\\?')
     .replaceAll('[', '\\[')
     .replaceAll(']', '\\]');
+
+const Set<String> _idempotentCommands = {
+  'GET',
+  'MGET',
+  'SET',
+  'MSET',
+  'DEL',
+  'UNLINK',
+  'EXISTS',
+  'SCAN',
+  'PING',
+  'PTTL',
+  'HGET',
+  'HSET',
+  'HDEL',
+  'HSCAN',
+};
+
+/// Whether running [command] twice leaves Redis as running it once.
+///
+/// `SET … NX` is not: the second run fails because the first one succeeded.
+bool isIdempotent(List<Object?> command) {
+  final name = command.first.toString().toUpperCase();
+  if (!_idempotentCommands.contains(name)) {
+    return false;
+  }
+  return name != 'SET' ||
+      !command.skip(3).any((part) => part.toString().toUpperCase() == 'NX');
+}

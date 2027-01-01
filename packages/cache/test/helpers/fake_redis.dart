@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:mineral_cache/providers/redis.dart';
@@ -50,6 +51,12 @@ final class FakeRedisTransport implements RedisTransport {
   /// The connection is lost: every command fails.
   bool dropped = false;
 
+  /// The connection cannot be opened.
+  bool refuses = false;
+
+  /// The commands with these names are never answered.
+  final Set<String> hanging = {};
+
   FakeRedisTransport({FakeRedisStore? store})
     : store = store ?? FakeRedisStore();
 
@@ -63,6 +70,9 @@ final class FakeRedisTransport implements RedisTransport {
 
   @override
   Future<void> connect(String host, int port, {required bool tls}) async {
+    if (refuses) {
+      throw const SocketException('refused');
+    }
     connected = true;
   }
 
@@ -78,6 +88,9 @@ final class FakeRedisTransport implements RedisTransport {
     }
     commands.add(List<Object?>.unmodifiable(command));
     final args = command.map((e) => e.toString()).toList();
+    if (hanging.contains(args.first.toUpperCase())) {
+      return Completer<void>().future;
+    }
     final db = store.database(selectedDb);
 
     switch (args.first.toUpperCase()) {

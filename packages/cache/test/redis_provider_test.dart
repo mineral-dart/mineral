@@ -274,9 +274,17 @@ void main() {
 
     test('dispose closes the transport', () async {
       final transport = FakeRedisTransport();
-      await _provider(transport).dispose();
+      final provider = _provider(transport);
+      await provider.init();
+      await provider.dispose();
 
       expect(transport.closed, isTrue);
+    });
+
+    test('fails loudly when Redis is unreachable', () async {
+      final transport = FakeRedisTransport()..refuses = true;
+
+      await expectLater(_provider(transport).init(), throwsException);
     });
 
     test('getHealth pings', () async {
@@ -297,6 +305,106 @@ void main() {
         () => RedisProvider(host: 'h', port: 1, db: -1),
         throwsArgumentError,
       );
+    });
+  });
+
+  group('connection', () {
+    late FakeRedisStore store;
+    late List<FakeRedisTransport> transports;
+    late bool refuses;
+
+    setUp(() {
+      store = FakeRedisStore();
+      transports = [];
+      refuses = false;
+    });
+
+    Future<RedisProvider> connected({String? password, int db = 0}) async {
+      final provider = RedisProvider(
+        host: 'localhost',
+        port: 6379,
+        password: password,
+        db: db,
+        logger: const NoopLogger(),
+        transportFactory: () {
+          final next = FakeRedisTransport(store: store)..refuses = refuses;
+          transports.add(next);
+          return next;
+        },
+      );
+      await provider.init();
+      addTearDown(provider.dispose);
+      return provider;
+    }
+
+    test('a lost connection is opened again with AUTH and SELECT', () async {
+      final provider = await connected(password: 'secret', db: 2);
+      await provider.put('a', {'n': 1});
+      transports.single.dropped = true;
+
+      final answers = await [provider.get('a'), provider.get('a')].wait;
+
+      expect(answers, [
+        {'n': 1},
+        {'n': 1},
+      ]);
+      expect(transports, hasLength(2));
+      expect(transports.first.closed, isTrue);
+      expect(transports.last.commandNames, ['AUTH', 'SELECT', 'GET', 'GET']);
+    });
+
+    test('getMany stays one MGET after a reconnection', () async {
+      final provider = await connected();
+      transports.single.dropped = true;
+
+      await provider.getMany(['a', 'b', 'c']);
+
+      expect(transports.last.commandNames, ['MGET']);
+    });
+
+    test('a command fails while Redis is down', () async {
+      final provider = await connected();
+      transports.single.dropped = true;
+      refuses = true;
+
+      await expectLater(provider.get('a'), throwsException);
+      expect(await provider.getHealth(), isFalse);
+    });
+
+    test('getHealth follows the connection', () async {
+      final provider = await connected();
+      expect(await provider.getHealth(), isTrue);
+
+      transports.single.dropped = true;
+      expect(await provider.getHealth(), isTrue);
+
+      await provider.dispose();
+      expect(await provider.getHealth(), isFalse);
+    });
+
+    test('nothing reconnects after dispose', () async {
+      final provider = await connected();
+      await provider.dispose();
+
+      await expectLater(provider.get('a'), throwsStateError);
+      expect(transports, hasLength(1));
+    });
+
+    test('the generation is written again in an emptied Redis', () async {
+      final provider = await connected();
+      await provider.clear();
+      await pumpEventQueue();
+      await provider.put('a', {'n': 1});
+      final generation = store.read(0, 'mineral:generation');
+      store.database(0).clear();
+      transports.single.dropped = true;
+
+      expect(await provider.get('a'), isNull);
+      await provider.put('a', {'n': 2});
+
+      expect(store.read(0, 'mineral:generation'), generation);
+      expect(await provider.get('a'), {'n': 2});
+      expect(store.keys(0), {'mineral:generation', 'mineral:$generation:a'});
     });
   });
 }
