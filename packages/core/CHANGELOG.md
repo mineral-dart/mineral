@@ -10,6 +10,8 @@ in `docs/specs/api-rules.md` of the repository.
   `methods.setName('general', null)` becomes `methods.setName('general')`.
 - `channel.resolveServer()` reads the cache first, like every other `resolve`.
   Pass `force: true` to ask Discord (#793).
+- `force` is a named parameter of `client.rest`, `false` by default (#793):
+  `client.rest.user.get(id, false)` becomes `client.rest.user.get(id)`.
 - A method takes an id as an `Object`: `String`, `Snowflake` or `int`. Your calls
   do not change, `id.value` is no longer needed. A class that implements a part
   of the data store, a test fake for instance, must accept `Object` (#793).

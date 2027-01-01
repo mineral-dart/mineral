@@ -44,7 +44,8 @@ final class Member({
   /// ```dart
   /// final guild = await member.resolveServer();
   /// ```
-  Future<Guild> resolveServer() => _datastore.guild.get(guildId.value, true);
+  Future<Guild> resolveServer() =>
+      _datastore.guild.get(guildId.value, force: true);
 
   /// Get the [VoiceState] of the member inside [MemberVoiceManager].
   /// ```dart
@@ -59,7 +60,7 @@ final class Member({
     final voiceState = await _datastore.member.getVoiceState(
       guildId.value,
       id.value,
-      force,
+      force: force,
     );
     return MemberVoiceManager(guildId, id, voiceState, ctx: _ctx);
   }
@@ -80,7 +81,7 @@ final class Member({
   /// final user = await member.resolveUser(force: true);
   /// ```
   Future<User> resolveUser({bool force = false}) async {
-    final user = await _datastore.user.get(id.value, force);
+    final user = await _datastore.user.get(id.value, force: force);
     return user ?? (throw StateError('Unable to resolve the user $id.'));
   }
 
@@ -184,7 +185,7 @@ final class Member({
       return false;
     }
 
-    final guild = await _datastore.guild.get(guildId.value, false);
+    final guild = await _datastore.guild.get(guildId.value);
     return switch (guild.ownerId) {
       final owner when owner == id => true,
       final owner when owner == other.id => false,

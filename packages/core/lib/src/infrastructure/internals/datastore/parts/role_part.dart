@@ -10,7 +10,10 @@ final class RolePart(super.marshaller, super.dataStore)
     extends BasePart
     implements RolePartContract {
   @override
-  Future<Map<Snowflake, Role>> fetch(Object guildId, bool force) async {
+  Future<Map<Snowflake, Role>> fetch(
+    Object guildId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/roles',
@@ -31,7 +34,7 @@ final class RolePart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Role?> get(Object guildId, Object id, bool force) async {
+  Future<Role?> get(Object guildId, Object id, {bool force = false}) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final roleId = Snowflake.parse(id);
     final String key = marshaller.cacheKey.guildRole(
@@ -87,7 +90,7 @@ final class RolePart(super.marshaller, super.dataStore)
       }
     }
 
-    final roles = await fetch(parsedGuildId.value, false);
+    final roles = await fetch(parsedGuildId.value);
     return {for (final id in wanted) id: ?roles[id]};
   }
 

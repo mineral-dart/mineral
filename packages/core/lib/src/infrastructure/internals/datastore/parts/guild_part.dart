@@ -9,7 +9,7 @@ final class GuildPart(super.marshaller, super.dataStore)
     extends BasePart
     implements GuildPartContract {
   @override
-  Future<Guild> get(Object id, bool force) async {
+  Future<Guild> get(Object id, {bool force = false}) async {
     final guildId = Snowflake.parse(id);
     final String key = marshaller.cacheKey.guild(guildId.value);
 

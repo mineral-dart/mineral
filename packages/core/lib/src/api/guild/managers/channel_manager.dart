@@ -21,14 +21,14 @@ final class ChannelManager<C extends Channel>(
   Future<Map<Snowflake, C>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
-  }) => _datastore.channel.fetch<C>(_guildId.value, force);
+  }) => _datastore.channel.fetch<C>(_guildId.value, force: force);
 
   /// Get a channel by its id, or `null` when it does not exist.
   /// ```dart
   /// final channel = await guild.channels.get('1091121140090535956');
   /// ```
   Future<T?> get<T extends C>(Object id, {bool force = false}) =>
-      _datastore.channel.get<T>(id, force).nullIfNotFound();
+      _datastore.channel.get<T>(id, force: force).nullIfNotFound();
 
   /// Create a channel.
   /// ```dart
@@ -47,7 +47,7 @@ final class ChannelManager<C extends Channel>(
     return switch (afkChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildVoiceChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -61,7 +61,7 @@ final class ChannelManager<C extends Channel>(
     return switch (systemChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -75,7 +75,7 @@ final class ChannelManager<C extends Channel>(
     return switch (rulesChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -91,7 +91,7 @@ final class ChannelManager<C extends Channel>(
     return switch (publicUpdatesChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -107,7 +107,7 @@ final class ChannelManager<C extends Channel>(
     return switch (safetyAlertsChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };

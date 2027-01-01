@@ -16,7 +16,8 @@ abstract class AuditLogActionContract(
 }) {
   DataStoreContract get _datastore => ctx.datastore;
 
-  Future<Guild> resolveServer() => _datastore.guild.get(guildId.value, true);
+  Future<Guild> resolveServer() =>
+      _datastore.guild.get(guildId.value, force: true);
 }
 
 final class UnknownAuditLogAction({

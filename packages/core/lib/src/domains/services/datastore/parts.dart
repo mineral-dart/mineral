@@ -4,11 +4,11 @@ abstract interface class DataStorePart;
 
 abstract interface class ChannelPartContract implements DataStorePart {
   Future<Map<Snowflake, T>> fetch<T extends Channel>(
-    Object guildId,
-    bool force,
-  );
+    Object guildId, {
+    bool force = false,
+  });
 
-  Future<T?> get<T extends Channel>(Object id, bool force);
+  Future<T?> get<T extends Channel>(Object id, {bool force = false});
 
   Future<T> create<T extends Channel>(
     Object? guildId,
@@ -141,9 +141,9 @@ abstract interface class InteractionPartContract implements DataStorePart {
 }
 
 abstract interface class MemberPartContract implements DataStorePart {
-  Future<Map<Snowflake, Member>> fetch(Object guildId, bool force);
+  Future<Map<Snowflake, Member>> fetch(Object guildId, {bool force = false});
 
-  Future<Member?> get(Object guildId, Object id, bool force);
+  Future<Member?> get(Object guildId, Object id, {bool force = false});
 
   Future<Member> update({
     required Object guildId,
@@ -175,7 +175,11 @@ abstract interface class MemberPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<VoiceState?> getVoiceState(Object guildId, Object userId, bool force);
+  Future<VoiceState?> getVoiceState(
+    Object guildId,
+    Object userId, {
+    bool force = false,
+  });
 
   /// Updates the current member of [guildId] (nickname, avatar, banner, bio).
   Future<Member> updateCurrent({
@@ -224,8 +228,8 @@ abstract interface class MessagePartContract implements DataStorePart {
 
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     Object? guildId,
   });
 
@@ -307,9 +311,9 @@ abstract interface class MessagePartContract implements DataStorePart {
 }
 
 abstract interface class RolePartContract implements DataStorePart {
-  Future<Map<Snowflake, Role>> fetch(Object guildId, bool force);
+  Future<Map<Snowflake, Role>> fetch(Object guildId, {bool force = false});
 
-  Future<Role?> get(Object guildId, Object id, bool force);
+  Future<Role?> get(Object guildId, Object id, {bool force = false});
 
   /// Reads the roles [ids] of [guildId] from the cache, and asks Discord once
   /// for the roles of the guild when one is missing. An unknown id is absent.
@@ -375,7 +379,7 @@ abstract interface class RolePartContract implements DataStorePart {
 }
 
 abstract interface class GuildPartContract implements DataStorePart {
-  Future<Guild> get(Object id, bool force);
+  Future<Guild> get(Object id, {bool force = false});
 
   Future<Guild> update(
     Object id,
@@ -387,21 +391,21 @@ abstract interface class GuildPartContract implements DataStorePart {
 }
 
 abstract interface class StickerPartContract implements DataStorePart {
-  Future<Map<Snowflake, Sticker>> fetch(Object guildId, bool force);
+  Future<Map<Snowflake, Sticker>> fetch(Object guildId, {bool force = false});
 
-  Future<Sticker?> get(Object guildId, Object id, bool force);
+  Future<Sticker?> get(Object guildId, Object id, {bool force = false});
 
   Future<void> delete(Object guildId, Object stickerId);
 }
 
 abstract interface class UserPartContract implements DataStorePart {
-  Future<User?> get(Object id, bool force);
+  Future<User?> get(Object id, {bool force = false});
 }
 
 abstract interface class EmojiPartContract implements DataStorePart {
-  Future<Map<Snowflake, Emoji>> fetch(Object guildId, bool force);
+  Future<Map<Snowflake, Emoji>> fetch(Object guildId, {bool force = false});
 
-  Future<Emoji?> get(Object guildId, Object id, bool force);
+  Future<Emoji?> get(Object guildId, Object id, {bool force = false});
 
   Future<Emoji> create(
     Object guildId,
@@ -422,9 +426,16 @@ abstract interface class EmojiPartContract implements DataStorePart {
 }
 
 abstract interface class RulesPartContract implements DataStorePart {
-  Future<Map<Snowflake, AutoModerationRule>> fetch(Object guildId, bool force);
+  Future<Map<Snowflake, AutoModerationRule>> fetch(
+    Object guildId, {
+    bool force = false,
+  });
 
-  Future<AutoModerationRule?> get(Object guildId, Object id, bool force);
+  Future<AutoModerationRule?> get(
+    Object guildId,
+    Object id, {
+    bool force = false,
+  });
 
   Future<AutoModerationRule> create({
     required Object guildId,
@@ -481,7 +492,7 @@ abstract interface class WebhookPartContract implements DataStorePart {
 
   Future<Map<Snowflake, Webhook>> fetchForServer(Object guildId);
 
-  Future<Webhook?> get(Object id, bool force);
+  Future<Webhook?> get(Object id, {bool force = false});
 
   Future<Webhook?> getWithToken(Object id, String token);
 
@@ -565,8 +576,8 @@ abstract interface class GuildScheduledEventPartContract
 
   Future<GuildScheduledEvent?> get(
     Object guildId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     bool? withUserCount,
   });
 
@@ -617,9 +628,9 @@ abstract interface class GuildScheduledEventPartContract
 }
 
 abstract interface class InvitePartContract implements DataStorePart {
-  Future<Invite?> get(String code, bool force);
+  Future<Invite?> get(String code, {bool force = false});
 
-  Future<InviteMetadata?> getExtrasMetadata(String code, bool force);
+  Future<InviteMetadata?> getExtrasMetadata(String code, {bool force = false});
 
   Future<Invite> create({
     required Object channelId,

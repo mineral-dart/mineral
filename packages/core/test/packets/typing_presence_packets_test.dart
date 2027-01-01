@@ -32,8 +32,11 @@ class _FakeMemberPart(final Member _member)
     extends Mock
     implements MemberPartContract {
   @override
-  Future<Member?> get(Object guildId, Object memberId, bool force) async =>
-      _member;
+  Future<Member?> get(
+    Object guildId,
+    Object memberId, {
+    bool force = false,
+  }) async => _member;
 }
 
 // ── Helper: build a wired MockDataStore with guild + member ───────────────────

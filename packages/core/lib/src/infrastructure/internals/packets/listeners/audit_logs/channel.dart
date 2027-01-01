@@ -5,10 +5,7 @@ Future<AuditLog> channelCreateAuditLogHandler(
   Map<String, dynamic> json,
   EntityContext ctx,
 ) async {
-  final channel = await ctx.datastore.channel.get(
-    json['target_id'] as String,
-    false,
-  );
+  final channel = await ctx.datastore.channel.get(json['target_id'] as String);
 
   return ChannelCreateAuditLogAction(
     guildId: Snowflake.parse(json['guild_id']),
@@ -22,10 +19,7 @@ Future<AuditLog> channelUpdateAuditLogHandler(
   Map<String, dynamic> json,
   EntityContext ctx,
 ) async {
-  final channel = await ctx.datastore.channel.get(
-    json['target_id'] as String,
-    false,
-  );
+  final channel = await ctx.datastore.channel.get(json['target_id'] as String);
 
   return ChannelUpdateAuditLogAction(
     guildId: Snowflake.parse(json['guild_id']),

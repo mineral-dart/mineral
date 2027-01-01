@@ -57,7 +57,7 @@ final class _FakeUserPart implements UserPartContract {
   User? result;
 
   @override
-  Future<User?> get(Object id, bool force) async {
+  Future<User?> get(Object id, {bool force = false}) async {
     this.id = id;
     this.force = force;
     return result;

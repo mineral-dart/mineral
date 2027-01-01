@@ -10,9 +10,9 @@ final class RulesPart(super.marshaller, super.dataStore)
     implements RulesPartContract {
   @override
   Future<Map<Snowflake, AutoModerationRule>> fetch(
-    Object guildId,
-    bool force,
-  ) async {
+    Object guildId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules',
@@ -32,9 +32,9 @@ final class RulesPart(super.marshaller, super.dataStore)
   @override
   Future<AutoModerationRule?> get(
     Object guildId,
-    Object rulesId,
-    bool force,
-  ) async {
+    Object rulesId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final String key = marshaller.cacheKey.guildRules(
       parsedGuildId.value,

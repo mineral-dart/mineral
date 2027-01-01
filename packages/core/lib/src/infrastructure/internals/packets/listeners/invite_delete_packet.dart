@@ -19,7 +19,6 @@ final class InviteDeletePacket({required DataStoreContract dataStore})
     final code = message.payload['code'];
     final channel = await _datastore.channel.get(
       message.payload['channel_id'] as Object,
-      false,
     );
 
     dispatch<InviteDeleteArgs>(

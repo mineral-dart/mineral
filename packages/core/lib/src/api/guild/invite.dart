@@ -35,7 +35,7 @@ final class Invite({
       return null;
     }
 
-    return _datastore.user.get(inviterId!.value, false);
+    return _datastore.user.get(inviterId!.value);
   }
 
   Future<T?> resolveChannel<T extends Channel>() async {
@@ -43,11 +43,11 @@ final class Invite({
       return null;
     }
 
-    return _datastore.channel.get<T>(channelId!.value, false);
+    return _datastore.channel.get<T>(channelId!.value);
   }
 
   Future<InviteMetadata?> resolveMetadata({bool force = false}) {
-    return _datastore.invite.getExtrasMetadata(code, force);
+    return _datastore.invite.getExtrasMetadata(code, force: force);
   }
 
   Future<void> delete({String? reason}) {

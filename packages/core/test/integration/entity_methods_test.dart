@@ -177,7 +177,7 @@ void main() {
                 },
               };
 
-        final channel = await dataStore.channel.get<Channel>(_channel, false);
+        final channel = await dataStore.channel.get<Channel>(_channel);
         final Message sent = await (channel! as MessageChannel).send(
           MessageBuilder.text('hello'),
         );
@@ -215,10 +215,7 @@ void main() {
         },
         _ => _rawMessage(),
       };
-      final channel = await dataStore.channel.get<GuildTextChannel>(
-        _channel,
-        false,
-      );
+      final channel = await dataStore.channel.get<GuildTextChannel>(_channel);
       return channel!;
     }
 
@@ -518,7 +515,7 @@ void main() {
       'guild_id': _guild,
     });
 
-    final emoji = await dataStore.emoji.get(_guild, _emoji, false);
+    final emoji = await dataStore.emoji.get(_guild, _emoji);
 
     expect(emoji!.roles.keys.map((id) => id.value), [_role]);
     expect(http.calls, isEmpty);

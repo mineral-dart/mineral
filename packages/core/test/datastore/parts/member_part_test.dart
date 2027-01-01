@@ -48,7 +48,7 @@ void main() {
         };
         member = MemberPart(FakeMarshaller(), dataStore);
 
-        final members = await member.fetch('222', false);
+        final members = await member.fetch('222');
 
         expect(members, hasLength(1003));
         expect(http.requests, hasLength(2));
@@ -70,7 +70,7 @@ void main() {
         };
         member = MemberPart(FakeMarshaller(), dataStore);
 
-        final members = await member.fetch('222', false);
+        final members = await member.fetch('222');
 
         expect(members, hasLength(2));
         expect(http.requests, hasLength(1));

@@ -14,7 +14,7 @@ final class MemberRoleManager(
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
   }) async {
-    final roles = await _datastore.role.fetch(_guildId.value, force);
+    final roles = await _datastore.role.fetch(_guildId.value, force: force);
     return Map.fromEntries(
       roles.entries
           .where((element) => currentIds.contains(element.key))

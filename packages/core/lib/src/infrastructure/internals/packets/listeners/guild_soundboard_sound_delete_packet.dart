@@ -17,10 +17,7 @@ final class GuildSoundboardSoundDeletePacket({
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
-    final guild = await _dataStore.guild.get(
-      payload['guild_id'] as Object,
-      false,
-    );
+    final guild = await _dataStore.guild.get(payload['guild_id'] as Object);
     final soundId = Snowflake.parse(payload['sound_id'] as Object);
 
     dispatch<GuildSoundboardSoundDeleteArgs>(

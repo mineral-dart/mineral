@@ -32,8 +32,8 @@ final class MessageDeletePacket({
     final guildId = Snowflake.nullable(payload['guild_id']);
     switch (guildId) {
       case Snowflake():
-        final guild = await _dataStore.guild.get(guildId.value, false);
-        final channel = await _dataStore.channel.get(channelId.value, false);
+        final guild = await _dataStore.guild.get(guildId.value);
+        final channel = await _dataStore.channel.get(channelId.value);
         if (channel is! GuildChannel) {
           return;
         }
@@ -47,7 +47,7 @@ final class MessageDeletePacket({
           ),
         );
       default:
-        final channel = await _dataStore.channel.get(channelId.value, false);
+        final channel = await _dataStore.channel.get(channelId.value);
         if (channel is! PrivateChannel) {
           return;
         }

@@ -96,7 +96,7 @@ class PublicThreadChannel(
   }) => methods.setDefaultThreadRateLimitPerUser(value, reason: reason);
 
   Future<User> resolveOwner() async {
-    final user = await _datastore.user.get(ownerId.value, false);
+    final user = await _datastore.user.get(ownerId.value);
     return user!;
   }
 

@@ -134,13 +134,13 @@ final class SelectInteractionCreatePacket({
     String guildId,
     Iterable<String> ids,
   ) async {
-    late final guildChannels = _dataStore.channel.fetch(guildId, false);
+    late final guildChannels = _dataStore.channel.fetch(guildId);
 
     // Discord refuses to give a channel the bot cannot view, but the list of
     // the guild has it.
     Future<Channel?> resolve(String id) async {
       try {
-        return await _dataStore.channel.get(id, false).nullIfNotFound();
+        return await _dataStore.channel.get(id).nullIfNotFound();
       } on HttpStatusException catch (e) {
         if (e.statusCode != HttpStatus.forbidden) {
           rethrow;

@@ -40,7 +40,7 @@ final class MessagePart(
 
   Future<Snowflake?> _guildOf(Object channelId) async {
     try {
-      final channel = await dataStore.channel.get<Channel>(channelId, false);
+      final channel = await dataStore.channel.get<Channel>(channelId);
       return channel is GuildChannel ? channel.guildId : null;
     } on HttpStatusException {
       return null;
@@ -81,8 +81,8 @@ final class MessagePart(
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     Object? guildId,
   }) async {
     final messageId = Snowflake.parse(id);

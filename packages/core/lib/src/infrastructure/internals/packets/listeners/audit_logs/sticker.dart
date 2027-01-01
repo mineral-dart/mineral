@@ -8,7 +8,6 @@ Future<AuditLog> stickerCreateAuditLogHandler(
   final sticker = await ctx.datastore.sticker.get(
     json['guild_id'] as String,
     json['target_id'] as String,
-    false,
   );
 
   return StickerCreateAuditLog(
@@ -27,7 +26,6 @@ Future<AuditLog> stickerUpdateAuditLogHandler(
   final sticker = await ctx.datastore.sticker.get(
     json['guild_id'] as String,
     json['target_id'] as String,
-    false,
   );
 
   return StickerUpdateAuditLog(

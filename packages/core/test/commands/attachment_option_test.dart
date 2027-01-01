@@ -19,7 +19,7 @@ MockDataStore _buildFakeDataStore() {
 
   // channel part: always returns null (no active DM / guild channel lookup)
   final channelPart = MockChannelPart();
-  when(() => channelPart.get<Channel>(any(), any()))
+  when(() => channelPart.get<Channel>(any(), force: any(named: 'force')))
       .thenAnswer((_) async => null);
   when(() => ds.channel).thenReturn(channelPart);
 
@@ -34,7 +34,7 @@ MockDataStore _buildFakeDataStore() {
 final class _FakeUserPart(final EntityContext _ctx)
     implements UserPartContract {
   @override
-  Future<User?> get(Object id, bool force) async {
+  Future<User?> get(Object id, {bool force = false}) async {
     return User(
       ctx: _ctx,
       id: Snowflake.parse(id.toString()),

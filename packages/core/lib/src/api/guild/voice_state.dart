@@ -23,7 +23,7 @@ final class VoiceState({
   /// final user = await voiceState.resolveUser();
   /// ```
   Future<User> resolveUser() async {
-    final user = await _datastore.user.get(userId.value, true);
+    final user = await _datastore.user.get(userId.value, force: true);
     return user!;
   }
 
@@ -32,7 +32,7 @@ final class VoiceState({
   /// final member = await voiceState.resolveMember();
   /// ```
   Future<Member?> resolveMember() =>
-      _datastore.member.get(guildId.value, userId.value, true);
+      _datastore.member.get(guildId.value, userId.value, force: true);
 
   /// Get related [GuildVoiceChannel]
   /// ```dart
@@ -40,7 +40,10 @@ final class VoiceState({
   /// ```
   Future<GuildVoiceChannel?> resolveChannel() async {
     return switch (channelId) {
-      Snowflake(:final value) => await _datastore.channel.get(value, true),
+      Snowflake(:final value) => await _datastore.channel.get(
+        value,
+        force: true,
+      ),
       _ => null,
     };
   }
@@ -58,12 +61,12 @@ final class VoiceState({
     final voiceState = await _datastore.member.getVoiceState(
       guildId.value,
       userId.value,
-      force,
+      force: force,
     );
     return MemberVoiceManager(guildId, userId, voiceState, ctx: _ctx);
   }
 
   Future<Guild> resolveServer({bool force = false}) {
-    return _datastore.guild.get(guildId.value, force);
+    return _datastore.guild.get(guildId.value, force: force);
   }
 }

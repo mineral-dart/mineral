@@ -148,7 +148,11 @@ final class Guild({
   /// final owner = await guild.resolveOwner();
   /// ```
   Future<Member> resolveOwner({bool force = false}) async {
-    final member = await _datastore.member.get(id.value, ownerId.value, force);
+    final member = await _datastore.member.get(
+      id.value,
+      ownerId.value,
+      force: force,
+    );
     return member!;
   }
 

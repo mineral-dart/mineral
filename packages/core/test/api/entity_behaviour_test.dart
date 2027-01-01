@@ -796,7 +796,7 @@ void main() {
         _buildTextProps(ctx, categoryId: categoryId),
       );
       final category = GuildCategoryChannel(_buildTextProps(ctx));
-      when(() => mockChannel.get<Channel>(categoryId.value, false))
+      when(() => mockChannel.get<Channel>(categoryId.value))
           .thenAnswer((_) async => category);
 
       expect(await child.resolveCategory(), same(category));
@@ -804,7 +804,9 @@ void main() {
 
     test('resolveCategory returns null without a parent', () async {
       expect(await channel.resolveCategory(), isNull);
-      verifyNever(() => mockChannel.get<Channel>(any(), any()));
+      verifyNever(
+        () => mockChannel.get<Channel>(any(), force: any(named: 'force')),
+      );
     });
 
     test('setName calls channel.update', () async {

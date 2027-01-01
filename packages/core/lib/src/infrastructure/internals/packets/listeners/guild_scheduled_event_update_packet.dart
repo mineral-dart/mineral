@@ -24,7 +24,6 @@ final class GuildScheduledEventUpdatePacket({
   ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final (before: rawBefore, after: rawAfter) = change;

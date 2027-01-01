@@ -13,7 +13,10 @@ final class MemberPart(super.marshaller, super.dataStore)
     extends BasePart
     implements MemberPartContract {
   @override
-  Future<Map<Snowflake, Member>> fetch(Object guildId, bool force) async {
+  Future<Map<Snowflake, Member>> fetch(
+    Object guildId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     const pageSize = 1000;
     final members = <Member>[];
@@ -46,7 +49,7 @@ final class MemberPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Member?> get(Object guildId, Object id, bool force) async {
+  Future<Member?> get(Object guildId, Object id, {bool force = false}) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final memberId = Snowflake.parse(id);
     final String key = marshaller.cacheKey.member(
@@ -178,9 +181,9 @@ final class MemberPart(super.marshaller, super.dataStore)
   @override
   Future<VoiceState?> getVoiceState(
     Object guildId,
-    Object userId,
-    bool force,
-  ) async {
+    Object userId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final known = marshaller.serializers.voiceStates.of(
       parsedGuildId.value,

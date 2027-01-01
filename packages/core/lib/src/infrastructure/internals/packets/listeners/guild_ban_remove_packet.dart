@@ -20,11 +20,9 @@ final class GuildBanRemovePacket({required final DataStoreContract _dataStore})
   ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
-      false,
     );
     final user = await _dataStore.user.get(
       (message.payload['user'] as Map<String, dynamic>)['id'] as Object,
-      false,
     );
 
     if (user != null) {

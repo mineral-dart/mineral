@@ -16,14 +16,14 @@ final class RoleManager(
   Future<Map<Snowflake, Role>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
-  }) => _datastore.role.fetch(_guildId.value, force);
+  }) => _datastore.role.fetch(_guildId.value, force: force);
 
   /// Get a role by its id, or `null` when it does not exist.
   /// ```dart
   /// final role = await guild.roles.get('1091121140090535956');
   /// ```
   Future<Role?> get(Object id, {bool force = false}) =>
-      _datastore.role.get(_guildId.value, id, force).nullIfNotFound();
+      _datastore.role.get(_guildId.value, id, force: force).nullIfNotFound();
 
   /// Fetch the number of members holding each role of the guild.
   /// ```dart

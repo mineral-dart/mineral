@@ -17,7 +17,7 @@ final class PrivateButtonContext({
   DataStoreContract get _dataStore => ctx.datastore;
 
   Future<User> resolveAuthor({bool force = false}) async {
-    final author = await _dataStore.user.get(authorId!.value, force);
+    final author = await _dataStore.user.get(authorId!.value, force: force);
     return author!;
   }
 }

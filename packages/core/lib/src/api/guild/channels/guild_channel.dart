@@ -33,7 +33,7 @@ abstract class GuildChannel implements Channel {
 
   /// Resolves the [Guild] the channel belongs to.
   Future<Guild> resolveServer({bool force = false}) =>
-      _dataStore.guild.get(guildId.value, force);
+      _dataStore.guild.get(guildId.value, force: force);
 
   /// Resolves the parent [GuildCategoryChannel], or `null` when the channel
   /// has no category.
@@ -43,7 +43,10 @@ abstract class GuildChannel implements Channel {
       return null;
     }
 
-    final channel = await _dataStore.channel.get<Channel>(id.value, force);
+    final channel = await _dataStore.channel.get<Channel>(
+      id.value,
+      force: force,
+    );
     return channel is GuildCategoryChannel ? channel : null;
   }
 

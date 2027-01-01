@@ -18,7 +18,6 @@ final class StageInstanceCreatePacket({
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final instance = StageInstance.fromJson(

@@ -31,7 +31,7 @@ final class MessageManager<T extends BaseMessage>(
   /// final message = await channel.messages.get(messageId);
   /// ```
   Future<T?> get(Object id, {bool force = false}) => _datastore.message
-      .get<T>(_channelId.value, id, force, guildId: _guildId?.value)
+      .get<T>(_channelId.value, id, force: force, guildId: _guildId?.value)
       .nullIfNotFound();
 
   Future<T> getOrFail(Object id, {bool force = false}) async {

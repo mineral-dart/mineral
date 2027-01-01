@@ -21,7 +21,7 @@ final class PrivateSelectContext({
   DataStoreContract get _datastore => ctx.datastore;
 
   Future<User?> resolveUser({bool force = false}) =>
-      _datastore.user.get(userId.value, force);
+      _datastore.user.get(userId.value, force: force);
 
   @override
   FutureOr<PrivateMessage?> resolveMessage({bool force = false}) {
@@ -29,7 +29,11 @@ final class PrivateSelectContext({
       return null;
     }
 
-    return _datastore.message.get(channelId!.value, messageId!.value, force);
+    return _datastore.message.get(
+      channelId!.value,
+      messageId!.value,
+      force: force,
+    );
   }
 
   FutureOr<PrivateChannel?> resolveChannel({bool force = false}) {
@@ -37,7 +41,10 @@ final class PrivateSelectContext({
       return null;
     }
 
-    return _datastore.channel.get<PrivateChannel>(channelId!.value, force);
+    return _datastore.channel.get<PrivateChannel>(
+      channelId!.value,
+      force: force,
+    );
   }
 
   static Future<PrivateSelectContext> fromMap(

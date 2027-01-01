@@ -10,7 +10,10 @@ final class StickerPart(super.marshaller, super.dataStore)
     extends BasePart
     implements StickerPartContract {
   @override
-  Future<Map<Snowflake, Sticker>> fetch(Object guildId, bool force) async {
+  Future<Map<Snowflake, Sticker>> fetch(
+    Object guildId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/stickers',
@@ -27,7 +30,11 @@ final class StickerPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Sticker?> get(Object guildId, Object stickerId, bool force) async {
+  Future<Sticker?> get(
+    Object guildId,
+    Object stickerId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final String key = marshaller.cacheKey.sticker(
       parsedGuildId.value,

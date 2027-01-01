@@ -30,7 +30,7 @@ abstract class ButtonContextBase({
   Future<GuildChannel> resolveChannel({bool force = false}) async {
     final channel = await _dataStore.channel.get<GuildChannel>(
       channelId.value,
-      force,
+      force: force,
     );
     return channel!;
   }
@@ -39,7 +39,7 @@ abstract class ButtonContextBase({
     final message = await _dataStore.message.get<GuildMessage>(
       channelId.value,
       messageId.value,
-      force,
+      force: force,
       guildId: guildId?.value,
     );
     return message!;

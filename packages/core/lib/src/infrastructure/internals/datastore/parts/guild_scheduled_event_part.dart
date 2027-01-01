@@ -35,8 +35,8 @@ final class GuildScheduledEventPart(super.marshaller, super.dataStore)
   @override
   Future<GuildScheduledEvent?> get(
     Object guildId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     bool? withUserCount,
   }) async {
     final cacheKey = marshaller.cacheKey.scheduledEvent(guildId, id);

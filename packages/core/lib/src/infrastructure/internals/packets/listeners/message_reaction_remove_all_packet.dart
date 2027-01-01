@@ -38,10 +38,9 @@ final class MessageReactionRemoveAllPacket({
   ) async {
     final channel = await _dataStore.channel.get<GuildTextChannel>(
       channelId.value,
-      false,
     );
     final message = await channel?.messages.getOrFail(messageId);
-    final guild = await _dataStore.guild.get(guildId.value, false);
+    final guild = await _dataStore.guild.get(guildId.value);
 
     dispatch<GuildMessageReactionRemoveAllArgs>(
       event: .guildMessageReactionRemoveAll,
@@ -56,7 +55,6 @@ final class MessageReactionRemoveAllPacket({
   ) async {
     final channel = await _dataStore.channel.get<PrivateChannel>(
       channelId.value,
-      false,
     );
     final message = await channel?.messages.getOrFail(messageId);
 

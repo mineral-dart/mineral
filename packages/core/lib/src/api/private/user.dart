@@ -32,7 +32,7 @@ final class User({
   /// final member = await user.toMember('240561194958716928');
   /// ```
   Future<Member?> toMember(Object guildId) =>
-      _datastore.member.get(guildId, id.value, false);
+      _datastore.member.get(guildId, id.value);
 
   /// Opens (or retrieves) the direct message channel with this user.
   /// ```dart

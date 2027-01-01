@@ -189,7 +189,7 @@ final class ModalInteractionCreatePacket({
         interaction,
       ),
       .channelSelectMenu => Future.wait(
-        values.map((id) => _dataStore.channel.get(id, false)),
+        values.map((id) => _dataStore.channel.get(id)),
       ),
       _ => Future.value(values),
     };

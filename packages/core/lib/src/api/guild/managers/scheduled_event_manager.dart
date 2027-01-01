@@ -28,7 +28,7 @@ final class ScheduledEventManager(
     bool force = false,
     bool? withUserCount,
   }) => _datastore.scheduledEvent
-      .get(_guildId.value, id, force, withUserCount: withUserCount)
+      .get(_guildId.value, id, force: force, withUserCount: withUserCount)
       .nullIfNotFound();
 
   /// Create a new scheduled event.

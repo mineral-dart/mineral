@@ -205,26 +205,26 @@ final class Message(
     final member = await _datastore.member.get(
       guildId.value,
       authorId!.value,
-      force,
+      force: force,
     );
     return member!;
   }
 
   @override
   Future<User> resolveUser({bool force = false}) async {
-    final user = await _datastore.user.get(authorId!.value, force);
+    final user = await _datastore.user.get(authorId!.value, force: force);
     return user!;
   }
 
   @override
   Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(channelId.value, false);
+    final channel = await _datastore.channel.get<T>(channelId.value);
     return channel!;
   }
 
   @override
   Future<Guild> resolveServer({bool force = false}) =>
-      _datastore.guild.get(guildId.value, force);
+      _datastore.guild.get(guildId.value, force: force);
 
   @override
   Future<T> reply<T extends Message>(MessageBuilder builder) async {

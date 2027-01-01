@@ -11,7 +11,7 @@ final class InvitePart(super.marshaller, super.dataStore)
     extends BasePart
     implements InvitePartContract {
   @override
-  Future<Invite?> get(String code, bool force) async {
+  Future<Invite?> get(String code, {bool force = false}) async {
     final String key = marshaller.cacheKey.invite(code);
 
     final cachedInvite = await marshaller.cache?.get(key);
@@ -33,7 +33,10 @@ final class InvitePart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<InviteMetadata?> getExtrasMetadata(String code, bool force) async {
+  Future<InviteMetadata?> getExtrasMetadata(
+    String code, {
+    bool force = false,
+  }) async {
     final req = Request.json(
       endpoint: '/invites/${textSegment(code)}',
       queryParameters: {'with_counts': 'true', 'with_expiration': 'true'},

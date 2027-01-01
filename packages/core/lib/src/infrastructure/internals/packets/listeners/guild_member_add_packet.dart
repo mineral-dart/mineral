@@ -22,7 +22,6 @@ final class GuildMemberAddPacket({
   ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final member = await _marshaller.serializers.member.serialize(rawMember);

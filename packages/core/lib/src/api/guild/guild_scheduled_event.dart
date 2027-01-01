@@ -56,21 +56,21 @@ final class GuildScheduledEvent({
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<Guild> resolveServer() async {
-    return _datastore.guild.get(guildId.value, false);
+    return _datastore.guild.get(guildId.value);
   }
 
   Future<T?> resolveChannel<T extends Channel>() async {
     if (channelId == null) {
       return null;
     }
-    return _datastore.channel.get<T>(channelId!.value, false);
+    return _datastore.channel.get<T>(channelId!.value);
   }
 
   Future<User?> resolveCreator() async {
     if (creatorId == null) {
       return null;
     }
-    return _datastore.user.get(creatorId!.value, false);
+    return _datastore.user.get(creatorId!.value);
   }
 
   Future<GuildScheduledEvent?> update({
