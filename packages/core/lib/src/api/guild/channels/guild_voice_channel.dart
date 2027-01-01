@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 
 final class GuildVoiceChannel extends GuildChannel implements MessageChannel {
   @override

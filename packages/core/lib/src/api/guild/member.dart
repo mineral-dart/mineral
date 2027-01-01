@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/user_client.dart';
-import 'package:mineral/src/api/guild/managers/member_voice_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
@@ -46,10 +45,6 @@ final class Member implements UserClient {
   /// Get related [Guild]
   /// ```dart
   /// final guild = await member.resolveServer();
-  /// ```
-  /// You can `force` the update by setting the `force` parameter to `true` to override [CacheProviderContract] by the Discord APi Response.
-  /// ```dart
-  /// final guild = await member.resolveServer(force: true);
   /// ```
   Future<Guild> resolveServer() => _datastore.guild.get(guildId.value, true);
 
@@ -123,7 +118,7 @@ final class Member implements UserClient {
   /// Check if the member can bypass verification.
   ///
   /// ```dart
-  /// if (member.canByPassVerification()) {
+  /// if (member.canByPassVerification) {
   ///  print('Member can bypass verification');
   /// }
   ///```
@@ -133,7 +128,7 @@ final class Member implements UserClient {
   /// Check if the member has completed onboarding.
   ///
   /// ```dart
-  /// if (member.hasCompletedOnboarding()) {
+  /// if (member.hasCompletedOnboarding) {
   ///   print('Member has completed onboarding');
   /// }
   ///```
@@ -143,7 +138,7 @@ final class Member implements UserClient {
   /// Check if the member has started onboarding.
   ///
   /// ```dart
-  /// if (member.hasStartedOnboarding()) {
+  /// if (member.hasStartedOnboarding) {
   ///    print('Member has started onboarding');
   /// }
   ///```
@@ -153,7 +148,7 @@ final class Member implements UserClient {
   /// Check if the member has already rejoined the guild.
   ///
   /// ```dart
-  /// if (member.hasRejoined()) {
+  /// if (member.hasRejoined) {
   ///    print('Member has rejoined the guild');
   /// }
   ///```

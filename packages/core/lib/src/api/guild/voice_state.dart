@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/guild/managers/member_voice_manager.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 final class VoiceState {

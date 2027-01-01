@@ -4,7 +4,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
-import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_logger.dart';

@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/components/label.dart';
 
 /// A builder for constructing Discord modal dialogs (popup forms).
 ///

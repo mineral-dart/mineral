@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/audit_log/actions/application_command_permission.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 Future<AuditLog> applicationCommandPermissionUpdateAuditLogHandler(
