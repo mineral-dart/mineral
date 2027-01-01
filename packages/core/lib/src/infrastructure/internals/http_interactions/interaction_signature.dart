@@ -17,6 +17,8 @@ final class InteractionSignature {
         type: KeyPairType.ed25519,
       );
 
+  static bool isWellFormed(String signature) => _bytesOf(signature, 64) != null;
+
   /// Whether [signature] is the one of [timestamp] followed by [body].
   Future<bool> verify({
     required String signature,
