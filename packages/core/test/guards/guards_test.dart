@@ -103,6 +103,19 @@ void main() {
       expect(cooldown.check(_interaction()), isNull);
     });
 
+    test('does not start, nor refuse, while an option is filled', () {
+      final cooldown = Cooldown(const Duration(hours: 1));
+      final typing = GuardedInteraction(
+        'daily',
+        InteractionDetails(_payload()),
+        isAutocomplete: true,
+      );
+
+      expect(cooldown.check(typing), isNull);
+      expect(cooldown.check(_interaction()), isNull);
+      expect(cooldown.check(typing), isNull);
+    });
+
     test('is separate for each user by default', () {
       final cooldown = Cooldown(const Duration(hours: 1));
 

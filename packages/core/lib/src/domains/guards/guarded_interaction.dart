@@ -11,7 +11,13 @@ final class GuardedInteraction with InteractionDetailsMixin {
   @override
   final InteractionDetails details;
 
-  GuardedInteraction(this.name, this.details);
+  /// Whether the user is still filling an option of the command.
+  ///
+  /// The guards run each time Discord asks for choices. One that counts the
+  /// uses of a command lets these interactions through without counting them.
+  final bool isAutocomplete;
+
+  GuardedInteraction(this.name, this.details, {this.isAutocomplete = false});
 
   Snowflake get userId => details.userId;
 

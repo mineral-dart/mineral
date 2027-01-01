@@ -92,6 +92,16 @@ final class _FakeInteractionPart implements InteractionPartContract {
   ) async => throw UnimplementedError();
 }
 
+final class _Refuses implements Guard {
+  final List<GuardedInteraction> checked = [];
+
+  @override
+  MessageBuilder? check(GuardedInteraction interaction) {
+    checked.add(interaction);
+    return MessageBuilder.text('refused');
+  }
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 CommandInteractionManager _buildManager({
@@ -177,6 +187,44 @@ void main() {
 
         expect(capturedValue, 'hello');
         expect(fakePart.autocompleteResults, hasLength(1));
+      });
+
+      test('sends no choice to a member a guard refuses', () async {
+        final guard = _Refuses();
+        var calls = 0;
+        manager.addCommand(
+          CommandDeclarationBuilder()
+            ..setName('ticket')
+            ..setDescription('Open a ticket')
+            ..addGuard(guard)
+            ..addOption(
+              Option.string(
+                name: 'name',
+                description: 'The ticket',
+                autocomplete: true,
+                onAutocomplete: (ctx) {
+                  calls++;
+                  return [Choice('Secret', 'secret')];
+                },
+              ),
+            )
+            ..setHandle((ctx, opts) {}),
+        );
+
+        await manager.handleAutocomplete({
+          'id': '111111111111111111',
+          'token': 'test-token',
+          'data': {
+            'name': 'ticket',
+            'options': [
+              {'name': 'name', 'type': 3, 'value': 's', 'focused': true},
+            ],
+          },
+        });
+
+        expect(calls, 0);
+        expect(fakePart.autocompleteResults.single.choices, isEmpty);
+        expect(guard.checked.single.isAutocomplete, isTrue);
       });
 
       test('sends choices to correct interaction endpoint', () async {
