@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -8,6 +9,8 @@ final class AttachedFile implements MessageComponent {
   ComponentType get type => ComponentType.file;
 
   MediaItem item;
+
+  static const int _defaultMaxBytes = 25 * 1024 * 1024;
 
   AttachedFile._(this.item);
 
@@ -76,13 +79,19 @@ final class AttachedFile implements MessageComponent {
   ///
   /// If the [MediaItem] was created using [MediaItem.fromNetwork] and doesn't
   /// have bytes yet, this method will fetch the file from the network URL.
+  /// The whole download must end within [timeout] and weigh at most
+  /// [maxBytes].
   ///
   /// Example:
   /// ```dart
   /// final mediaItem = MediaItem.fromNetwork('https://example.com/image.png');
   /// final attachedFile = await AttachedFile.fromMediaItem(mediaItem);
   /// ```
-  static Future<AttachedFile> fromMediaItem(MediaItem mediaItem) async {
+  static Future<AttachedFile> fromMediaItem(
+    MediaItem mediaItem, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxBytes = _defaultMaxBytes,
+  }) async {
     // If bytes are already present (e.g., from MediaItem.fromFile), use them directly
     if (mediaItem.bytes != null) {
       return AttachedFile._(mediaItem);
@@ -90,7 +99,7 @@ final class AttachedFile implements MessageComponent {
 
     // If no bytes, fetch from the network URL
     final uri = Uri.parse(mediaItem.url);
-    final response = await http.get(uri);
+    final bytes = await _download(uri, timeout, maxBytes);
 
     // Extract filename from the URL or use a default
     final name = uri.pathSegments.isNotEmpty
@@ -106,7 +115,7 @@ final class AttachedFile implements MessageComponent {
       width: mediaItem.width,
       contentType: mediaItem.contentType,
       description: mediaItem.description,
-    )..bytes = response.bodyBytes;
+    )..bytes = bytes;
 
     return AttachedFile._(media);
   }
@@ -116,6 +125,9 @@ final class AttachedFile implements MessageComponent {
   /// This method downloads the file from the specified [url] and prepares it
   /// for attachment to a Discord message. The file is automatically converted
   /// to use Discord's `attachment://` protocol with the provided [name].
+  ///
+  /// The whole download must end within [timeout] and weigh at most
+  /// [maxBytes], otherwise a [TimeoutException] or an [HttpException] is thrown.
   ///
   /// Example:
   /// ```dart
@@ -138,10 +150,12 @@ final class AttachedFile implements MessageComponent {
     int? width,
     String? contentType,
     String? description,
+    Duration timeout = const Duration(seconds: 30),
+    int maxBytes = _defaultMaxBytes,
   }) async {
     // Fetch bytes from the network URL
     final uri = Uri.parse(url);
-    final response = await http.get(uri);
+    final bytes = await _download(uri, timeout, maxBytes);
 
     // Create a MediaItem with the fetched bytes
     final media =
@@ -154,10 +168,50 @@ final class AttachedFile implements MessageComponent {
             contentType: contentType,
             description: description,
           )
-          ..bytes = response.bodyBytes
+          ..bytes = bytes
           ..spoiler = spoiler;
 
     return AttachedFile._(media);
+  }
+
+  static Future<Uint8List> _download(Uri uri, Duration timeout, int maxBytes) {
+    final client = http.Client();
+    return _read(
+      client,
+      uri,
+      maxBytes,
+    ).timeout(timeout).whenComplete(client.close);
+  }
+
+  static Future<Uint8List> _read(
+    http.Client client,
+    Uri uri,
+    int maxBytes,
+  ) async {
+    final response = await client.send(http.Request('GET', uri));
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw HttpStatusException(
+        response.statusCode,
+        '',
+        message: 'The download answered HTTP ${response.statusCode}',
+      );
+    }
+
+    final length = response.contentLength;
+    if (length != null && length > maxBytes) {
+      throw HttpException('File larger than $maxBytes bytes', uri: uri);
+    }
+
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in response.stream) {
+      builder.add(chunk);
+      if (builder.length > maxBytes) {
+        throw HttpException('File larger than $maxBytes bytes', uri: uri);
+      }
+    }
+
+    return builder.takeBytes();
   }
 
   @override
