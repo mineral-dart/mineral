@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
 import 'package:mineral_cache/providers/redis.dart';
 import 'package:mineral_cache/src/noop_logger.dart';
 import 'package:test/test.dart';
@@ -111,13 +112,22 @@ void main() {
       'REDIS_HOST=redis\nREDIS_PORT=6380\nREDIS_DB=3\nREDIS_KEY_PREFIX=bot:\n',
     );
 
-    final (cache, storage, limiter, own) = IOOverrides.runZoned(() {
+    final (
+      cache,
+      storage,
+      limiter,
+      own,
+      ownStorage,
+      ownLimiter,
+    ) = IOOverrides.runZoned(() {
       final env = Env();
       return (
         RedisProvider.fromEnvironment(env),
         RedisStorage.fromEnvironment(env),
         RedisIdentifyLimiter.fromEnvironment(env),
         RedisProvider.fromEnvironment(env, keyPrefix: 'bot:0:'),
+        RedisStorage.fromEnvironment(env, keyPrefix: 'bot:1:'),
+        RedisIdentifyLimiter.fromEnvironment(env, keyPrefix: 'bot:2:'),
       );
     }, getCurrentDirectory: () => dir);
 
@@ -133,5 +143,16 @@ void main() {
     }
     expect(own.settings.host, 'redis');
     expect(own.settings.keyPrefix, 'bot:0:');
+    expect(ownStorage.settings.keyPrefix, 'bot:1:');
+    expect(ownLimiter.settings.keyPrefix, 'bot:2:');
+  });
+
+  test('fromEnvironment can be given where a builder is expected', () {
+    final StorageContract Function(Env) storage = RedisStorage.fromEnvironment;
+    final IdentifyLimiterContract Function(Env) limiter =
+        RedisIdentifyLimiter.fromEnvironment;
+
+    expect(storage, isNotNull);
+    expect(limiter, isNotNull);
   });
 }

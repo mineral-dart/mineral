@@ -46,6 +46,9 @@ final class RedisProvider implements CacheProviderContract {
   /// The connection is opened again when it is lost. [transportFactory] makes
   /// the transport of each connection, where [transport] is reused.
   ///
+  /// A [keyPrefix] that does not end with `:` gets one, so that `bot1` does not
+  /// clear the keys of `bot10`.
+  ///
   /// Throws an [ArgumentError] when [keyPrefix] is empty or [db] is negative.
   RedisProvider({
     required String host,
@@ -71,7 +74,7 @@ final class RedisProvider implements CacheProviderContract {
       hasPassword: password != null,
       tls: tls,
       db: db,
-      keyPrefix: keyPrefix,
+      keyPrefix: keyPrefix.endsWith(':') ? keyPrefix : '$keyPrefix:',
     );
 
     _session = RedisSession(

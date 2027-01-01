@@ -52,8 +52,9 @@ final class RedisIdentifyLimiter implements IdentifyLimiterContract {
          transport: transport,
        );
 
-  /// Reads the variables listed in [RedisEnv], the same as the cache.
-  factory RedisIdentifyLimiter.fromEnvironment(Env env) {
+  /// Reads the variables listed in [RedisEnv], the same as the cache. A
+  /// [keyPrefix] replaces the one of the environment.
+  factory RedisIdentifyLimiter.fromEnvironment(Env env, {String? keyPrefix}) {
     RedisEnv.define(env);
 
     return RedisIdentifyLimiter(
@@ -62,7 +63,8 @@ final class RedisIdentifyLimiter implements IdentifyLimiterContract {
       port: env.get<int>(RedisEnv.redisPort),
       password: env.get<String?>(RedisEnv.redisPassword),
       db: env.get<int?>(RedisEnv.redisDb) ?? 0,
-      keyPrefix: env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
+      keyPrefix:
+          keyPrefix ?? env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
     );
   }
 

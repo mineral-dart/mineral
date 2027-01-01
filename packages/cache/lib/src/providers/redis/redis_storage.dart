@@ -68,8 +68,9 @@ final class RedisStorage implements StorageContract {
     }
   }
 
-  /// Reads the variables listed in [RedisEnv], the same as the cache.
-  factory RedisStorage.fromEnvironment(Env env) {
+  /// Reads the variables listed in [RedisEnv], the same as the cache. A
+  /// [keyPrefix] replaces the one of the environment.
+  factory RedisStorage.fromEnvironment(Env env, {String? keyPrefix}) {
     RedisEnv.define(env);
 
     return RedisStorage(
@@ -78,7 +79,8 @@ final class RedisStorage implements StorageContract {
       port: env.get<int>(RedisEnv.redisPort),
       password: env.get<String?>(RedisEnv.redisPassword),
       db: env.get<int?>(RedisEnv.redisDb) ?? 0,
-      keyPrefix: env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
+      keyPrefix:
+          keyPrefix ?? env.get<String?>(RedisEnv.redisKeyPrefix) ?? 'mineral:',
     );
   }
 
