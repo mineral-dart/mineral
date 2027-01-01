@@ -180,7 +180,7 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
   @override
   Future<Presence> getMemberPresence(String guildId, String id) async {
     final completer = Completer<Presence>();
-    final uid = _uuid.v4();
+    final uid = _uuid.v4().replaceAll('-', '');
     final message = ShardMessageBuilder()
       ..setOpCode(OpCode.requestGuildMember)
       ..append('guild_id', guildId)

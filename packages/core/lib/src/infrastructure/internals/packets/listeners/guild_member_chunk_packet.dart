@@ -43,10 +43,11 @@ final class GuildMemberChunkPacket implements ListenablePacket {
         .wait;
 
     final presences = List<Map<String, dynamic>>.from(
-      payload['presences'] as Iterable<dynamic>,
+      payload['presences'] as Iterable<dynamic>? ?? const [],
     ).map(Presence.fromJson).toList();
 
-    final resolver = _wss.findInRequestQueue(payload['nonce'] as String);
+    final nonce = payload['nonce'] as String?;
+    final resolver = nonce == null ? null : _wss.findInRequestQueue(nonce);
     if (resolver != null && !resolver.completer.isCompleted) {
       final onlyPresences =
           resolver.targetKeys.length == 1 &&
@@ -60,7 +61,7 @@ final class GuildMemberChunkPacket implements ListenablePacket {
         resolver.completer.completeError(
           StateError(
             'No ${onlyPresences ? 'presence' : 'member'} in chunk for nonce '
-            '${payload['nonce']}',
+            '$nonce',
           ),
         );
       } else if (onlyPresences) {
