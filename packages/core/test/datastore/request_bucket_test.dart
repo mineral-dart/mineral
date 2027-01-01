@@ -17,6 +17,15 @@ import 'package:test/test.dart';
 import '../helpers/fake_http_client.dart';
 import '../helpers/fake_response.dart';
 
+Response<T> _realResponse<T>(int status, String body) =>
+    ResponseImpl.fromHttpResponse<T>(
+      http.Response(
+        body,
+        status,
+        request: http.Request('GET', Uri.parse('https://discord.com/api/foo')),
+      ),
+    );
+
 /// A [HttpClientContract] whose responses are gated on [Completer]s the
 /// test controls explicitly, so genuinely concurrent dispatch can be
 /// observed and released independently of real network timing (A24).
@@ -255,6 +264,58 @@ void main() {
           'global': false,
           'retry_after': 0.0,
         }, bodyString: '{"global":false,"retry_after":0.0}'),
+        FakeResponse.ok(),
+      ]);
+      final bucket = RequestBucket(http, logger: logger);
+      await bucket.get<Map<String, dynamic>>(Request.json(endpoint: '/foo'));
+      expect(http.calls, hasLength(2));
+    });
+
+    test('route 429 on a list-typed get is locked then retried', () async {
+      final http = FakeHttpClient([
+        _realResponse<List<Map<String, dynamic>>>(
+          429,
+          '{"global":false,"retry_after":0.0}',
+        ),
+        FakeResponse<List<Map<String, dynamic>>>(200, const [
+          {'id': '1'},
+        ], bodyString: '[{"id":"1"}]'),
+      ]);
+      final bucket = RequestBucket(http, logger: logger);
+      final result = await bucket.get<List<Map<String, dynamic>>>(
+        Request.json(endpoint: '/foo'),
+      );
+      expect(result, hasLength(1));
+      expect(http.calls, hasLength(2));
+      expect(bucket.registry.globalLockedUntil, isNull);
+    });
+
+    test('global 429 on a list-typed get locks globally', () async {
+      final http = FakeHttpClient([
+        _realResponse<List<Map<String, dynamic>>>(
+          429,
+          '{"global":true,"retry_after":0.0}',
+        ),
+        FakeResponse<List<Map<String, dynamic>>>(
+          200,
+          const [],
+          bodyString: '[]',
+        ),
+      ]);
+      final bucket = RequestBucket(http, logger: logger);
+      await bucket.get<List<Map<String, dynamic>>>(
+        Request.json(endpoint: '/foo'),
+      );
+      expect(bucket.registry.globalLockedUntil, isNotNull);
+    });
+
+    test('429 with a non-JSON body falls back to the default delay', () async {
+      final http = FakeHttpClient([
+        FakeResponse<Map<String, dynamic>>(
+          429,
+          const {},
+          bodyString: '<html>Cloudflare</html>',
+        ),
         FakeResponse.ok(),
       ]);
       final bucket = RequestBucket(http, logger: logger);
