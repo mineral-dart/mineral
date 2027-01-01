@@ -44,7 +44,13 @@ final class TestBot {
   BotActions get actions => _kernel.actions;
 
   /// Errors raised by command/event/component handlers.
-  List<HandlerError> get errors => List.unmodifiable(_errors);
+  ///
+  /// Reading it marks the errors collected so far as read. [dispose] throws
+  /// [UnreadHandlerErrors] for the errors that were never read.
+  List<HandlerError> get errors {
+    _read = _errors.length;
+    return List.unmodifiable(_errors);
+  }
 
   /// In-memory data store for assertions and seeding.
   final TestDataStoreFacade dataStore;
@@ -53,6 +59,8 @@ final class TestBot {
   final List<HandlerError> _errors;
 
   final Simulator _simulator;
+
+  int _read = 0;
 
   TestBot._(
     this._kernel,
@@ -66,8 +74,12 @@ final class TestBot {
   );
 
   /// Boots the kernel and resolves the manager contracts.
-  static Future<TestBot> create() async {
-    final kernel = TestKernel.boot();
+  ///
+  /// [intents] is the bitfield of `Intent` the bot is configured with, every
+  /// intent by default. A simulated gateway event whose intent is missing
+  /// throws a [StateError] instead of reaching the handlers.
+  static Future<TestBot> create({int? intents}) async {
+    final kernel = TestKernel.boot(intents: intents ?? Intent.all);
     final registry = ListenerRegistry();
     final simulator = Simulator(
       registry,
@@ -242,5 +254,16 @@ final class TestBot {
   }
 
   /// Tears down the kernel and restores the previous global IoC container.
-  Future<void> dispose() => _kernel.dispose();
+  ///
+  /// Throws [UnreadHandlerErrors], once everything is released, when a handler
+  /// error was never read through [errors]. The errors raised by the teardown
+  /// itself are ignored.
+  Future<void> dispose() async {
+    final unread = _errors.sublist(_read);
+    _read = _errors.length;
+    await _kernel.dispose();
+    if (unread.isNotEmpty) {
+      throw UnreadHandlerErrors(unread);
+    }
+  }
 }

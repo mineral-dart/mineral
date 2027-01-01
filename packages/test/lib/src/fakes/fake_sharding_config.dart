@@ -3,9 +3,12 @@ import 'package:mineral/contracts.dart';
 
 final class FakeShardingConfig implements ShardingConfigContract {
   @override
-  String get token => 'test-token';
+  final int intent;
+
+  FakeShardingConfig({this.intent = Intent.all});
+
   @override
-  int get intent => Intent.all;
+  String get token => 'test-token';
   @override
   bool get compress => false;
   @override

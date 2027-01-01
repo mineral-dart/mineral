@@ -85,7 +85,9 @@ final class TestKernel {
   );
 
   /// Creates a new kernel and installs it as the active [ioc] container.
-  factory TestKernel.boot() {
+  ///
+  /// [intents] is the bitfield the bot is configured with.
+  factory TestKernel.boot({int intents = Intent.all}) {
     final runtimeState = RuntimeState();
     final tracker = PendingTracker(
       () =>
@@ -96,7 +98,7 @@ final class TestKernel {
     final seeds = SeedStore(actions);
     final errors = <HandlerError>[];
     final httpClient = RecordingHttpClient(actions, tracker, seeds);
-    final wss = FakeWebsocketOrchestrator();
+    final wss = FakeWebsocketOrchestrator(intents: intents);
 
     final realEventListener = EventListener();
     final eventListener = TrackingEventListener(realEventListener, tracker);
@@ -232,6 +234,7 @@ final class TestKernel {
         tracker,
         logger,
         runtimeState.waits,
+        intents,
       ),
     );
   }
