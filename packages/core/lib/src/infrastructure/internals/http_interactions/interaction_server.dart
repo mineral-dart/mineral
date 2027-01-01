@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -11,8 +12,12 @@ import 'package:mineral/src/infrastructure/internals/http_interactions/interacti
 final class InteractionServer {
   static const _maxBodyLength = 1024 * 1024;
 
+  static const _maxReading = 256;
+
+  static const _signatureHeader = 'X-Signature-Ed25519';
+  static const _timestampHeader = 'X-Signature-Timestamp';
+
   static const _bodyIsUnread = {
-    HttpStatus.methodNotAllowed,
     HttpStatus.requestTimeout,
     HttpStatus.requestEntityTooLarge,
   };
@@ -23,6 +28,7 @@ final class InteractionServer {
   final LoggerContract _logger;
 
   HttpServer? _server;
+  final Queue<Completer<Uint8List?>> _reading = Queue();
 
   InteractionServer({
     required InteractionSignature signature,
@@ -48,23 +54,60 @@ final class InteractionServer {
   Future<void> close() async => _server?.close();
 
   Future<void> _handle(HttpRequest request) async {
-    final response = request.response;
     try {
-      final (status, body, payload) = await _answer(request);
-      response.statusCode = status;
-      if (body != null) {
-        response.headers.contentType = ContentType.json;
-        response.write(body);
+      if (_refusalOf(request) case final refusal?) {
+        request.response.statusCode = refusal;
+        return await _hangUp(request.response);
       }
-      if (_bodyIsUnread.contains(status)) {
-        return await _hangUp(response);
-      }
-      await response.close();
-      if (payload != null) {
-        _onInteraction(payload);
-      }
-    } on Exception catch (e) {
+      await _respond(request);
+    } on Object catch (e) {
       _logger.warn('Interaction endpoint: $e');
+      await _abandon(request.response);
+    }
+  }
+
+  int? _refusalOf(HttpRequest request) {
+    if (request.method != 'POST') {
+      return HttpStatus.methodNotAllowed;
+    }
+    final signature = _single(request, _signatureHeader);
+    if (signature == null ||
+        !InteractionSignature.isWellFormed(signature) ||
+        _single(request, _timestampHeader) == null) {
+      return HttpStatus.unauthorized;
+    }
+    return null;
+  }
+
+  static String? _single(HttpRequest request, String header) =>
+      switch (request.headers[header]) {
+        [final value] => value,
+        _ => null,
+      };
+
+  Future<void> _respond(HttpRequest request) async {
+    final response = request.response;
+    final (status, body, payload) = await _answer(request);
+    response.statusCode = status;
+    if (body != null) {
+      response.headers.contentType = ContentType.json;
+      response.write(body);
+    }
+    if (_bodyIsUnread.contains(status)) {
+      return _hangUp(response);
+    }
+    await response.close();
+    if (payload != null) {
+      _onInteraction(payload);
+    }
+  }
+
+  Future<void> _abandon(HttpResponse response) async {
+    try {
+      response.statusCode = HttpStatus.internalServerError;
+      await _hangUp(response);
+    } on Object {
+      await response.close().catchError((_) {});
     }
   }
 
@@ -81,13 +124,9 @@ final class InteractionServer {
   Future<(int status, String? body, Map<String, dynamic>? payload)> _answer(
     HttpRequest request,
   ) async {
-    if (request.method != 'POST') {
-      return (HttpStatus.methodNotAllowed, null, null);
-    }
-
     final Uint8List? body;
     try {
-      body = await _read(request).timeout(_bodyTimeout);
+      body = await _readInTurn(request);
     } on TimeoutException {
       return (HttpStatus.requestTimeout, null, null);
     }
@@ -95,15 +134,11 @@ final class InteractionServer {
       return (HttpStatus.requestEntityTooLarge, null, null);
     }
 
-    final signature = request.headers.value('X-Signature-Ed25519');
-    final timestamp = request.headers.value('X-Signature-Timestamp');
-    if (signature == null ||
-        timestamp == null ||
-        !await _signature.verify(
-          signature: signature,
-          timestamp: timestamp,
-          body: body,
-        )) {
+    if (!await _signature.verify(
+      signature: _single(request, _signatureHeader)!,
+      timestamp: _single(request, _timestampHeader)!,
+      body: body,
+    )) {
       return (HttpStatus.unauthorized, null, null);
     }
 
@@ -127,6 +162,26 @@ final class InteractionServer {
       ),
       _ => (HttpStatus.badRequest, null, null),
     };
+  }
+
+  /// The oldest read gives up its place when there are too many: a sender that
+  /// keeps its body back cannot hold them all.
+  Future<Uint8List?> _readInTurn(HttpRequest request) async {
+    final dropped = Completer<Uint8List?>();
+    _reading.add(dropped);
+    if (_reading.length > _maxReading) {
+      _reading.removeFirst().completeError(
+        TimeoutException('Too many unfinished requests'),
+      );
+    }
+    try {
+      return await Future.any([
+        dropped.future,
+        _read(request),
+      ]).timeout(_bodyTimeout);
+    } finally {
+      _reading.remove(dropped);
+    }
   }
 
   Future<Uint8List?> _read(HttpRequest request) async {
