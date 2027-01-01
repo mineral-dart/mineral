@@ -17,9 +17,17 @@ final class ClientHealth {
   /// that receives its interactions over HTTP.
   final Map<int, ShardHealth> shards;
 
-  ClientHealth({required bool isStarted, required Map<int, ShardHealth> shards})
-    : _isStarted = isStarted,
-      shards = Map.unmodifiable(shards);
+  /// Whether the last command sent to the cache succeeded, `true` without a
+  /// cache. The bot runs without its cache while it is down, and [isReady] does
+  /// not look at it.
+  final bool isCacheAvailable;
+
+  ClientHealth({
+    required bool isStarted,
+    required Map<int, ShardHealth> shards,
+    this.isCacheAvailable = true,
+  }) : _isStarted = isStarted,
+       shards = Map.unmodifiable(shards);
 
   /// Whether the bot is started and every shard receives events.
   ///

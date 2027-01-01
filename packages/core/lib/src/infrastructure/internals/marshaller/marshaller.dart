@@ -5,6 +5,7 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/datastore.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/cache_key.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/outage_tolerant_cache.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializer_bucket.dart';
 
 /// Composition output for the marshaller / datastore / entity-context
@@ -49,7 +50,10 @@ DataLayerComposition composeDataLayer({
   required RuntimeState runtimeState,
   AllowedMentions? allowedMentions,
 }) {
-  final marshaller = Marshaller._(logger: marshallerLogger, cache: cache);
+  final marshaller = Marshaller._(
+    logger: marshallerLogger,
+    cache: cache == null ? null : OutageTolerantCache(cache, marshallerLogger),
+  );
   final dataStore = DataStore(
     client: httpClient,
     marshaller: marshaller,

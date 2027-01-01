@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 
@@ -33,7 +34,11 @@ final class _Printer extends Provider {
 }
 
 /// A client that opens no connection to Discord.
-Client offlineClient(Directory root, {Provider? provider}) {
+Client offlineClient(
+  Directory root, {
+  Provider? provider,
+  CacheProviderContract? cache,
+}) {
   File('${root.path}/.env').writeAsStringSync(
     'TOKEN=token\n'
     'INTENT=0\n'
@@ -63,6 +68,7 @@ Client offlineClient(Directory root, {Provider? provider}) {
     kernel,
     rest: app.dataStore,
     commandManager: app.appState.commandManager,
+    cache: cache,
   );
 }
 

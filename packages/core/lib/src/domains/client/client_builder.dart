@@ -543,7 +543,7 @@ final class ClientBuilder {
       appState.kernel,
       rest: appState.dataStore,
       commandManager: appState.commandManager,
-      cache: _cache,
+      cache: appState.marshaller.cache,
     );
 
     for (final provider in _providers) {
