@@ -176,13 +176,17 @@ void main() {
       expect(composition.kernel.logger, same(logger));
     });
 
-    test('an injected cache flows into both the data layer and AppState', () {
-      final cache = FakeCacheProvider();
-      final composition = composeApp(env: _isolatedEnv(), cache: cache);
+    test(
+      'an injected cache flows into both the data layer and AppState',
+      () async {
+        final cache = FakeCacheProvider();
+        final composition = composeApp(env: _isolatedEnv(), cache: cache);
 
-      expect(composition.appState.cache, same(cache));
-      expect(composition.marshaller.cache, same(cache));
-    });
+        expect(composition.appState.cache, same(cache));
+        await cache.put('a', {'n': 1});
+        expect(await composition.marshaller.cache!.get('a'), {'n': 1});
+      },
+    );
 
     test('gives its cache to the kernel', () {
       final cache = FakeCacheProvider();

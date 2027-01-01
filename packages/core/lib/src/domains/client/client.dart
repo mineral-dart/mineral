@@ -10,6 +10,7 @@ import 'package:mineral/src/domains/common/utils/listenable.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 import 'package:mineral/src/domains/events/types/listenable_event.dart';
+import 'package:mineral/src/infrastructure/internals/marshaller/outage_tolerant_cache.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 
 final class Client {
@@ -62,6 +63,10 @@ final class Client {
     shards: {
       for (final MapEntry(:key, :value) in wss.shards.entries)
         key: value.authentication.health,
+    },
+    isCacheAvailable: switch (_cache) {
+      final OutageTolerantCache cache => cache.isAvailable,
+      _ => true,
     },
   );
 
