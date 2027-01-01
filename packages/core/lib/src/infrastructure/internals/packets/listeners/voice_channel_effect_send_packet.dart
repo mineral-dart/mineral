@@ -14,8 +14,7 @@ final class VoiceChannelEffectSendPacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  VoiceChannelEffectSendPacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  VoiceChannelEffectSendPacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

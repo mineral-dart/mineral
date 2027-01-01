@@ -15,7 +15,7 @@ final class TypingPacket implements EventPacket {
 
   final EntityContext _ctx;
 
-  TypingPacket({required EntityContext ctx}) : _ctx = ctx;
+  TypingPacket({required this._ctx});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

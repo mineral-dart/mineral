@@ -14,8 +14,8 @@ final class MemberRoleManager {
     this.currentIds,
     this._guildId,
     this._memberId, {
-    required EntityContext ctx,
-  }) : _ctx = ctx;
+    required this._ctx,
+  });
 
   Future<Map<Snowflake, Role>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')

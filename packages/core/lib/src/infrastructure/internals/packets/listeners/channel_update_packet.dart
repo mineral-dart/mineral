@@ -19,11 +19,7 @@ final class ChannelUpdatePacket implements ChangePacket<CacheChange> {
   final LoggerContract _logger;
   final MarshallerContract _marshaller;
 
-  ChannelUpdatePacket({
-    required LoggerContract logger,
-    required MarshallerContract marshaller,
-  }) : _logger = logger,
-       _marshaller = marshaller;
+  ChannelUpdatePacket({required this._logger, required this._marshaller});
 
   @override
   Future<void> listen(

@@ -76,12 +76,11 @@ final class MessageSerializer<T extends Message>
       snapshots: snapshots,
     );
     return Message(
-          messageProperties,
-          ctx: _ctx,
-          attachments: Attachment.listFromJson(json['attachments']),
-          actorId: Snowflake.nullable(json['actor_id']),
-        )
-        as T;
+      messageProperties,
+      ctx: _ctx,
+      attachments: Attachment.listFromJson(json['attachments']),
+      actorId: Snowflake.nullable(json['actor_id']),
+    ) as T;
   }
 
   @override

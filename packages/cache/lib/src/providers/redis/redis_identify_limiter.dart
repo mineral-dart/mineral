@@ -36,10 +36,9 @@ final class RedisIdentifyLimiter implements IdentifyLimiterContract {
     bool tls = false,
     int db = 0,
     String keyPrefix = 'mineral:',
-    Duration window = IdentifyLimiterContract.window,
+    this._window = IdentifyLimiterContract.window,
     RedisTransport Function() transport = SocketRedisTransport.new,
-  }) : _window = window,
-       _session = RedisSession(
+  }) : _session = RedisSession(
          RedisSettings(
            host,
            port,

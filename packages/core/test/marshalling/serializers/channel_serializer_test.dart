@@ -429,18 +429,18 @@ void main() {
 
     group('announcementThread (type 10)', () {
       test('serialize returns a PublicThreadChannel', () async {
-        final channel =
-            await serializer.serialize(_threadPayload(type: 10))
-                as PublicThreadChannel;
+        final channel = await serializer.serialize(
+          _threadPayload(type: 10),
+        ) as PublicThreadChannel;
 
         expect(channel.type, equals(ChannelType.announcementThread));
         expect(channel.name, equals('thread-name'));
       });
 
       test('deserialize round-trips the type', () async {
-        final channel =
-            await serializer.serialize(_threadPayload(type: 10))
-                as PublicThreadChannel;
+        final channel = await serializer.serialize(
+          _threadPayload(type: 10),
+        ) as PublicThreadChannel;
         final result = await serializer.deserialize(channel);
 
         expect(result['type'], equals(10));
@@ -449,9 +449,9 @@ void main() {
 
     group('guildPrivateThread (type 12)', () {
       test('serialize returns a PrivateThreadChannel', () async {
-        final channel =
-            await serializer.serialize(_threadPayload(type: 12))
-                as PrivateThreadChannel;
+        final channel = await serializer.serialize(
+          _threadPayload(type: 12),
+        ) as PrivateThreadChannel;
 
         expect(channel.type, equals(ChannelType.guildPrivateThread));
         expect(channel.name, equals('thread-name'));
@@ -461,18 +461,18 @@ void main() {
       });
 
       test('exposes properties-backed members', () async {
-        final channel =
-            await serializer.serialize(_threadPayload(type: 12))
-                as PrivateThreadChannel;
+        final channel = await serializer.serialize(
+          _threadPayload(type: 12),
+        ) as PrivateThreadChannel;
 
         expect(channel.properties.id, equals(channel.id));
         expect(() => channel.categoryId, returnsNormally);
       });
 
       test('deserialize produces map with expected keys', () async {
-        final channel =
-            await serializer.serialize(_threadPayload(type: 12))
-                as PrivateThreadChannel;
+        final channel = await serializer.serialize(
+          _threadPayload(type: 12),
+        ) as PrivateThreadChannel;
         final result = await serializer.deserialize(channel);
 
         expect(result['id'], equals('300000000000000001'));
@@ -917,8 +917,7 @@ void main() {
                 (c as PrivateChannel).messageCount,
           });
         },
-        skip:
-            'private_channel.dart getters description and messageCount force-unwrap fields a DM never carries',
+        skip: 'private_channel.dart getters description and messageCount force-unwrap fields a DM never carries',
       );
     });
   });

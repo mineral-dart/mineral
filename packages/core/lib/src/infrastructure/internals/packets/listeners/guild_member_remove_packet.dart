@@ -13,8 +13,7 @@ final class GuildMemberRemovePacket implements ChangePacket<void> {
 
   final DataStoreContract _dataStore;
 
-  GuildMemberRemovePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  GuildMemberRemovePacket({required this._dataStore});
 
   @override
   Future<void> listen(

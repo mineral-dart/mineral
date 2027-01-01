@@ -31,7 +31,7 @@ final class Webhook {
   final String? url;
 
   Webhook({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.type,
     this.guildId,
@@ -42,7 +42,7 @@ final class Webhook {
     this.token,
     this.applicationId,
     this.url,
-  }) : _ctx = ctx;
+  });
 
   Future<T?> resolveChannel<T extends Channel>() async {
     if (channelId == null) {

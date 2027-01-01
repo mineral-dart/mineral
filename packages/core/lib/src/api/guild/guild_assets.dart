@@ -21,14 +21,14 @@ final class GuildAsset {
 
   GuildAsset(
     this.guildId, {
-    required EntityContext ctx,
+    required this._ctx,
     required this.emojis,
     required this.stickers,
     required this.icon,
     required this.splash,
     required this.banner,
     required this.discoverySplash,
-  }) : _ctx = ctx;
+  });
 
   /// Set the guild's icon.
   ///

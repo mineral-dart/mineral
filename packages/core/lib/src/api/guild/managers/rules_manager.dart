@@ -9,7 +9,7 @@ final class RulesManager {
 
   final Snowflake _guildId;
 
-  RulesManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  RulesManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's auto moderation rules.
   /// ```dart

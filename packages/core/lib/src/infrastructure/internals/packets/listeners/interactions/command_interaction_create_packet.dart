@@ -11,9 +11,7 @@ final class CommandInteractionCreatePacket implements ListenablePacket {
 
   final CommandInteractionManagerContract _commandManager;
 
-  CommandInteractionCreatePacket({
-    required CommandInteractionManagerContract commandManager,
-  }) : _commandManager = commandManager;
+  CommandInteractionCreatePacket({required this._commandManager});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

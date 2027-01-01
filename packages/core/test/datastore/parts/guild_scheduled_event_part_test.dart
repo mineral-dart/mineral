@@ -163,99 +163,86 @@ void main() {
       // A11 — Discord expects an absolute instant. A bare local-zone
       // ISO-8601 string (no Z/offset) is misread as UTC on Discord's side,
       // shifting the event time by the host's UTC offset.
-      test(
-        'create sends scheduled_start_time/scheduled_end_time as UTC with a Z suffix',
-        () async {
-          rebuildWith([
-            FakeResponse<Map<String, dynamic>>(200, eventResponse()),
-          ]);
+      test('create sends scheduled_start_time/scheduled_end_time as UTC with a Z suffix', () async {
+        rebuildWith([FakeResponse<Map<String, dynamic>>(200, eventResponse())]);
 
-          final utcStart = DateTime.utc(2026, 6, 1, 18, 0, 0);
-          final utcEnd = DateTime.utc(2026, 6, 1, 20, 0, 0);
+        final utcStart = DateTime.utc(2026, 6, 1, 18, 0, 0);
+        final utcEnd = DateTime.utc(2026, 6, 1, 20, 0, 0);
 
-          await part.create(
-            guildId: '222222222222222222',
-            channelId: '333333333333333333',
-            name: 'Stage event',
-            privacyLevel: GuildScheduledEventPrivacyLevel.guildOnly,
-            scheduledStartTime: utcStart.toLocal(),
-            scheduledEndTime: utcEnd.toLocal(),
-            entityType: GuildScheduledEventEntityType.voice,
-          );
+        await part.create(
+          guildId: '222222222222222222',
+          channelId: '333333333333333333',
+          name: 'Stage event',
+          privacyLevel: GuildScheduledEventPrivacyLevel.guildOnly,
+          scheduledStartTime: utcStart.toLocal(),
+          scheduledEndTime: utcEnd.toLocal(),
+          entityType: GuildScheduledEventEntityType.voice,
+        );
 
-          final body = http.requests.single.body as Map<String, dynamic>;
-          expect(
-            body['scheduled_start_time'],
-            equals(toDiscordTimestamp(utcStart)),
-          );
-          expect(
-            body['scheduled_end_time'],
-            equals(toDiscordTimestamp(utcEnd)),
-          );
-          expect(body['scheduled_start_time'], endsWith('Z'));
-          expect(body['scheduled_end_time'], endsWith('Z'));
-        },
-      );
+        final body = http.requests.single.body as Map<String, dynamic>;
+        expect(
+          body['scheduled_start_time'],
+          equals(toDiscordTimestamp(utcStart)),
+        );
+        expect(body['scheduled_end_time'], equals(toDiscordTimestamp(utcEnd)));
+        expect(body['scheduled_start_time'], endsWith('Z'));
+        expect(body['scheduled_end_time'], endsWith('Z'));
+      });
 
-      test(
-        'update sends scheduled_start_time/scheduled_end_time as UTC with a Z suffix',
-        () async {
-          rebuildWith([
-            FakeResponse<Map<String, dynamic>>(200, eventResponse()),
-          ]);
+      test('update sends scheduled_start_time/scheduled_end_time as UTC with a Z suffix', () async {
+        rebuildWith([FakeResponse<Map<String, dynamic>>(200, eventResponse())]);
 
-          final utcStart = DateTime.utc(2026, 6, 1, 18, 0, 0);
-          final utcEnd = DateTime.utc(2026, 6, 1, 20, 0, 0);
+        final utcStart = DateTime.utc(2026, 6, 1, 18, 0, 0);
+        final utcEnd = DateTime.utc(2026, 6, 1, 20, 0, 0);
 
-          await part.update(
-            guildId: '222222222222222222',
-            id: '111111111111111111',
-            scheduledStartTime: utcStart.toLocal(),
-            scheduledEndTime: utcEnd.toLocal(),
-          );
+        await part.update(
+          guildId: '222222222222222222',
+          id: '111111111111111111',
+          scheduledStartTime: utcStart.toLocal(),
+          scheduledEndTime: utcEnd.toLocal(),
+        );
 
-          final body = http.requests.single.body as Map<String, dynamic>;
-          expect(
-            body['scheduled_start_time'],
-            equals(toDiscordTimestamp(utcStart)),
-          );
-          expect(
-            body['scheduled_end_time'],
-            equals(toDiscordTimestamp(utcEnd)),
-          );
-          expect(body['scheduled_start_time'], endsWith('Z'));
-          expect(body['scheduled_end_time'], endsWith('Z'));
-        },
-      );
+        final body = http.requests.single.body as Map<String, dynamic>;
+        expect(
+          body['scheduled_start_time'],
+          equals(toDiscordTimestamp(utcStart)),
+        );
+        expect(body['scheduled_end_time'], equals(toDiscordTimestamp(utcEnd)));
+        expect(body['scheduled_start_time'], endsWith('Z'));
+        expect(body['scheduled_end_time'], endsWith('Z'));
+      });
     });
 
     group('fetchUsers', () {
-      test('sends GET to /guilds/:guildId/scheduled-events/:id/users', () async {
-        rebuildWith([
-          FakeResponse<List<Map<String, dynamic>>>(200, [
-            {
-              'guild_scheduled_event_id': '111111111111111111',
-              'user': {'id': '444444444444444444'},
-            },
-          ]),
-        ]);
+      test(
+        'sends GET to /guilds/:guildId/scheduled-events/:id/users',
+        () async {
+          rebuildWith([
+            FakeResponse<List<Map<String, dynamic>>>(200, [
+              {
+                'guild_scheduled_event_id': '111111111111111111',
+                'user': {'id': '444444444444444444'},
+              },
+            ]),
+          ]);
 
-        final result = await part.fetchUsers(
-          guildId: '222222222222222222',
-          id: '111111111111111111',
-        );
+          final result = await part.fetchUsers(
+            guildId: '222222222222222222',
+            id: '111111111111111111',
+          );
 
-        expect(http.calls, hasLength(1));
-        expect(http.calls.single.method, equals('GET'));
-        expect(
-          http.calls.single.path,
-          equals(
-            '/guilds/222222222222222222/scheduled-events/111111111111111111/users',
-          ),
-        );
-        expect(result, hasLength(1));
-        expect(result.single.userId.value, equals('444444444444444444'));
-      });
+          expect(http.calls, hasLength(1));
+          expect(http.calls.single.method, equals('GET'));
+          expect(
+            http.calls.single.path,
+            equals(
+              '/guilds/222222222222222222/scheduled-events/111111111111111111/users',
+            ),
+          );
+          expect(result, hasLength(1));
+          expect(result.single.userId.value, equals('444444444444444444'));
+        },
+      );
     });
   });
 }

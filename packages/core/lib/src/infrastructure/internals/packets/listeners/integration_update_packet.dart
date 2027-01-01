@@ -14,8 +14,7 @@ final class IntegrationUpdatePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  IntegrationUpdatePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  IntegrationUpdatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -134,9 +134,8 @@ final class ShardAuthentication implements ShardAuthenticationContract {
         timer,
       ) {
         unawaited(
-          Future.sync(
-            heartbeat,
-          ).catchError(shard.networkError.onReconnectError),
+          Future.sync(heartbeat)
+              .catchError(shard.networkError.onReconnectError),
         );
       });
     });

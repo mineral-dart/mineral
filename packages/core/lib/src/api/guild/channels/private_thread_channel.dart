@@ -55,7 +55,7 @@ class PrivateThreadChannel extends GuildChannel
   PrivateThreadChannel({
     required EntityContext ctx,
     required Snowflake id,
-    required String name,
+    required this._name,
     required Snowflake guildId,
     required this.channelId,
     required this.metadata,
@@ -65,12 +65,10 @@ class PrivateThreadChannel extends GuildChannel
     required this.messageCount,
     required this.flags,
     required this.ownerId,
-    required List<ChannelPermissionOverwrite> permissions,
+    required this._permissions,
     ChannelProperties? properties,
   }) : _id = id,
-       _name = name,
-       _guildId = guildId,
-       _permissions = permissions {
+       _guildId = guildId {
     if (properties != null) {
       this.properties = properties;
     }

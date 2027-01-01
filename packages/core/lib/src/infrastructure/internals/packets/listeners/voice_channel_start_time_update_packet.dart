@@ -17,10 +17,9 @@ final class VoiceChannelStartTimeUpdatePacket implements EventPacket {
   final LoggerContract _logger;
 
   VoiceChannelStartTimeUpdatePacket({
-    required DataStoreContract dataStore,
-    required LoggerContract logger,
-  }) : _dataStore = dataStore,
-       _logger = logger;
+    required this._dataStore,
+    required this._logger,
+  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

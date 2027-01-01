@@ -254,29 +254,26 @@ void main() {
       expect(events, isEmpty);
     });
 
-    test(
-      'in a guild gets the picked channel and dispatches the guild event before '
-      'the component',
-      () async {
-        await packet.listen(
-          _msg(
-            _payload(
-              type: ComponentType.channelSelectMenu,
-              guild: true,
-              resolved: {
-                'channels': {'1100000000000000020': {}},
-              },
-            ),
+    test('in a guild gets the picked channel and dispatches the guild event before '
+        'the component', () async {
+      await packet.listen(
+        _msg(
+          _payload(
+            type: ComponentType.channelSelectMenu,
+            guild: true,
+            resolved: {
+              'channels': {'1100000000000000020': {}},
+            },
           ),
-          dispatch,
-        );
+        ),
+        dispatch,
+      );
 
-        expect(dataStore.channel.gets, ['1100000000000000020']);
-        expect(dataStore.channel.fetches, 0);
-        expect(log, ['event', 'component']);
-        expect(events, [Event.guildChannelSelect]);
-      },
-    );
+      expect(dataStore.channel.gets, ['1100000000000000020']);
+      expect(dataStore.channel.fetches, 0);
+      expect(log, ['event', 'component']);
+      expect(events, [Event.guildChannelSelect]);
+    });
   });
 
   group('wait', () {

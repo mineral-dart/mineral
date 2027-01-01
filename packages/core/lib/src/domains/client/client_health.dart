@@ -23,11 +23,10 @@ final class ClientHealth {
   final bool isCacheAvailable;
 
   ClientHealth({
-    required bool isStarted,
+    required this._isStarted,
     required Map<int, ShardHealth> shards,
     this.isCacheAvailable = true,
-  }) : _isStarted = isStarted,
-       shards = Map.unmodifiable(shards);
+  }) : shards = Map.unmodifiable(shards);
 
   /// Whether the bot is started and every shard receives events.
   ///

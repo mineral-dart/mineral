@@ -7,6 +7,8 @@ read "Before you upgrade".
 
 ## Before you upgrade
 
+- Dart 3.14 or later is required, instead of 3.9. With an older Dart, `dart pub`
+  keeps 5.4.0 (#816).
 - After a network failure, a shard reconnects without a limit. It used to stop
   the bot after 10 attempts, about six minutes. `ClientBuilder.setReconnection`
   sets a limit (#778).

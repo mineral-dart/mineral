@@ -19,7 +19,7 @@ final class VoiceState {
   final DateTime? requestToSpeakTimestamp;
 
   VoiceState({
-    required EntityContext ctx,
+    required this._ctx,
     required this.guildId,
     required this.channelId,
     required this.userId,
@@ -31,7 +31,7 @@ final class VoiceState {
     required this.hasSelfVideo,
     required this.isSuppress,
     required this.requestToSpeakTimestamp,
-  }) : _ctx = ctx;
+  });
 
   /// Get related [User]
   /// ```dart

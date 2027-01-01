@@ -20,8 +20,7 @@ final class Logger implements LoggerContract {
   // (e.g. the default `[mineral]` logger + the dedicated `[websocket]` one).
   final logging.Logger _logger = logging.Logger.detached('core');
 
-  Logger(this._logLevel, this._dartEnv, {String label = 'mineral'})
-    : _label = label {
+  Logger(this._logLevel, this._dartEnv, {this._label = 'mineral'}) {
     _logger.level = _logLevel.level;
 
     _logger.onRecord.listen((record) {

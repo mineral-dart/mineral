@@ -7,8 +7,7 @@ final class GuildRoleDeleteCacheListener
     implements CacheListener<Map<String, dynamic>?> {
   final MarshallerContract _marshaller;
 
-  GuildRoleDeleteCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  GuildRoleDeleteCacheListener({required this._marshaller});
 
   @override
   Future<Map<String, dynamic>?> update(ShardMessage message) async {

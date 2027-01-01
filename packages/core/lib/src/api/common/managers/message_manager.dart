@@ -26,12 +26,7 @@ final class MessageManager<T extends BaseMessage> {
   final Snowflake _channelId;
   final Snowflake? _guildId;
 
-  MessageManager(
-    this._channelId, {
-    required EntityContext ctx,
-    Snowflake? guildId,
-  }) : _ctx = ctx,
-       _guildId = guildId;
+  MessageManager(this._channelId, {required this._ctx, this._guildId});
 
   /// Get a message by its id, or `null` when it does not exist.
   /// ```dart

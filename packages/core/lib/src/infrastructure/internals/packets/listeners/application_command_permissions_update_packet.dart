@@ -16,9 +16,7 @@ final class ApplicationCommandPermissionsUpdatePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  ApplicationCommandPermissionsUpdatePacket({
-    required DataStoreContract dataStore,
-  }) : _dataStore = dataStore;
+  ApplicationCommandPermissionsUpdatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

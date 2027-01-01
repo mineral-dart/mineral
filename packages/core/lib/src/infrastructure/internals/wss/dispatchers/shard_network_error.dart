@@ -62,9 +62,8 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
       return;
     }
     unawaited(
-      Future.sync(
-        () => shard.authentication.resume(),
-      ).catchError(onReconnectError),
+      Future.sync(() => shard.authentication.resume())
+          .catchError(onReconnectError),
     );
   }
 
@@ -101,16 +100,14 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
         case DisconnectAction.resume:
           logger.trace('Attempting to resume session');
           unawaited(
-            Future.sync(
-              () => shard.authentication.resume(),
-            ).catchError(onReconnectError),
+            Future.sync(() => shard.authentication.resume())
+                .catchError(onReconnectError),
           );
         case DisconnectAction.reconnect:
           logger.trace('Attempting full reconnect');
           unawaited(
-            Future.sync(
-              () => shard.authentication.reconnect(),
-            ).catchError(onReconnectError),
+            Future.sync(() => shard.authentication.reconnect())
+                .catchError(onReconnectError),
           );
         case DisconnectAction.fatal:
           _handleFatal(FatalGatewayException(error.message, error.code));
@@ -122,9 +119,8 @@ final class ShardNetworkError implements ShardNetworkErrorContract {
       'WebSocket closed with unknown code: $payload. Attempting to resume.',
     );
     unawaited(
-      Future.sync(
-        () => shard.authentication.resume(),
-      ).catchError(onReconnectError),
+      Future.sync(() => shard.authentication.resume())
+          .catchError(onReconnectError),
     );
   }
 }

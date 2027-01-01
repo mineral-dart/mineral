@@ -188,22 +188,19 @@ void main() {
       expect(normalized['message_snapshots'], isA<List>());
     });
 
-    test(
-      'message_reference.type=0 produces referenceType == MessageReferenceType.default_',
-      () async {
-        final payload = plainNormalizedPayload()
-          ..['message_reference'] = {
-            'type': 0,
-            'message_id': '999888777666555444',
-            'channel_id': '444555666777888999',
-          };
+    test('message_reference.type=0 produces referenceType == MessageReferenceType.default_', () async {
+      final payload = plainNormalizedPayload()
+        ..['message_reference'] = {
+          'type': 0,
+          'message_id': '999888777666555444',
+          'channel_id': '444555666777888999',
+        };
 
-        final message = await serializer.serialize(payload);
+      final message = await serializer.serialize(payload);
 
-        expect(message.referenceType, equals(MessageReferenceType.default_));
-        expect(message.isForwarded, isFalse);
-      },
-    );
+      expect(message.referenceType, equals(MessageReferenceType.default_));
+      expect(message.isForwarded, isFalse);
+    });
   });
 
   // ── forward send ─────────────────────────────────────────────────────────────

@@ -12,8 +12,7 @@ final class MonetizationManager {
 
   final Snowflake _applicationId;
 
-  MonetizationManager(this._applicationId, {required EntityContext ctx})
-    : _ctx = ctx;
+  MonetizationManager(this._applicationId, {required this._ctx});
 
   /// Fetch all SKUs for this application.
   /// ```dart

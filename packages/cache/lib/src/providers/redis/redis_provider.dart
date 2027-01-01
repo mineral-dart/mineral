@@ -57,10 +57,10 @@ final class RedisProvider implements CacheProviderContract {
     bool tls = false,
     int db = 0,
     String keyPrefix = 'mineral:',
-    LoggerContract? logger,
+    this._logger,
     RedisTransport? transport,
     RedisTransport Function()? transportFactory,
-  }) : _logger = logger {
+  }) {
     if (keyPrefix.isEmpty) {
       throw ArgumentError.value(keyPrefix, 'keyPrefix', 'must not be empty');
     }

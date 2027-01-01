@@ -13,15 +13,14 @@ final class Emoji extends PartialEmoji {
 
   Emoji(
     this.guildId, {
-    required EntityContext ctx,
+    required this._ctx,
     required Snowflake id,
     required String name,
     required this.roles,
     required this.managed,
     required this.available,
     required bool animated,
-  }) : _ctx = ctx,
-       super(id, name, animated);
+  }) : super(id, name, animated);
 
   /// Update image
   /// ```dart

@@ -92,14 +92,11 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
 
   WebsocketOrchestrator(
     this.config, {
-    required LoggerContract logger,
-    required HttpClientContract httpClient,
-    ShardPlan? plan,
+    required this._logger,
+    required this._httpClient,
+    this._plan,
     IdentifyLimiterContract? identifyLimiter,
-  }) : _logger = logger,
-       _httpClient = httpClient,
-       _plan = plan,
-       _identifyLimiter = identifyLimiter ?? LocalIdentifyLimiter();
+  }) : _identifyLimiter = identifyLimiter ?? LocalIdentifyLimiter();
 
   @override
   void send(WebsocketIsolateMessageTransfert message) {

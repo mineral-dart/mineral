@@ -19,15 +19,12 @@ final class GuildStore<T> {
   GuildStore(
     StorageContract storage, {
     required String name,
-    required T Function(Map<String, dynamic> json) decode,
-    required Map<String, dynamic> Function(T value) encode,
-    required T Function() defaults,
+    required this._decode,
+    required this._encode,
+    required this._defaults,
   }) : _storage = storage,
        _tails = _tailsByStorage[storage] ??= {},
-       _name = name,
-       _decode = decode,
-       _encode = encode,
-       _defaults = defaults {
+       _name = name {
     if (!_validName.hasMatch(name)) {
       throw ArgumentError.value(name, 'name', 'must match ^[a-z0-9_-]+\$');
     }

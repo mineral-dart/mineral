@@ -29,9 +29,10 @@ final class FakeRedisStore {
     database(db)[key] = FakeRedisEntry(value, ++_sequence);
   }
 
-  Map<String, String> hash(int db, String key) => database(
-    db,
-  ).putIfAbsent(key, () => FakeRedisEntry('', ++_sequence)).fields;
+  Map<String, String> hash(int db, String key) =>
+      database(db)
+          .putIfAbsent(key, () => FakeRedisEntry('', ++_sequence))
+          .fields;
 
   Set<String> keys(int db) => database(db).keys.toSet();
 

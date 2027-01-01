@@ -33,7 +33,7 @@ final class Invite {
   final bool isTemporary;
 
   Invite({
-    required EntityContext ctx,
+    required this._ctx,
     required this.type,
     required this.code,
     required this.maxAge,
@@ -44,7 +44,7 @@ final class Invite {
     this.guildId,
     this.channelId,
     this.expiresAt,
-  }) : _ctx = ctx;
+  });
 
   Future<User?> resolveInviter() async {
     if (inviterId == null) {

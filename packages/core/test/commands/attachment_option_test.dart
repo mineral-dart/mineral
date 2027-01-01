@@ -19,9 +19,8 @@ MockDataStore _buildFakeDataStore() {
 
   // channel part: always returns null (no active DM / guild channel lookup)
   final channelPart = MockChannelPart();
-  when(
-    () => channelPart.get<Channel>(any(), any()),
-  ).thenAnswer((_) async => null);
+  when(() => channelPart.get<Channel>(any(), any()))
+      .thenAnswer((_) async => null);
   when(() => ds.channel).thenReturn(channelPart);
 
   // user part: returns a minimal User for any id

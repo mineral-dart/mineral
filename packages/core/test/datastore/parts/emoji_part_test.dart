@@ -39,25 +39,22 @@ void main() {
     tearDown(() => restoreIoc());
 
     group('fetch', () {
-      test(
-        'injects guild_id before normalize so the returned emojis are populated',
-        () async {
-          http = FakeHttpClient([
-            FakeResponse<List<Map<String, dynamic>>>(200, [
-              rawDiscordEmojiPayload(),
-            ]),
-          ]);
-          dataStore = FakeDataStore(http);
-          emoji = EmojiPart(FakeMarshaller(), dataStore);
+      test('injects guild_id before normalize so the returned emojis are populated', () async {
+        http = FakeHttpClient([
+          FakeResponse<List<Map<String, dynamic>>>(200, [
+            rawDiscordEmojiPayload(),
+          ]),
+        ]);
+        dataStore = FakeDataStore(http);
+        emoji = EmojiPart(FakeMarshaller(), dataStore);
 
-          final result = await emoji.fetch('222', true);
+        final result = await emoji.fetch('222', true);
 
-          expect(result, hasLength(1));
-          final fetchedEmoji = result.values.single;
-          expect(fetchedEmoji.id, equals(Snowflake('100200300')));
-          expect(fetchedEmoji.guildId, equals(Snowflake('222')));
-        },
-      );
+        expect(result, hasLength(1));
+        final fetchedEmoji = result.values.single;
+        expect(fetchedEmoji.id, equals(Snowflake('100200300')));
+        expect(fetchedEmoji.guildId, equals(Snowflake('222')));
+      });
     });
 
     group('get', () {

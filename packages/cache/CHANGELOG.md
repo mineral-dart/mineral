@@ -1,6 +1,6 @@
 ## 3.1.0
 
-- Require `mineral` 5.5
+- Require Dart 3.14 and `mineral` 5.5 (#816)
 - `RedisProvider` opens its connection again when it is lost, and each command
   has a timeout. It used to fail until the bot restarted (#776)
 - A `keyPrefix` of `RedisProvider` that does not end with `:` gets one, so that

@@ -9,7 +9,7 @@ final class RoleManager {
 
   final Snowflake _guildId;
 
-  RoleManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  RoleManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's channels.
   /// ```dart

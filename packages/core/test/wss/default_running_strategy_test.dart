@@ -98,23 +98,20 @@ void main() {
       },
     );
 
-    test(
-      'returns "unknown" when path dep but remote pubspec version is not a String',
-      () async {
-        final strategy = _FakeReadStrategy((location) async {
-          if (location.endsWith('my_core')) {
-            return {'version': 999};
-          }
-          return {
-            'dependencies': {
-              'mineral': {'path': 'my_core'},
-            },
-          };
-        });
+    test('returns "unknown" when path dep but remote pubspec version is not a String', () async {
+      final strategy = _FakeReadStrategy((location) async {
+        if (location.endsWith('my_core')) {
+          return {'version': 999};
+        }
+        return {
+          'dependencies': {
+            'mineral': {'path': 'my_core'},
+          },
+        };
+      });
 
-        expect(await strategy.resolveVersion(), equals('unknown'));
-      },
-    );
+      expect(await strategy.resolveVersion(), equals('unknown'));
+    });
 
     test('returns "unknown" when path dep has no path key', () async {
       final strategy = _FakeReadStrategy(

@@ -17,8 +17,7 @@ final class MessageReactionRemoveAllPacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  MessageReactionRemoveAllPacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  MessageReactionRemoveAllPacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

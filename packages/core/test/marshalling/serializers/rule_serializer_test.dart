@@ -250,11 +250,9 @@ void main() {
               expect(r.triggerMetadata.allowList, ['cats']),
           'AutoModerationRule.triggerMetadata.mentionTotalLimit': (r) =>
               expect(r.triggerMetadata.mentionTotalLimit, 5),
-          'AutoModerationRule.triggerMetadata.mentionRaidProtectionEnabled':
-              (r) => expect(
-                r.triggerMetadata.mentionRaidProtectionEnabled,
-                isTrue,
-              ),
+          'AutoModerationRule.triggerMetadata.mentionRaidProtectionEnabled': (
+            r,
+          ) => expect(r.triggerMetadata.mentionRaidProtectionEnabled, isTrue),
           'AutoModerationRule.action': (r) {
             expect(r.action, hasLength(1));
             expect(r.action.single.type, ActionType.blockMessage);
@@ -339,8 +337,7 @@ void main() {
                 expect(r.action[1].metadata?.duration, 60),
           });
         },
-        skip:
-            'rule_serializer.dart serialize drops actions[].metadata and ActionMetadata requires both channelId and duration',
+        skip: 'rule_serializer.dart serialize drops actions[].metadata and ActionMetadata requires both channelId and duration',
       );
     });
   });

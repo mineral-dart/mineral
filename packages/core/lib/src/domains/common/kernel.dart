@@ -81,11 +81,9 @@ final class Kernel {
     this.cache,
     StorageContract? storage,
     this.shardPlan,
-    Future<void> Function()? onDisposing,
-    void Function()? onDisposed,
-  }) : storage = storage ?? MemoryStorage(),
-       _onDisposing = onDisposing,
-       _onDisposed = onDisposed {
+    this._onDisposing,
+    this._onDisposed,
+  }) : storage = storage ?? MemoryStorage() {
     _watch.start();
     httpClient.config.headers.add(
       Header.authorization('Bot ${wss.config.token}'),

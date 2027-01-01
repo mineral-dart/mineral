@@ -16,11 +16,7 @@ final class ChannelInfoPacket implements EventPacket {
   final DataStoreContract _dataStore;
   final LoggerContract _logger;
 
-  ChannelInfoPacket({
-    required DataStoreContract dataStore,
-    required LoggerContract logger,
-  }) : _dataStore = dataStore,
-       _logger = logger;
+  ChannelInfoPacket({required this._dataStore, required this._logger});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -19,7 +19,7 @@ final class Guild {
   final GuildAsset assets;
 
   Guild({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.name,
     required this.ownerId,
@@ -31,7 +31,7 @@ final class Guild {
     required this.applicationId,
     required this.assets,
     required this.threads,
-  }) : _ctx = ctx;
+  });
 
   DateTime get createdAt => id.createdAt;
 

@@ -6,8 +6,7 @@ final class MessageDeleteBulkCacheListener
     implements CacheListener<List<Map<String, dynamic>>> {
   final MarshallerContract _marshaller;
 
-  MessageDeleteBulkCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  MessageDeleteBulkCacheListener({required this._marshaller});
 
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {

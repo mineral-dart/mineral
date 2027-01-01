@@ -14,7 +14,7 @@ final class EtfEncoderStrategy implements EncodingStrategy {
 
   final LoggerContract _logger;
 
-  EtfEncoderStrategy({required LoggerContract logger}) : _logger = logger;
+  EtfEncoderStrategy({required this._logger});
 
   @override
   WebsocketMessage decode(WebsocketMessage message) {

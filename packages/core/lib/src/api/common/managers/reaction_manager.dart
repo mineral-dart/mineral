@@ -9,11 +9,7 @@ final class ReactionManager {
   final String _messageId;
   final String _channelId;
 
-  ReactionManager(
-    this._messageId,
-    this._channelId, {
-    required EntityContext ctx,
-  }) : _ctx = ctx;
+  ReactionManager(this._messageId, this._channelId, {required this._ctx});
 
   Future<void> add(PartialEmoji emoji) =>
       _datastore.reaction.add(_channelId, _messageId, emoji);

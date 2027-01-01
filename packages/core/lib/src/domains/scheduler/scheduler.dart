@@ -64,18 +64,13 @@ final class Scheduler {
   onTaskError;
 
   Scheduler({
-    required StorageContract storage,
-    required LoggerContract logger,
-    DateTime Function() now = DateTime.now,
-    Timer Function(Duration delay, void Function() run) createTimer = Timer.new,
-    Duration shutdownGrace = const Duration(seconds: 5),
-    ShardPlan? shardPlan,
-  }) : _storage = storage,
-       _logger = logger,
-       _now = now,
-       _createTimer = createTimer,
-       _shutdownGrace = shutdownGrace,
-       _shardPlan = shardPlan;
+    required this._storage,
+    required this._logger,
+    this._now = DateTime.now,
+    this._createTimer = Timer.new,
+    this._shutdownGrace = const Duration(seconds: 5),
+    this._shardPlan,
+  });
 
   bool get _isSplit => _shardPlan?.isSplit ?? false;
 

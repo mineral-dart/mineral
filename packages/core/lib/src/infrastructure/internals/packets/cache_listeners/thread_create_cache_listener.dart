@@ -6,8 +6,7 @@ final class ThreadCreateCacheListener
     implements CacheListener<Map<String, dynamic>> {
   final MarshallerContract _marshaller;
 
-  ThreadCreateCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  ThreadCreateCacheListener({required this._marshaller});
 
   @override
   Future<Map<String, dynamic>> update(ShardMessage message) async => _marshaller

@@ -8,7 +8,7 @@ final class TemplateManager {
 
   final Snowflake _guildId;
 
-  TemplateManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  TemplateManager(this._guildId, {required this._ctx});
 
   /// Fetch all templates for the guild, keyed by template code.
   /// ```dart

@@ -18,11 +18,7 @@ final class MessageDeletePacket implements ChangePacket<Map<String, dynamic>?> {
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
 
-  MessageDeletePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+  MessageDeletePacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

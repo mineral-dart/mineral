@@ -133,9 +133,9 @@ void main() {
 
     test('propagates validation errors', () {
       expect(
-        () => ModalBuilder(
-          'm',
-        ).addFileUpload(customId: 'a', label: 'l', fileTypes: ['pdf']),
+        () =>
+            ModalBuilder('m')
+                .addFileUpload(customId: 'a', label: 'l', fileTypes: ['pdf']),
         throwsArgumentError,
       );
     });

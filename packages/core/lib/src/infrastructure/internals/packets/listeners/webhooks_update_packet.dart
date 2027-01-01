@@ -14,8 +14,7 @@ final class WebhooksUpdatePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  WebhooksUpdatePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  WebhooksUpdatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

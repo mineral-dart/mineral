@@ -75,9 +75,8 @@ void main() {
     channelDataStore = MockDataStore();
     final ctx = buildCtx(dataStore: channelDataStore, wss: wss);
     fakeChannel = _buildGuildTextChannel(ctx);
-    when(
-      () => channelDataStore.channel,
-    ).thenReturn(FakeChannelPart(fakeChannel));
+    when(() => channelDataStore.channel)
+        .thenReturn(FakeChannelPart(fakeChannel));
 
     marshaller = FakeMarshaller(
       cache: cache,

@@ -40,9 +40,8 @@ void main() {
     dispatched = 0;
     final dataStore = MockDataStore();
     final ctx = buildCtx(dataStore: dataStore, wss: wss);
-    when(
-      () => dataStore.guild,
-    ).thenReturn(FakeGuildPart(buildMinimalGuild(_guildId, ctx)));
+    when(() => dataStore.guild)
+        .thenReturn(FakeGuildPart(buildMinimalGuild(_guildId, ctx)));
     packet = GuildMemberChunkPacket(
       marshaller: FakeMarshaller(
         cache: FakeCacheProvider(),

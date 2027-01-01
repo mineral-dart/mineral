@@ -40,8 +40,8 @@ final class MemberVoiceManager {
     this._guildId,
     this._memberId,
     this._voiceState, {
-    required EntityContext ctx,
-  }) : _ctx = ctx;
+    required this._ctx,
+  });
 
   /// Mute the [Member].
   /// ```dart

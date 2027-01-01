@@ -23,8 +23,7 @@ final class ThreadsManager implements GuildThreadManager, ChannelThreadManager {
   final Snowflake? _guildId;
   final Snowflake? _channelId;
 
-  ThreadsManager(this._guildId, this._channelId, {required EntityContext ctx})
-    : _ctx = ctx;
+  ThreadsManager(this._guildId, this._channelId, {required this._ctx});
 
   @override
   Future<ThreadResult> fetchActives() =>

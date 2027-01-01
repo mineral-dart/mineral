@@ -21,7 +21,7 @@ final class Bot {
   final PartialApplication application;
 
   Bot._({
-    required WebsocketOrchestratorContract wss,
+    required this._wss,
     required this.id,
     required this.discriminator,
     required this.version,
@@ -35,9 +35,8 @@ final class Bot {
     required this.presences,
     required this.guildIds,
     required this.application,
-    EntityContext? ctx,
-  }) : _wss = wss,
-       _ctx = ctx;
+    this._ctx,
+  });
 
   /// Manager for application-owned emojis (usable across all guilds).
   /// ```dart

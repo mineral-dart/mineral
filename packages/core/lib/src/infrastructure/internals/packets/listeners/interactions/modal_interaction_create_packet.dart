@@ -28,16 +28,12 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
   final EntityContext _entityContext;
 
   ModalInteractionCreatePacket({
-    required LoggerContract logger,
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
+    required this._logger,
+    required this._marshaller,
+    required this._dataStore,
     required InteractiveComponentManagerContract interactiveComponent,
-    required EntityContext entityContext,
-  }) : _logger = logger,
-       _marshaller = marshaller,
-       _dataStore = dataStore,
-       _interactiveComponentManager = interactiveComponent,
-       _entityContext = entityContext;
+    required this._entityContext,
+  }) : _interactiveComponentManager = interactiveComponent;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

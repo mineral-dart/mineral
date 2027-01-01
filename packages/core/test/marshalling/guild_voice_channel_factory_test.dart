@@ -31,17 +31,15 @@ void main() {
           ..update(_voiceState('123', '1'))
           ..update(_voiceState('1234', '2'));
 
-        final channel =
-            await serializer.serialize({
-                  'id': '100',
-                  'type': 2,
-                  'name': 'voice',
-                  'position': 1,
-                  'guild_id': '123',
-                  'parent_id': null,
-                  'permission_overwrites': [],
-                })
-                as GuildVoiceChannel;
+        final channel = await serializer.serialize({
+          'id': '100',
+          'type': 2,
+          'name': 'voice',
+          'position': 1,
+          'guild_id': '123',
+          'parent_id': null,
+          'permission_overwrites': [],
+        }) as GuildVoiceChannel;
 
         expect(channel.members, hasLength(1));
         expect(channel.members.single.userId, equals(Snowflake('1')));
@@ -56,17 +54,15 @@ void main() {
         'channel_id': '200',
       });
 
-      final channel =
-          await serializer.serialize({
-                'id': '100',
-                'type': 2,
-                'name': 'voice',
-                'position': 1,
-                'guild_id': '123',
-                'parent_id': null,
-                'permission_overwrites': [],
-              })
-              as GuildVoiceChannel;
+      final channel = await serializer.serialize({
+        'id': '100',
+        'type': 2,
+        'name': 'voice',
+        'position': 1,
+        'guild_id': '123',
+        'parent_id': null,
+        'permission_overwrites': [],
+      }) as GuildVoiceChannel;
 
       expect(channel.members, isEmpty);
     });

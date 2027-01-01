@@ -29,7 +29,7 @@ final class MemoryProvider implements CacheProviderContract {
   Duration get _sweeperInterval => config.sweeperInterval;
 
   /// [env] is not read, it lets `setCache` take `MemoryProvider.new`.
-  MemoryProvider(Env env, {LoggerContract? logger}) : _logger = logger;
+  MemoryProvider(Env env, {this._logger});
 
   @override
   void init() {

@@ -66,7 +66,7 @@ final class MessageReaction
   final MessageReactionType type;
 
   MessageReaction({
-    required EntityContext ctx,
+    required this._ctx,
     required this.guildId,
     required this.channelId,
     required this.userId,
@@ -74,7 +74,7 @@ final class MessageReaction
     required this.emoji,
     required this.isBurst,
     required this.type,
-  }) : _ctx = ctx;
+  });
 
   /// Get related [User]
   /// ```dart

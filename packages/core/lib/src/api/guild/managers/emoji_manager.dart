@@ -9,7 +9,7 @@ final class EmojiManager {
 
   final Snowflake _guildId;
 
-  EmojiManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  EmojiManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's channels.
   /// ```dart

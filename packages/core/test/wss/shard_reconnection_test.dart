@@ -55,10 +55,9 @@ final class _WorkingShardingConfig implements ShardingConfigContract {
 
   _WorkingShardingConfig({
     required LoggerContract logger,
-    int maxReconnectAttempts = 5,
+    this._maxReconnectAttempts = 5,
     this.maxReconnectDelay = Duration.zero,
-  }) : _maxReconnectAttempts = maxReconnectAttempts,
-       encoding = JsonEncoderStrategy(logger: logger);
+  }) : encoding = JsonEncoderStrategy(logger: logger);
 
   @override
   String get token => 'fake-token';
@@ -390,35 +389,32 @@ void main() {
         expect(attemptLogs, hasLength(2));
       });
 
-      test(
-        'allows reconnection after previously hitting max attempts',
-        () async {
-          shard = _createShard(maxReconnectAttempts: 1, logger: logger);
-          fakeClient = FakeWebsocketClient();
-          shard.client = fakeClient;
-          auth = shard.authentication;
+      test('allows reconnection after previously hitting max attempts', () async {
+        shard = _createShard(maxReconnectAttempts: 1, logger: logger);
+        fakeClient = FakeWebsocketClient();
+        shard.client = fakeClient;
+        auth = shard.authentication;
 
-          // First reconnect is allowed (attempt 1)
-          await _attempt(auth.reconnect);
+        // First reconnect is allowed (attempt 1)
+        await _attempt(auth.reconnect);
 
-          // Second would throw FatalGatewayException
-          await _attempt(auth.reconnect);
+        // Second would throw FatalGatewayException
+        await _attempt(auth.reconnect);
 
-          // Reset counter
-          auth.resetReconnectAttempts();
+        // Reset counter
+        auth.resetReconnectAttempts();
 
-          // Should be able to reconnect again
-          final errors = <Object>[];
-          await _attempt(auth.reconnect, errors);
+        // Should be able to reconnect again
+        final errors = <Object>[];
+        await _attempt(auth.reconnect, errors);
 
-          // After reset, the reconnect should succeed (log a warning, not throw)
-          final postResetWarnings = logger.warnings
-              .where((w) => w.contains('Reconnecting'))
-              .toList();
-          expect(postResetWarnings.length, greaterThanOrEqualTo(2));
-          expect(errors.whereType<FatalGatewayException>(), isEmpty);
-        },
-      );
+        // After reset, the reconnect should succeed (log a warning, not throw)
+        final postResetWarnings = logger.warnings
+            .where((w) => w.contains('Reconnecting'))
+            .toList();
+        expect(postResetWarnings.length, greaterThanOrEqualTo(2));
+        expect(errors.whereType<FatalGatewayException>(), isEmpty);
+      });
     });
 
     group('shutdown()', () {

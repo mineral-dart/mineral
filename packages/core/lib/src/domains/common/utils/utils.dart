@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
 FutureOr<T?> createOrNull<T>({

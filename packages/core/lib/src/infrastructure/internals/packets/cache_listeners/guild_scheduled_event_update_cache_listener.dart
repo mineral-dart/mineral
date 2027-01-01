@@ -6,9 +6,7 @@ final class GuildScheduledEventUpdateCacheListener
     implements CacheListener<CacheChange> {
   final MarshallerContract _marshaller;
 
-  GuildScheduledEventUpdateCacheListener({
-    required MarshallerContract marshaller,
-  }) : _marshaller = marshaller;
+  GuildScheduledEventUpdateCacheListener({required this._marshaller});
 
   @override
   Future<CacheChange> update(ShardMessage message) async {

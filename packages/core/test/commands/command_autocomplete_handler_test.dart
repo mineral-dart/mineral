@@ -517,9 +517,8 @@ void main() {
 
       test('still calls the handler when a lookup throws', () async {
         final guildPart = _MockGuildPart();
-        when(
-          () => guildPart.get(any(), any()),
-        ).thenAnswer((_) async => throw Exception('rate limited'));
+        when(() => guildPart.get(any(), any()))
+            .thenAnswer((_) async => throw Exception('rate limited'));
         when(() => fakeDataStore.guild).thenReturn(guildPart);
 
         final captured = await run(autocompletePayload(guildPayload()));
@@ -647,46 +646,43 @@ void main() {
         expect(logger.warnings, contains(contains('No focused option found')));
       });
 
-      test(
-        'does not break when a non-autocomplete option exists alongside autocomplete one',
-        () async {
-          bool handlerCalled = false;
+      test('does not break when a non-autocomplete option exists alongside autocomplete one', () async {
+        bool handlerCalled = false;
 
-          final command = CommandDeclarationBuilder()
-            ..setName('mixed')
-            ..setDescription('Mixed options')
-            ..addOption(
-              Option.string(
-                name: 'ac',
-                description: 'Autocomplete option',
-                autocomplete: true,
-                onAutocomplete: (ctx) {
-                  handlerCalled = true;
-                  return [Choice('X', 'x')];
-                },
-              ),
-            )
-            ..addOption(Option.boolean(name: 'flag', description: 'A flag'))
-            ..setHandle((ctx, opts) {});
+        final command = CommandDeclarationBuilder()
+          ..setName('mixed')
+          ..setDescription('Mixed options')
+          ..addOption(
+            Option.string(
+              name: 'ac',
+              description: 'Autocomplete option',
+              autocomplete: true,
+              onAutocomplete: (ctx) {
+                handlerCalled = true;
+                return [Choice('X', 'x')];
+              },
+            ),
+          )
+          ..addOption(Option.boolean(name: 'flag', description: 'A flag'))
+          ..setHandle((ctx, opts) {});
 
-          manager.addCommand(command);
+        manager.addCommand(command);
 
-          await manager.handleAutocomplete({
-            'id': '777777777777777777',
-            'token': 'tok',
-            'data': {
-              'name': 'mixed',
-              'options': [
-                {'name': 'ac', 'type': 3, 'value': 'x', 'focused': true},
-                {'name': 'flag', 'type': 5, 'value': true},
-              ],
-            },
-          });
+        await manager.handleAutocomplete({
+          'id': '777777777777777777',
+          'token': 'tok',
+          'data': {
+            'name': 'mixed',
+            'options': [
+              {'name': 'ac', 'type': 3, 'value': 'x', 'focused': true},
+              {'name': 'flag', 'type': 5, 'value': true},
+            ],
+          },
+        });
 
-          expect(handlerCalled, isTrue);
-          expect(fakePart.autocompleteResults, hasLength(1));
-        },
-      );
+        expect(handlerCalled, isTrue);
+        expect(fakePart.autocompleteResults, hasLength(1));
+      });
     });
   });
 }

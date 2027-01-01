@@ -76,9 +76,8 @@ void main() {
       restoreIoc = createTestIoc(dataStore: fakeStore).restore;
       final dataStore = MockDataStore();
       when(() => dataStore.requestBucket).thenReturn(fakeStore.requestBucket);
-      when(
-        () => dataStore.interaction,
-      ).thenReturn(InteractionPart(FakeMarshaller(), fakeStore));
+      when(() => dataStore.interaction)
+          .thenReturn(InteractionPart(FakeMarshaller(), fakeStore));
       final runtimeState = RuntimeState()..bot = _buildBot();
       interaction = Interaction(
         'tok',

@@ -7,12 +7,12 @@ import 'package:mineral/src/domains/services/cache/cache_ttl_policy.dart';
 /// entries never expire and no automatic invalidation runs.
 final class CacheConfig {
   const CacheConfig({
-    CacheTtlPolicy? ttlPolicy,
+    this._ttlPolicy,
     this.clearOnReady = true,
     this.invalidationEnabled = true,
     this.sweeperInterval = const Duration(minutes: 1),
     this.staggerClearMs = 500,
-  }) : _ttlPolicy = ttlPolicy;
+  });
 
   /// Default configuration (TTL active, invalidation listener enabled).
   factory CacheConfig.defaults() => const CacheConfig();

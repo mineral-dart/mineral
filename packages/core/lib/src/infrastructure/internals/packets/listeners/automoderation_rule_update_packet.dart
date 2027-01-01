@@ -16,8 +16,7 @@ final class AutoModerationRuleUpdatePacket
 
   final MarshallerContract _marshaller;
 
-  AutoModerationRuleUpdatePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  AutoModerationRuleUpdatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

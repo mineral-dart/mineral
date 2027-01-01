@@ -38,14 +38,11 @@ final class RedisSession {
   /// [prepare] runs on every new connection, once it is authenticated.
   RedisSession(
     this.settings, {
-    required String? password,
+    required this._password,
     required RedisTransport Function() transport,
-    Future<void> Function(RedisTransport transport)? prepare,
-    Duration timeout = const Duration(seconds: 10),
-  }) : _password = password,
-       _createTransport = transport,
-       _prepare = prepare,
-       _timeout = timeout;
+    this._prepare,
+    this._timeout = const Duration(seconds: 10),
+  }) : _createTransport = transport;
 
   Future<void> open() => _connect();
 

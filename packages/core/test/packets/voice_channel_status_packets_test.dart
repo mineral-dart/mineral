@@ -79,9 +79,8 @@ final class _Dispatched {
 MockDataStore _ds({bool withChannel = true}) {
   final ds = MockDataStore();
   final ctx = buildCtx(dataStore: ds, wss: FakeWebsocketOrchestrator());
-  when(
-    () => ds.guild,
-  ).thenReturn(FakeGuildPart(buildMinimalGuild(_guildId, ctx)));
+  when(() => ds.guild)
+      .thenReturn(FakeGuildPart(buildMinimalGuild(_guildId, ctx)));
   when(
     () => ds.channel,
   ).thenReturn(FakeChannelPart(withChannel ? _buildVoiceChannel(ctx) : null));

@@ -7,8 +7,7 @@ final class GuildEmojisUpdateCacheListener
     implements CacheListener<List<Map<String, dynamic>>> {
   final MarshallerContract _marshaller;
 
-  GuildEmojisUpdateCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  GuildEmojisUpdateCacheListener({required this._marshaller});
 
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {

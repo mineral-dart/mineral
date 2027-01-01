@@ -14,8 +14,7 @@ final class StageInstanceDeletePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  StageInstanceDeletePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  StageInstanceDeletePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

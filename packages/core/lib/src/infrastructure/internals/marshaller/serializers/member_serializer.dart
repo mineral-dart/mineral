@@ -101,9 +101,9 @@ final class MemberSerializer implements PayloadSerializerContract<Member> {
     );
 
     final memberRoleManager = MemberRoleManager(
-      List.from(
-        json['roles'] as Iterable<dynamic>,
-      ).map((e) => Snowflake.parse(e as String)).toList(),
+      List.from(json['roles'] as Iterable<dynamic>)
+          .map((e) => Snowflake.parse(e as String))
+          .toList(),
       Snowflake.parse(json['guild_id']),
       Snowflake.parse(json['id'] as String),
       ctx: _ctx,

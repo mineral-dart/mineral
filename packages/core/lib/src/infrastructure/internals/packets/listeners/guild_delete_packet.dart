@@ -13,8 +13,7 @@ final class GuildDeletePacket implements ChangePacket<Map<String, dynamic>?> {
 
   final MarshallerContract _marshaller;
 
-  GuildDeletePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  GuildDeletePacket({required this._marshaller});
 
   @override
   Future<void> listen(

@@ -6,8 +6,7 @@ final class ThreadListSyncCacheListener
     implements CacheListener<List<Map<String, dynamic>>> {
   final MarshallerContract _marshaller;
 
-  ThreadListSyncCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  ThreadListSyncCacheListener({required this._marshaller});
 
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {

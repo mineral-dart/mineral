@@ -6,9 +6,7 @@ final class AutomoderationRuleCreateCacheListener
     implements CacheListener<Map<String, dynamic>> {
   final MarshallerContract _marshaller;
 
-  AutomoderationRuleCreateCacheListener({
-    required MarshallerContract marshaller,
-  }) : _marshaller = marshaller;
+  AutomoderationRuleCreateCacheListener({required this._marshaller});
 
   @override
   Future<Map<String, dynamic>> update(ShardMessage message) async => _marshaller

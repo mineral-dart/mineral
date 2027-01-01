@@ -6,8 +6,7 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class GuildMemberRemoveCacheListener implements CacheListener<void> {
   final MarshallerContract _marshaller;
 
-  GuildMemberRemoveCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  GuildMemberRemoveCacheListener({required this._marshaller});
 
   @override
   Future<void> update(ShardMessage message) async =>

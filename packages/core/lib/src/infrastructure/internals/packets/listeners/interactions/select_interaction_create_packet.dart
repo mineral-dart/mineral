@@ -24,16 +24,12 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
   final EntityContext _entityContext;
 
   SelectInteractionCreatePacket({
-    required LoggerContract logger,
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
+    required this._logger,
+    required this._marshaller,
+    required this._dataStore,
     required InteractiveComponentManagerContract interactiveComponent,
-    required EntityContext entityContext,
-  }) : _logger = logger,
-       _marshaller = marshaller,
-       _dataStore = dataStore,
-       _interactiveComponentManager = interactiveComponent,
-       _entityContext = entityContext;
+    required this._entityContext,
+  }) : _interactiveComponentManager = interactiveComponent;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -55,17 +51,17 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
 
       final guildId = Snowflake.nullable(payload['guild_id'] as String?);
       final SelectContext ctx = await switch (guildId) {
-        String() =>
-          GuildSelectContext.fromMap(_dataStore, _entityContext, payload)
-              as Future<SelectContext>,
-        _ =>
-          PrivateSelectContext.fromMap(
-                _marshaller,
-                _dataStore,
-                _entityContext,
-                payload,
-              )
-              as Future<SelectContext>,
+        String() => GuildSelectContext.fromMap(
+          _dataStore,
+          _entityContext,
+          payload,
+        ) as Future<SelectContext>,
+        _ => PrivateSelectContext.fromMap(
+          _marshaller,
+          _dataStore,
+          _entityContext,
+          payload,
+        ) as Future<SelectContext>,
       };
 
       switch (selectMenuType) {

@@ -22,12 +22,12 @@ final class Typing {
   final DateTime timestamp;
 
   Typing({
-    required EntityContext ctx,
+    required this._ctx,
     required this.guildId,
     required this.channelId,
     required this.userId,
     required this.timestamp,
-  }) : _ctx = ctx;
+  });
 
   TypingType get type =>
       guildId == null ? TypingType.private : TypingType.guild;

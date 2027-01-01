@@ -87,12 +87,8 @@ final class RecordingHttpClient implements HttpClientContract {
       }
     }
 
-    if (segments case [
-      'guilds',
-      final guildId,
-      'members',
-      final memberId,
-    ] when method == 'PATCH' && memberId != '@me') {
+    if (segments case ['guilds', final guildId, 'members', final memberId]
+        when method == 'PATCH' && memberId != '@me') {
       return _editMember(
         guildId,
         memberId,
@@ -101,9 +97,8 @@ final class RecordingHttpClient implements HttpClientContract {
       ).toResponse<T>(method, r.url);
     }
 
-    return RestAnswer.ok(
-      _interpret(method, segments, body, reason),
-    ).toResponse<T>(method, r.url);
+    return RestAnswer.ok(_interpret(method, segments, body, reason))
+        .toResponse<T>(method, r.url);
   }
 
   RestAnswer? _route(
@@ -203,12 +198,14 @@ final class RecordingHttpClient implements HttpClientContract {
 
     // /webhooks/{applicationId}/{token} — followups, and replies edited on
     // /messages/{id}
-    if (segments case [
-      'webhooks',
-      SimulationIds.applicationId,
-      final token,
-      ...final rest,
-    ] when method == 'POST' || method == 'PATCH') {
+    if (segments
+        case [
+          'webhooks',
+          SimulationIds.applicationId,
+          final token,
+          ...final rest,
+        ]
+        when method == 'POST' || method == 'PATCH') {
       return _recordInteractionMessage(token, rest.lastOrNull, map);
     }
 

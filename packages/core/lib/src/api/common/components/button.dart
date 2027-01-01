@@ -25,20 +25,14 @@ final class Button implements MessageComponent {
   final bool _disabled;
 
   Button({
-    required ButtonType type,
-    String? customId,
-    String? label,
-    String? url,
-    String? skuId,
-    PartialEmoji? emoji,
+    required this._type,
+    this._customId,
+    this._label,
+    this._url,
+    this._skuId,
+    this._emoji,
     bool? disabled,
-  }) : _type = type,
-       _customId = customId,
-       _label = label,
-       _url = url,
-       _skuId = skuId,
-       _emoji = emoji,
-       _disabled = disabled ?? false;
+  }) : _disabled = disabled ?? false;
 
   /// The style of the button.
   ButtonType get style => _type;

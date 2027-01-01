@@ -17,10 +17,9 @@ final class MessageDeleteBulkPacket
   final DataStoreContract _dataStore;
 
   MessageDeleteBulkPacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+    required this._marshaller,
+    required this._dataStore,
+  });
 
   @override
   Future<void> listen(

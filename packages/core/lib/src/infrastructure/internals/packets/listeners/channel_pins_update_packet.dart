@@ -19,11 +19,7 @@ final class ChannelPinsUpdatePacket implements EventPacket {
   final LoggerContract _logger;
   final DataStoreContract _dataStore;
 
-  ChannelPinsUpdatePacket({
-    required LoggerContract logger,
-    required DataStoreContract dataStore,
-  }) : _logger = logger,
-       _dataStore = dataStore;
+  ChannelPinsUpdatePacket({required this._logger, required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

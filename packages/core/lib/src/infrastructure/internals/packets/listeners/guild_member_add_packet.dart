@@ -14,11 +14,7 @@ final class GuildMemberAddPacket implements ChangePacket<Map<String, dynamic>> {
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
 
-  GuildMemberAddPacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+  GuildMemberAddPacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

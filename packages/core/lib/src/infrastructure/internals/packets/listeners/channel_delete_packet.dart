@@ -17,8 +17,7 @@ final class ChannelDeletePacket implements ChangePacket<Map<String, dynamic>> {
 
   final MarshallerContract _marshaller;
 
-  ChannelDeletePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  ChannelDeletePacket({required this._marshaller});
 
   @override
   Future<void> listen(

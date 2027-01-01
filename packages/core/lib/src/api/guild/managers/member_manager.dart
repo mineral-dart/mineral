@@ -11,7 +11,7 @@ final class MemberManager {
 
   final Snowflake _guildId;
 
-  MemberManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  MemberManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's channels.
   /// ```dart

@@ -70,9 +70,8 @@ void main() {
     when(() => ds.guild).thenReturn(guildPart);
     when(() => ds.role).thenReturn(rolePart);
     ctx = buildCtx(dataStore: ds);
-    when(
-      () => guildPart.get(guildId, false),
-    ).thenAnswer((_) async => buildMinimalGuild(guildId, ctx));
+    when(() => guildPart.get(guildId, false))
+        .thenAnswer((_) async => buildMinimalGuild(guildId, ctx));
     final all = {
       for (final role in [
         role(guildId, 0),

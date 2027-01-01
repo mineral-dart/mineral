@@ -9,8 +9,7 @@ final class ScheduledEventManager {
 
   final Snowflake _guildId;
 
-  ScheduledEventManager(this._guildId, {required EntityContext ctx})
-    : _ctx = ctx;
+  ScheduledEventManager(this._guildId, {required this._ctx});
 
   /// Fetch all scheduled events for the guild, keyed by event id.
   /// ```dart

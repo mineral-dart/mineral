@@ -59,7 +59,7 @@ final class ChannelProperties {
   final ThreadsManager threads;
 
   ChannelProperties({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.type,
     required this.name,
@@ -91,7 +91,7 @@ final class ChannelProperties {
     required this.defaultSortOrder,
     required this.defaultForumLayout,
     required this.threads,
-  }) : _ctx = ctx;
+  });
 
   static Future<ChannelProperties> serializeCache(
     MarshallerContract marshaller,

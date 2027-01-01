@@ -16,12 +16,10 @@ final class GuildMemberChunkPacket implements ListenablePacket {
   final WebsocketOrchestratorContract _wss;
 
   GuildMemberChunkPacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-    required WebsocketOrchestratorContract wss,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore,
-       _wss = wss;
+    required this._marshaller,
+    required this._dataStore,
+    required this._wss,
+  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

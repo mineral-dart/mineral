@@ -7,21 +7,20 @@ final class GuildStickersUpdateCacheListener
     implements CacheListener<List<Map<String, dynamic>>> {
   final MarshallerContract _marshaller;
 
-  GuildStickersUpdateCacheListener({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  GuildStickersUpdateCacheListener({required this._marshaller});
 
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {
     final guildId = message.payload['guild_id'] as Object;
     final raws =
-        await List.from(message.payload['stickers'] as Iterable<dynamic>).map((
-          element,
-        ) async {
-          return _marshaller.serializers.sticker.normalize({
-            ...(element as Map<String, dynamic>),
-            'guild_id': guildId,
-          });
-        }).wait;
+        await List.from(message.payload['stickers'] as Iterable<dynamic>)
+            .map((element) async {
+              return _marshaller.serializers.sticker.normalize({
+                ...(element as Map<String, dynamic>),
+                'guild_id': guildId,
+              });
+            })
+            .wait;
 
     final cacheKey = _marshaller.cacheKey;
     await _marshaller.cache.putIndex(

@@ -12,10 +12,7 @@ class DefaultRunningStrategy implements RunningStrategy {
   final PacketDispatcherContract packetDispatcher;
   final LoggerContract _logger;
 
-  DefaultRunningStrategy(
-    this.packetDispatcher, {
-    required LoggerContract logger,
-  }) : _logger = logger;
+  DefaultRunningStrategy(this.packetDispatcher, {required this._logger});
 
   @override
   Future<void> init(RunningStrategyFactory createShards) async {

@@ -15,11 +15,7 @@ final class ThreadUpdatePacket implements ChangePacket<CacheChange> {
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
 
-  ThreadUpdatePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+  ThreadUpdatePacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

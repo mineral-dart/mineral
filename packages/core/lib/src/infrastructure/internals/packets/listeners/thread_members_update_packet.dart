@@ -18,11 +18,7 @@ final class ThreadMembersUpdatePacket implements EventPacket {
   final LoggerContract _logger;
   final DataStoreContract _dataStore;
 
-  ThreadMembersUpdatePacket({
-    required LoggerContract logger,
-    required DataStoreContract dataStore,
-  }) : _logger = logger,
-       _dataStore = dataStore;
+  ThreadMembersUpdatePacket({required this._logger, required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

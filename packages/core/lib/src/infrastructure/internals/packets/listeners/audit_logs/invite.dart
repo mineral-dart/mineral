@@ -40,11 +40,9 @@ Future<AuditLog> inviteDeleteAuditLogHandler(
   EntityContext ctx,
 ) async {
   final options = json['options'] as Map<String, dynamic>?;
-  final code =
-      List.from(json['changes'] as Iterable<dynamic>).firstWhereOrNull(
-            (change) => (change as Map<String, dynamic>)['key'] == 'code',
-          )
-          as Map<String, dynamic>?;
+  final code = List.from(json['changes'] as Iterable<dynamic>).firstWhereOrNull(
+    (change) => (change as Map<String, dynamic>)['key'] == 'code',
+  ) as Map<String, dynamic>?;
 
   return InviteDeleteAuditLog(
     guildId: Snowflake.parse(json['guild_id']),

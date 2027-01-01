@@ -29,10 +29,7 @@ final class GuildAuditLogEntryCreatePacket implements EventPacket {
   final LoggerContract logger;
   final EntityContext _ctx;
 
-  GuildAuditLogEntryCreatePacket({
-    required this.logger,
-    required EntityContext ctx,
-  }) : _ctx = ctx;
+  GuildAuditLogEntryCreatePacket({required this.logger, required this._ctx});
 
   @override
   PacketType get packetType => PacketType.guildAuditLogEntryCreate;

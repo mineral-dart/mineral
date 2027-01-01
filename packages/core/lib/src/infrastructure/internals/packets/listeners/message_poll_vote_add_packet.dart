@@ -17,8 +17,7 @@ final class MessagePollVoteAddPacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  MessagePollVoteAddPacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  MessagePollVoteAddPacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -14,8 +14,7 @@ final class IntegrationDeletePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  IntegrationDeletePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  IntegrationDeletePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -14,8 +14,7 @@ final class StageInstanceCreatePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  StageInstanceCreatePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  StageInstanceCreatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -14,8 +14,7 @@ final class GuildSoundboardSoundsUpdatePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  GuildSoundboardSoundsUpdatePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  GuildSoundboardSoundsUpdatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

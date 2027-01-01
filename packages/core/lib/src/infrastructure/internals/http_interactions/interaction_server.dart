@@ -31,14 +31,11 @@ final class InteractionServer {
   final Queue<Completer<Uint8List?>> _reading = Queue();
 
   InteractionServer({
-    required InteractionSignature signature,
-    required void Function(Map<String, dynamic> payload) onInteraction,
-    required LoggerContract logger,
-    Duration bodyTimeout = const Duration(seconds: 5),
-  }) : _signature = signature,
-       _onInteraction = onInteraction,
-       _logger = logger,
-       _bodyTimeout = bodyTimeout;
+    required this._signature,
+    required this._onInteraction,
+    required this._logger,
+    this._bodyTimeout = const Duration(seconds: 5),
+  });
 
   /// The port in use, once [open] is done.
   int get port => _server!.port;
@@ -175,10 +172,8 @@ final class InteractionServer {
       );
     }
     try {
-      return await Future.any([
-        dropped.future,
-        _read(request),
-      ]).timeout(_bodyTimeout);
+      return await Future.any([dropped.future, _read(request)])
+          .timeout(_bodyTimeout);
     } finally {
       _reading.remove(dropped);
     }

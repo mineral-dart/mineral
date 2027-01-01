@@ -8,7 +8,7 @@ final class SoundboardManager {
 
   final Snowflake _guildId;
 
-  SoundboardManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  SoundboardManager(this._guildId, {required this._ctx});
 
   /// Fetch all soundboard sounds for this guild, keyed by soundId.
   /// ```dart
