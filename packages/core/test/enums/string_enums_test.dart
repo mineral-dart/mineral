@@ -201,23 +201,17 @@ void main() {
       },
     );
 
-    test(
-      'listToBitfield(bitfieldToList(x)) round-trips a combination covering every bit',
-      () {
-        final raw = Permission.values
-            .where((p) => p != Permission.unknown)
-            .fold<int>(
-              0,
-              (previous, permission) => previous | permission.value,
-            );
+    test('listToBitfield(bitfieldToList(x)) round-trips a combination covering every bit', () {
+      final raw = Permission.values
+          .where((p) => p != Permission.unknown)
+          .fold<int>(0, (previous, permission) => previous | permission.value);
 
-        final roundTripped = listToBitfield(
-          bitfieldToList(Permission.values, raw),
-        );
+      final roundTripped = listToBitfield(
+        bitfieldToList(Permission.values, raw),
+      );
 
-        expect(roundTripped, equals(raw));
-      },
-    );
+      expect(roundTripped, equals(raw));
+    });
   });
 
   group('InteractionContextType', () {

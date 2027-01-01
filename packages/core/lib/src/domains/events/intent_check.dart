@@ -32,9 +32,7 @@ final class IntentCheck {
 
   /// [intents] is the bitfield sent to Discord, [listened] the events that
   /// have a handler.
-  const IntentCheck({required int intents, required Set<Event> listened})
-    : _intents = intents,
-      _listened = listened;
+  const IntentCheck({required this._intents, required this._listened});
 
   /// One message per listened event that Discord will never send.
   List<String> get missing {

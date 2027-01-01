@@ -145,12 +145,10 @@ void main() {
     when(() => ds.guild).thenReturn(guildPart);
     when(() => ds.channel).thenReturn(channelPart);
     when(() => ds.user).thenReturn(userPart);
-    when(
-      () => guildPart.get(any(), any()),
-    ).thenAnswer((_) async => buildMinimalGuild(_guildId, ctx));
-    when(
-      () => channelPart.get<Channel>(any(), any()),
-    ).thenAnswer((_) async => null);
+    when(() => guildPart.get(any(), any()))
+        .thenAnswer((_) async => buildMinimalGuild(_guildId, ctx));
+    when(() => channelPart.get<Channel>(any(), any()))
+        .thenAnswer((_) async => null);
     when(
       () => userPart.get(any(), any()),
     ).thenAnswer((i) async => _user(ctx, i.positionalArguments[0].toString()));

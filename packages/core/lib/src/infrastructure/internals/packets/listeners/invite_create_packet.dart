@@ -13,8 +13,7 @@ final class InviteCreatePacket implements ChangePacket<Map<String, dynamic>> {
 
   final MarshallerContract _marshaller;
 
-  InviteCreatePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  InviteCreatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

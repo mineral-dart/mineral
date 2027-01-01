@@ -13,8 +13,7 @@ final class GuildBanAddPacket implements ChangePacket<void> {
 
   final DataStoreContract _dataStore;
 
-  GuildBanAddPacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  GuildBanAddPacket({required this._dataStore});
 
   @override
   Future<void> listen(

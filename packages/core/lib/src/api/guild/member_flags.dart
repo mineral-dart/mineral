@@ -20,7 +20,7 @@ final class MemberFlagsManager {
 
   int get _bitfield => _flags.fold(0, (acc, element) => acc | element.value);
 
-  MemberFlagsManager(this._flags, {required EntityContext ctx}) : _ctx = ctx;
+  MemberFlagsManager(this._flags, {required this._ctx});
 
   /// Allow the member to bypass verification.
   ///

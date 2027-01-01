@@ -33,9 +33,8 @@ final class StageInstancePart extends BasePart
       if (sendStartNotification != null)
         'send_start_notification': sendStartNotification,
       if (guildScheduledEventId != null)
-        'guild_scheduled_event_id': Snowflake.parse(
-          guildScheduledEventId,
-        ).value,
+        'guild_scheduled_event_id': Snowflake.parse(guildScheduledEventId)
+            .value,
     };
 
     final req = Request.json(

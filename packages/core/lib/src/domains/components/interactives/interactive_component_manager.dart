@@ -48,8 +48,7 @@ final class InteractiveComponentManager
 
   final LoggerContract _logger;
 
-  InteractiveComponentManager({required LoggerContract logger})
-    : _logger = logger;
+  InteractiveComponentManager({required this._logger});
 
   @override
   void register(InteractiveComponent component) {

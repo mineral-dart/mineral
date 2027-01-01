@@ -24,9 +24,8 @@ import '../helpers/raw_payloads.dart';
 
 DataStoreContract _dataStore(HttpClientContract http) {
   final dataStore = MockDataStore();
-  when(
-    () => dataStore.interaction,
-  ).thenReturn(InteractionPart(FakeMarshaller(), FakeDataStore(http)));
+  when(() => dataStore.interaction)
+      .thenReturn(InteractionPart(FakeMarshaller(), FakeDataStore(http)));
   return dataStore;
 }
 

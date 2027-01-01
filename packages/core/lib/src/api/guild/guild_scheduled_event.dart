@@ -69,7 +69,7 @@ final class GuildScheduledEvent {
   final String? image;
 
   GuildScheduledEvent({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.guildId,
     required this.name,
@@ -85,7 +85,7 @@ final class GuildScheduledEvent {
     this.entityMetadata,
     this.userCount,
     this.image,
-  }) : _ctx = ctx;
+  });
 
   Future<Guild> resolveServer() async {
     return _datastore.guild.get(guildId.value, false);

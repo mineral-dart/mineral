@@ -261,71 +261,68 @@ void main() {
     });
 
     group('getMessage', () {
-      test(
-        'sends GET to /webhooks/:id/:token/messages/:messageId and returns null on empty body',
-        () async {
-          final result = await webhook.getMessage(
-            id: '111111111111111111',
-            token: 'secret-token',
-            messageId: '999999999999999999',
-          );
-
-          expect(http.calls, hasLength(1));
-          expect(http.calls.single.method, equals('GET'));
-          expect(
-            http.calls.single.path,
-            equals(
-              '/webhooks/111111111111111111/secret-token/messages/999999999999999999',
-            ),
-          );
-          expect(result, isNull);
-        },
-      );
-    });
-
-    group('editMessage', () {
-      test(
-        'sends PATCH to /webhooks/:id/:token/messages/:messageId and returns null on empty body',
-        () async {
-          final builder = MessageBuilder()..addText('edited');
-
-          final result = await webhook.editMessage(
-            id: '111111111111111111',
-            token: 'secret-token',
-            messageId: '999999999999999999',
-            builder: builder,
-          );
-
-          expect(http.calls, hasLength(1));
-          expect(http.calls.single.method, equals('PATCH'));
-          expect(
-            http.calls.single.path,
-            equals(
-              '/webhooks/111111111111111111/secret-token/messages/999999999999999999',
-            ),
-          );
-          expect(result, isNull);
-        },
-      );
-    });
-
-    group('deleteMessage', () {
-      test('sends DELETE to /webhooks/:id/:token/messages/:messageId', () async {
-        await webhook.deleteMessage(
+      test('sends GET to /webhooks/:id/:token/messages/:messageId and returns null on empty body', () async {
+        final result = await webhook.getMessage(
           id: '111111111111111111',
           token: 'secret-token',
           messageId: '999999999999999999',
         );
 
         expect(http.calls, hasLength(1));
-        expect(http.calls.single.method, equals('DELETE'));
+        expect(http.calls.single.method, equals('GET'));
         expect(
           http.calls.single.path,
           equals(
             '/webhooks/111111111111111111/secret-token/messages/999999999999999999',
           ),
         );
+        expect(result, isNull);
       });
+    });
+
+    group('editMessage', () {
+      test('sends PATCH to /webhooks/:id/:token/messages/:messageId and returns null on empty body', () async {
+        final builder = MessageBuilder()..addText('edited');
+
+        final result = await webhook.editMessage(
+          id: '111111111111111111',
+          token: 'secret-token',
+          messageId: '999999999999999999',
+          builder: builder,
+        );
+
+        expect(http.calls, hasLength(1));
+        expect(http.calls.single.method, equals('PATCH'));
+        expect(
+          http.calls.single.path,
+          equals(
+            '/webhooks/111111111111111111/secret-token/messages/999999999999999999',
+          ),
+        );
+        expect(result, isNull);
+      });
+    });
+
+    group('deleteMessage', () {
+      test(
+        'sends DELETE to /webhooks/:id/:token/messages/:messageId',
+        () async {
+          await webhook.deleteMessage(
+            id: '111111111111111111',
+            token: 'secret-token',
+            messageId: '999999999999999999',
+          );
+
+          expect(http.calls, hasLength(1));
+          expect(http.calls.single.method, equals('DELETE'));
+          expect(
+            http.calls.single.path,
+            equals(
+              '/webhooks/111111111111111111/secret-token/messages/999999999999999999',
+            ),
+          );
+        },
+      );
     });
 
     group('executeGithub', () {

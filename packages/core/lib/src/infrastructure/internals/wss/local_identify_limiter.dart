@@ -6,8 +6,7 @@ final class LocalIdentifyLimiter implements IdentifyLimiterContract {
   final Stopwatch _clock = Stopwatch()..start();
   final Map<int, Duration> _freeAt = {};
 
-  LocalIdentifyLimiter({Duration window = IdentifyLimiterContract.window})
-    : _window = window;
+  LocalIdentifyLimiter({this._window = IdentifyLimiterContract.window});
 
   @override
   Future<void> init() async {}

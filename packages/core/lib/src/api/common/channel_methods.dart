@@ -9,8 +9,7 @@ final class ChannelMethods {
 
   final Snowflake id;
 
-  ChannelMethods(this._guildId, this.id, {required EntityContext ctx})
-    : _ctx = ctx;
+  ChannelMethods(this._guildId, this.id, {required this._ctx});
 
   Future<void> setName(String name, String? reason) async {
     final builder = ChannelBuilder(null)..setName(name);

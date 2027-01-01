@@ -307,14 +307,12 @@ void main() {
 
   test('a pin audit log resolves the pinned message', () async {
     http.respond = (_) => _rawMessage();
-    final log =
-        await messagePinAuditLogHandler({
-              'guild_id': _guild,
-              'user_id': _user,
-              'target_id': _user,
-              'options': {'channel_id': _channel, 'message_id': _message},
-            }, ctx)
-            as MessagePinAuditLog;
+    final log = await messagePinAuditLogHandler({
+      'guild_id': _guild,
+      'user_id': _user,
+      'target_id': _user,
+      'options': {'channel_id': _channel, 'message_id': _message},
+    }, ctx) as MessagePinAuditLog;
 
     final message = await log.resolveMessage();
 

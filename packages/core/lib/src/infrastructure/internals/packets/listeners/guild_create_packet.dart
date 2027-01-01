@@ -18,12 +18,10 @@ final class GuildCreatePacket implements ListenablePacket {
   final RuntimeState _runtimeState;
 
   GuildCreatePacket({
-    required MarshallerContract marshaller,
-    required CommandInteractionManagerContract commandManager,
-    required RuntimeState runtimeState,
-  }) : _marshaller = marshaller,
-       _commandManager = commandManager,
-       _runtimeState = runtimeState;
+    required this._marshaller,
+    required this._commandManager,
+    required this._runtimeState,
+  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

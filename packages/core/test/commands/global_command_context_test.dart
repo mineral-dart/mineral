@@ -53,9 +53,8 @@ void main() {
     userPart = _UserPart();
     ds = MockDataStore();
     final channelPart = MockChannelPart();
-    when(
-      () => channelPart.get<Channel>(any(), any()),
-    ).thenAnswer((_) async => null);
+    when(() => channelPart.get<Channel>(any(), any()))
+        .thenAnswer((_) async => null);
     when(() => ds.channel).thenReturn(channelPart);
     when(() => ds.user).thenReturn(userPart);
   });

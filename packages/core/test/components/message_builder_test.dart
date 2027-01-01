@@ -70,38 +70,35 @@ void main() {
     });
 
     group('addButtons', () {
-      test(
-        'generates valid Discord API JSON with multiple buttons in one ActionRow',
-        () {
-          builder.addButtons([
-            Button.primary('yes', label: 'Yes'),
-            Button.danger('no', label: 'No'),
-          ]);
+      test('generates valid Discord API JSON with multiple buttons in one ActionRow', () {
+        builder.addButtons([
+          Button.primary('yes', label: 'Yes'),
+          Button.danger('no', label: 'No'),
+        ]);
 
-          expect(
-            builder.build(),
-            equals([
-              {
-                'type': ComponentType.actionRow.value,
-                'components': [
-                  {
-                    'type': ComponentType.button.value,
-                    'style': 1,
-                    'custom_id': 'yes',
-                    'label': 'Yes',
-                  },
-                  {
-                    'type': ComponentType.button.value,
-                    'style': 4,
-                    'custom_id': 'no',
-                    'label': 'No',
-                  },
-                ],
-              },
-            ]),
-          );
-        },
-      );
+        expect(
+          builder.build(),
+          equals([
+            {
+              'type': ComponentType.actionRow.value,
+              'components': [
+                {
+                  'type': ComponentType.button.value,
+                  'style': 1,
+                  'custom_id': 'yes',
+                  'label': 'Yes',
+                },
+                {
+                  'type': ComponentType.button.value,
+                  'style': 4,
+                  'custom_id': 'no',
+                  'label': 'No',
+                },
+              ],
+            },
+          ]),
+        );
+      });
 
       test('throws ArgumentError when more than 5 buttons', () {
         expect(

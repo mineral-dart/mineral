@@ -17,8 +17,7 @@ final class MessageReactionRemoveEmojiPacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  MessageReactionRemoveEmojiPacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  MessageReactionRemoveEmojiPacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

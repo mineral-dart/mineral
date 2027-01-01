@@ -38,10 +38,10 @@ final class CollapsibleItem {
   /// characters.
   CollapsibleItem({
     required this.label,
-    required MessageBuilder builder,
+    required this._builder,
     this.description,
     this.isExpanded = false,
-  }) : _builder = builder {
+  }) {
     if (label.isEmpty || label.length > 100) {
       throw ArgumentError.value(label, 'label', 'must be 1-100 characters');
     }

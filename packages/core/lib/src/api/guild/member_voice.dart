@@ -9,7 +9,7 @@ final class MemberVoice {
 
   final Member _member;
 
-  MemberVoice(this._member, {required EntityContext ctx}) : _ctx = ctx;
+  MemberVoice(this._member, {required this._ctx});
 
   /// Move the member to a different voice channel.
   ///

@@ -17,10 +17,7 @@ final class RequirePermissions implements Guard {
 
   /// [refusal] builds the message shown to the others, by default a sentence in
   /// English.
-  RequirePermissions(
-    this.permissions, {
-    MessageBuilder Function(GuardedInteraction interaction)? refusal,
-  }) : _refusal = refusal;
+  RequirePermissions(this.permissions, {this._refusal});
 
   @override
   MessageBuilder? check(GuardedInteraction interaction) {

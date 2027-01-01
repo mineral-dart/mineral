@@ -10,7 +10,7 @@ final class StickerManager {
 
   final Snowflake _guildId;
 
-  StickerManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  StickerManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's stickers.
   /// ```dart

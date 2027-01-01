@@ -23,10 +23,9 @@ final class Interaction implements InteractionContract {
   Interaction(
     this._token,
     this._id, {
-    required DataStoreContract datastore,
-    required RuntimeState runtimeState,
-  }) : _datastore = datastore,
-       _runtimeState = runtimeState;
+    required this._datastore,
+    required this._runtimeState,
+  });
 
   Snowflake get _followupMessageId =>
       _followupId ??

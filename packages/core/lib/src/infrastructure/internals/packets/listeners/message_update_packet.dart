@@ -17,8 +17,7 @@ final class MessageUpdatePacket implements ChangePacket<CacheChange> {
 
   final MarshallerContract _marshaller;
 
-  MessageUpdatePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  MessageUpdatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

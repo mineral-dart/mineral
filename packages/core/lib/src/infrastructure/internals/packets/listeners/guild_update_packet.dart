@@ -13,8 +13,7 @@ final class GuildUpdatePacket implements ChangePacket<CacheChange> {
 
   final MarshallerContract _marshaller;
 
-  GuildUpdatePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  GuildUpdatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

@@ -14,8 +14,7 @@ final class AutomoderationRuleDeletePacket
 
   final MarshallerContract _marshaller;
 
-  AutomoderationRuleDeletePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  AutomoderationRuleDeletePacket({required this._marshaller});
 
   @override
   Future<void> listen(

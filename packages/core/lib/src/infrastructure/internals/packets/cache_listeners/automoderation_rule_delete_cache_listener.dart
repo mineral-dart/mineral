@@ -7,9 +7,7 @@ final class AutomoderationRuleDeleteCacheListener
     implements CacheListener<Map<String, dynamic>> {
   final MarshallerContract _marshaller;
 
-  AutomoderationRuleDeleteCacheListener({
-    required MarshallerContract marshaller,
-  }) : _marshaller = marshaller;
+  AutomoderationRuleDeleteCacheListener({required this._marshaller});
 
   @override
   Future<Map<String, dynamic>> update(ShardMessage message) async {

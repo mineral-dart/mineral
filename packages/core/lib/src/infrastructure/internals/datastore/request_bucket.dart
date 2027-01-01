@@ -10,8 +10,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/rate_limit_regist
 import 'package:mineral/src/infrastructure/internals/datastore/route_key.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
 
-typedef RequestAction<T> =
-    Future<Response<T>> Function(RequestContract request);
+typedef RequestAction<T> = Future<Response<T>> Function(
+  RequestContract request,
+);
 
 const Duration _maxRetryAfter = Duration(minutes: 10);
 

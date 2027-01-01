@@ -799,9 +799,8 @@ void main() {
         _buildTextProps(ctx, categoryId: categoryId),
       );
       final category = GuildCategoryChannel(_buildTextProps(ctx));
-      when(
-        () => mockChannel.get<Channel>(categoryId.value, false),
-      ).thenAnswer((_) async => category);
+      when(() => mockChannel.get<Channel>(categoryId.value, false))
+          .thenAnswer((_) async => category);
 
       expect(await child.resolveCategory(), same(category));
     });
@@ -846,16 +845,14 @@ void main() {
 
       await channel.delete(reason: 'clean-up');
 
-      verify(
-        () => mockChannel.delete('555000555000555000', 'clean-up'),
-      ).called(1);
+      verify(() => mockChannel.delete('555000555000555000', 'clean-up'))
+          .called(1);
     });
 
     test('send delegates to message.send', () async {
       final builder = MessageBuilder.text('hello');
-      when(
-        () => mockMessage.send<Message>(any(), any(), any()),
-      ).thenAnswer((_) async => throw UnimplementedError());
+      when(() => mockMessage.send<Message>(any(), any(), any()))
+          .thenAnswer((_) async => throw UnimplementedError());
 
       expect(() => channel.send(builder), throwsA(isA<UnimplementedError>()));
 
@@ -1166,9 +1163,8 @@ void main() {
 
       await methods.delete('test-reason');
 
-      verify(
-        () => mockChannel.delete('555000555000555000', 'test-reason'),
-      ).called(1);
+      verify(() => mockChannel.delete('555000555000555000', 'test-reason'))
+          .called(1);
     });
   });
 }

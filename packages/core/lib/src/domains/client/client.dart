@@ -83,11 +83,10 @@ final class Client {
     Kernel kernel, {
     required this.rest,
     required CommandInteractionManagerContract commandManager,
-    CacheProviderContract? cache,
+    this._cache,
   }) : events = EventBucket(kernel),
        commands = CommandBucket(commandManager),
        _commands = commandManager,
-       _cache = cache,
        _kernel = kernel {
     _kernel.wss.onFatalError = (error) {
       _stoppedByFatalError = true;

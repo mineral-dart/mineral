@@ -28,7 +28,7 @@ final class User implements UserClient {
   Presence? presence;
 
   User({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.username,
     required this.discriminator,
@@ -46,7 +46,7 @@ final class User implements UserClient {
     required this.createdAt,
     required this.presence,
     this.primaryGuild,
-  }) : _ctx = ctx;
+  });
 
   /// Resolve the user as [Member] from [Guild] id.
   /// ```dart

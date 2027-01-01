@@ -17,8 +17,7 @@ final class MessagePollVoteRemovePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  MessagePollVoteRemovePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  MessagePollVoteRemovePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

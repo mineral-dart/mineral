@@ -48,9 +48,8 @@ GuardedInteraction _interaction([Map<String, dynamic>? payload]) =>
 DataStoreContract _dataStore(HttpClientContract http) {
   final fake = FakeDataStore(http);
   final dataStore = MockDataStore();
-  when(
-    () => dataStore.interaction,
-  ).thenReturn(InteractionPart(FakeMarshaller(), fake));
+  when(() => dataStore.interaction)
+      .thenReturn(InteractionPart(FakeMarshaller(), fake));
   return dataStore;
 }
 

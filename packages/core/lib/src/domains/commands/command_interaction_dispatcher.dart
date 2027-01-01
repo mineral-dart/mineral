@@ -22,12 +22,10 @@ final class CommandInteractionDispatcher
 
   CommandInteractionDispatcher(
     this._interactionManager, {
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-    required EntityContext ctx,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore,
-       _ctx = ctx;
+    required this._marshaller,
+    required this._dataStore,
+    required this._ctx,
+  });
 
   @override
   Future<void> dispatch(Map<String, dynamic> data) async {

@@ -40,8 +40,7 @@ final class VoiceStateUpdatePacket implements ChangePacket<CacheChange> {
 
   final MarshallerContract _marshaller;
 
-  VoiceStateUpdatePacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  VoiceStateUpdatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

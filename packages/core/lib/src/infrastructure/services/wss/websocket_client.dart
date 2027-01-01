@@ -58,19 +58,14 @@ final class WebsocketClientImpl implements WebsocketClient {
 
   WebsocketClientImpl({
     required this.url,
-    required LoggerContract logger,
+    required this._logger,
     this.name = 'default',
-    void Function(Object payload)? onError,
-    void Function(int? exitCode)? onClose,
-    void Function(WebsocketMessage)? onOpen,
-    Duration timeout = const Duration(seconds: 30),
+    this._onError,
+    this._onClose,
+    this._onOpen,
+    this._timeout = const Duration(seconds: 30),
     SendRateLimiter? rateLimiter,
-  }) : _logger = logger,
-       _rateLimiter = rateLimiter ?? SendRateLimiter(),
-       _timeout = timeout,
-       _onError = onError,
-       _onClose = onClose,
-       _onOpen = onOpen;
+  }) : _rateLimiter = rateLimiter ?? SendRateLimiter();
 
   @override
   Future<void> connect() async {

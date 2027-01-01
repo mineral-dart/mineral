@@ -6,9 +6,7 @@ final class AutoModerationRuleUpdateCacheListener
     implements CacheListener<CacheChange> {
   final MarshallerContract _marshaller;
 
-  AutoModerationRuleUpdateCacheListener({
-    required MarshallerContract marshaller,
-  }) : _marshaller = marshaller;
+  AutoModerationRuleUpdateCacheListener({required this._marshaller});
 
   @override
   Future<CacheChange> update(ShardMessage message) async {

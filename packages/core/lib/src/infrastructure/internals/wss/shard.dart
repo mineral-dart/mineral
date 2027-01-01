@@ -147,31 +147,27 @@ final class Shard implements ShardContract {
             authentication.ack();
           case OpCode.reconnect:
             unawaited(
-              Future.sync(
-                () => authentication.resume(),
-              ).catchError(networkError.onReconnectError),
+              Future.sync(() => authentication.resume())
+                  .catchError(networkError.onReconnectError),
             );
           case OpCode.invalidSession:
             if (payload == true) {
               unawaited(
-                Future.sync(
-                  () => authentication.resume(),
-                ).catchError(networkError.onReconnectError),
+                Future.sync(() => authentication.resume())
+                    .catchError(networkError.onReconnectError),
               );
             } else {
               unawaited(
-                Future.sync(
-                  () => authentication.reconnect(),
-                ).catchError(networkError.onReconnectError),
+                Future.sync(() => authentication.reconnect())
+                    .catchError(networkError.onReconnectError),
               );
             }
           case OpCode.dispatch:
             dispatchEvent.dispatch(message);
           case OpCode.heartbeat:
             unawaited(
-              Future.sync(
-                () => authentication.heartbeat(requested: true),
-              ).catchError(networkError.onReconnectError),
+              Future.sync(() => authentication.heartbeat(requested: true))
+                  .catchError(networkError.onReconnectError),
             );
           default:
             logger.warn('Unknown op code: $code');

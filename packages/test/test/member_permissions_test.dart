@@ -108,10 +108,8 @@ void main() {
   });
 
   test('the role payload carries its permissions', () {
-    final json = role([
-      Permission.banMembers,
-      Permission.kickMembers,
-    ]).toRawJson();
+    final json = role([Permission.banMembers, Permission.kickMembers])
+        .toRawJson();
 
     expect(json['permissions'], '6');
   });

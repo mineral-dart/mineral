@@ -189,9 +189,8 @@ final class CommandDeclarationBuilder implements CommandBuilder {
       if (interactionContexts != null)
         'contexts': interactionContexts!.map((e) => e.value).toList(),
       if (defaultPermissions != null)
-        'default_member_permissions': listToBitfield(
-          defaultPermissions!,
-        ).toString(),
+        'default_member_permissions': listToBitfield(defaultPermissions!)
+            .toString(),
     };
   }
 

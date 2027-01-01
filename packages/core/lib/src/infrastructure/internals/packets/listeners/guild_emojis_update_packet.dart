@@ -16,10 +16,9 @@ final class GuildEmojisUpdatePacket
   final DataStoreContract _dataStore;
 
   GuildEmojisUpdatePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+    required this._marshaller,
+    required this._dataStore,
+  });
 
   @override
   Future<void> listen(

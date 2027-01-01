@@ -17,8 +17,7 @@ final class MessageReactionAddPacket implements EventPacket {
 
   final MarshallerContract _marshaller;
 
-  MessageReactionAddPacket({required MarshallerContract marshaller})
-    : _marshaller = marshaller;
+  MessageReactionAddPacket({required this._marshaller});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

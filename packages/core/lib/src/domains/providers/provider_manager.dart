@@ -12,7 +12,7 @@ final class ProviderManager implements ProviderManagerContract {
 
   final LoggerContract _logger;
 
-  ProviderManager({required LoggerContract logger}) : _logger = logger;
+  ProviderManager({required this._logger});
 
   @override
   void register(ProviderContract provider) {

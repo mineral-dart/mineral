@@ -75,10 +75,10 @@ final class RateLimitRegistry {
   DateTime? _lastEviction;
 
   RateLimitRegistry({
-    Duration staleGrace = const Duration(minutes: 1),
+    this._staleGrace = const Duration(minutes: 1),
     this.globalLimit = 50,
     this.globalWindow = const Duration(seconds: 1),
-  }) : _staleGrace = staleGrace;
+  });
 
   /// Number of distinct (hash, major parameter) states currently tracked.
   /// Exposed so callers (and tests) can assert the registry stays bounded.

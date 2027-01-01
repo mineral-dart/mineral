@@ -7,8 +7,9 @@ import 'package:mineral/src/api/common/types/channel_type.dart';
 import 'package:mineral/src/domains/commands/contexts/autocomplete_context.dart';
 
 /// Handler signature for autocomplete options.
-typedef AutocompleteHandler =
-    FutureOr<List<Choice>> Function(AutocompleteContext ctx);
+typedef AutocompleteHandler = FutureOr<List<Choice>> Function(
+  AutocompleteContext ctx,
+);
 
 abstract interface class CommandOption {
   String get name;

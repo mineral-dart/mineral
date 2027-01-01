@@ -11,7 +11,7 @@ final class BanManager {
 
   final Snowflake _guildId;
 
-  BanManager(this._guildId, {required EntityContext ctx}) : _ctx = ctx;
+  BanManager(this._guildId, {required this._ctx});
 
   /// Fetches at most [limit] bans, sorted by user id.
   ///

@@ -330,7 +330,7 @@ final class Member implements UserClient {
       );
 
   Member({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.username,
     required this.nickname,
@@ -351,7 +351,7 @@ final class Member implements UserClient {
     required this.permissions,
     required this.accentColor,
     required this.guildId,
-  }) : _ctx = ctx {
+  }) {
     flags.member = this;
   }
 

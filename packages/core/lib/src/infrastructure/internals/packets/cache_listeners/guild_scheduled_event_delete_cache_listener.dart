@@ -7,9 +7,7 @@ final class GuildScheduledEventDeleteCacheListener
     implements CacheListener<Map<String, dynamic>> {
   final MarshallerContract _marshaller;
 
-  GuildScheduledEventDeleteCacheListener({
-    required MarshallerContract marshaller,
-  }) : _marshaller = marshaller;
+  GuildScheduledEventDeleteCacheListener({required this._marshaller});
 
   @override
   Future<Map<String, dynamic>> update(ShardMessage message) async {

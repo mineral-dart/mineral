@@ -21,9 +21,8 @@ MockDataStore _buildFakeDataStore() {
 
   // channel part: always returns null (no active DM / guild channel lookup)
   final channelPart = MockChannelPart();
-  when(
-    () => channelPart.get<Channel>(any(), any()),
-  ).thenAnswer((_) async => null);
+  when(() => channelPart.get<Channel>(any(), any()))
+      .thenAnswer((_) async => null);
   when(() => ds.channel).thenReturn(channelPart);
 
   // user part: returns a minimal User for any id
@@ -696,17 +695,15 @@ void main() {
         final ds = MockDataStore();
         final ctx = buildCtx(dataStore: ds);
         final channelPart = MockChannelPart();
-        when(
-          () => channelPart.get<Channel>(any(), any()),
-        ).thenAnswer((_) async => null);
+        when(() => channelPart.get<Channel>(any(), any()))
+            .thenAnswer((_) async => null);
         memberPart = _RecordingMemberPart(_buildMember(ctx));
         userPart = _RecordingUserPart(_FakeUserPart(ctx));
         when(() => ds.channel).thenReturn(channelPart);
         when(() => ds.member).thenReturn(memberPart);
         when(() => ds.user).thenReturn(userPart);
-        when(
-          () => ds.guild,
-        ).thenReturn(FakeGuildPart(buildMinimalGuild(_guildId, ctx)));
+        when(() => ds.guild)
+            .thenReturn(FakeGuildPart(buildMinimalGuild(_guildId, ctx)));
 
         scoped = CommandInteractionDispatcher(
           manager,

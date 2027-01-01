@@ -15,11 +15,7 @@ final class GuildRoleCreatePacket
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
 
-  GuildRoleCreatePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+  GuildRoleCreatePacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

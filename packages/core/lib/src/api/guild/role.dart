@@ -27,7 +27,7 @@ final class Role {
   final Snowflake guildId;
 
   Role({
-    required EntityContext ctx,
+    required this._ctx,
     required this.id,
     required this.name,
     required this.color,
@@ -41,8 +41,7 @@ final class Role {
     required this.unicodeEmoji,
     required this.guildId,
     RoleColors? colors,
-  }) : _ctx = ctx,
-       colors = colors ?? RoleColors(primary: color);
+  }) : colors = colors ?? RoleColors(primary: color);
 
   /// Whether this role is higher than [other] in the list of roles.
   ///

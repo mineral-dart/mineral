@@ -13,7 +13,7 @@ final class JsonEncoderStrategy implements EncodingStrategy {
 
   final LoggerContract _logger;
 
-  JsonEncoderStrategy({required LoggerContract logger}) : _logger = logger;
+  JsonEncoderStrategy({required this._logger});
 
   @override
   WebsocketMessage decode(WebsocketMessage message) {

@@ -17,11 +17,7 @@ final class ChannelCreatePacket implements ChangePacket<Map<String, dynamic>> {
   final LoggerContract _logger;
   final MarshallerContract _marshaller;
 
-  ChannelCreatePacket({
-    required LoggerContract logger,
-    required MarshallerContract marshaller,
-  }) : _logger = logger,
-       _marshaller = marshaller;
+  ChannelCreatePacket({required this._logger, required this._marshaller});
 
   @override
   Future<void> listen(

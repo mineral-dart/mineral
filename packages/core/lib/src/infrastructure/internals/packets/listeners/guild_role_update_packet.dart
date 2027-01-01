@@ -14,11 +14,7 @@ final class GuildRoleUpdatePacket implements ChangePacket<CacheChange> {
   final MarshallerContract _marshaller;
   final DataStoreContract _dataStore;
 
-  GuildRoleUpdatePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore;
+  GuildRoleUpdatePacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

@@ -40,12 +40,10 @@ final class InteractionEndpoint extends WebsocketOrchestratorContract {
 
   InteractionEndpoint(
     this.config, {
-    required InteractionAddress address,
-    required HttpClientContract httpClient,
-    required LoggerContract logger,
-  }) : _address = address,
-       _httpClient = httpClient,
-       _logger = logger;
+    required this._address,
+    required this._httpClient,
+    required this._logger,
+  });
 
   /// The port in use, once [createShards] is done.
   int get port => _server!.port;

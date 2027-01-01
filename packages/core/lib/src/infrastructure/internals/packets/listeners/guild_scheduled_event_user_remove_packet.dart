@@ -14,8 +14,7 @@ final class GuildScheduledEventUserRemovePacket implements EventPacket {
 
   final DataStoreContract _dataStore;
 
-  GuildScheduledEventUserRemovePacket({required DataStoreContract dataStore})
-    : _dataStore = dataStore;
+  GuildScheduledEventUserRemovePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

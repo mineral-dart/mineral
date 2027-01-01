@@ -101,17 +101,15 @@ final class RedisStorage implements StorageContract {
     final entries = <String, Map<String, dynamic>>{};
     var cursor = '0';
     do {
-      final page =
-          await _session.send([
-                'HSCAN',
-                _key,
-                cursor,
-                'MATCH',
-                '${escapeGlob(prefix)}*',
-                'COUNT',
-                100,
-              ])
-              as List;
+      final page = await _session.send([
+        'HSCAN',
+        _key,
+        cursor,
+        'MATCH',
+        '${escapeGlob(prefix)}*',
+        'COUNT',
+        100,
+      ]) as List;
       cursor = '${page[0]}';
       final fields = page[1] as List;
       for (var i = 0; i < fields.length; i += 2) {

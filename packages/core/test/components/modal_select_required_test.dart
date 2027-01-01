@@ -44,9 +44,8 @@ void main() {
       test('does not change the menu JSON outside a modal', () {
         final menu = entry.value();
         final before = menu.toJson();
-        ModalBuilder(
-          'm',
-        ).addSelectMenu(label: 'L', menu: menu, isRequired: false);
+        ModalBuilder('m')
+            .addSelectMenu(label: 'L', menu: menu, isRequired: false);
 
         expect(menu.toJson(), before);
         expect(menu.toJson().containsKey('required'), isFalse);

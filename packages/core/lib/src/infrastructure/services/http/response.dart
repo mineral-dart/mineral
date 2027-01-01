@@ -52,13 +52,12 @@ final class ResponseImpl<T> implements Response<T> {
     required this.statusCode,
     required this.headers,
     required this.bodyString,
-    required Object? decoded,
-    required FormatException? decodeError,
+    required this._decoded,
+    required this._decodeError,
     required this.uri,
     required this.reasonPhrase,
     required this.method,
-  }) : _decoded = decoded,
-       _decodeError = decodeError;
+  });
 
   @override
   T get body {

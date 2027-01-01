@@ -15,10 +15,7 @@ final class RequirePremium implements Guard {
 
   /// [refusal] builds the message shown to the others, by default a sentence in
   /// English and `Button.premium`.
-  RequirePremium(
-    this.skuId, {
-    MessageBuilder Function(GuardedInteraction interaction)? refusal,
-  }) : _refusal = refusal;
+  RequirePremium(this.skuId, {this._refusal});
 
   @override
   MessageBuilder? check(GuardedInteraction interaction) {

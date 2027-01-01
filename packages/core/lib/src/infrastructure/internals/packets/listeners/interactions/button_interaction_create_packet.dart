@@ -20,14 +20,11 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
   final EntityContext _ctx;
 
   ButtonInteractionCreatePacket({
-    required MarshallerContract marshaller,
-    required DataStoreContract dataStore,
+    required this._marshaller,
+    required this._dataStore,
     required InteractiveComponentManagerContract interactiveComponent,
-    required EntityContext ctx,
-  }) : _marshaller = marshaller,
-       _dataStore = dataStore,
-       _interactiveComponentManager = interactiveComponent,
-       _ctx = ctx;
+    required this._ctx,
+  }) : _interactiveComponentManager = interactiveComponent;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

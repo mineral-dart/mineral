@@ -33,20 +33,14 @@ final class ReadyPacket implements ListenablePacket {
   final EntityContext _entityContext;
 
   ReadyPacket({
-    required MarshallerContract marshaller,
-    required CommandInteractionManagerContract commandManager,
-    required WebsocketOrchestratorContract wss,
-    required RuntimeState runtimeState,
-    required EntityContext entityContext,
-    CacheConfig? cacheConfig,
-    bool registersGlobalCommands = true,
-  }) : _marshaller = marshaller,
-       _commandManager = commandManager,
-       _wss = wss,
-       _runtimeState = runtimeState,
-       _entityContext = entityContext,
-       _cacheConfig = cacheConfig,
-       _registersGlobalCommands = registersGlobalCommands;
+    required this._marshaller,
+    required this._commandManager,
+    required this._wss,
+    required this._runtimeState,
+    required this._entityContext,
+    this._cacheConfig,
+    this._registersGlobalCommands = true,
+  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

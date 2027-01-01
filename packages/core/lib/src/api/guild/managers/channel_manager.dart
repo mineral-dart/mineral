@@ -16,13 +16,13 @@ final class ChannelManager<C extends Channel> {
 
   ChannelManager(
     this._guildId, {
-    required EntityContext ctx,
+    required this._ctx,
     required this.afkChannelId,
     required this.systemChannelId,
     required this.rulesChannelId,
     required this.publicUpdatesChannelId,
     required this.safetyAlertsChannelId,
-  }) : _ctx = ctx;
+  });
 
   /// Fetch the guild's channels.
   /// ```dart

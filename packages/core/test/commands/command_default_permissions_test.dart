@@ -50,10 +50,8 @@ void main() {
       });
 
       test('are sent as one bitfield, in a string', () {
-        final json = build([
-          Permission.banMembers,
-          Permission.moderateMembers,
-        ]).toJson();
+        final json = build([Permission.banMembers, Permission.moderateMembers])
+            .toJson();
 
         expect(json[_key], '${(1 << 2) | (1 << 40)}');
       });

@@ -17,9 +17,9 @@ final class PacketQueue {
   bool _disposed = false;
 
   PacketQueue({
-    required LoggerContract logger,
+    required this._logger,
     this.maxHold = const Duration(seconds: 10),
-  }) : _logger = logger;
+  });
 
   /// Runs [task] once the tasks that hold [key] are done.
   ///

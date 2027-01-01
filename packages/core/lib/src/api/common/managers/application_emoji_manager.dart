@@ -9,8 +9,7 @@ final class ApplicationEmojiManager {
 
   final Snowflake _applicationId;
 
-  ApplicationEmojiManager(this._applicationId, {required EntityContext ctx})
-    : _ctx = ctx;
+  ApplicationEmojiManager(this._applicationId, {required this._ctx});
 
   /// Fetch all application-owned emojis.
   /// ```dart

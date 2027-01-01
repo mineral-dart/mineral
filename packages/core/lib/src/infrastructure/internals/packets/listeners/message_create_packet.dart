@@ -19,11 +19,7 @@ final class MessageCreatePacket implements ChangePacket<Map<String, dynamic>?> {
   final MarshallerContract _marshaller;
   final PendingWaits _waits;
 
-  MessageCreatePacket({
-    required MarshallerContract marshaller,
-    required PendingWaits waits,
-  }) : _marshaller = marshaller,
-       _waits = waits;
+  MessageCreatePacket({required this._marshaller, required this._waits});
 
   @override
   Future<void> listen(
