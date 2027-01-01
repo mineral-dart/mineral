@@ -3,10 +3,44 @@ import 'dart:async';
 import 'package:mineral/src/domains/scheduler/scheduled_task.dart';
 import 'package:mineral/src/domains/scheduler/scheduler.dart';
 import 'package:mineral/src/domains/services/wss/shard_plan.dart';
+import 'package:mineral/src/domains/storage/storage_contract.dart';
 import 'package:mineral/src/infrastructure/services/storage/memory_storage.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_logger.dart';
+
+final class _SlowReads implements StorageContract {
+  final StorageContract _storage;
+  Future<void> gate = Future.value();
+
+  _SlowReads(this._storage);
+
+  @override
+  Future<Map<String, dynamic>?> read(String key) async {
+    await gate;
+    return _storage.read(key);
+  }
+
+  @override
+  Future<void> init() => _storage.init();
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> readAll(String prefix) =>
+      _storage.readAll(prefix);
+
+  @override
+  Future<void> write(String key, Map<String, dynamic> value) =>
+      _storage.write(key, value);
+
+  @override
+  Future<void> delete(String key) => _storage.delete(key);
+
+  @override
+  Future<void> deleteAll(String prefix) => _storage.deleteAll(prefix);
+
+  @override
+  Future<void> dispose() => _storage.dispose();
+}
 
 final class _FakeTimer implements Timer {
   final Duration delay;
@@ -40,9 +74,10 @@ void main() {
   Scheduler build({
     Duration grace = const Duration(milliseconds: 20),
     ShardPlan? plan,
+    StorageContract? from,
   }) {
     return Scheduler(
-      storage: storage,
+      storage: from ?? storage,
       logger: logger,
       now: () => clock,
       createTimer: (delay, run) {
@@ -572,6 +607,34 @@ void main() {
       await pumpEventQueue();
 
       expect(await storage.readAll('scheduler/'), isEmpty);
+    });
+
+    test('a task that failed does not run again before it is saved', () async {
+      final slow = _SlowReads(storage);
+      final reading = Completer<void>();
+      var runs = 0;
+      final owner =
+          build(
+              plan: ShardPlan(total: 2, ids: [0]),
+              from: slow,
+            )
+            ..handle('a', (_) {
+              runs++;
+              slow.gate = reading.future;
+              throw StateError('boom');
+            })
+            ..handle('b', (_) {});
+      await owner.at(clock, 'a', id: 'one');
+      await owner.start();
+      await pumpEventQueue();
+      expect(runs, 1);
+
+      await owner.after(const Duration(minutes: 1), 'b', id: 'other');
+      activeTimer().fire();
+      reading.complete();
+      await pumpEventQueue();
+
+      expect(runs, 1);
     });
 
     test('a job runs with shard 0, or everywhere when asked', () async {

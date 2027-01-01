@@ -351,7 +351,6 @@ final class Scheduler {
       stackTrace = s;
     }
 
-    _inFlight.remove(task);
     try {
       if (error == null) {
         await _finish(task);
@@ -360,6 +359,8 @@ final class Scheduler {
       }
     } on Object catch (e) {
       _logger.error('Could not update scheduled task ${task.id}: $e');
+    } finally {
+      _inFlight.remove(task);
     }
     _rearm();
   }
