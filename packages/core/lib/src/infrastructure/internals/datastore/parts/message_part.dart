@@ -62,13 +62,14 @@ final class MessagePart extends BasePart implements MessagePartContract {
       if (around != null) 'around': around.value,
       if (before != null) 'before': before.value,
       if (after != null) 'after': after.value,
-      if (limit != null) 'limit': limit,
+      if (limit != null) 'limit': '$limit',
     };
 
     final req = Request.json(
-      endpoint: query.isEmpty
-          ? '/channels/${idSegment(channelId)}/messages'
-          : '/channels/${idSegment(channelId)}/messages?${query.entries.map((e) => '${e.key}=${e.value}').join('&')}',
+      endpoint: Uri(
+        path: '/channels/${idSegment(channelId)}/messages',
+        queryParameters: query.isEmpty ? null : query,
+      ).toString(),
     );
     final body = await dataStore.requestBucket.get<List<dynamic>>(req);
 

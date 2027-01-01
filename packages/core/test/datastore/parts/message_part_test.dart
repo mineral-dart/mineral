@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../../helpers/fake_datastore.dart';
 import '../../helpers/fake_http_client.dart';
 import '../../helpers/fake_marshaller.dart';
+import '../../helpers/fake_response.dart';
 import '../../helpers/ioc_test_helper.dart';
 
 void main() {
@@ -26,6 +27,22 @@ void main() {
 
     final channelId = Snowflake('111');
     final messageId = Snowflake('222');
+
+    group('fetch', () {
+      test('sends the query encoded', () async {
+        http = FakeHttpClient([FakeResponse<List<dynamic>>(200, const [])]);
+        dataStore = FakeDataStore(http);
+        message = MessagePart(FakeMarshaller(), dataStore);
+
+        await message.fetch('111', before: Snowflake('5'), limit: 10);
+
+        expect(http.requests.single.url.path, equals('/channels/111/messages'));
+        expect(
+          http.requests.single.url.queryParameters,
+          equals({'before': '5', 'limit': '10'}),
+        );
+      });
+    });
 
     group('pin', () {
       test(
