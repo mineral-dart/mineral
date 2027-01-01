@@ -6,6 +6,7 @@ import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
@@ -49,6 +50,9 @@ final class _RecordingComponents
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   @override
   void register(InteractiveComponent component) {}
@@ -101,9 +105,10 @@ void main() {
   late ModalInteractionCreatePacket packet;
   late _RecordingComponents components;
   late List<Object> errors;
+  late FakeLogger logger;
 
   setUp(() {
-    final logger = FakeLogger();
+    logger = FakeLogger();
     listener = EventListener();
     listener.kernel = Kernel(
       logger: logger,
@@ -220,5 +225,105 @@ void main() {
 
     expect(errors, isEmpty);
     expect(received!['choice'], ['a', 'b']);
+  });
+
+  Future<void> submitRaw(Map<String, dynamic> payload) async {
+    await packet.listen(_msg(payload), listener.dispatcher.dispatch);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+  }
+
+  test(
+    'a submit with no context and no guild reaches privateModalSubmit',
+    () async {
+      PrivateModalContext? received;
+      listener.listen(
+        event: Event.privateModalSubmit,
+        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+          received = p.ctx;
+        },
+        customId: null,
+      );
+
+      await submitRaw(_payload([_text('subject', 'hi')])..remove('context'));
+
+      expect(errors, isEmpty);
+      expect(received?.customId, 'feedback');
+      expect(components.calls, hasLength(1));
+    },
+  );
+
+  test('a submit with an unknown context and no guild reaches '
+      'privateModalSubmit', () async {
+    var received = 0;
+    listener.listen(
+      event: Event.privateModalSubmit,
+      handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+        received++;
+      },
+      customId: null,
+    );
+
+    await submitRaw(_payload([_text('subject', 'hi')])..['context'] = 99);
+
+    expect(errors, isEmpty);
+    expect(received, 1);
+    expect(components.calls, hasLength(1));
+  });
+
+  test(
+    'a submit with no context but a guild_id reaches guildModalSubmit',
+    () async {
+      GuildModalContext? received;
+      listener.listen(
+        event: Event.guildModalSubmit,
+        handle: (GuildModalSubmitArgs<Map<String, String>> p) {
+          received = p.ctx;
+        },
+        customId: null,
+      );
+
+      await submitRaw(
+        _payload([_text('subject', 'hi')])
+          ..remove('context')
+          ..remove('user')
+          ..['guild_id'] = '1100000000000000007'
+          ..['member'] = {
+            'user': {
+              'id': '1100000000000000004',
+              'username': 'someuser',
+              'discriminator': '0',
+              'global_name': 'Some User',
+              'avatar': null,
+              'public_flags': 0,
+            },
+          },
+      );
+
+      expect(errors, isEmpty);
+      expect(received?.customId, 'feedback');
+      expect(components.calls, hasLength(1));
+    },
+  );
+
+  test('an onEventError that throws is logged and goes no further', () async {
+    listener
+      ..onEventError = (event, error, stackTrace) {
+        throw StateError('hook');
+      }
+      ..listen(
+        event: Event.privateModalSubmit,
+        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+          throw StateError('handler');
+        },
+        customId: null,
+      );
+    Object? escaped;
+
+    await runZonedGuarded(() async {
+      await submit([_text('subject', 'hi')]);
+    }, (error, stackTrace) => escaped = error);
+
+    expect(escaped, isNull);
+    expect(logger.errors, contains(contains('onEventError failed')));
   });
 }

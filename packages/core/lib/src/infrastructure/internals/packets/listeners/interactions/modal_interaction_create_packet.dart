@@ -6,10 +6,12 @@ import 'package:mineral/src/api/common/color.dart';
 import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/components/custom_id_pattern.dart';
 import 'package:mineral/src/api/common/types/interaction_type.dart';
+import 'package:mineral/src/api/guild/role.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/modal/contexts/guild_modal_context.dart';
 import 'package:mineral/src/domains/components/modal/contexts/private_modal_context.dart';
+import 'package:mineral/src/domains/components/modal/modal_context.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -49,132 +51,28 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
         (element) => element.value == payload['context'],
       );
 
-      final Map<String, dynamic> parameters = {};
       final data = payload['data'] as Map<String, dynamic>;
-      final components = List.from(data['components'] as Iterable<dynamic>);
-      final resolved = data['resolved'];
-      final interaction = InteractionPayload(_marshaller, _dataStore, payload);
-      final guildId = interaction.guildId;
-      for (final row in components) {
-        final rowMap = row as Map<String, dynamic>;
-        if (rowMap['component'] == null) {
-          continue;
-        }
-        final component = rowMap['component'] as Map<String, dynamic>;
-        final customId = component['custom_id'] as String;
+      final parameters = await _parameters(
+        data,
+        InteractionPayload(_marshaller, _dataStore, payload),
+      );
 
-        if (component['type'] == ComponentType.radioGroup.value) {
-          parameters[customId] = component['value'] as String?;
-        } else if (component['type'] == ComponentType.checkboxGroup.value) {
-          parameters[customId] = List<String>.from(
-            component['values'] as Iterable<dynamic>? ?? [],
-          );
-        } else if (component['type'] == ComponentType.checkbox.value) {
-          parameters[customId] = component['value'] == true;
-        } else if (component['type'] == ComponentType.colorPicker.value) {
-          final value = component['value'];
-          parameters[customId] = value is int ? Color.of(value) : null;
-        } else if (component['type'] == ComponentType.fileUpload.value) {
-          parameters[customId] = _resolveFiles(
-            resolved,
-            component['values'] as Iterable<dynamic>? ?? const [],
-          );
-        } else if (component.containsKey('values') ||
-            ComponentType.selectMenus.any(
-              (e) => e.value == component['type'],
-            )) {
-          // Detect type by customId naming convention (user_select, role_select, channel_select)
-          final values = List<String>.from(
-            component['values'] as Iterable<dynamic>? ?? [],
-          );
-          if (customId.contains('user_select')) {
-            // Resolve User instances
-            if (guildId != null) {
-              // Resolve to Members in guild context (match native select behavior)
-              parameters[customId] = await Future.wait(
-                values.map((id) => interaction.resolveMember(guildId, id)),
-              );
-            } else {
-              parameters[customId] = await Future.wait(
-                values.map(interaction.resolveUser),
-              );
-            }
-          } else if (customId.contains('role_select')) {
-            parameters[customId] = await Future.wait(
-              values.map((id) => interaction.resolveRole(guildId!, id)),
-            );
-          } else if (customId.contains('mentionable_select')) {
-            final List<dynamic> mentionables = [];
-            final resolvedMap = resolved as Map<String, dynamic>?;
-            for (final id in values) {
-              final isUser =
-                  resolvedMap != null &&
-                  resolvedMap['users'] != null &&
-                  (resolvedMap['users'] as Map<String, dynamic>)[id] != null;
-              final isRole =
-                  resolvedMap != null &&
-                  resolvedMap['roles'] != null &&
-                  (resolvedMap['roles'] as Map<String, dynamic>)[id] != null;
-
-              if (isUser) {
-                if (guildId != null) {
-                  final member = await interaction.resolveMember(guildId, id);
-                  if (member != null) {
-                    mentionables.add(member);
-                  }
-                } else {
-                  final user = await interaction.resolveUser(id);
-                  if (user != null) {
-                    mentionables.add(user);
-                  }
-                }
-              } else if (isRole && guildId != null) {
-                final role = await interaction.resolveRole(guildId, id);
-                if (role != null) {
-                  mentionables.add(role);
-                }
-              }
-            }
-            parameters[customId] = mentionables;
-          } else if (customId.contains('channel_select')) {
-            // Resolve Channel instances
-            parameters[customId] = await Future.wait(
-              values.map((id) => _dataStore.channel.get(id, false)),
-            );
-          } else {
-            // Default: just pass IDs
-            parameters[customId] = values;
-          }
-        } else {
-          parameters[customId] = component['value']?.toString() ?? '';
-        }
-      }
-
-      final event = switch (interactionContext) {
-        InteractionContextType.guild => Event.guildModalSubmit,
+      final inGuild = switch (interactionContext) {
+        InteractionContextType.guild => true,
         InteractionContextType.botDm ||
-        InteractionContextType.privateChannel => Event.privateModalSubmit,
-        _ => null,
+        InteractionContextType.privateChannel => false,
+        _ => payload['guild_id'] != null,
       };
 
-      final ctx = await switch (interactionContext) {
-        InteractionContextType.guild => GuildModalContext.fromMap(
-          _marshaller,
-          _dataStore,
-          _entityContext,
-          payload,
-        ),
-        InteractionContextType.botDm || InteractionContextType.privateChannel =>
-          PrivateModalContext.fromMap(_marshaller, _entityContext, payload),
-        _ => null,
-      };
-
-      if ([event, ctx].contains(null)) {
-        _logger.warn(
-          'Interaction context ${message.payload['context']} not found',
-        );
-        return;
-      }
+      final event = inGuild ? Event.guildModalSubmit : Event.privateModalSubmit;
+      final ModalContext ctx = await (inGuild
+          ? GuildModalContext.fromMap(
+              _marshaller,
+              _dataStore,
+              _entityContext,
+              payload,
+            )
+          : PrivateModalContext.fromMap(_marshaller, _entityContext, payload));
 
       final Map<String, dynamic> submitted =
           parameters.values.every((value) => value is String)
@@ -183,19 +81,173 @@ final class ModalInteractionCreatePacket implements ListenablePacket {
 
       // dispatch type varies at runtime
       dispatch(
-        event: event!,
+        event: event,
         payload: (ctx: ctx, data: submitted),
         constraint: (String? customId) => switch (customId) {
-          final String value => CustomIdPattern(value).matches(ctx!.customId),
+          final String value => CustomIdPattern(value).matches(ctx.customId),
           _ => true,
         },
       );
 
-      await _interactiveComponentManager.dispatch(ctx!.customId, [
+      await _interactiveComponentManager.dispatch(ctx.customId, [
         ctx,
         submitted,
       ]);
     }
+  }
+
+  Future<Map<String, dynamic>> _parameters(
+    Map<String, dynamic> data,
+    InteractionPayload interaction,
+  ) async {
+    final parameters = <String, dynamic>{};
+    final resolved = data['resolved'];
+    for (final row in data['components'] as Iterable<dynamic>) {
+      final component = (row as Map<String, dynamic>)['component'];
+      if (component is! Map<String, dynamic>) {
+        continue;
+      }
+      parameters[component['custom_id'] as String] = await _value(
+        component,
+        resolved,
+        interaction,
+      );
+    }
+    return parameters;
+  }
+
+  Future<Object?> _value(
+    Map<String, dynamic> component,
+    Object? resolved,
+    InteractionPayload interaction,
+  ) async {
+    final type = component['type'];
+    if (type == ComponentType.radioGroup.value) {
+      return component['value'] as String?;
+    }
+    if (type == ComponentType.checkboxGroup.value) {
+      return List<String>.from(component['values'] as Iterable<dynamic>? ?? []);
+    }
+    if (type == ComponentType.checkbox.value) {
+      return component['value'] == true;
+    }
+    if (type == ComponentType.colorPicker.value) {
+      final value = component['value'];
+      return value is int ? Color.of(value) : null;
+    }
+    if (type == ComponentType.fileUpload.value) {
+      return _resolveFiles(
+        resolved,
+        component['values'] as Iterable<dynamic>? ?? const [],
+      );
+    }
+
+    final selectType = _selectType(component);
+    if (selectType == null) {
+      return component['value']?.toString() ?? '';
+    }
+    return _selectValues(
+      selectType,
+      List<String>.from(component['values'] as Iterable<dynamic>? ?? []),
+      resolved,
+      interaction,
+    );
+  }
+
+  ComponentType? _selectType(Map<String, dynamic> component) {
+    final type = ComponentType.selectMenus.firstWhereOrNull(
+      (e) => e.value == component['type'],
+    );
+    if (type != null) {
+      return type;
+    }
+    if (!component.containsKey('values')) {
+      return null;
+    }
+    if (component['type'] != null) {
+      return ComponentType.textSelectMenu;
+    }
+
+    final customId = component['custom_id'] as String;
+    return switch (customId) {
+      _ when customId.contains('user_select') => ComponentType.userSelectMenu,
+      _ when customId.contains('role_select') => ComponentType.roleSelectMenu,
+      _ when customId.contains('mentionable_select') =>
+        ComponentType.mentionableSelectMenu,
+      _ when customId.contains('channel_select') =>
+        ComponentType.channelSelectMenu,
+      _ => ComponentType.textSelectMenu,
+    };
+  }
+
+  Future<Object> _selectValues(
+    ComponentType type,
+    List<String> values,
+    Object? resolved,
+    InteractionPayload interaction,
+  ) {
+    final guildId = interaction.guildId;
+    return switch (type) {
+      ComponentType.userSelectMenu => _users(values, guildId, interaction),
+      ComponentType.roleSelectMenu => Future.wait(
+        guildId == null
+            ? const <Future<Role?>>[]
+            : values.map((id) => interaction.resolveRole(guildId, id)),
+      ),
+      ComponentType.mentionableSelectMenu => _mentionables(
+        values,
+        resolved,
+        guildId,
+        interaction,
+      ),
+      ComponentType.channelSelectMenu => Future.wait(
+        values.map((id) => _dataStore.channel.get(id, false)),
+      ),
+      _ => Future.value(values),
+    };
+  }
+
+  Future<Object> _users(
+    List<String> values,
+    String? guildId,
+    InteractionPayload interaction,
+  ) {
+    if (guildId == null) {
+      return Future.wait(values.map(interaction.resolveUser));
+    }
+    return Future.wait(
+      values.map((id) => interaction.resolveMember(guildId, id)),
+    );
+  }
+
+  Future<List<dynamic>> _mentionables(
+    List<String> values,
+    Object? resolved,
+    String? guildId,
+    InteractionPayload interaction,
+  ) async {
+    final users = resolved is Map<String, dynamic>
+        ? resolved['users'] as Map<String, dynamic>?
+        : null;
+    final roles = resolved is Map<String, dynamic>
+        ? resolved['roles'] as Map<String, dynamic>?
+        : null;
+    final mentionables = <dynamic>[];
+    for (final id in values) {
+      final mentionable = switch (id) {
+        _ when users?[id] != null =>
+          guildId != null
+              ? await interaction.resolveMember(guildId, id)
+              : await interaction.resolveUser(id),
+        _ when roles?[id] != null && guildId != null =>
+          await interaction.resolveRole(guildId, id),
+        _ => null,
+      };
+      if (mentionable != null) {
+        mentionables.add(mentionable);
+      }
+    }
+    return mentionables;
   }
 
   List<Attachment> _resolveFiles(Object? resolved, Iterable<dynamic> ids) {
