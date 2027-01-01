@@ -112,13 +112,14 @@ final class InviteMetadata {
 enum InviteType {
   guild(0),
   privateGroup(1),
-  friend(2);
+  friend(2),
+  unknown(-1);
 
   const InviteType(this.value);
   final int value;
 
   factory InviteType.of(int value) {
-    return values.firstWhere((e) => e.value == value);
+    return values.firstWhere((e) => e.value == value, orElse: () => unknown);
   }
 }
 
@@ -131,6 +132,6 @@ enum InviteTargetType {
   final int value;
 
   factory InviteTargetType.of(int value) {
-    return values.firstWhere((e) => e.value == value);
+    return values.firstWhere((e) => e.value == value, orElse: () => unknown);
   }
 }

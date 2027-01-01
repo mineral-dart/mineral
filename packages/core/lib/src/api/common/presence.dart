@@ -26,6 +26,7 @@ final class Presence {
       ),
       status: StatusType.values.firstWhere(
         (element) => element.value == json['status'],
+        orElse: () => StatusType.offline,
       ),
       afk: json['afk'] as bool? ?? false,
     );

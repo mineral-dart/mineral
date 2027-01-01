@@ -6,35 +6,38 @@ enum GuildScheduledEventStatus {
   scheduled(1),
   active(2),
   completed(3),
-  canceled(4);
+  canceled(4),
+  unknown(-1);
 
   const GuildScheduledEventStatus(this.value);
   final int value;
 
   factory GuildScheduledEventStatus.of(int value) =>
-      values.firstWhere((e) => e.value == value);
+      values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
 enum GuildScheduledEventEntityType {
   stageInstance(1),
   voice(2),
-  external(3);
+  external(3),
+  unknown(-1);
 
   const GuildScheduledEventEntityType(this.value);
   final int value;
 
   factory GuildScheduledEventEntityType.of(int value) =>
-      values.firstWhere((e) => e.value == value);
+      values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
 enum GuildScheduledEventPrivacyLevel {
-  guildOnly(2);
+  guildOnly(2),
+  unknown(-1);
 
   const GuildScheduledEventPrivacyLevel(this.value);
   final int value;
 
   factory GuildScheduledEventPrivacyLevel.of(int value) =>
-      values.firstWhere((e) => e.value == value);
+      values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
 final class GuildScheduledEventEntityMetadata {
