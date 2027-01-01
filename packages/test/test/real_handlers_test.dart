@@ -27,7 +27,7 @@ final class _Echo implements CommandDeclaration {
 
   Future<void> handle(GuildCommandContext ctx, CommandOptions options) async {
     invokerId = ctx.member.id.value;
-    guildName = ctx.guild.name;
+    guildName = (await ctx.resolveServer()).name;
     await ctx.interaction.reply(
       builder: MessageBuilder.text(options.require<String>('message')),
     );

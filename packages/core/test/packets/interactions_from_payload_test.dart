@@ -24,6 +24,7 @@ const _message = '600000000000000001';
 
 const _guildPath = 'guilds/$_guild';
 const _channelPath = 'channels/$_channel';
+const _targetPath = '$_guildPath/members/$_target';
 
 _Json _userJson(String id, {String? banner}) => {
   'id': id,
@@ -350,6 +351,9 @@ Future<FakeCacheProvider> _seededCache({
   final cache = FakeCacheProvider();
   final serializers = PacketHarness(cache: cache).marshaller.serializers;
   await serializers.guild.normalize(_guildJson());
+  for (final id in [_role, _oldRole]) {
+    await serializers.role.normalize({..._roleJson(id), 'guild_id': _guild});
+  }
   for (final id in [_channel, _otherChannel]) {
     await serializers.channels.normalize(_channelJson(id));
   }
@@ -372,17 +376,17 @@ final class const _Case(
 );
 
 final _cases = [
-  _Case('slash command', () => _command([]), {_guildPath, _channelPath}, (bot) {
+  _Case('slash command', () => _command([]), {}, (bot) {
     final ctx = bot.get<GuildCommandContext>();
     expect(ctx.member.id.value, _invoker);
     expect(ctx.member.guildId.value, _guild);
-    expect(ctx.guild.id.value, _guild);
-    expect(ctx.channel?.id.value, _channel);
+    expect(ctx.guildId.value, _guild);
+    expect(ctx.channelId?.value, _channel);
   }),
   _Case(
     'slash command with user and role options',
     () => _command([_memberOption, _roleOption]),
-    {_guildPath, _channelPath},
+    {},
     (bot) {
       final options = bot.get<CommandOptions>();
       final member = options.require<Member>('member');
@@ -395,9 +399,19 @@ final _cases = [
     },
   ),
   _Case(
+    'slash command with options missing from the resolved data',
+    () => _command([_memberOption, _roleOption], withResolved: false),
+    {_targetPath, '$_guildPath/roles/$_role'},
+    (bot) {
+      final options = bot.get<CommandOptions>();
+      expect(options.require<Member>('member').id.value, _target);
+      expect(options.require<Role>('role').id.value, _role);
+    },
+  ),
+  _Case(
     'slash command with a channel option',
     () => _command([_channelOption]),
-    {_guildPath, _channelPath, 'channels/$_otherChannel'},
+    {'channels/$_otherChannel'},
     (bot) => expect(
       bot.get<CommandOptions>().require<Channel>('channel').id.value,
       _otherChannel,
@@ -406,7 +420,7 @@ final _cases = [
   _Case(
     'slash command in a DM',
     () => _command([_memberOption], dm: true),
-    {'channels/$_dmChannel'},
+    {},
     (bot) {
       expect(bot.get<GlobalCommandContext>().user.id.value, _invoker);
       expect(
@@ -415,37 +429,34 @@ final _cases = [
       );
     },
   ),
-  _Case(
-    'user context menu',
-    () => _menuCommand(2, _target, _resolved),
-    {_guildPath, _channelPath},
-    (bot) {
-      final ctx = bot.get<UserCommandContext>();
-      expect(ctx.user.id.value, _invoker);
-      expect(ctx.member?.id.value, _invoker);
-      expect(ctx.target.id.value, _target);
-      expect(ctx.targetMember?.id.value, _target);
-      expect(ctx.guild?.id.value, _guild);
-    },
-  ),
+  _Case('user context menu', () => _menuCommand(2, _target, _resolved), {}, (
+    bot,
+  ) {
+    final ctx = bot.get<UserCommandContext>();
+    expect(ctx.user.id.value, _invoker);
+    expect(ctx.member?.id.value, _invoker);
+    expect(ctx.target.id.value, _target);
+    expect(ctx.targetMember?.id.value, _target);
+    expect(ctx.guildId?.value, _guild);
+  }),
   _Case(
     'message context menu',
     () => _menuCommand(3, _message, {
       'messages': {_message: _messageJson()},
     }),
-    {_guildPath, _channelPath},
+    {},
     (bot) {
       final ctx = bot.get<MessageCommandContext>();
       expect(ctx.user.id.value, _invoker);
       expect(ctx.member?.id.value, _invoker);
       expect(ctx.target.id.value, _message);
-      expect(ctx.guild?.id.value, _guild);
+      expect(ctx.guildId?.value, _guild);
     },
   ),
-  _Case('autocomplete', _autocomplete, {_guildPath}, (bot) {
+  _Case('autocomplete', _autocomplete, {}, (bot) {
     final ctx = bot.get<AutocompleteContext>();
     expect(ctx.member?.id.value, _invoker);
-    expect(ctx.guild?.id.value, _guild);
+    expect(ctx.guildId?.value, _guild);
   }),
   _Case(
     'button',
@@ -893,41 +904,67 @@ void main() {
     expect(bot.requests, isEmpty);
   });
 
-  test('an option missing from the resolved data and the cache is '
-      'requested', () async {
-    final bot = _Bot();
-
-    await bot.send(_command([_memberOption, _roleOption], withResolved: false));
-
-    final options = bot.get<CommandOptions>();
-    expect(options.require<Member>('member').id.value, _target);
-    expect(options.require<Role>('role').id.value, _role);
-    expect(
-      bot.requests,
-      unorderedEquals([
-        _guildPath,
-        _channelPath,
-        'guilds/$_guild/members/$_target',
-        'guilds/$_guild/roles/$_role',
-      ]),
-    );
-  });
-
-  test('a failed guild request reaches onCommandError with the original '
+  test('a failed request reaches onCommandError with the original '
       'exception', () async {
-    final failure = Exception('guild unavailable');
+    final failure = Exception('member unavailable');
     final bot = _Bot(
       respond: (request) =>
-          _path(request) == _guildPath ? failure : _discord(request),
+          _path(request) == _targetPath ? failure : _discord(request),
     );
     final failures = <CommandFailure>[];
     bot.harness.commands.onCommandError = failures.add;
 
-    await bot.harness.commands.dispatcher.dispatch(_command([]));
+    await bot.harness.commands.dispatcher.dispatch(
+      _command([_memberOption], withResolved: false),
+    );
 
     expect(bot.received, isEmpty);
     expect(failures.single.commandName, 'run');
     expect(failures.single.error, same(failure));
+  });
+
+  for (final (name, payload) in [
+    ('slash command', () => _command([])),
+    ('user context menu', () => _menuCommand(2, _target, _resolved)),
+    (
+      'message context menu',
+      () => _menuCommand(3, _message, {
+        'messages': {_message: _messageJson()},
+      }),
+    ),
+  ]) {
+    test('$name: the guild and the channel are requested on demand', () async {
+      final bot = _Bot();
+      await bot.send(payload());
+      final ctx = bot.get<CommandContext>();
+      expect(bot.requests, isEmpty);
+
+      expect((await ctx.resolveServer())?.name, 'Mineral');
+      expect((await ctx.resolveChannel<GuildTextChannel>())?.name, 'general');
+      expect(bot.requests, containsAll([_guildPath, _channelPath]));
+    });
+  }
+
+  test('slash command in a DM: there is no guild to read', () async {
+    final bot = _Bot();
+    await bot.send(_command([], dm: true));
+    final ctx = bot.get<GlobalCommandContext>();
+
+    expect(ctx.guildId, isNull);
+    expect(await ctx.resolveServer(), isNull);
+    expect(bot.requests, isEmpty);
+    expect((await ctx.resolveChannel<PrivateChannel>())?.id.value, _dmChannel);
+  });
+
+  test('autocomplete: the guild and the channel are requested on '
+      'demand', () async {
+    final bot = _Bot();
+    await bot.send(_autocomplete());
+    final ctx = bot.get<AutocompleteContext>();
+    expect(bot.requests, isEmpty);
+
+    expect((await ctx.resolveServer())?.name, 'Mineral');
+    expect((await ctx.resolveChannel<GuildTextChannel>())?.name, 'general');
   });
 
   test('the hook of a failed command answers the member', () async {
@@ -960,14 +997,16 @@ void main() {
 
   test('an error of the hook is logged and does not escape', () async {
     final bot = _Bot(
-      respond: (request) => _path(request) == _guildPath
-          ? Exception('guild unavailable')
+      respond: (request) => _path(request) == _targetPath
+          ? Exception('member unavailable')
           : _discord(request),
     );
     bot.harness.commands.onCommandError = (failure) async =>
         throw StateError('refused answer');
 
-    await bot.harness.commands.dispatcher.dispatch(_command([]));
+    await bot.harness.commands.dispatcher.dispatch(
+      _command([_memberOption], withResolved: false),
+    );
 
     expect(
       bot.harness.logger.errors,

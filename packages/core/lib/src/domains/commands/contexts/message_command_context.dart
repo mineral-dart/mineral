@@ -17,8 +17,6 @@ final class MessageCommandContext({
 
   /// The invoking member, or `null` outside a guild.
   final Member? member,
-  final Guild? guild,
-  super.channel,
   super.details,
 }) extends CommandContext {
   static Future<MessageCommandContext> fromMap(
@@ -66,15 +64,6 @@ final class MessageCommandContext({
     );
     final target = await marshaller.serializers.message.serialize(raw);
 
-    final channelId = payload['channel_id'] as String?;
-    final guild = guildId != null
-        ? datastore.guild.getOrFail(guildId)
-        : Future<Guild?>.value();
-    final channel = channelId != null
-        ? datastore.channel.get(channelId)
-        : Future<Channel?>.value();
-    await Future.wait([guild, channel]);
-
     return MessageCommandContext(
       ctx: ctx,
       id: Snowflake.parse(payload['id']),
@@ -85,8 +74,6 @@ final class MessageCommandContext({
       user: user,
       member: await interaction.member,
       target: target,
-      guild: await guild,
-      channel: await channel,
     );
   }
 }
