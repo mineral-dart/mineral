@@ -22,7 +22,7 @@ final class RulesManager(
   /// ```dart
   /// final rule = await guild.settings.rulesManager.get('1091121140090535956');
   /// ```
-  Future<AutoModerationRule?> get(String id, {bool force = false}) =>
+  Future<AutoModerationRule?> get(Object id, {bool force = false}) =>
       _datastore.rules.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Create an auto moderation rule.

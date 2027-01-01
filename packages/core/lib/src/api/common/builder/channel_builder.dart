@@ -18,7 +18,7 @@ abstract interface class TextChannelBuilder extends ChannelBuilderContract {
 
   void setRateLimitPerUser(Duration value);
 
-  void setParentId(String value);
+  void setParentId(Object value);
 
   void setNsfw(bool value);
 
@@ -32,7 +32,7 @@ abstract interface class ForumChannelBuilder extends ChannelBuilderContract {
 
   void setRateLimitPerUser(Duration value);
 
-  void setParentId(String value);
+  void setParentId(Object value);
 
   void setNsfw(bool value);
 
@@ -51,7 +51,7 @@ abstract interface class AnnouncementChannelBuilder
     extends ChannelBuilderContract {
   void setTopic(String value);
 
-  void setParentId(String value);
+  void setParentId(Object value);
 
   void setNsfw(bool value);
 
@@ -65,7 +65,7 @@ abstract interface class VoiceChannelBuilder extends ChannelBuilderContract {
 
   void setUserLimit(int value);
 
-  void setParentId(String value);
+  void setParentId(Object value);
 
   void setNsfw(bool value);
 
@@ -148,7 +148,7 @@ final class ChannelBuilder(final ChannelType? _type)
       _permissionOverwrites.addAll(value);
 
   @override
-  void setParentId(String value) => _parentId = value;
+  void setParentId(Object value) => _parentId = Snowflake.parse(value).value;
 
   @override
   void setNsfw(bool value) => _nsfw = value;

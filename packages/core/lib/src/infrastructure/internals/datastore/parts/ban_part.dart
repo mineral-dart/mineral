@@ -15,15 +15,15 @@ final class BanPart(super.marshaller, super.dataStore)
   Future<Map<Snowflake, GuildBan>> fetch(
     Object guildId, {
     int? limit,
-    Snowflake? before,
-    Snowflake? after,
+    Object? before,
+    Object? after,
   }) async {
     final req = Request.json(
       endpoint: '/guilds/${idSegment(guildId)}/bans',
       queryParameters: {
         if (limit != null) 'limit': '$limit',
-        if (before != null) 'before': before.value,
-        if (after != null) 'after': after.value,
+        if (before != null) 'before': '$before',
+        if (after != null) 'after': '$after',
       },
     );
     final result = await dataStore.requestBucket
@@ -55,7 +55,7 @@ final class BanPart(super.marshaller, super.dataStore)
   @override
   Future<BulkBanResult> addAll(
     Object guildId,
-    Iterable<Snowflake> userIds, {
+    Iterable<Object> userIds, {
     Duration? deleteSince,
     String? reason,
   }) async {
@@ -63,7 +63,7 @@ final class BanPart(super.marshaller, super.dataStore)
     final banned = <Snowflake>[];
     final failed = <Snowflake>[];
 
-    for (final ids in userIds.toSet().slices(_bulkSize)) {
+    for (final ids in userIds.map(Snowflake.parse).toSet().slices(_bulkSize)) {
       final result = await dataStore.requestBucket.post<Map<String, dynamic>>(
         Request.json(
           endpoint: endpoint,

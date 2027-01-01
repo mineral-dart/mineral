@@ -193,7 +193,7 @@ final class FakeChannelPart([final Channel? _channel])
   @override
   Future<PrivateChannel?> createPrivateChannel(
     Object id,
-    String recipientId,
+    Object recipientId,
   ) async => null;
 
   @override
@@ -205,5 +205,5 @@ final class FakeChannelPart([final Channel? _channel])
   }) => throw UnimplementedError();
 
   @override
-  Future<void> delete(Object id, String? reason) async {}
+  Future<void> delete(Object id, {String? reason}) async {}
 }

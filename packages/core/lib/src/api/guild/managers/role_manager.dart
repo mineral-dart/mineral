@@ -22,7 +22,7 @@ final class RoleManager(
   /// ```dart
   /// final role = await guild.roles.get('1091121140090535956');
   /// ```
-  Future<Role?> get(String id, {bool force = false}) =>
+  Future<Role?> get(Object id, {bool force = false}) =>
       _datastore.role.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Fetch the number of members holding each role of the guild.

@@ -22,7 +22,7 @@ final class EmojiManager(
   /// ```dart
   /// final emoji = await guild.assets.emojis.get('1091121140090535956');
   /// ```
-  Future<Emoji?> get(String id, {bool force = false}) =>
+  Future<Emoji?> get(Object id, {bool force = false}) =>
       _datastore.emoji.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Create a new emoji.

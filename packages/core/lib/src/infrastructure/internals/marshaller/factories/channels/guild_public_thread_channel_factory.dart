@@ -75,7 +75,7 @@ final class GuildPublicThreadChannelFactory
       'type': channel.type.value,
       'last_message_id': channel.lastMessageId?.value,
       'flags': channel.flags,
-      'guild_id': channel.guildId?.value,
+      'guild_id': channel.guildId.value,
       'name': channel.name,
       'parent_id': channel.parentId?.value,
       'rate_limit_per_user': channel.rateLimitPerUser,

@@ -23,6 +23,6 @@ final class StickerManager(
   /// ```dart
   /// final sticker = await guild.assets.stickers.get('1091121140090535956');
   /// ```
-  Future<Sticker?> get(String id, {bool force = false}) =>
+  Future<Sticker?> get(Object id, {bool force = false}) =>
       _datastore.sticker.get(_guildId.value, id, force).nullIfNotFound();
 }

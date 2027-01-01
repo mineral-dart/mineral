@@ -93,7 +93,7 @@ final class InvitePart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<void> delete(String code, String? reason) async {
+  Future<void> delete(String code, {String? reason}) async {
     final req = Request.json(
       endpoint: '/invites/${textSegment(code)}',
       headers: {DiscordHeader.auditLogReason(reason)},

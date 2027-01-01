@@ -59,13 +59,16 @@ final class Emoji(
   /// ```dart
   /// await emoji.addRole('1091121140090535956');
   /// ```
-  Future<void> addRole(Snowflake role, {String? reason}) async {
+  Future<void> addRole(Object role, {String? reason}) async {
     await _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,
       payload: {
-        'roles': [...roles.keys.map((e) => e.value), role.value],
+        'roles': [
+          ...roles.keys.map((e) => e.value),
+          Snowflake.parse(role).value,
+        ],
       },
     );
   }
@@ -74,7 +77,7 @@ final class Emoji(
   /// ```dart
   /// await emoji.removeRole('1091121140090535956');
   /// ```
-  Future<void> removeRole(Snowflake role, {String? reason}) async {
+  Future<void> removeRole(Object role, {String? reason}) async {
     await _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
@@ -82,7 +85,7 @@ final class Emoji(
       payload: {
         'roles': roles.keys
             .map((e) => e.value)
-            .where((e) => e != role.value)
+            .where((e) => e != Snowflake.parse(role).value)
             .toList(),
       },
     );

@@ -16,9 +16,9 @@ final class _RecordingGuildPart implements GuildPartContract {
   @override
   Future<Guild> update(
     Object id,
-    Map<String, dynamic> payload,
+    Map<String, dynamic> payload, {
     String? reason,
-  ) async {
+  }) async {
     this.id = id;
     this.payload = payload;
     this.reason = reason;

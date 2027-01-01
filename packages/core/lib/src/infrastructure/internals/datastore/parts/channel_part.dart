@@ -154,7 +154,7 @@ final class ChannelPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<void> delete(Object id, String? reason) async {
+  Future<void> delete(Object id, {String? reason}) async {
     final channelId = Snowflake.parse(id);
     final req = Request.json(
       endpoint: '/channels/${idSegment(channelId)}',

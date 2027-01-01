@@ -1,9 +1,8 @@
-extension type Snowflake(String value) {
+extension type Snowflake(String value) implements Object {
   static Snowflake? nullable(Object? value) {
     return switch (value) {
-      final String value => Snowflake(value),
-      final int value => Snowflake(value.toString()),
-      _ => null,
+      null => null,
+      _ => Snowflake.parse(value),
     };
   }
 

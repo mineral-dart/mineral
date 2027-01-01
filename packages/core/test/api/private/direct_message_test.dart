@@ -11,13 +11,13 @@ final class _Sent implements Exception;
 
 final class _FakeChannelPart implements ChannelPartContract {
   Object? id;
-  String? recipientId;
+  Object? recipientId;
   PrivateChannel? result;
 
   @override
   Future<PrivateChannel?> createPrivateChannel(
     Object id,
-    String recipientId,
+    Object recipientId,
   ) async {
     this.id = id;
     this.recipientId = recipientId;
@@ -30,14 +30,14 @@ final class _FakeChannelPart implements ChannelPartContract {
 }
 
 final class _FakeMessagePart implements MessagePartContract {
-  String? guildId;
-  String? channelId;
+  Object? guildId;
+  Object? channelId;
   MessageBuilder? builder;
 
   @override
   Future<T> send<T extends Message>(
-    String? guildId,
-    String channelId,
+    Object? guildId,
+    Object channelId,
     MessageBuilder builder,
   ) async {
     this.guildId = guildId;

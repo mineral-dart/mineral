@@ -32,9 +32,9 @@ final class GuildPart(super.marshaller, super.dataStore)
   @override
   Future<Guild> update(
     Object id,
-    Map<String, dynamic> payload,
+    Map<String, dynamic> payload, {
     String? reason,
-  ) async {
+  }) async {
     final guildId = Snowflake.parse(id);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(guildId)}',
@@ -51,7 +51,7 @@ final class GuildPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<void> delete(Object id, String? reason) async {
+  Future<void> delete(Object id, {String? reason}) async {
     final guildId = Snowflake.parse(id);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(guildId)}',

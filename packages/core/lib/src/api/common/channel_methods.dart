@@ -8,7 +8,7 @@ final class ChannelMethods(
   required final EntityContext _ctx,
 }) {
   DataStoreContract get _datastore => _ctx.datastore;
-  Future<void> setName(String name, String? reason) async {
+  Future<void> setName(String name, {String? reason}) async {
     final builder = ChannelBuilder(null)..setName(name);
     await _datastore.channel.update(
       id.value,
@@ -18,7 +18,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setDescription(String value, String? reason) async {
+  Future<void> setDescription(String value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setTopic(value);
     await _datastore.channel.update(
       id.value,
@@ -28,7 +28,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setCategory(String value, String? reason) async {
+  Future<void> setCategory(Object value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setParentId(value);
     await _datastore.channel.update(
       id.value,
@@ -38,7 +38,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setPosition(int value, String? reason) async {
+  Future<void> setPosition(int value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setPosition(value);
     await _datastore.channel.update(
       id.value,
@@ -48,7 +48,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setNsfw(bool value, String? reason) async {
+  Future<void> setNsfw(bool value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setNsfw(value);
     await _datastore.channel.update(
       id.value,
@@ -58,7 +58,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setArchived(bool value, String? reason) async {
+  Future<void> setArchived(bool value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setArchived(value);
     await _datastore.channel.update(
       id.value,
@@ -68,7 +68,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setLocked(bool value, String? reason) async {
+  Future<void> setLocked(bool value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setLocked(value);
     await _datastore.channel.update(
       id.value,
@@ -78,7 +78,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setRateLimitPerUser(Duration value, String? reason) async {
+  Future<void> setRateLimitPerUser(Duration value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setRateLimitPerUser(value);
     await _datastore.channel.update(
       id.value,
@@ -89,9 +89,9 @@ final class ChannelMethods(
   }
 
   Future<void> setDefaultAutoArchiveDuration(
-    Duration value,
+    Duration value, {
     String? reason,
-  ) async {
+  }) async {
     final builder = ChannelBuilder(null)..setDefaultAutoArchiveDuration(value);
     await _datastore.channel.update(
       id.value,
@@ -102,9 +102,9 @@ final class ChannelMethods(
   }
 
   Future<void> setDefaultThreadRateLimitPerUser(
-    Duration value,
+    Duration value, {
     String? reason,
-  ) async {
+  }) async {
     final builder = ChannelBuilder(null)
       ..setDefaultThreadRateLimitPerUser(value);
     await _datastore.channel.update(
@@ -115,7 +115,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setBitrate(int value, String? reason) async {
+  Future<void> setBitrate(int value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setBitrate(value);
     await _datastore.channel.update(
       id.value,
@@ -125,7 +125,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setUserLimit(int value, String? reason) async {
+  Future<void> setUserLimit(int value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setUserLimit(value);
     await _datastore.channel.update(
       id.value,
@@ -135,7 +135,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setRtcRegion(String value, String? reason) async {
+  Future<void> setRtcRegion(String value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setRtcRegion(value);
     await _datastore.channel.update(
       id.value,
@@ -145,7 +145,7 @@ final class ChannelMethods(
     );
   }
 
-  Future<void> setVideoQuality(VideoQuality value, String? reason) async {
+  Future<void> setVideoQuality(VideoQuality value, {String? reason}) async {
     final builder = ChannelBuilder(null)..setVideoQualityMode(value);
     await _datastore.channel.update(
       id.value,
@@ -157,9 +157,9 @@ final class ChannelMethods(
 
   Future<T> send<T extends Message>({
     required MessageBuilder builder,
-    Snowflake? guildId,
+    Object? guildId,
   }) async {
-    return _datastore.message.send(guildId?.value, id.value, builder);
+    return _datastore.message.send(guildId, id.value, builder);
   }
 
   Future<T> sendPoll<T extends Message>(Poll poll) async {
@@ -171,28 +171,28 @@ final class ChannelMethods(
   }
 
   Future<void> setPermissionOverwrite(
-    ChannelPermissionOverwrite overwrite,
+    ChannelPermissionOverwrite overwrite, {
     String? reason,
-  ) => _datastore.channel.setPermissionOverwrite(
+  }) => _datastore.channel.setPermissionOverwrite(
     id.value,
     overwrite,
     reason: reason,
   );
 
-  Future<void> removePermissionOverwrite(Snowflake targetId, String? reason) =>
+  Future<void> removePermissionOverwrite(Object targetId, {String? reason}) =>
       _datastore.channel.removePermissionOverwrite(
         id.value,
-        targetId.value,
+        targetId,
         reason: reason,
       );
 
-  Future<void> addThreadMember(Snowflake userId) =>
-      _datastore.thread.addMember(id.value, userId.value);
+  Future<void> addThreadMember(Object userId) =>
+      _datastore.thread.addMember(id.value, userId);
 
-  Future<void> removeThreadMember(Snowflake userId) =>
-      _datastore.thread.removeMember(id.value, userId.value);
+  Future<void> removeThreadMember(Object userId) =>
+      _datastore.thread.removeMember(id.value, userId);
 
-  Future<void> delete(String? reason) async {
-    await _datastore.channel.delete(id.value, reason);
+  Future<void> delete({String? reason}) async {
+    await _datastore.channel.delete(id.value, reason: reason);
   }
 }

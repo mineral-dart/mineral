@@ -5,8 +5,8 @@ abstract interface class ThreadChannel extends Channel {
   /// ```dart
   /// await thread.addMember(member.id);
   /// ```
-  Future<void> addMember(Snowflake userId);
+  Future<void> addMember(Object userId);
 
   /// Removes a user from the thread, which must not be archived.
-  Future<void> removeMember(Snowflake userId);
+  Future<void> removeMember(Object userId);
 }

@@ -16,7 +16,7 @@ abstract interface class ChannelPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<PrivateChannel?> createPrivateChannel(Object id, String recipientId);
+  Future<PrivateChannel?> createPrivateChannel(Object id, Object recipientId);
 
   Future<T?> update<T extends Channel>(
     Object id,
@@ -25,7 +25,7 @@ abstract interface class ChannelPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<void> delete(Object id, String? reason);
+  Future<void> delete(Object id, {String? reason});
 
   /// Sets the status of a voice channel. A null [status] clears it.
   Future<void> setVoiceStatus(Object id, String? status, {String? reason});
@@ -147,7 +147,7 @@ abstract interface class MemberPartContract implements DataStorePart {
 
   Future<Member> update({
     required Object guildId,
-    required String memberId,
+    required Object memberId,
     required Map<String, dynamic> payload,
     String? reason,
   });
@@ -165,17 +165,17 @@ abstract interface class MemberPartContract implements DataStorePart {
   Future<void> ban({
     required Object guildId,
     required Duration? deleteSince,
-    required String memberId,
+    required Object memberId,
     String? reason,
   });
 
   Future<void> kick({
     required Object guildId,
-    required String memberId,
+    required Object memberId,
     String? reason,
   });
 
-  Future<VoiceState?> getVoiceState(Object guildId, String userId, bool force);
+  Future<VoiceState?> getVoiceState(Object guildId, Object userId, bool force);
 
   /// Updates the current member of [guildId] (nickname, avatar, banner, bio).
   Future<Member> updateCurrent({
@@ -193,8 +193,8 @@ abstract interface class BanPartContract implements DataStorePart {
   Future<Map<Snowflake, GuildBan>> fetch(
     Object guildId, {
     int? limit,
-    Snowflake? before,
-    Snowflake? after,
+    Object? before,
+    Object? after,
   });
 
   Future<GuildBan> get(Object guildId, Object userId);
@@ -204,7 +204,7 @@ abstract interface class BanPartContract implements DataStorePart {
   /// Bans [userIds] with one request for 200 users.
   Future<BulkBanResult> addAll(
     Object guildId,
-    Iterable<Snowflake> userIds, {
+    Iterable<Object> userIds, {
     Duration? deleteSince,
     String? reason,
   });
@@ -215,9 +215,9 @@ abstract interface class BanPartContract implements DataStorePart {
 abstract interface class MessagePartContract implements DataStorePart {
   Future<Map<Snowflake, T>> fetch<T extends BaseMessage>(
     Object channelId, {
-    Snowflake? around,
-    Snowflake? before,
-    Snowflake? after,
+    Object? around,
+    Object? before,
+    Object? after,
     int? limit,
     Object? guildId,
   });
@@ -230,9 +230,9 @@ abstract interface class MessagePartContract implements DataStorePart {
   });
 
   Future<PollAnswerVote> getPollVotes(
-    Snowflake? guildId,
-    Snowflake channelId,
-    Snowflake messageId,
+    Object? guildId,
+    Object channelId,
+    Object messageId,
     int answerId,
   );
 
@@ -251,20 +251,16 @@ abstract interface class MessagePartContract implements DataStorePart {
     Object? guildId,
   });
 
-  Future<void> pin(Snowflake channelId, Snowflake id);
+  Future<void> pin(Object channelId, Object id);
 
-  Future<void> unpin(Snowflake channelId, Snowflake id);
+  Future<void> unpin(Object channelId, Object id);
 
-  Future<void> crosspost(Snowflake channelId, Snowflake id);
+  Future<void> crosspost(Object channelId, Object id);
 
-  Future<void> delete(Snowflake channelId, Snowflake id, {String? reason});
+  Future<void> delete(Object channelId, Object id, {String? reason});
 
   /// Deletes [ids], at most 100, none older than 14 days.
-  Future<void> bulkDelete(
-    Snowflake channelId,
-    List<Snowflake> ids, {
-    String? reason,
-  });
+  Future<void> bulkDelete(Object channelId, List<Object> ids, {String? reason});
 
   /// Keeps only [attachments] on the message, with their new metadata.
   Future<T> updateAttachments<T extends Message>({
@@ -275,20 +271,20 @@ abstract interface class MessagePartContract implements DataStorePart {
   });
 
   Future<T> send<T extends Message>(
-    String? guildId,
-    String channelId,
+    Object? guildId,
+    Object channelId,
     MessageBuilder builder,
   );
 
   Future<T> sendPoll<T extends Message>(
-    String channelId,
+    Object channelId,
     Poll poll, {
     Object? guildId,
   });
 
   Future<R> reply<T extends Channel, R extends Message>(
-    Snowflake id,
-    Snowflake channelId,
+    Object id,
+    Object channelId,
     MessageBuilder builder, {
     Object? guildId,
   });
@@ -300,10 +296,10 @@ abstract interface class MessagePartContract implements DataStorePart {
   /// [sourceChannelId] is the channel the original message lives in.
   /// [guildId] is optional; include it for guild messages.
   Future<T> forward<T extends Message>(
-    Snowflake targetChannelId, {
-    required Snowflake messageId,
-    required Snowflake sourceChannelId,
-    Snowflake? guildId,
+    Object targetChannelId, {
+    required Object messageId,
+    required Object sourceChannelId,
+    Object? guildId,
   });
 
   /// Searches the messages of [guildId] matching [query].
@@ -341,23 +337,23 @@ abstract interface class RolePartContract implements DataStorePart {
   });
 
   Future<void> add({
-    required String memberId,
+    required Object memberId,
     required Object guildId,
-    required String roleId,
+    required Object roleId,
     required String? reason,
   });
 
   Future<void> remove({
-    required String memberId,
+    required Object memberId,
     required Object guildId,
-    required String roleId,
+    required Object roleId,
     required String? reason,
   });
 
   Future<void> sync({
-    required String memberId,
+    required Object memberId,
     required Object guildId,
-    required List<String> roleIds,
+    required List<Object> roleIds,
     required String? reason,
   });
 
@@ -370,7 +366,7 @@ abstract interface class RolePartContract implements DataStorePart {
 
   Future<void> delete({
     required Object id,
-    required String guildId,
+    required Object guildId,
     required String? reason,
   });
 
@@ -381,9 +377,13 @@ abstract interface class RolePartContract implements DataStorePart {
 abstract interface class GuildPartContract implements DataStorePart {
   Future<Guild> get(Object id, bool force);
 
-  Future<Guild> update(Object id, Map<String, dynamic> payload, String? reason);
+  Future<Guild> update(
+    Object id,
+    Map<String, dynamic> payload, {
+    String? reason,
+  });
 
-  Future<void> delete(Object id, String? reason);
+  Future<void> delete(Object id, {String? reason});
 }
 
 abstract interface class StickerPartContract implements DataStorePart {
@@ -418,7 +418,7 @@ abstract interface class EmojiPartContract implements DataStorePart {
     required String? reason,
   });
 
-  Future<void> delete(Object guildId, String emojiId, {String? reason});
+  Future<void> delete(Object guildId, Object emojiId, {String? reason});
 }
 
 abstract interface class RulesPartContract implements DataStorePart {
@@ -469,7 +469,7 @@ abstract interface class ReactionPartContract implements DataStorePart {
   );
 
   Future<void> removeForUser(
-    String userId,
+    Object userId,
     Object channelId,
     Object messageId,
     PartialEmoji emoji,
@@ -635,7 +635,7 @@ abstract interface class InvitePartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<void> delete(String code, String? reason);
+  Future<void> delete(String code, {String? reason});
 
   /// Lists the users allowed to accept the invite.
   Future<List<Snowflake>> fetchTargetUsers(String code);

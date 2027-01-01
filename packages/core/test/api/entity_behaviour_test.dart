@@ -830,19 +830,22 @@ void main() {
     });
 
     test('delete without reason calls channel.delete', () async {
-      when(() => mockChannel.delete(any(), any())).thenAnswer((_) async {});
+      when(() => mockChannel.delete(any(), reason: any(named: 'reason')))
+          .thenAnswer((_) async {});
 
       await channel.delete();
 
-      verify(() => mockChannel.delete('555000555000555000', null)).called(1);
+      verify(() => mockChannel.delete('555000555000555000', reason: null))
+          .called(1);
     });
 
     test('delete with reason forwards it', () async {
-      when(() => mockChannel.delete(any(), any())).thenAnswer((_) async {});
+      when(() => mockChannel.delete(any(), reason: any(named: 'reason')))
+          .thenAnswer((_) async {});
 
       await channel.delete(reason: 'clean-up');
 
-      verify(() => mockChannel.delete('555000555000555000', 'clean-up'))
+      verify(() => mockChannel.delete('555000555000555000', reason: 'clean-up'))
           .called(1);
     });
 
@@ -1121,7 +1124,7 @@ void main() {
         ),
       ).thenAnswer((_) async => null);
 
-      await methods.setDescription('A text channel', null);
+      await methods.setDescription('A text channel', reason: null);
 
       verify(
         () => mockChannel.update(
@@ -1143,7 +1146,7 @@ void main() {
         ),
       ).thenAnswer((_) async => null);
 
-      await methods.setPosition(5, null);
+      await methods.setPosition(5, reason: null);
 
       verify(
         () => mockChannel.update(
@@ -1156,12 +1159,14 @@ void main() {
     });
 
     test('delete calls channel.delete with reason', () async {
-      when(() => mockChannel.delete(any(), any())).thenAnswer((_) async {});
+      when(() => mockChannel.delete(any(), reason: any(named: 'reason')))
+          .thenAnswer((_) async {});
 
-      await methods.delete('test-reason');
+      await methods.delete(reason: 'test-reason');
 
-      verify(() => mockChannel.delete('555000555000555000', 'test-reason'))
-          .called(1);
+      verify(
+        () => mockChannel.delete('555000555000555000', reason: 'test-reason'),
+      ).called(1);
     });
   });
 }

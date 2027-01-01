@@ -1,6 +1,6 @@
 name: mineral_test
 description: Testing utilities for the Mineral Discord bot framework.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/mineral-dart/core
 
 environment:
@@ -10,7 +10,7 @@ resolution: workspace
 
 dependencies:
   # Uses the internals of mineral, which a minor release may change.
-  mineral: ">=5.5.0 <5.6.0"
+  mineral: ">=6.0.0 <6.1.0"
   test: ^1.28.0
 
 dev_dependencies:

@@ -208,7 +208,9 @@ final class RolePart(super.marshaller, super.dataStore)
     final req = Request.json(
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(userId)}',
-      body: {'roles': roleIds},
+      body: {
+        'roles': [for (final id in roleIds) Snowflake.parse(id)],
+      },
       headers: {DiscordHeader.auditLogReason(reason)},
     );
 

@@ -51,7 +51,7 @@ final class Invite({
   }
 
   Future<void> delete({String? reason}) {
-    return _datastore.invite.delete(code, reason);
+    return _datastore.invite.delete(code, reason: reason);
   }
 
   /// Lists the users allowed to accept this invite.

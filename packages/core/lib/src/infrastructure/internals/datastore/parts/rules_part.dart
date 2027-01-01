@@ -26,7 +26,7 @@ final class RulesPart(super.marshaller, super.dataStore)
       return marshaller.serializers.rules.serialize(raw);
     }).wait;
 
-    return rules.asMap().map((_, value) => MapEntry(value.id!, value));
+    return rules.asMap().map((_, value) => MapEntry(value.id, value));
   }
 
   @override

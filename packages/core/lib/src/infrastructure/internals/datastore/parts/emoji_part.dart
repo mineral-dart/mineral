@@ -75,7 +75,7 @@ final class EmojiPart(super.marshaller, super.dataStore)
       body: {
         'name': name.replaceAll(' ', '_'),
         'image': image.base64,
-        'roles': roles.isNotEmpty ? roles : null,
+        'roles': roles.isNotEmpty ? [...roles.map(Snowflake.parse)] : null,
       },
       headers: {DiscordHeader.auditLogReason(reason)},
     );

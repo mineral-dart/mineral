@@ -21,8 +21,8 @@ final class BanManager(
   /// ```
   Future<Map<Snowflake, GuildBan>> fetch({
     int? limit,
-    Snowflake? before,
-    Snowflake? after,
+    Object? before,
+    Object? after,
   }) => _datastore.ban.fetch(
     _guildId.value,
     limit: limit,
@@ -31,16 +31,16 @@ final class BanManager(
   );
 
   /// Returns `null` when the user is not banned.
-  Future<GuildBan?> get(Snowflake userId) =>
-      _datastore.ban.get(_guildId.value, userId.value).nullIfNotFound();
+  Future<GuildBan?> get(Object userId) =>
+      _datastore.ban.get(_guildId.value, userId).nullIfNotFound();
 
   /// Bans a user, who does not have to be in the guild.
   ///
   /// [deleteSince] removes their messages of that period, 7 days at most.
-  Future<void> add(Snowflake userId, {Duration? deleteSince, String? reason}) =>
+  Future<void> add(Object userId, {Duration? deleteSince, String? reason}) =>
       _datastore.member.ban(
         guildId: _guildId.value,
-        memberId: userId.value,
+        memberId: userId,
         deleteSince: deleteSince,
         reason: reason,
       );
@@ -50,15 +50,15 @@ final class BanManager(
   /// ```dart
   /// await guild.bans.remove(user.id, reason: 'Appeal accepted');
   /// ```
-  Future<void> remove(Snowflake userId, {String? reason}) =>
-      _datastore.ban.remove(_guildId.value, userId.value, reason: reason);
+  Future<void> remove(Object userId, {String? reason}) =>
+      _datastore.ban.remove(_guildId.value, userId, reason: reason);
 
   /// Bans several users with one request for 200 users.
   ///
   /// The bot also needs `Permission.manageGuild`. Discord answers with an error
   /// when it cannot ban any of them.
   Future<BulkBanResult> addAll(
-    Iterable<Snowflake> userIds, {
+    Iterable<Object> userIds, {
     Duration? deleteSince,
     String? reason,
   }) => _datastore.ban.addAll(

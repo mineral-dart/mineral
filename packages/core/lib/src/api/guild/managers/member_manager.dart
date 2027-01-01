@@ -29,7 +29,7 @@ final class MemberManager(
   /// ```dart
   /// final member = await guild.members.get('1091121140090535956');
   /// ```
-  Future<Member?> get(String id, {bool force = false}) =>
+  Future<Member?> get(Object id, {bool force = false}) =>
       _datastore.member.get(_guildId.value, id, force).nullIfNotFound();
 
   /// Update the current member of the guild.
