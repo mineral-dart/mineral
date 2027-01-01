@@ -82,14 +82,11 @@ final class _RecordingRequestBucket implements RequestBucketContract {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class _RoutingDataStore implements DataStoreContract {
-  @override
-  final RequestBucketContract requestBucket;
-
+final class _RoutingDataStore(
+  @override final RequestBucketContract requestBucket,
+) implements DataStoreContract {
   @override
   final HttpClientContract client = _ForbiddenHttpClient();
-
-  _RoutingDataStore(this.requestBucket);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

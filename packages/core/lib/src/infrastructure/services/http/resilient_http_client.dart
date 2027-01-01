@@ -13,19 +13,12 @@ import 'package:mineral/services.dart';
 /// retried.
 ///
 /// Rate-limit handling (429) is intentionally left to [RequestBucket].
-final class ResilientHttpClient implements HttpClientContract {
-  final HttpClientContract _inner;
-  final int maxRetries;
-  final Duration initialBackoff;
-  final Duration maxBackoff;
-
-  const ResilientHttpClient(
-    this._inner, {
-    this.maxRetries = 3,
-    this.initialBackoff = const Duration(milliseconds: 500),
-    this.maxBackoff = const Duration(seconds: 30),
-  });
-
+final class const ResilientHttpClient(
+  final HttpClientContract _inner, {
+  final int maxRetries = 3,
+  final Duration initialBackoff = const Duration(milliseconds: 500),
+  final Duration maxBackoff = const Duration(seconds: 30),
+}) implements HttpClientContract {
   @override
   HttpClientStatus get status => _inner.status;
 

@@ -1,19 +1,16 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
-final class MemberKickAuditLog extends AuditLog {
+final class MemberKickAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+  final String? reason,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-  final String? reason;
-
-  MemberKickAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-    this.reason,
-  }) : super(AuditLogType.memberKick, guildId, userId);
+  this : super(AuditLogType.memberKick, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -29,32 +26,26 @@ final class MemberKickAuditLog extends AuditLog {
   }
 }
 
-final class MemberPruneAuditLog extends AuditLog {
-  final int deleteMemberDays;
-  final int membersRemoved;
-
-  MemberPruneAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.deleteMemberDays,
-    required this.membersRemoved,
-  }) : super(AuditLogType.memberPrune, guildId, userId);
+final class MemberPruneAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final int deleteMemberDays,
+  required final int membersRemoved,
+}) extends AuditLog {
+  this : super(AuditLogType.memberPrune, guildId, userId);
 }
 
-final class MemberBanAddAuditLog extends AuditLog {
+final class MemberBanAddAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+  final String? reason,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-  final String? reason;
-
-  MemberBanAddAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-    this.reason,
-  }) : super(AuditLogType.memberBanAdd, guildId, userId);
+  this : super(AuditLogType.memberBanAdd, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -69,17 +60,15 @@ final class MemberBanAddAuditLog extends AuditLog {
   }
 }
 
-final class MemberBanRemoveAuditLog extends AuditLog {
+final class MemberBanRemoveAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-
-  MemberBanRemoveAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-  }) : super(AuditLogType.memberBanRemove, guildId, userId);
+  this : super(AuditLogType.memberBanRemove, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -95,19 +84,16 @@ final class MemberBanRemoveAuditLog extends AuditLog {
   }
 }
 
-final class MemberUpdateAuditLog extends AuditLog {
+final class MemberUpdateAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+  required final List<Change> changes,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-  final List<Change> changes;
-
-  MemberUpdateAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-    required this.changes,
-  }) : super(AuditLogType.memberUpdate, guildId, userId);
+  this : super(AuditLogType.memberUpdate, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -123,19 +109,16 @@ final class MemberUpdateAuditLog extends AuditLog {
   }
 }
 
-final class MemberRoleUpdateAuditLog extends AuditLog {
+final class MemberRoleUpdateAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+  required final List<Change> changes,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-  final List<Change> changes;
-
-  MemberRoleUpdateAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-    required this.changes,
-  }) : super(AuditLogType.memberRoleUpdate, guildId, userId);
+  this : super(AuditLogType.memberRoleUpdate, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -151,19 +134,16 @@ final class MemberRoleUpdateAuditLog extends AuditLog {
   }
 }
 
-final class MemberMoveAuditLog extends AuditLog {
+final class MemberMoveAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+  final Snowflake? channelId,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-  final Snowflake? channelId;
-
-  MemberMoveAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-    this.channelId,
-  }) : super(AuditLogType.memberMove, guildId, userId);
+  this : super(AuditLogType.memberMove, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -188,17 +168,15 @@ final class MemberMoveAuditLog extends AuditLog {
   }
 }
 
-final class MemberDisconnectAuditLog extends AuditLog {
+final class MemberDisconnectAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? memberId,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? memberId;
-
-  MemberDisconnectAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.memberId,
-  }) : super(AuditLogType.memberDisconnect, guildId, userId);
+  this : super(AuditLogType.memberDisconnect, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -214,17 +192,15 @@ final class MemberDisconnectAuditLog extends AuditLog {
   }
 }
 
-final class BotAddAuditLog extends AuditLog {
+final class BotAddAuditLog({
+  required Snowflake guildId,
+  required Snowflake? userId,
+  required super.ctx,
+  required final Snowflake? botId,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  final Snowflake? botId;
-
-  BotAddAuditLog({
-    required Snowflake guildId,
-    required Snowflake? userId,
-    required super.ctx,
-    required this.botId,
-  }) : super(AuditLogType.botAdd, guildId, userId);
+  this : super(AuditLogType.botAdd, guildId, userId);
 
   Future<Member?> resolveBot({bool force = false}) async {
     if (botId == null) {

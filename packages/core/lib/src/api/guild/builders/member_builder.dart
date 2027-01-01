@@ -1,24 +1,15 @@
 import 'package:mineral/src/api/guild/exclusion.dart';
 
-final class MemberBuilder {
-  String? nickname;
-  bool? isMuted;
-  bool? isDeafened;
-
-  /// The change to the exclusion of the member. `null` leaves it as it is.
-  Exclusion? exclusion;
-
+final class MemberBuilder({
+  var String? nickname,
+  var bool? isMuted,
+  var bool? isDeafened,
+  Exclusion? exclude,
   @Deprecated('Has no effect. Use the exclude parameter of MemberBuilder.')
-  bool? isExcluded;
-
-  MemberBuilder({
-    this.nickname,
-    this.isMuted,
-    this.isDeafened,
-    Exclusion? exclude,
-    @Deprecated('Has no effect. Use the exclude parameter of MemberBuilder.')
-    this.isExcluded,
-  }) : exclusion = exclude;
+  var bool? isExcluded,
+}) {
+  /// The change to the exclusion of the member. `null` leaves it as it is.
+  Exclusion? exclusion = exclude;
 
   MemberBuilder setNickname(String value) {
     nickname = value;

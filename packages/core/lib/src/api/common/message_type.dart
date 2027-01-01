@@ -1,6 +1,6 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum MessageType implements EnhancedEnum<int> {
+enum MessageType(@override final int value) implements EnhancedEnum<int> {
   initial(0),
   recipientAdd(1),
   recipientRemove(2),
@@ -32,9 +32,5 @@ enum MessageType implements EnhancedEnum<int> {
   stageSpeaker(29),
   stageTopic(31),
   guildApplicationPremiumSubscription(32),
-  unknown(-1);
-
-  @override
-  final int value;
-  const MessageType(this.value);
+  unknown(-1),
 }

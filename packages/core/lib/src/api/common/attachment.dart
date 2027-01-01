@@ -2,7 +2,7 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
 /// Flags describing an [Attachment], combined as a bitfield by Discord.
-enum AttachmentFlag implements EnhancedEnum<int> {
+enum AttachmentFlag(@override final int value) implements EnhancedEnum<int> {
   isClip(1 << 0),
   isThumbnail(1 << 1),
   isRemix(1 << 2),
@@ -10,56 +10,34 @@ enum AttachmentFlag implements EnhancedEnum<int> {
   containsExplicitContent(1 << 4),
   isAnimated(1 << 5),
   containsGoreContent(1 << 6),
-  containsSelfHarmContent(1 << 7);
-
-  @override
-  final int value;
-
-  const AttachmentFlag(this.value);
+  containsSelfHarmContent(1 << 7),
 }
 
 /// A file attached to a message, or uploaded through an attachment option.
-final class Attachment {
-  final Snowflake id;
-  final String filename;
-  final String? title;
-  final String? description;
-  final String? contentType;
-  final int size;
-  final String url;
-  final String proxyUrl;
-  final int? height;
-  final int? width;
-  final bool isEphemeral;
-  final double? durationSecs;
-  final String? waveform;
-  final List<AttachmentFlag> flags;
-
+final class const Attachment({
+  required final Snowflake id,
+  required final String filename,
+  required final int size,
+  required final String url,
+  required final String proxyUrl,
+  final String? title,
+  final String? description,
+  final String? contentType,
+  final int? height,
+  final int? width,
+  final bool isEphemeral = false,
+  final double? durationSecs,
+  final String? waveform,
+  final List<AttachmentFlag> flags = const [],
+}) {
   /// Whether the attachment is marked as a spoiler, by flag or by a
   /// `SPOILER_` filename prefix.
   bool get isSpoiler =>
       flags.contains(AttachmentFlag.isSpoiler) ||
       filename.startsWith('SPOILER_');
 
-  const Attachment({
-    required this.id,
-    required this.filename,
-    required this.size,
-    required this.url,
-    required this.proxyUrl,
-    this.title,
-    this.description,
-    this.contentType,
-    this.height,
-    this.width,
-    this.isEphemeral = false,
-    this.durationSecs,
-    this.waveform,
-    this.flags = const [],
-  });
-
   /// Builds an [Attachment] from a raw Discord attachment object.
-  factory Attachment.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawFlags = json['flags'] as int? ?? 0;
 
     return Attachment(

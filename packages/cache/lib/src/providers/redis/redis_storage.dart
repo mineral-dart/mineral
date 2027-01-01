@@ -22,8 +22,27 @@ import 'package:mineral_cache/src/providers/redis/redis_transport.dart';
 ///   .setCache(RedisProvider.fromEnvironment)
 ///   .setStorage(RedisStorage.fromEnvironment)
 /// ```
-final class RedisStorage implements StorageContract {
-  final RedisSession _session;
+final class RedisStorage({
+  required String host,
+  required int port,
+  String? password,
+  bool tls = false,
+  int db = 0,
+  String keyPrefix = 'mineral:',
+  RedisTransport Function() transport = SocketRedisTransport.new,
+}) implements StorageContract {
+  final RedisSession _session = RedisSession(
+    RedisSettings(
+      host,
+      port,
+      hasPassword: password != null,
+      tls: tls,
+      db: db,
+      keyPrefix: keyPrefix,
+    ),
+    password: password,
+    transport: transport,
+  );
 
   /// Where and how the storage connects.
   RedisSettings get settings => _session.settings;
@@ -33,26 +52,7 @@ final class RedisStorage implements StorageContract {
   ///
   /// Throws an [ArgumentError] when [keyPrefix] is empty or [db] is negative,
   /// and when a cache with the same [keyPrefix] would delete the storage.
-  RedisStorage({
-    required String host,
-    required int port,
-    String? password,
-    bool tls = false,
-    int db = 0,
-    String keyPrefix = 'mineral:',
-    RedisTransport Function() transport = SocketRedisTransport.new,
-  }) : _session = RedisSession(
-         RedisSettings(
-           host,
-           port,
-           hasPassword: password != null,
-           tls: tls,
-           db: db,
-           keyPrefix: keyPrefix,
-         ),
-         password: password,
-         transport: transport,
-       ) {
+  this {
     if (keyPrefix.isEmpty) {
       throw ArgumentError.value(keyPrefix, 'keyPrefix', 'must not be empty');
     }
@@ -70,7 +70,7 @@ final class RedisStorage implements StorageContract {
 
   /// Reads the variables listed in [RedisEnv], the same as the cache. A
   /// [keyPrefix] replaces the one of the environment.
-  factory RedisStorage.fromEnvironment(Env env, {String? keyPrefix}) {
+  factory fromEnvironment(Env env, {String? keyPrefix}) {
     RedisEnv.define(env);
 
     return RedisStorage(

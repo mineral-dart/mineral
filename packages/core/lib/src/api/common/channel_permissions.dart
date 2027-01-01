@@ -10,13 +10,11 @@ import 'package:mineral/src/api/common/permissions.dart';
 ///   await channel.send(message);
 /// }
 /// ```
-final class ChannelPermissions {
+final class const ChannelPermissions({
   /// The permissions of the bot, `null` when Discord does not send them.
-  final Permissions? bot;
+  final Permissions? bot,
 
   /// The permissions of the invoking user, `null` when Discord does not send
   /// them.
-  final Permissions? user;
-
-  const ChannelPermissions({this.bot, this.user});
-}
+  final Permissions? user,
+});

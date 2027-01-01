@@ -7,22 +7,15 @@
 ///
 /// await member.edit(MemberBuilder(exclude: Exclusion.remove));
 /// ```
-sealed class Exclusion {
-  const Exclusion();
-
+sealed class const Exclusion() {
   /// Excludes the member for [duration], up to 28 days.
-  const factory Exclusion.set({required Duration duration}) = ExclusionSet;
+  const factory set({required Duration duration}) = ExclusionSet;
 
   /// Ends the exclusion of the member.
   static const Exclusion remove = ExclusionRemove();
 }
 
-final class ExclusionSet extends Exclusion {
-  final Duration duration;
+final class const ExclusionSet({required final Duration duration})
+    extends Exclusion;
 
-  const ExclusionSet({required this.duration});
-}
-
-final class ExclusionRemove extends Exclusion {
-  const ExclusionRemove();
-}
+final class const ExclusionRemove() extends Exclusion;

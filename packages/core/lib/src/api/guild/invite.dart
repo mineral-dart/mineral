@@ -2,15 +2,13 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class Invite {
-  final EntityContext _ctx;
-  DataStoreContract get _datastore => _ctx.datastore;
-
-  final InviteType type;
-  final String code;
-
-  final Snowflake? guildId;
-  final Snowflake? channelId;
+final class Invite({
+  required final EntityContext _ctx,
+  required final InviteType type,
+  required final String code,
+  required final Duration maxAge,
+  required final int maxUses,
+  required final bool isTemporary,
 
   /// The user who created the invite, when Discord reports one.
   ///
@@ -18,33 +16,19 @@ final class Invite {
   /// substitute a placeholder id here: [resolveInviter] turns it into a real
   /// `GET /users/{id}` call, so a fabricated snowflake becomes a 404 against
   /// Discord rather than an honest absence.
-  final Snowflake? inviterId;
-
-  final Duration maxAge;
-  final int maxUses;
+  final Snowflake? inviterId,
 
   /// When the invite was created, when Discord reports it.
   ///
   /// Null on the base invite object returned by `GET /invites/{code}` —
   /// `created_at` only appears on the Invite Metadata extension used by the
   /// guild and channel invite *list* endpoints.
-  final DateTime? createdAt;
-  final DateTime? expiresAt;
-  final bool isTemporary;
-
-  Invite({
-    required this._ctx,
-    required this.type,
-    required this.code,
-    required this.maxAge,
-    required this.maxUses,
-    required this.isTemporary,
-    this.inviterId,
-    this.createdAt,
-    this.guildId,
-    this.channelId,
-    this.expiresAt,
-  });
+  final DateTime? createdAt,
+  final Snowflake? guildId,
+  final Snowflake? channelId,
+  final DateTime? expiresAt,
+}) {
+  DataStoreContract get _datastore => _ctx.datastore;
 
   Future<User?> resolveInviter() async {
     if (inviterId == null) {
@@ -99,39 +83,28 @@ final class Invite {
       _datastore.invite.fetchTargetUsersJobStatus(code);
 }
 
-final class InviteMetadata {
-  final int approximateMemberCount;
-  final int approximatePresenceCount;
+final class InviteMetadata({
+  final int approximateMemberCount = 0,
+  final int approximatePresenceCount = 0,
+});
 
-  InviteMetadata({
-    this.approximateMemberCount = 0,
-    this.approximatePresenceCount = 0,
-  });
-}
-
-enum InviteType {
+enum InviteType(final int value) {
   guild(0),
   privateGroup(1),
   friend(2),
   unknown(-1);
 
-  const InviteType(this.value);
-  final int value;
-
-  factory InviteType.of(int value) {
+  factory of(int value) {
     return values.firstWhere((e) => e.value == value, orElse: () => unknown);
   }
 }
 
-enum InviteTargetType {
+enum InviteTargetType(final int value) {
   unknown(-1),
   stream(0),
   embededApplication(1);
 
-  const InviteTargetType(this.value);
-  final int value;
-
-  factory InviteTargetType.of(int value) {
+  factory of(int value) {
     return values.firstWhere((e) => e.value == value, orElse: () => unknown);
   }
 }

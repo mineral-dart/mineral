@@ -1,7 +1,4 @@
-enum StickerType {
+enum StickerType(final int value) {
   standard(1),
-  guild(2);
-
-  final int value;
-  const StickerType(this.value);
+  guild(2),
 }

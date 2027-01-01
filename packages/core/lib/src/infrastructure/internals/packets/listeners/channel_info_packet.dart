@@ -6,17 +6,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ChannelInfoPacket implements EventPacket {
+final class ChannelInfoPacket({
+  required final DataStoreContract _dataStore,
+  required final LoggerContract _logger,
+}) implements EventPacket {
   @override
   PacketType get packetType => PacketType.channelInfo;
 
   @override
   Set<Event> get events => const {Event.guildChannelInfo};
-
-  final DataStoreContract _dataStore;
-  final LoggerContract _logger;
-
-  ChannelInfoPacket({required this._dataStore, required this._logger});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

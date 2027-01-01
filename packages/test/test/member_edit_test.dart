@@ -2,11 +2,8 @@ import 'package:mineral/api.dart';
 import 'package:mineral_test/mineral_test.dart' hide MemberBuilder;
 import 'package:test/test.dart';
 
-final class _Edit implements CommandDeclaration {
-  final Future<void> Function(Member member) _act;
-
-  _Edit(this._act);
-
+final class _Edit(final Future<void> Function(Member member) _act)
+    implements CommandDeclaration {
   Future<void> handle(GuildCommandContext ctx, CommandOptions options) async {
     await _act(options.require<Member>('target'));
   }

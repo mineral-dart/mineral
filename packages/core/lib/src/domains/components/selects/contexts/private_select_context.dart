@@ -6,23 +6,19 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 
-final class PrivateSelectContext extends SelectContextBase {
+final class PrivateSelectContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.customId,
+  required super.messageId,
+  required final Snowflake userId,
+  required super.channelId,
+  required super.ctx,
+  super.details,
+}) extends SelectContextBase {
   DataStoreContract get _datastore => ctx.datastore;
-
-  final Snowflake userId;
-
-  PrivateSelectContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.customId,
-    required super.messageId,
-    required this.userId,
-    required super.channelId,
-    required super.ctx,
-    super.details,
-  });
 
   Future<User?> resolveUser({bool force = false}) =>
       _datastore.user.get(userId.value, force);

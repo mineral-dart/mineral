@@ -2,15 +2,14 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class MemberVoiceManager {
-  final EntityContext _ctx;
-
+final class MemberVoiceManager(
+  final Snowflake _guildId,
+  final Snowflake _memberId,
+  final VoiceState? _voiceState, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
   LoggerContract get _logger => _ctx.logger;
-
-  final Snowflake _guildId;
-  final Snowflake _memberId;
-  final VoiceState? _voiceState;
 
   /// Get if the [Member] is on a [VoiceChannel].
   bool get isOnVoiceChannel => _voiceState?.channelId != null;
@@ -35,13 +34,6 @@ final class MemberVoiceManager {
 
   /// Get the [GuildVoiceChannel] ID where the [Member] is.
   DateTime? get requestToSpeakTimestamp => _voiceState?.requestToSpeakTimestamp;
-
-  MemberVoiceManager(
-    this._guildId,
-    this._memberId,
-    this._voiceState, {
-    required this._ctx,
-  });
 
   /// Mute the [Member].
   /// ```dart

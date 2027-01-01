@@ -5,11 +5,8 @@ import 'package:mineral/src/domains/services/wss/constants/shard_disconnect_erro
 import 'package:mineral/src/infrastructure/internals/wss/shard.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/fatal_gateway_exception.dart';
 
-final class ShardNetworkError implements ShardNetworkErrorContract {
-  final Shard shard;
-
-  ShardNetworkError(this.shard);
-
+final class ShardNetworkError(final Shard shard)
+    implements ShardNetworkErrorContract {
   // ── Fatal-path helpers ─────────────────────────────────────────────────────
 
   /// Performs the fatal shutdown sequence: cancel heartbeat, disconnect the

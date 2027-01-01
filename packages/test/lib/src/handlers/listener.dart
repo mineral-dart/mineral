@@ -58,61 +58,35 @@ abstract class OnModalSubmitListener implements TestBotListener {
 }
 
 /// Test-friendly view of a slash command invocation.
-final class CommandInvocation {
-  final String command;
-  final Map<String, Object?> options;
-  final TestUser invokedBy;
-  final TestGuild? guild;
+final class const CommandInvocation({
+  required final String command,
+  required final Map<String, Object?> options,
+  required final TestUser invokedBy,
+  required final TestGuild? guild,
 
   /// Synthetic interaction id — useful for asserting that replies are tied
   /// to this invocation.
-  final String interactionId;
+  required final String interactionId,
 
   /// Synthetic interaction token used by replies.
-  final String token;
-
-  const CommandInvocation({
-    required this.command,
-    required this.options,
-    required this.invokedBy,
-    required this.guild,
-    required this.interactionId,
-    required this.token,
-  });
-}
+  required final String token,
+});
 
 /// Test-friendly view of a button click.
-final class ButtonClick {
-  final String customId;
-  final TestUser clickedBy;
-  final TestGuild? guild;
-  final String interactionId;
-  final String token;
-
-  const ButtonClick({
-    required this.customId,
-    required this.clickedBy,
-    required this.guild,
-    required this.interactionId,
-    required this.token,
-  });
-}
+final class const ButtonClick({
+  required final String customId,
+  required final TestUser clickedBy,
+  required final TestGuild? guild,
+  required final String interactionId,
+  required final String token,
+});
 
 /// Test-friendly view of a modal submission.
-final class ModalSubmission {
-  final String customId;
-  final Map<String, String> fields;
-  final TestUser submittedBy;
-  final TestGuild? guild;
-  final String interactionId;
-  final String token;
-
-  const ModalSubmission({
-    required this.customId,
-    required this.fields,
-    required this.submittedBy,
-    required this.guild,
-    required this.interactionId,
-    required this.token,
-  });
-}
+final class const ModalSubmission({
+  required final String customId,
+  required final Map<String, String> fields,
+  required final TestUser submittedBy,
+  required final TestGuild? guild,
+  required final String interactionId,
+  required final String token,
+});

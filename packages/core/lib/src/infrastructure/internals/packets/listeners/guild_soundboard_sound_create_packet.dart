@@ -5,16 +5,14 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildSoundboardSoundCreatePacket implements EventPacket {
+final class GuildSoundboardSoundCreatePacket({
+  required final DataStoreContract _dataStore,
+}) implements EventPacket {
   @override
   PacketType get packetType => PacketType.guildSoundboardSoundCreate;
 
   @override
   Set<Event> get events => const {Event.guildSoundboardSoundCreate};
-
-  final DataStoreContract _dataStore;
-
-  GuildSoundboardSoundCreatePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

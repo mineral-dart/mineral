@@ -38,34 +38,22 @@ Object? _decodeErrorBody(String raw) {
 
 enum QueueableRequestStatus { init, success, error, rateLimit, pending }
 
-final class QueueableRequest<T> {
+final class QueueableRequest<T>(
+  final RequestBucket bucket,
+  final String method,
+  final RequestContract query,
+  final RequestAction<T> request,
+  final Completer<T> completer,
+  final Exception Function(Response)? _onError,
+  final void Function(T)? _onSuccess,
+  final void Function(Duration)? _onRateLimit,
+) {
   static const int _maxRateLimitRetries = 5;
 
   LoggerContract get _logger => bucket.logger;
 
-  final RequestBucket bucket;
-  final Completer<T> completer;
-  final RequestContract query;
-  final String method;
-  final RequestAction<T> request;
-
   DateTime? retryAt;
   QueueableRequestStatus status = QueueableRequestStatus.init;
-
-  final Exception Function(Response)? _onError;
-  final void Function(T)? _onSuccess;
-  final void Function(Duration)? _onRateLimit;
-
-  QueueableRequest(
-    this.bucket,
-    this.method,
-    this.query,
-    this.request,
-    this.completer,
-    this._onError,
-    this._onSuccess,
-    this._onRateLimit,
-  );
 
   Future<void> execute() async {
     final route = RouteKey(method, query.url.path);
@@ -200,17 +188,13 @@ final class QueueableRequest<T> {
   }
 }
 
-final class RequestBucket implements RequestBucketContract {
-  final HttpClientContract client;
-  final RateLimitRegistry registry;
-  final LoggerContract logger;
+final class RequestBucket(
+  final HttpClientContract client, {
+  required final LoggerContract logger,
+  RateLimitRegistry? registry,
+}) implements RequestBucketContract {
+  final RateLimitRegistry registry = registry ?? RateLimitRegistry();
   final Set<QueueableRequest> queue = {};
-
-  RequestBucket(
-    this.client, {
-    required this.logger,
-    RateLimitRegistry? registry,
-  }) : registry = registry ?? RateLimitRegistry();
 
   @override
   Future<T> get<T>(

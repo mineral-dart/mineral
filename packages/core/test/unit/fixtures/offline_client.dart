@@ -8,11 +8,7 @@ import 'package:mineral/src/domains/common/kernel.dart';
 import '../../helpers/fake_logger.dart';
 import '../../helpers/fake_websocket_orchestrator.dart';
 
-final class _Printer extends Provider {
-  _Printer(this.flags);
-
-  final Set<String> flags;
-
+final class _Printer(final Set<String> flags) extends Provider {
   @override
   Future<void> ready() async {
     stdout.writeln('initializing');

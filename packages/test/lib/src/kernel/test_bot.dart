@@ -19,26 +19,33 @@ import 'test_kernel.dart';
 /// unchanged. The recording HTTP client lives at the bottom of the stack, so
 /// any handler that calls into the IoC-resolved `DataStoreContract` (sending
 /// messages, banning members, assigning roles) shows up under `bot.actions`.
-final class TestBot {
-  final TestKernel _kernel;
+final class TestBot._(
+  final TestKernel _kernel,
 
   /// Real Mineral client on the in-memory kernel; register commands, events
   /// and components on it exactly as in production.
-  final Client client;
-
-  /// Captured logger, useful for asserting on log output.
-  FakeLogger get logger => _kernel.logger;
+  final Client client,
 
   /// Mineral's slash command registry — accepts real `CommandBuilder`s from
   /// the bot under test for completeness, but most testing happens through
   /// the framework-friendly [BotEvents] façade.
-  final CommandInteractionManagerContract commands;
+  final CommandInteractionManagerContract commands,
 
   /// Mineral's component registry (buttons, modals, select menus).
-  final InteractiveComponentManagerContract components;
+  final InteractiveComponentManagerContract components,
 
   /// Test-friendly event/listener registry — `bot.events.register(...)`.
-  final BotEvents events;
+  final BotEvents events,
+
+  /// In-memory data store for assertions and seeding.
+  final TestDataStoreFacade dataStore,
+
+  /// Mutable backing store for [errors] — populated by simulators.
+  final List<HandlerError> _errors,
+  final Simulator _simulator,
+) {
+  /// Captured logger, useful for asserting on log output.
+  FakeLogger get logger => _kernel.logger;
 
   /// Aggregated, human-readable view of every recorded side-effect.
   BotActions get actions => _kernel.actions;
@@ -52,26 +59,7 @@ final class TestBot {
     return List.unmodifiable(_errors);
   }
 
-  /// In-memory data store for assertions and seeding.
-  final TestDataStoreFacade dataStore;
-
-  /// Mutable backing store for [errors] — populated by simulators.
-  final List<HandlerError> _errors;
-
-  final Simulator _simulator;
-
   int _read = 0;
-
-  TestBot._(
-    this._kernel,
-    this.client,
-    this.commands,
-    this.components,
-    this.events,
-    this.dataStore,
-    this._errors,
-    this._simulator,
-  );
 
   /// Boots the kernel and resolves the manager contracts.
   ///

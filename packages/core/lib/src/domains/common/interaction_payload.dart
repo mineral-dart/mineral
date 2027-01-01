@@ -6,13 +6,11 @@ import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/guild/role.dart';
 import 'package:mineral/src/api/private/user.dart';
 
-final class InteractionPayload {
-  final MarshallerContract _marshaller;
-  final DataStoreContract _datastore;
-  final Map<String, dynamic> _json;
-
-  const InteractionPayload(this._marshaller, this._datastore, this._json);
-
+final class const InteractionPayload(
+  final MarshallerContract _marshaller,
+  final DataStoreContract _datastore,
+  final Map<String, dynamic> _json,
+) {
   String? get guildId => _json['guild_id'] as String?;
 
   Map<String, dynamic>? get _member => _json['member'] as Map<String, dynamic>?;

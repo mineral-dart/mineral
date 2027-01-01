@@ -127,13 +127,22 @@ abstract interface class PrivateMessage implements BaseMessage {
   Future<User> resolveUser({bool force = false});
 }
 
-final class Message implements GuildMessage, PrivateMessage, BaseMessage {
-  final EntityContext _ctx;
-  DataStoreContract get _datastore => _ctx.datastore;
-  final MessageProperties _properties;
+final class Message(
+  final MessageProperties _properties, {
+  required final EntityContext _ctx,
+  @override final List<Attachment> attachments = const [],
 
+  /// The user who triggered this message when it is not the author, e.g. the
+  /// user who added the bot for a bot join message.
+  @override final Snowflake? actorId,
+}) implements GuildMessage, PrivateMessage, BaseMessage {
+  DataStoreContract get _datastore => _ctx.datastore;
   @override
-  final ReactionManager reactions;
+  final ReactionManager reactions = ReactionManager(
+    _properties.id.value,
+    _properties.channelId.value,
+    ctx: _ctx,
+  );
 
   @override
   Snowflake get id => _properties.id;
@@ -146,9 +155,6 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
 
   @override
   List<MessageEmbed> get embeds => _properties.embeds;
-
-  @override
-  final List<Attachment> attachments;
 
   @override
   late final List<MessageComponent> components =
@@ -183,23 +189,6 @@ final class Message implements GuildMessage, PrivateMessage, BaseMessage {
 
   @override
   bool get isForwarded => referenceType == MessageReferenceType.forward;
-
-  /// The user who triggered this message when it is not the author, e.g. the
-  /// user who added the bot for a bot join message.
-  @override
-  final Snowflake? actorId;
-
-  Message(
-    this._properties, {
-    required EntityContext ctx,
-    this.attachments = const [],
-    this.actorId,
-  }) : _ctx = ctx,
-       reactions = ReactionManager(
-         _properties.id.value,
-         _properties.channelId.value,
-         ctx: ctx,
-       );
 
   @override
   Future<void> edit(MessageBuilder builder) async {

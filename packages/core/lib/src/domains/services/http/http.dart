@@ -21,16 +21,11 @@ abstract interface class HttpClientContract {
   Future<Response<T>> send<T>(RequestContract request);
 }
 
-class Header {
-  final String key;
-  final String value;
-
-  Header(this.key, this.value);
-
-  Header.contentType(String value) : this('Content-Type', value);
-  Header.accept(String value) : this('Accept', value);
-  Header.authorization(String value) : this('Authorization', value);
-  Header.userAgent(String value) : this('User-Agent', value);
+class Header(final String key, final String value) {
+  new contentType(String value) : this('Content-Type', value);
+  new accept(String value) : this('Accept', value);
+  new authorization(String value) : this('Authorization', value);
+  new userAgent(String value) : this('User-Agent', value);
 }
 
 enum RequestType { json, formData }

@@ -7,26 +7,21 @@ import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/components/component_context_base.dart';
 import 'package:mineral/src/domains/components/modal/modal_context.dart';
 
-final class PrivateModalContext extends ComponentContextBase
-    implements ModalContext {
-  final User user;
-
+final class PrivateModalContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.customId,
+  required super.ctx,
+  required final User user,
+  super.details,
+}) extends ComponentContextBase implements ModalContext {
   @override
   Snowflake? get guildId => null;
 
   @override
   Member? get member => null;
-
-  PrivateModalContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.customId,
-    required super.ctx,
-    required this.user,
-    super.details,
-  });
 
   static Future<PrivateModalContext> fromMap(
     MarshallerContract marshaller,

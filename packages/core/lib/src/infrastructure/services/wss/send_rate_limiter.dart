@@ -5,23 +5,15 @@ import 'dart:collection';
 /// Discord closes a gateway connection that sends more than 120 commands in 60
 /// seconds. The last [reserve] sends of a window are for the urgent ones: a
 /// heartbeat that waits for the others would cost the connection.
-final class SendRateLimiter {
-  final int limit;
-
-  final int reserve;
-
-  final Duration window;
-
-  final Duration Function() _elapsed;
+final class SendRateLimiter({
+  final int limit = 120,
+  final int reserve = 5,
+  final Duration window = const Duration(seconds: 60),
+  Duration Function()? elapsed,
+}) {
+  final Duration Function() _elapsed = elapsed ?? _monotonicClock();
 
   final Queue<Duration> _sent = Queue<Duration>();
-
-  SendRateLimiter({
-    this.limit = 120,
-    this.reserve = 5,
-    this.window = const Duration(seconds: 60),
-    Duration Function()? elapsed,
-  }) : _elapsed = elapsed ?? _monotonicClock();
 
   /// Returns null and counts a send when one may go out now, otherwise how long
   /// to wait before asking again.

@@ -2,13 +2,11 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class TemplateManager {
-  final EntityContext _ctx;
+final class TemplateManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  TemplateManager(this._guildId, {required this._ctx});
 
   /// Fetch all templates for the guild, keyed by template code.
   /// ```dart

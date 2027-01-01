@@ -5,17 +5,13 @@ import 'package:mineral/src/api/common/lang.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:yaml/yaml.dart';
 
-final class Translation {
-  final Map<String, Map<Lang, String>> translations;
-
-  Translation(this.translations);
-
+final class Translation(final Map<String, Map<Lang, String>> translations) {
   // factory Translation.json(Map<String, String> values) => Translation(values);
 
   /// Load translation from [File].
   ///
   /// Support json, yaml and toml
-  factory Translation.file({required File file, required String key}) {
+  factory file({required File file, required String key}) {
     final Map<String, Map<Lang, String>> entries = {};
     final stringContent = file.readAsStringSync();
 

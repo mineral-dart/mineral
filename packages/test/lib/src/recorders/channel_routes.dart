@@ -8,12 +8,7 @@ const int _unknownChannel = 10003;
 
 /// Creation, edition, deletion, permission overwrites and thread members of
 /// channels. The channels stay in the [SeedStore] so later `GET`s see them.
-final class ChannelRoutes {
-  final BotActions _actions;
-  final SeedStore _data;
-
-  ChannelRoutes(this._actions, this._data);
-
+final class ChannelRoutes(final BotActions _actions, final SeedStore _data) {
   RestAnswer? answer(
     String method,
     List<String> segments,

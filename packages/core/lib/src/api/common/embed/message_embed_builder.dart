@@ -16,8 +16,6 @@ final class MessageEmbedBuilder {
   MessageEmbedImage? thumbnail;
   List<MessageEmbedField> fields = [];
 
-  MessageEmbedBuilder();
-
   MessageEmbedBuilder setTitle(String title) {
     this.title = title;
     return this;

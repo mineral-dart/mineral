@@ -4,13 +4,10 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class GuildScheduledEventSerializer
-    implements SerializerContract<GuildScheduledEvent> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  GuildScheduledEventSerializer(this._marshaller, this._ctx);
-
+final class GuildScheduledEventSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<GuildScheduledEvent> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final creator = json['creator'] as Map<String, dynamic>?;

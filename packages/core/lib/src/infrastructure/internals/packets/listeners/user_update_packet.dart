@@ -4,16 +4,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class UserUpdatePacket implements ChangePacket<CacheChange> {
+final class UserUpdatePacket({required final MarshallerContract _marshaller})
+    implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.userUpdate;
 
   @override
   Set<Event> get events => const {Event.userUpdate};
-
-  final MarshallerContract _marshaller;
-
-  UserUpdatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

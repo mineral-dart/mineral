@@ -1,20 +1,13 @@
 import 'package:mineral/api.dart';
 
-enum SeparatorSize {
+enum SeparatorSize(final int value) {
   small(1),
-  large(2);
-
-  final int value;
-  const SeparatorSize(this.value);
+  large(2),
 }
 
-final class Separator implements MessageComponent {
+final class Separator(final bool _show, final SeparatorSize _spacing)
+    implements MessageComponent {
   ComponentType get type => ComponentType.separator;
-
-  final bool _show;
-  final SeparatorSize _spacing;
-
-  Separator(this._show, this._spacing);
 
   /// Whether a visual divider is displayed.
   bool get divider => _show;

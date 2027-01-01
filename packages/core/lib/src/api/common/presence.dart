@@ -1,20 +1,13 @@
 import 'package:mineral/src/api/common/activity.dart';
 import 'package:mineral/src/api/common/types/status_type.dart';
 
-final class Presence {
-  final DateTime? since;
-  final List<Activity> activities;
-  final StatusType status;
-  final bool afk;
-
-  Presence({
-    required this.since,
-    required this.activities,
-    required this.status,
-    required this.afk,
-  });
-
-  factory Presence.fromJson(Map<String, dynamic> json) {
+final class Presence({
+  required final DateTime? since,
+  required final List<Activity> activities,
+  required final StatusType status,
+  required final bool afk,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     return Presence(
       since: json['since'] != null
           ? DateTime.parse(json['since'] as String)

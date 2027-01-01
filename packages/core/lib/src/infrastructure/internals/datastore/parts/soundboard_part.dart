@@ -5,9 +5,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class SoundboardPart extends BasePart implements SoundboardPartContract {
-  SoundboardPart(super.marshaller, super.dataStore);
-
+final class SoundboardPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements SoundboardPartContract {
   @override
   Future<List<SoundboardSound>> fetchDefault() async {
     final req = Request.json(endpoint: '/soundboard-default-sounds');

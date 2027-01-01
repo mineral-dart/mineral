@@ -1,13 +1,7 @@
 import 'package:mineral/src/api/common/image_asset.dart';
 
-final class UserAssets {
-  final ImageAsset? avatar;
-  final ImageAsset? avatarDecoration;
-  final ImageAsset? banner;
-
-  UserAssets({
-    required this.avatar,
-    required this.avatarDecoration,
-    required this.banner,
-  });
-}
+final class UserAssets({
+  required final ImageAsset? avatar,
+  required final ImageAsset? avatarDecoration,
+  required final ImageAsset? banner,
+});

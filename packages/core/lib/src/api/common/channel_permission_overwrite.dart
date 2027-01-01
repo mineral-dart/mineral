@@ -1,14 +1,10 @@
 import 'package:mineral/api.dart';
 
-enum ChannelPermissionOverwriteType implements EnhancedEnum<int> {
+enum ChannelPermissionOverwriteType(@override final int value)
+    implements EnhancedEnum<int> {
   role(0),
   member(1),
-  unknown(-1);
-
-  @override
-  final int value;
-
-  const ChannelPermissionOverwriteType(this.value);
+  unknown(-1),
 }
 
 final class ChannelPermissionOverwrite {
@@ -17,7 +13,7 @@ final class ChannelPermissionOverwrite {
   final List<Permission> allow;
   final List<Permission> deny;
 
-  ChannelPermissionOverwrite({
+  new({
     required this.id,
     required this.type,
     this.allow = const [],
@@ -28,18 +24,12 @@ final class ChannelPermissionOverwrite {
   /// ```dart
   /// ChannelPermissionOverwrite.role(guild.id, deny: [Permission.viewChannel]);
   /// ```
-  ChannelPermissionOverwrite.role(
-    Snowflake id, {
-    this.allow = const [],
-    this.deny = const [],
-  }) : id = id.value,
-       type = ChannelPermissionOverwriteType.role;
+  new role(Snowflake id, {this.allow = const [], this.deny = const []})
+    : id = id.value,
+      type = ChannelPermissionOverwriteType.role;
 
   /// The overwrite of a member.
-  ChannelPermissionOverwrite.member(
-    Snowflake id, {
-    this.allow = const [],
-    this.deny = const [],
-  }) : id = id.value,
-       type = ChannelPermissionOverwriteType.member;
+  new member(Snowflake id, {this.allow = const [], this.deny = const []})
+    : id = id.value,
+      type = ChannelPermissionOverwriteType.member;
 }

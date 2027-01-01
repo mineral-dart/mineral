@@ -2,12 +2,9 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildScheduledEventUpdateCacheListener
-    implements CacheListener<CacheChange> {
-  final MarshallerContract _marshaller;
-
-  GuildScheduledEventUpdateCacheListener({required this._marshaller});
-
+final class GuildScheduledEventUpdateCacheListener({
+  required final MarshallerContract _marshaller,
+}) implements CacheListener<CacheChange> {
   @override
   Future<CacheChange> update(ShardMessage message) async {
     final rawBefore = await _marshaller.cache?.get(

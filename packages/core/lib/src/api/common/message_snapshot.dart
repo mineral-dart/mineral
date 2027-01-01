@@ -9,26 +9,16 @@ import 'package:mineral/src/infrastructure/internals/marshaller/serializers/embe
 /// Only the subset of fields that Discord exposes in a snapshot is surfaced
 /// here: [content], [timestamp], [editedTimestamp], [flags], [type], and
 /// [embeds].
-final class MessageSnapshot {
-  final String content;
-  final DateTime? timestamp;
-  final DateTime? editedTimestamp;
-  final int? flags;
-  final int? type;
-  final List<MessageEmbed> embeds;
-  final List<Attachment> attachments;
-
-  const MessageSnapshot({
-    required this.content,
-    this.timestamp,
-    this.editedTimestamp,
-    this.flags,
-    this.type,
-    this.embeds = const [],
-    this.attachments = const [],
-  });
-
-  factory MessageSnapshot.fromJson(
+final class const MessageSnapshot({
+  required final String content,
+  final DateTime? timestamp,
+  final DateTime? editedTimestamp,
+  final int? flags,
+  final int? type,
+  final List<MessageEmbed> embeds = const [],
+  final List<Attachment> attachments = const [],
+}) {
+  factory fromJson(
     Map<String, dynamic> json, {
     required MarshallerContract marshaller,
   }) {

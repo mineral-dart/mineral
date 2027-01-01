@@ -5,9 +5,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class GuildPart extends BasePart implements GuildPartContract {
-  GuildPart(super.marshaller, super.dataStore);
-
+final class GuildPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements GuildPartContract {
   @override
   Future<Guild> get(Object id, bool force) async {
     final guildId = Snowflake.parse(id);

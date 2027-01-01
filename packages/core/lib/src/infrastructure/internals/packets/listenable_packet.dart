@@ -31,7 +31,7 @@ abstract interface class CacheListener<T> {
 
 /// A [CacheListener] that also keeps data in memory: it runs for every packet,
 /// even when the bot has no cache and no handler for the event.
-abstract interface class KeepsState {}
+abstract interface class KeepsState;
 
 abstract interface class ChangePacket<T> {
   PacketType get packetType;
@@ -41,12 +41,10 @@ abstract interface class ChangePacket<T> {
   FutureOr<void> listen(ShardMessage message, T change, DispatchEvent dispatch);
 }
 
-final class CachedEventPacket<T> implements EventPacket {
-  final CacheListener<T> _cache;
-  final ChangePacket<T> _packet;
-
-  CachedEventPacket(this._cache, this._packet);
-
+final class CachedEventPacket<T>(
+  final CacheListener<T> _cache,
+  final ChangePacket<T> _packet,
+) implements EventPacket {
   @override
   PacketType get packetType => _packet.packetType;
 

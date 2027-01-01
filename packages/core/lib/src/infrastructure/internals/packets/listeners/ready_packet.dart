@@ -7,7 +7,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ReadyPacket implements ListenablePacket {
+final class ReadyPacket({
+  required final MarshallerContract _marshaller,
+  required final CommandInteractionManagerContract _commandManager,
+  required final WebsocketOrchestratorContract _wss,
+  required final RuntimeState _runtimeState,
+  required final EntityContext _entityContext,
+  final CacheConfig? _cacheConfig,
+  final bool _registersGlobalCommands = true,
+}) implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.ready;
 
@@ -23,24 +31,6 @@ final class ReadyPacket implements ListenablePacket {
   /// Completes with `false` when the registration failed. It is then dropped,
   /// so the next READY tries again.
   Future<bool>? _registration;
-
-  final MarshallerContract _marshaller;
-  final CommandInteractionManagerContract _commandManager;
-  final WebsocketOrchestratorContract _wss;
-  final RuntimeState _runtimeState;
-  final CacheConfig? _cacheConfig;
-  final bool _registersGlobalCommands;
-  final EntityContext _entityContext;
-
-  ReadyPacket({
-    required this._marshaller,
-    required this._commandManager,
-    required this._wss,
-    required this._runtimeState,
-    required this._entityContext,
-    this._cacheConfig,
-    this._registersGlobalCommands = true,
-  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

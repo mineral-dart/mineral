@@ -10,12 +10,8 @@ Directory _envDir(String contents) {
   return dir;
 }
 
-final class _ProcessValue implements Enumerable<String> {
-  @override
-  final String value;
-
-  const _ProcessValue(this.value);
-}
+final class const _ProcessValue(@override final String value)
+    implements Enumerable<String>;
 
 void main() {
   group('environment loading', () {

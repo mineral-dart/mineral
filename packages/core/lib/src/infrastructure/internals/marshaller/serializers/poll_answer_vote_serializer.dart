@@ -3,14 +3,11 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class PollAnswerVoteSerializer
-    implements SerializerContract<PollAnswerVote> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
+final class PollAnswerVoteSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<PollAnswerVote> {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  PollAnswerVoteSerializer(this._marshaller, this._ctx);
 
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {

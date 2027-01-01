@@ -1,4 +1,4 @@
-enum GamePresence {
+enum GamePresence(final int value) {
   unknown(-1),
   game(0),
   streaming(1),
@@ -7,21 +7,12 @@ enum GamePresence {
   custom(4),
   competing(5);
 
-  final int value;
-
-  const GamePresence(this.value);
-
   @override
   String toString() => value.toString();
 }
 
-class Timestamp {
-  DateTime? start;
-  DateTime? end;
-
-  Timestamp({required this.start, required this.end});
-
-  factory Timestamp.from({required dynamic payload}) {
+class Timestamp({required var DateTime? start, required var DateTime? end}) {
+  factory from({required dynamic payload}) {
     return Timestamp(
       start: payload['start'] != null
           ? DateTime.fromMillisecondsSinceEpoch(payload['start'] as int)

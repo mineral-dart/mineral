@@ -74,12 +74,8 @@ final class _RecordingInvitePart implements InvitePartContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeDataStore implements DataStoreContract {
-  @override
-  final InvitePartContract invite;
-
-  _FakeDataStore(this.invite);
-
+final class _FakeDataStore(@override final InvitePartContract invite)
+    implements DataStoreContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');

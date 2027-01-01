@@ -59,23 +59,16 @@ typedef _Scene = ({TestChannel channel, TestMember? member});
 /// Simulator — feeds raw gateway payloads through the production packet
 /// pipeline, then invokes the registered lightweight listeners. Handler errors
 /// are captured as [HandlerError]s.
-final class Simulator {
-  final ListenerRegistry _registry;
-  final List<HandlerError> errors;
-  final PacketPipeline _pipeline;
-  final SeedStore _data;
-  final CommandInteractionManagerContract _commands;
+final class Simulator(
+  final ListenerRegistry _registry,
+  final List<HandlerError> errors,
+  final PacketPipeline _pipeline,
+  final SeedStore _data,
+  final CommandInteractionManagerContract _commands,
+) {
   final SimulationIds _ids = SimulationIds();
   late final InteractionPayloads _payloads = InteractionPayloads(_ids);
   final Map<String, TestChannel> _directChannels = {};
-
-  Simulator(
-    this._registry,
-    this.errors,
-    this._pipeline,
-    this._data,
-    this._commands,
-  );
 
   Future<void> simulateGateway(String type, Map<String, dynamic> payload) =>
       _pipeline.send(type, payload);
@@ -412,9 +405,7 @@ final class Simulator {
 
 /// Helper used by example listeners to push synthetic interaction replies and
 /// modal opens through the recording HTTP client.
-final class TestInteractionResponder {
-  TestInteractionResponder._();
-
+final class TestInteractionResponder._() {
   static Future<void> reply({
     required String interactionId,
     required String token,

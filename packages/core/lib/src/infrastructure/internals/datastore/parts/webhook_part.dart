@@ -6,12 +6,13 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class WebhookPart extends BasePart implements WebhookPartContract {
+final class WebhookPart(
+  super.marshaller,
+  super.dataStore, {
+
   /// Sent when the builder has no allowed mentions of its own.
-  final AllowedMentions? allowedMentions;
-
-  WebhookPart(super.marshaller, super.dataStore, {this.allowedMentions});
-
+  final AllowedMentions? allowedMentions,
+}) extends BasePart implements WebhookPartContract {
   @override
   Future<Map<Snowflake, Webhook>> fetchForChannel(Object channelId) async {
     final req = Request.json(

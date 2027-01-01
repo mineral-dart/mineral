@@ -29,7 +29,7 @@ const _channelId = '777888999000111222';
 const _messageId = '111222333444555666';
 const _messageId2 = '222333444555666777';
 
-class _MockCache extends Mock implements CacheProviderContract {}
+class _MockCache extends Mock implements CacheProviderContract;
 
 // ── Payloads ──────────────────────────────────────────────────────────────────
 

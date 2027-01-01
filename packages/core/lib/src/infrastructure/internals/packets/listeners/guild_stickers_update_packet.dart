@@ -4,21 +4,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildStickersUpdatePacket
-    implements ChangePacket<List<Map<String, dynamic>>> {
+final class GuildStickersUpdatePacket({
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+}) implements ChangePacket<List<Map<String, dynamic>>> {
   @override
   PacketType get packetType => PacketType.guildStickersUpdate;
 
   @override
   Set<Event> get events => const {Event.guildStickersUpdate};
-
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-
-  GuildStickersUpdatePacket({
-    required this._marshaller,
-    required this._dataStore,
-  });
 
   @override
   Future<void> listen(

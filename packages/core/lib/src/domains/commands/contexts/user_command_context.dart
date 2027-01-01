@@ -9,31 +9,24 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
-final class UserCommandContext extends CommandContext {
+final class UserCommandContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.ctx,
+
   /// The user who invoked the command.
-  final User user;
+  required final User user,
+  required final User target,
 
   /// The invoking member, or `null` outside a guild.
-  final Member? member;
-  final User target;
-  final Member? targetMember;
-  final Guild? guild;
-
-  UserCommandContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.ctx,
-    required this.user,
-    required this.target,
-    this.member,
-    this.targetMember,
-    this.guild,
-    super.channel,
-    super.details,
-  });
-
+  final Member? member,
+  final Member? targetMember,
+  final Guild? guild,
+  super.channel,
+  super.details,
+}) extends CommandContext {
   static Future<UserCommandContext> fromMap(
     MarshallerContract marshaller,
     DataStoreContract datastore,

@@ -5,13 +5,11 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 /// The bans of a guild. The bot needs `Permission.banMembers`.
-final class BanManager {
-  final EntityContext _ctx;
+final class BanManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  BanManager(this._guildId, {required this._ctx});
 
   /// Fetches at most [limit] bans, sorted by user id.
   ///

@@ -1,6 +1,7 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum InteractionContextType implements EnhancedEnum<int> {
+enum InteractionContextType(@override final int value)
+    implements EnhancedEnum<int> {
   guild(0),
   botDm(1),
   privateChannel(2),
@@ -8,9 +9,4 @@ enum InteractionContextType implements EnhancedEnum<int> {
 
   @Deprecated('Use botDm instead.')
   static const botPrivate = botDm;
-
-  @override
-  final int value;
-
-  const InteractionContextType(this.value);
 }

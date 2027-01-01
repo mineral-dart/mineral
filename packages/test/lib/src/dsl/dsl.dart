@@ -23,14 +23,10 @@ extension TestBotDsl on TestBot {
       MemberJoinSimulationBuilder._(this, guild);
 }
 
-final class CommandSimulationBuilder {
-  final TestBot _bot;
-  final String _name;
+final class CommandSimulationBuilder._(final TestBot _bot, final String _name) {
   Map<String, Object?> _options = const {};
   TestUser? _user;
   TestGuild? _guild;
-
-  CommandSimulationBuilder._(this._bot, this._name);
 
   CommandSimulationBuilder withOptions(Map<String, Object?> options) {
     _options = options;
@@ -72,13 +68,12 @@ final class CommandSimulationBuilder {
   }
 }
 
-final class ButtonSimulationBuilder {
-  final TestBot _bot;
-  final String _customId;
+final class ButtonSimulationBuilder._(
+  final TestBot _bot,
+  final String _customId,
+) {
   TestUser? _user;
   TestGuild? _guild;
-
-  ButtonSimulationBuilder._(this._bot, this._customId);
 
   ButtonSimulationBuilder clickedBy(TestUser user) {
     _user = user;
@@ -113,14 +108,13 @@ final class ButtonSimulationBuilder {
   }
 }
 
-final class SelectSimulationBuilder {
-  final TestBot _bot;
-  final String _customId;
+final class SelectSimulationBuilder._(
+  final TestBot _bot,
+  final String _customId,
+) {
   List<Object> _values = const [];
   TestUser? _user;
   TestGuild? _guild;
-
-  SelectSimulationBuilder._(this._bot, this._customId);
 
   SelectSimulationBuilder withValues(List<Object> values) {
     _values = values;
@@ -153,14 +147,13 @@ final class SelectSimulationBuilder {
   }
 }
 
-final class ModalSimulationBuilder {
-  final TestBot _bot;
-  final String _customId;
+final class ModalSimulationBuilder._(
+  final TestBot _bot,
+  final String _customId,
+) {
   Map<String, String> _fields = const {};
   TestUser? _user;
   TestGuild? _guild;
-
-  ModalSimulationBuilder._(this._bot, this._customId);
 
   ModalSimulationBuilder withFields(Map<String, String> fields) {
     _fields = fields;
@@ -193,12 +186,11 @@ final class ModalSimulationBuilder {
   }
 }
 
-final class MemberJoinSimulationBuilder {
-  final TestBot _bot;
-  final TestGuild _guild;
+final class MemberJoinSimulationBuilder._(
+  final TestBot _bot,
+  final TestGuild _guild,
+) {
   TestMember? _member;
-
-  MemberJoinSimulationBuilder._(this._bot, this._guild);
 
   MemberJoinSimulationBuilder forMember(TestMember member) {
     _member = member;

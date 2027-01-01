@@ -141,7 +141,7 @@
 /// See also:
 /// - [ClientBuilder.setIntent] for setting intents
 /// - Discord's [Gateway Intents documentation](https://discord.com/developers/docs/topics/gateway#gateway-intents)
-final class Intent {
+final class Intent._() {
   /// Combines all non-privileged intents.
   ///
   /// This is a safe default that doesn't require special approval from Discord.
@@ -436,7 +436,4 @@ final class Intent {
   ///
   /// Value: 1 << 25 (33554432)
   static const int directMessagePolls = 1 << 25;
-
-  // Private constructor to prevent instantiation
-  Intent._();
 }

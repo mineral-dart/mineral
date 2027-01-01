@@ -1,13 +1,9 @@
 import 'dart:async';
 
-enum MessageTransfertType {
+enum MessageTransfertType(final int value) {
   send(0),
   request(1),
-  response(2);
-
-  final int value;
-
-  const MessageTransfertType(this.value);
+  response(2),
 }
 
 final class WebsocketIsolateMessageTransfert {
@@ -18,28 +14,22 @@ final class WebsocketIsolateMessageTransfert {
   final List<String> targetKeys;
   final Completer? completer;
 
-  WebsocketIsolateMessageTransfert(
-    this.type,
-    this.payload,
-    this.uid,
-    this.targetKeys,
-    this.completer,
-  );
+  new(this.type, this.payload, this.uid, this.targetKeys, this.completer);
 
-  const WebsocketIsolateMessageTransfert.send(this.payload)
+  const new send(this.payload)
     : type = MessageTransfertType.send,
       uid = null,
       targetKeys = const [],
       completer = null;
 
-  const WebsocketIsolateMessageTransfert.request({
+  const new request({
     required this.uid,
     this.payload,
     this.targetKeys = const [],
     this.completer,
   }) : type = MessageTransfertType.request;
 
-  factory WebsocketIsolateMessageTransfert.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return WebsocketIsolateMessageTransfert(
       MessageTransfertType.values[json['type'] as int],
       json['payload'] as Map<String, dynamic>?,

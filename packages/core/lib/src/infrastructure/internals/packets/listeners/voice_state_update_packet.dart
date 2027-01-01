@@ -24,7 +24,9 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 ///
 /// Deliberately preserved from the former listeners: `voiceMove` also fires
 /// when the channel is unchanged (mute/deaf updates).
-final class VoiceStateUpdatePacket implements ChangePacket<CacheChange> {
+final class VoiceStateUpdatePacket({
+  required final MarshallerContract _marshaller,
+}) implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.voiceStateUpdate;
 
@@ -37,10 +39,6 @@ final class VoiceStateUpdatePacket implements ChangePacket<CacheChange> {
     Event.voiceJoin,
     Event.voiceMove,
   };
-
-  final MarshallerContract _marshaller;
-
-  VoiceStateUpdatePacket({required this._marshaller});
 
   @override
   Future<void> listen(

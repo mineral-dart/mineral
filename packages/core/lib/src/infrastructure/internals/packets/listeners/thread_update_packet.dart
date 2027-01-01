@@ -5,17 +5,15 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class ThreadUpdatePacket implements ChangePacket<CacheChange> {
+final class ThreadUpdatePacket({
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+}) implements ChangePacket<CacheChange> {
   @override
   PacketType get packetType => PacketType.threadUpdate;
 
   @override
   Set<Event> get events => const {Event.guildThreadUpdate};
-
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-
-  ThreadUpdatePacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

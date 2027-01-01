@@ -9,19 +9,13 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildCreatePacket implements ListenablePacket {
+final class GuildCreatePacket({
+  required final MarshallerContract _marshaller,
+  required final CommandInteractionManagerContract _commandManager,
+  required final RuntimeState _runtimeState,
+}) implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.guildCreate;
-
-  final MarshallerContract _marshaller;
-  final CommandInteractionManagerContract _commandManager;
-  final RuntimeState _runtimeState;
-
-  GuildCreatePacket({
-    required this._marshaller,
-    required this._commandManager,
-    required this._runtimeState,
-  });
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -1,22 +1,17 @@
 import 'package:mineral/api.dart';
 
 /// A choice of a [RadioGroup].
-final class RadioGroupOption {
-  final String label;
-  final String value;
-  final String? description;
-  final bool? isDefault;
-
+final class RadioGroupOption({
+  required final String label,
+  required final String value,
+  final String? description,
+  final bool? isDefault,
+}) {
   /// Creates a radio group option.
   ///
   /// [label], [value] and [description] are limited to 100 characters.
   /// Throws an [ArgumentError] when a limit is exceeded.
-  RadioGroupOption({
-    required this.label,
-    required this.value,
-    this.description,
-    this.isDefault,
-  }) {
+  this {
     if (label.isEmpty || label.length > 100) {
       throw ArgumentError.value(label, 'label', 'must be 1-100 characters');
     }
@@ -46,18 +41,18 @@ final class RadioGroupOption {
 ///
 /// It must be placed inside a [Label]. On submit, the handler receives the
 /// selected value as a `String?`, `null` when nothing is selected.
-final class RadioGroup implements ModalComponent {
+final class RadioGroup(
+  final String customId, {
+  required final List<RadioGroupOption> options,
+  final bool? isRequired,
+}) implements ModalComponent {
   ComponentType get type => ComponentType.radioGroup;
-
-  final String customId;
-  final List<RadioGroupOption> options;
-  final bool? isRequired;
 
   /// Creates a radio group.
   ///
   /// Throws an [ArgumentError] when [customId] is not 1-100 characters or
   /// when [options] does not hold between 2 and 10 entries.
-  RadioGroup(this.customId, {required this.options, this.isRequired}) {
+  this {
     if (customId.isEmpty || customId.length > 100) {
       throw ArgumentError.value(
         customId,

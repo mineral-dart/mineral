@@ -6,20 +6,15 @@ import 'package:mineral/contracts.dart';
 /// came.
 ///
 /// Packets with different keys never wait for each other.
-final class PacketQueue {
-  final LoggerContract _logger;
+final class PacketQueue({
+  required final LoggerContract _logger,
 
   /// How long one packet can hold the next ones. A slow answer from the cache
   /// or from Discord must not stop a guild for good.
-  final Duration maxHold;
-
+  final Duration maxHold = const Duration(seconds: 10),
+}) {
   final Map<String, Future<void>> _tails = {};
   bool _disposed = false;
-
-  PacketQueue({
-    required this._logger,
-    this.maxHold = const Duration(seconds: 10),
-  });
 
   /// Runs [task] once the tasks that hold [key] are done.
   ///

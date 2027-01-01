@@ -4,12 +4,10 @@ import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class InviteSerializer implements SerializerContract<Invite> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  InviteSerializer(this._marshaller, this._ctx);
-
+final class InviteSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<Invite> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final inviter = json['inviter'] as Map<String, dynamic>?;

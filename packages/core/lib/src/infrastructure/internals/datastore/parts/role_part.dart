@@ -6,9 +6,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class RolePart extends BasePart implements RolePartContract {
-  RolePart(super.marshaller, super.dataStore);
-
+final class RolePart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements RolePartContract {
   @override
   Future<Map<Snowflake, Role>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);

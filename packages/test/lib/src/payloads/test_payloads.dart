@@ -21,21 +21,13 @@ String generateId() {
 }
 
 /// A test-only stand-in for [User].
-final class TestUser {
-  final String id;
-  final String username;
-  final String discriminator;
-  final bool bot;
-  final String? globalName;
-
-  const TestUser({
-    required this.id,
-    required this.username,
-    required this.discriminator,
-    required this.bot,
-    required this.globalName,
-  });
-
+final class const TestUser({
+  required final String id,
+  required final String username,
+  required final String discriminator,
+  required final bool bot,
+  required final String? globalName,
+}) {
   Map<String, dynamic> toRawJson() => {
     'id': id,
     'username': username,
@@ -61,17 +53,11 @@ final class TestUser {
 }
 
 /// A test-only stand-in for [Guild].
-final class TestGuild {
-  final String id;
-  final String name;
-  final String ownerId;
-
-  const TestGuild({
-    required this.id,
-    required this.name,
-    required this.ownerId,
-  });
-
+final class const TestGuild({
+  required final String id,
+  required final String name,
+  required final String ownerId,
+}) {
   Map<String, dynamic> toRawJson() => {
     'id': id,
     'name': name,
@@ -118,25 +104,16 @@ final class TestGuild {
 }
 
 /// A test-only stand-in for [Role].
-final class TestRole {
-  final String id;
-  final String name;
-  final String guildId;
-  final int color;
-  final int position;
+final class const TestRole({
+  required final String id,
+  required final String name,
+  required final String guildId,
+  required final int color,
+  required final int position,
 
   /// What the role allows; the members that hold it get these permissions.
-  final List<Permission> permissions;
-
-  const TestRole({
-    required this.id,
-    required this.name,
-    required this.guildId,
-    required this.color,
-    required this.position,
-    this.permissions = const [],
-  });
-
+  final List<Permission> permissions = const [],
+}) {
   Map<String, dynamic> toRawJson() => {
     'id': id,
     'name': name,
@@ -163,34 +140,22 @@ final class TestRole {
 }
 
 /// A test-only stand-in for [Member].
-final class TestMember {
-  final String id;
-  final String guildId;
-  final TestUser user;
-  final List<TestRole> roles;
-  final String? nickname;
-  final bool isMuted;
-  final bool isDeafened;
-  final int flags;
+final class TestMember({
+  required final String id,
+  required final String guildId,
+  required final TestUser user,
+  required final List<TestRole> roles,
+  required final String? nickname,
+  final bool isMuted = false,
+  final bool isDeafened = false,
+  final int flags = 0,
 
   /// The end of the exclusion, or `null` when the member is not excluded.
-  final DateTime? excludedUntil;
-
+  final DateTime? excludedUntil,
+}) {
   final String _joinedAt = DateTime.now().toUtc().toIso8601String();
 
   bool get isExcluded => excludedUntil?.isAfter(DateTime.now()) ?? false;
-
-  TestMember({
-    required this.id,
-    required this.guildId,
-    required this.user,
-    required this.roles,
-    required this.nickname,
-    this.isMuted = false,
-    this.isDeafened = false,
-    this.flags = 0,
-    this.excludedUntil,
-  });
 
   TestMember withRoles(List<TestRole> roles) => TestMember(
     id: id,
@@ -250,21 +215,13 @@ final class TestMember {
 }
 
 /// A test-only stand-in for [Channel].
-final class TestChannel {
-  final String id;
-  final String name;
-  final String? guildId;
-  final int type;
-  final List<TestUser> recipients;
-
-  const TestChannel({
-    required this.id,
-    required this.name,
-    required this.guildId,
-    required this.type,
-    this.recipients = const [],
-  });
-
+final class const TestChannel({
+  required final String id,
+  required final String name,
+  required final String? guildId,
+  required final int type,
+  final List<TestUser> recipients = const [],
+}) {
   Map<String, dynamic> toRawJson() => {
     'id': id,
     'name': name,

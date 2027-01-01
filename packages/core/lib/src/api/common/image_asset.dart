@@ -3,27 +3,19 @@ import 'dart:io';
 
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum ImageExtension implements EnhancedEnum<String> {
+enum ImageExtension(@override final String value)
+    implements EnhancedEnum<String> {
   png('.png'),
   jpeg('.jpeg'),
   webp('.webp'),
   avif('.avif'),
   gif('.gif'),
   lottie('.json'),
-  unknown('unknown');
-
-  @override
-  final String value;
-
-  const ImageExtension(this.value);
+  unknown('unknown'),
 }
 
-final class Image {
-  final String base64;
-
-  Image._(this.base64);
-
-  factory Image.file(File file) {
+final class Image._(final String base64) {
+  factory file(File file) {
     if (!file.existsSync()) {
       throw ArgumentError('File does not exist');
     }
@@ -36,13 +28,8 @@ final class Image {
   }
 }
 
-final class ImageAsset {
+final class ImageAsset(final List<String> _fragments, final String hash) {
   static String get _baseUrl => 'https://cdn.discordapp.com';
-
-  final List<String> _fragments;
-  final String hash;
-
-  ImageAsset(this._fragments, this.hash);
 
   String get url => '$_baseUrl/${_fragments.join('/')}/$hash.png';
 
@@ -66,7 +53,7 @@ final class ImageAsset {
     return query.isEmpty ? base : '$base?${query.join('&')}';
   }
 
-  factory ImageAsset.makeAsset(File file, {String? name}) {
+  factory makeAsset(File file, {String? name}) {
     if (!file.existsSync()) {
       throw ArgumentError('File does not exist');
     }

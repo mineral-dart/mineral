@@ -5,10 +5,14 @@ import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
 import 'package:mineral/services.dart';
 
-class HttpClient implements HttpClientContract {
-  final http.Client _client;
-
-  final io.HttpClient _connections;
+class HttpClient._(
+  @override final HttpClientConfig config,
+  final io.HttpClient _connections,
+) implements HttpClientContract {
+  final http.Client _client = switch (http.Client()) {
+    IOClient() => IOClient(_connections),
+    final other => other,
+  };
 
   @override
   final HttpClientStatus status = HttpClientStatusImpl();
@@ -16,19 +20,11 @@ class HttpClient implements HttpClientContract {
   @override
   final HttpInterceptor interceptor = HttpInterceptorImpl();
 
-  @override
-  final HttpClientConfig config;
-
-  HttpClient({required HttpClientConfig config})
-    : this._(config, io.HttpClient());
+  new({required HttpClientConfig config}) : this._(config, io.HttpClient());
 
   // `IOClient.close` cuts the current requests, so [_connections] is kept to be
   // closed directly. A client set by `http.runWithClient` stays in place.
-  HttpClient._(this.config, this._connections)
-    : _client = switch (http.Client()) {
-        IOClient() => IOClient(_connections),
-        final other => other,
-      } {
+  this {
     if (config.uri.scheme != 'https') {
       throw ArgumentError.value(
         config.uri,

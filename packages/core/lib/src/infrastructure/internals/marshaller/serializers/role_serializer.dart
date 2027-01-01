@@ -8,12 +8,10 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class RoleSerializer implements PayloadSerializerContract<Role> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  RoleSerializer(this._marshaller, this._ctx);
-
+final class RoleSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements PayloadSerializerContract<Role> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final payload = convert(json);

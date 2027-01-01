@@ -3,11 +3,7 @@ import 'package:mineral/src/infrastructure/services/http/http_client_config.dart
 import 'package:mineral/src/infrastructure/services/http/request.dart';
 import 'package:test/test.dart';
 
-final class _Captured implements Exception {
-  final Uri url;
-
-  _Captured(this.url);
-}
+final class _Captured(final Uri url) implements Exception;
 
 Future<Uri> _sentUrl(Request request) async {
   final client = HttpClient(

@@ -132,10 +132,7 @@ EntityContext buildCtx({
 
 // ── Part stubs ────────────────────────────────────────────────────────────────
 
-final class FakeGuildPart implements GuildPartContract {
-  final Guild _guild;
-  FakeGuildPart(this._guild);
-
+final class FakeGuildPart(final Guild _guild) implements GuildPartContract {
   @override
   Future<Guild> get(Object id, bool force) async => _guild;
 
@@ -144,18 +141,13 @@ final class FakeGuildPart implements GuildPartContract {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class FakeUserPart implements UserPartContract {
-  final User? _user;
-  FakeUserPart([this._user]);
-
+final class FakeUserPart([final User? _user]) implements UserPartContract {
   @override
   Future<User?> get(Object id, bool force) async => _user;
 }
 
-final class FakeChannelPart implements ChannelPartContract {
-  final Channel? _channel;
-  FakeChannelPart([this._channel]);
-
+final class FakeChannelPart([final Channel? _channel])
+    implements ChannelPartContract {
   @override
   Future<void> setVoiceStatus(
     Object id,

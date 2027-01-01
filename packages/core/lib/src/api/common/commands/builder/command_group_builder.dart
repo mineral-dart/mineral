@@ -5,7 +5,7 @@ import 'package:mineral/src/api/common/commands/command_type.dart';
 import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/missing_property_exception.dart';
 
-final class CommandGroupBuilder {
+final class CommandGroupBuilder() {
   final CommandHelper _helper = CommandHelper();
 
   String? name;
@@ -14,8 +14,6 @@ final class CommandGroupBuilder {
   Map<String, String>? _descriptionLocalizations;
   final List<SubCommandBuilder> commands = [];
   final List<Guard> guards = [];
-
-  CommandGroupBuilder();
 
   CommandGroupBuilder setName(String name, {Translation? translation}) {
     _helper.verifyName(name);
@@ -91,7 +89,7 @@ final class CommandGroupBuilder {
     };
   }
 
-  factory CommandGroupBuilder.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final builder = CommandGroupBuilder()
       ..setName(json['name'] as String)
       ..setDescription(json['description'] as String);

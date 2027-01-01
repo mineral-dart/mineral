@@ -1,4 +1,4 @@
-final class Color {
+final class Color(final String _color) {
   static Color amber_50 = Color('#fff7ed');
   static Color amber_100 = Color('#ffedd5');
   static Color amber_200 = Color('#fed7aa');
@@ -211,15 +211,12 @@ final class Color {
   static Color yellow_800 = Color('#854d0e');
   static Color yellow_900 = Color('#713f12');
 
-  final String _color;
-  Color(this._color);
-
   int toInt() => int.parse(_color.replaceAll('#', ''), radix: 16);
 
   @override
   String toString() => _color;
 
-  factory Color.of(int color) {
+  factory of(int color) {
     final hex = color.toRadixString(16).padLeft(6, '0');
     return Color('#$hex');
   }

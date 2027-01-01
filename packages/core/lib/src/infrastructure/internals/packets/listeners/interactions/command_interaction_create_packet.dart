@@ -5,13 +5,11 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class CommandInteractionCreatePacket implements ListenablePacket {
+final class CommandInteractionCreatePacket({
+  required final CommandInteractionManagerContract _commandManager,
+}) implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.interactionCreate;
-
-  final CommandInteractionManagerContract _commandManager;
-
-  CommandInteractionCreatePacket({required this._commandManager});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

@@ -12,19 +12,17 @@ import 'fake_response.dart';
 /// status code, or the exception to throw. Without [respond], calls return 200 with `{}`.
 ///
 /// All calls are recorded in [calls] so tests can assert on them.
-final class FakeHttpClient implements HttpClientContract {
-  final List<Object> _outcomes;
-
-  FutureOr<Object> Function(RequestContract request)? respond;
+final class FakeHttpClient([
+  List<Object> outcomes = const [],
+  var FutureOr<Object> Function(RequestContract request)? respond,
+]) implements HttpClientContract {
+  final List<Object> _outcomes = List.of(outcomes);
 
   /// Records every call: `(method, path)` from the request URL.
   final List<({String method, String path})> calls = [];
 
   /// Records the full [RequestContract] for each call.
   final List<RequestContract> requests = [];
-
-  FakeHttpClient([List<Object> outcomes = const [], this.respond])
-    : _outcomes = List.of(outcomes);
 
   @override
   HttpClientStatus get status => HttpClientStatusImpl();

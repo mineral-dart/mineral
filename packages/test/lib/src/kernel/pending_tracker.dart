@@ -1,12 +1,10 @@
 import 'dart:async';
 
-final class PendingTracker {
-  final Set<Future<void>> _pending = {};
-
+final class PendingTracker(
   /// Number of answers that handlers wait for.
-  final int Function() _openWaits;
-
-  PendingTracker(this._openWaits);
+  final int Function() _openWaits,
+) {
+  final Set<Future<void>> _pending = {};
 
   /// Number of event and component handlers called so far.
   int handlerCalls = 0;

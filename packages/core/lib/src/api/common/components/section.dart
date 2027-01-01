@@ -1,22 +1,15 @@
 import 'package:mineral/api.dart';
 
-final class Section implements MessageComponent {
+final class Section({
+  required final MessageBuilder builder,
+  final Button? _button,
+  final Thumbnail? _thumbnail,
+  final OverflowMenu? _overflowMenu,
+}) implements MessageComponent {
   ComponentType get type => ComponentType.section;
 
-  final MessageBuilder builder;
-  final Button? _button;
-  final Thumbnail? _thumbnail;
-  final OverflowMenu? _overflowMenu;
-
-  Section({
-    required this.builder,
-    Button? button,
-    Thumbnail? thumbnail,
-    OverflowMenu? overflowMenu,
-  }) : _button = button,
-       _thumbnail = thumbnail,
-       _overflowMenu = overflowMenu {
-    if ([button, thumbnail, overflowMenu].nonNulls.length > 1) {
+  this {
+    if ([_button, _thumbnail, _overflowMenu].nonNulls.length > 1) {
       throw ArgumentError(
         'Accessory must be only one of a button, a thumbnail or an overflow '
         'menu.',

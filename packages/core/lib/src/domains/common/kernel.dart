@@ -14,45 +14,35 @@ import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/domains/services/wss/shard_plan.dart';
 import 'package:mineral/src/infrastructure/internals/wss/running_strategies/default_running_strategy.dart';
 
-final class Kernel {
+final class Kernel({
+  required final LoggerContract logger,
+  required final HttpClientContract httpClient,
+  required final PacketListenerContract packetListener,
+  required final EventListenerContract eventListener,
+  required final ProviderManagerContract providerManager,
+  required final GlobalStateManagerContract globalState,
+  required var InteractiveComponentManagerContract interactiveComponent,
+  required final WebsocketOrchestratorContract wss,
+  required final RuntimeState runtimeState,
+  final CacheProviderContract? cache,
+  StorageContract? storage,
+
+  /// The shards of this process, or `null` when it has them all.
+  final ShardPlan? shardPlan,
+  final Future<void> Function()? _onDisposing,
+  final void Function()? _onDisposed,
+}) {
   final _watch = Stopwatch();
-
-  final WebsocketOrchestratorContract wss;
-
-  final LoggerContract logger;
-
-  final HttpClientContract httpClient;
-
-  final PacketListenerContract packetListener;
-
-  final EventListenerContract eventListener;
-
-  final ProviderManagerContract providerManager;
 
   late final RunningStrategy runningStrategy;
 
-  final GlobalStateManagerContract globalState;
-
-  InteractiveComponentManagerContract interactiveComponent;
-
-  final RuntimeState runtimeState;
-
-  final CacheProviderContract? cache;
-
-  final StorageContract storage;
-
-  /// The shards of this process, or `null` when it has them all.
-  final ShardPlan? shardPlan;
+  final StorageContract storage = storage ?? MemoryStorage();
 
   late final Scheduler scheduler = Scheduler(
     storage: storage,
     logger: logger,
     shardPlan: shardPlan,
   );
-
-  final void Function()? _onDisposed;
-
-  final Future<void> Function()? _onDisposing;
 
   Future<void>? _disposal;
 
@@ -68,22 +58,7 @@ final class Kernel {
   /// Completes when [dispose] is done, whoever called it.
   Future<void> get disposed => _disposed.future;
 
-  Kernel({
-    required this.logger,
-    required this.httpClient,
-    required this.packetListener,
-    required this.eventListener,
-    required this.providerManager,
-    required this.globalState,
-    required this.interactiveComponent,
-    required this.wss,
-    required this.runtimeState,
-    this.cache,
-    StorageContract? storage,
-    this.shardPlan,
-    this._onDisposing,
-    this._onDisposed,
-  }) : storage = storage ?? MemoryStorage() {
+  this {
     _watch.start();
     httpClient.config.headers.add(
       Header.authorization('Bot ${wss.config.token}'),

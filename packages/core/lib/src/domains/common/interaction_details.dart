@@ -4,11 +4,7 @@ import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
 /// What Discord sends with every interaction, whatever its type.
-final class InteractionDetails {
-  final Map<String, dynamic> _json;
-
-  InteractionDetails(this._json);
-
+final class InteractionDetails(final Map<String, dynamic> _json) {
   late final Lang? locale = Lang.from(_json['locale'] as String?);
 
   late final Lang? guildLocale = Lang.from(_json['guild_locale'] as String?);

@@ -28,19 +28,21 @@ abstract interface class WebsocketClient {
   Future<void> listen(void Function(WebsocketMessage) callback);
 }
 
-final class WebsocketClientImpl implements WebsocketClient {
+final class WebsocketClientImpl({
+  @override required final String url,
+  required final LoggerContract _logger,
+  @override final String name = 'default',
+  final void Function(Object payload)? _onError,
+  final void Function(int? exitCode)? _onClose,
+  final void Function(WebsocketMessage)? _onOpen,
+  final Duration _timeout = const Duration(seconds: 30),
+  SendRateLimiter? rateLimiter,
+}) implements WebsocketClient {
   io.WebSocket? _channel;
   StreamSubscription<dynamic>? _channelListener;
-  final void Function(Object payload)? _onError;
-  final void Function(int? exitCode)? _onClose;
-  final void Function(WebsocketMessage)? _onOpen;
   void Function(WebsocketMessage)? _onMessage;
 
-  final LoggerContract _logger;
-
-  final Duration _timeout;
-
-  final SendRateLimiter _rateLimiter;
+  final SendRateLimiter _rateLimiter = rateLimiter ?? SendRateLimiter();
   final Queue<Object> _sendQueue = Queue<Object>();
   Timer? _drainTimer;
 
@@ -48,24 +50,7 @@ final class WebsocketClientImpl implements WebsocketClient {
   final Interceptor interceptor = InterceptorImpl();
 
   @override
-  final String name;
-
-  @override
-  final String url;
-
-  @override
   Stream? stream;
-
-  WebsocketClientImpl({
-    required this.url,
-    required this._logger,
-    this.name = 'default',
-    this._onError,
-    this._onClose,
-    this._onOpen,
-    this._timeout = const Duration(seconds: 30),
-    SendRateLimiter? rateLimiter,
-  }) : _rateLimiter = rateLimiter ?? SendRateLimiter();
 
   @override
   Future<void> connect() async {

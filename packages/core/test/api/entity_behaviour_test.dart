@@ -12,16 +12,15 @@ import '../helpers/mocks.dart';
 // ── Fakes & Mocks ──────────────────────────────────────────────────────────
 
 /// Minimal no-op [ChannelBuilderContract] needed as a mocktail fallback value.
-final class _FakeChannelBuilder extends Fake
-    implements ChannelBuilderContract {}
+final class _FakeChannelBuilder extends Fake implements ChannelBuilderContract;
 
-class _MockMemberPart extends Mock implements MemberPartContract {}
+class _MockMemberPart extends Mock implements MemberPartContract;
 
-class _MockRolePart extends Mock implements RolePartContract {}
+class _MockRolePart extends Mock implements RolePartContract;
 
-class _MockChannelPart extends Mock implements ChannelPartContract {}
+class _MockChannelPart extends Mock implements ChannelPartContract;
 
-class _MockMessagePart extends Mock implements MessagePartContract {}
+class _MockMessagePart extends Mock implements MessagePartContract;
 
 // ── DataStore factory helpers ──────────────────────────────────────────────
 

@@ -4,12 +4,10 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class WebhookSerializer implements SerializerContract<Webhook> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  WebhookSerializer(this._marshaller, this._ctx);
-
+final class WebhookSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<Webhook> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final user = json['user'] as Map<String, dynamic>?;

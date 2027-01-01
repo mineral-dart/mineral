@@ -3,41 +3,20 @@ import 'package:mineral/src/api/common/commands/command_option_type.dart';
 import 'package:mineral/src/api/common/lang.dart';
 import 'package:mineral/src/api/common/types/channel_type.dart';
 
-final class ChoiceOption implements CommandOption {
-  @override
-  final String name;
-
-  @override
-  final String description;
-
-  @override
-  final CommandOptionType type;
-
-  @override
-  final bool isRequired;
-
-  @override
-  final List<ChannelType>? channelTypes;
-
-  final List<Choice> choices;
+final class const ChoiceOption._(
+  @override final String name,
+  @override final String description,
+  @override final CommandOptionType type,
+  @override final bool isRequired,
+  @override final List<ChannelType>? channelTypes,
+  final List<Choice> choices, {
 
   /// Localized option names, keyed by [Lang].
-  final Map<Lang, String>? nameLocalizations;
+  final Map<Lang, String>? nameLocalizations,
 
   /// Localized option descriptions, keyed by [Lang].
-  final Map<Lang, String>? descriptionLocalizations;
-
-  const ChoiceOption._(
-    this.name,
-    this.description,
-    this.type,
-    this.isRequired,
-    this.channelTypes,
-    this.choices, {
-    this.nameLocalizations,
-    this.descriptionLocalizations,
-  });
-
+  final Map<Lang, String>? descriptionLocalizations,
+}) implements CommandOption {
   @override
   Map<String, dynamic> toJson() {
     return {
@@ -59,7 +38,7 @@ final class ChoiceOption implements CommandOption {
     };
   }
 
-  factory ChoiceOption.string({
+  factory string({
     required String name,
     required String description,
     required List<Choice<String>> choices,
@@ -77,7 +56,7 @@ final class ChoiceOption implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
-  factory ChoiceOption.integer({
+  factory integer({
     required String name,
     required String description,
     required List<Choice<int>> choices,
@@ -95,7 +74,7 @@ final class ChoiceOption implements CommandOption {
     descriptionLocalizations: descriptionLocalizations,
   );
 
-  factory ChoiceOption.double({
+  factory double({
     required String name,
     required String description,
     required List<Choice<double>> choices,
@@ -114,9 +93,4 @@ final class ChoiceOption implements CommandOption {
   );
 }
 
-final class Choice<T> {
-  final String name;
-  final T value;
-
-  const Choice(this.name, this.value);
-}
+final class const Choice<T>(final String name, final T value);

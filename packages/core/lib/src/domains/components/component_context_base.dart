@@ -6,32 +6,21 @@ import 'package:mineral/src/domains/components/component_context.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
-abstract class ComponentContextBase
-    with InteractionDetailsMixin, AnswerWaits
-    implements ComponentContext {
-  @override
-  final Snowflake id;
-
-  @override
-  final Snowflake applicationId;
-
-  @override
-  final String token;
-
-  @override
-  final int version;
-
-  @override
-  final String customId;
+abstract class ComponentContextBase({
+  @override required final Snowflake id,
+  @override required final Snowflake applicationId,
+  @override required final String token,
+  @override required final int version,
+  @override required final String customId,
 
   /// Entity context required to construct [Interaction]; subclasses
   /// (button/select/modal contexts) pass their own [EntityContext.ctx]
   /// through `super.ctx`.
+  @override required final EntityContext ctx,
+  InteractionDetails? details,
+}) with InteractionDetailsMixin, AnswerWaits implements ComponentContext {
   @override
-  final EntityContext ctx;
-
-  @override
-  final InteractionDetails details;
+  final InteractionDetails details = details ?? InteractionDetails(const {});
 
   @override
   late final InteractionContract interaction = Interaction(
@@ -40,14 +29,4 @@ abstract class ComponentContextBase
     datastore: ctx.datastore,
     runtimeState: ctx.runtimeState,
   );
-
-  ComponentContextBase({
-    required this.id,
-    required this.applicationId,
-    required this.token,
-    required this.version,
-    required this.customId,
-    required this.ctx,
-    InteractionDetails? details,
-  }) : details = details ?? InteractionDetails(const {});
 }

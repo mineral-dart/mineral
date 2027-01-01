@@ -1,6 +1,6 @@
 import 'package:mineral/contracts.dart';
 
-enum PacketType implements PacketTypeContract {
+enum PacketType(@override final String name) implements PacketTypeContract {
   ready('READY'),
   resumed('RESUMED'),
 
@@ -104,10 +104,5 @@ enum PacketType implements PacketTypeContract {
   soundboardSounds('SOUNDBOARD_SOUNDS'),
 
   voiceChannelStartTimeUpdate('VOICE_CHANNEL_START_TIME_UPDATE'),
-  channelInfo('CHANNEL_INFO');
-
-  @override
-  final String name;
-
-  const PacketType(this.name);
+  channelInfo('CHANNEL_INFO'),
 }

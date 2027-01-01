@@ -1,14 +1,12 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/utils/helper.dart';
 
-final class Label implements ModalComponent {
+final class Label({
+  required final String label,
+  required final Component component,
+  final String? description,
+}) implements ModalComponent {
   ComponentType get type => ComponentType.label;
-
-  final String label;
-  final Component component;
-  final String? description;
-
-  Label({required this.label, required this.component, this.description});
 
   @override
   Map<String, dynamic> toJson() {

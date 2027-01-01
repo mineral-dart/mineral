@@ -13,18 +13,17 @@ import 'package:mineral/src/domains/events/types/listenable_event.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/outage_tolerant_cache.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 
-final class Client {
-  final Kernel _kernel;
+final class Client(
+  final Kernel _kernel, {
+  required final DataStoreContract rest,
+  required CommandInteractionManagerContract commandManager,
+  final CacheProviderContract? _cache,
+}) {
+  final EventBucket events = EventBucket(_kernel);
 
-  final EventBucket events;
+  final CommandBucket commands = CommandBucket(commandManager);
 
-  final CommandBucket commands;
-
-  final DataStoreContract rest;
-
-  final CommandInteractionManagerContract _commands;
-
-  final CacheProviderContract? _cache;
+  final CommandInteractionManagerContract _commands = commandManager;
 
   void Function(FatalGatewayException error)? _fatalHandler;
 
@@ -79,15 +78,7 @@ final class Client {
   /// Where the bot keeps its data between two runs.
   StorageContract get storage => _kernel.storage;
 
-  Client(
-    Kernel kernel, {
-    required this.rest,
-    required CommandInteractionManagerContract commandManager,
-    this._cache,
-  }) : events = EventBucket(kernel),
-       commands = CommandBucket(commandManager),
-       _commands = commandManager,
-       _kernel = kernel {
+  this {
     _kernel.wss.onFatalError = (error) {
       _stoppedByFatalError = true;
       _fatalHandler?.call(error);

@@ -4,16 +4,14 @@ import 'package:mineral/api.dart';
 ///
 /// It must be placed inside a [Label]. On submit, the handler receives its
 /// state as a `bool`.
-final class Checkbox implements ModalComponent {
+final class Checkbox(final String customId, {final bool? isDefault})
+    implements ModalComponent {
   ComponentType get type => ComponentType.checkbox;
-
-  final String customId;
-  final bool? isDefault;
 
   /// Creates a checkbox.
   ///
   /// Throws an [ArgumentError] when [customId] is not 1-100 characters.
-  Checkbox(this.customId, {this.isDefault}) {
+  this {
     if (customId.isEmpty || customId.length > 100) {
       throw ArgumentError.value(
         customId,

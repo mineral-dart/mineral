@@ -29,7 +29,7 @@ abstract interface class InteractiveComponentManagerContract
   Future<void> dispatch(String customId, List params);
 }
 
-final class InteractiveComponentManager
+final class InteractiveComponentManager({required final LoggerContract _logger})
     implements InteractiveComponentManagerContract {
   final Map<String, InteractiveComponent> _components = {};
   final Map<String, CustomIdPattern> _patterns = {};
@@ -45,10 +45,6 @@ final class InteractiveComponentManager
 
   @override
   FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
-
-  final LoggerContract _logger;
-
-  InteractiveComponentManager({required this._logger});
 
   @override
   void register(InteractiveComponent component) {

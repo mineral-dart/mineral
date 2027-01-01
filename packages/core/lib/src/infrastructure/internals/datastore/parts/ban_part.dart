@@ -6,10 +6,10 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class BanPart extends BasePart implements BanPartContract {
+final class BanPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements BanPartContract {
   static const _bulkSize = 200;
-
-  BanPart(super.marshaller, super.dataStore);
 
   @override
   Future<Map<Snowflake, GuildBan>> fetch(

@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:mineral/src/infrastructure/io/exceptions/mineral_exception.dart';
 
 /// Discord answered a request with an error status.
-final class HttpStatusException extends RecoverableMineralException
-    implements HttpException {
-  final int statusCode;
-  final String body;
-
+final class HttpStatusException(
+  final int statusCode,
+  final String body, {
+  String? message,
+}) extends RecoverableMineralException implements HttpException {
   /// The error code Discord put in [body], more precise than [statusCode], or
   /// `null` when the body has none.
   ///
@@ -27,8 +27,7 @@ final class HttpStatusException extends RecoverableMineralException
   @override
   Uri? get uri => null;
 
-  HttpStatusException(this.statusCode, this.body, {String? message})
-    : super(message ?? 'HTTP $statusCode: $body');
+  this : super(message ?? 'HTTP $statusCode: $body');
 
   int? _readCode() {
     try {

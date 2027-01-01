@@ -1,16 +1,9 @@
-final class MessageEmbedImage {
-  final String url;
-  final String? proxyUrl;
-  final int? height;
-  final int? width;
-
-  const MessageEmbedImage({
-    required this.url,
-    required this.proxyUrl,
-    required this.height,
-    required this.width,
-  });
-
+final class const MessageEmbedImage({
+  required final String url,
+  required final String? proxyUrl,
+  required final int? height,
+  required final int? width,
+}) {
   Object toJson() {
     return {
       'url': url,
@@ -20,7 +13,7 @@ final class MessageEmbedImage {
     };
   }
 
-  factory MessageEmbedImage.fromJson(Map<String, dynamic> raw) {
+  factory fromJson(Map<String, dynamic> raw) {
     return MessageEmbedImage(
       url: raw['url'] as String,
       proxyUrl: raw['proxy_url'] as String?,

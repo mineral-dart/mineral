@@ -19,19 +19,14 @@ typedef DataLayerComposition = ({
   EntityContext entityContext,
 });
 
-final class Marshaller implements MarshallerContract {
-  @override
-  final LoggerContract logger;
-
-  @override
-  final CacheProviderContract? cache;
-
+final class Marshaller._({
+  @override required final LoggerContract logger,
+  @override required final CacheProviderContract? cache,
+}) implements MarshallerContract {
   @override
   final CacheKey cacheKey = CacheKey();
 
   late final SerializerBucket _serializers;
-
-  Marshaller._({required this.logger, required this.cache});
 
   @override
   SerializerBucket get serializers => _serializers;

@@ -24,7 +24,7 @@ final class AllowedMentions {
 
   /// Throws an [ArgumentError] when [parse] contains users or roles along with
   /// a non-empty [users] or [roles] list, or when a list exceeds 100 entries.
-  AllowedMentions({
+  new({
     Set<AllowedMentionType> parse = const {},
     List<Snowflake> users = const [],
     List<Snowflake> roles = const [],
@@ -66,7 +66,7 @@ final class AllowedMentions {
   }
 
   /// Suppresses every ping.
-  const AllowedMentions.none()
+  const new none()
     : parse = const {},
       users = const [],
       roles = const [],

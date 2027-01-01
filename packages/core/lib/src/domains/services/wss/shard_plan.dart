@@ -1,12 +1,9 @@
 /// The shards of this process among all the shards of the bot.
-final class ShardPlan {
-  final int total;
-
+final class ShardPlan({required final int total, required Iterable<int> ids}) {
   /// In ascending order, without duplicates.
-  final List<int> ids;
+  final List<int> ids = List.unmodifiable(ids.toSet().toList()..sort());
 
-  ShardPlan({required this.total, required Iterable<int> ids})
-    : ids = List.unmodifiable(ids.toSet().toList()..sort()) {
+  this {
     if (total < 1) {
       throw ArgumentError.value(total, 'total', 'must be at least 1');
     }

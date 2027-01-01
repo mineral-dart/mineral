@@ -26,12 +26,15 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/webhook_par
 import 'package:mineral/src/infrastructure/internals/datastore/parts/welcome_screen_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/request_bucket.dart';
 
-final class DataStore implements DataStoreContract {
+final class DataStore({
+  @override required final HttpClientContract client,
+  required MarshallerContract marshaller,
+  required LoggerContract logger,
+  required LoggerContract httpLogger,
+  AllowedMentions? allowedMentions,
+}) implements DataStoreContract {
   @override
   late final RequestBucket requestBucket;
-
-  @override
-  final HttpClientContract client;
 
   @override
   late final ChannelPart channel;
@@ -102,13 +105,7 @@ final class DataStore implements DataStoreContract {
   @override
   late final SoundboardPart soundboard;
 
-  DataStore({
-    required this.client,
-    required MarshallerContract marshaller,
-    required LoggerContract logger,
-    required LoggerContract httpLogger,
-    AllowedMentions? allowedMentions,
-  }) {
+  this {
     requestBucket = RequestBucket(client, logger: httpLogger);
     channel = ChannelPart(marshaller, this);
     guild = GuildPart(marshaller, this);

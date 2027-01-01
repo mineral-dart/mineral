@@ -25,12 +25,10 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/audit_log
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildAuditLogEntryCreatePacket implements EventPacket {
-  final LoggerContract logger;
-  final EntityContext _ctx;
-
-  GuildAuditLogEntryCreatePacket({required this.logger, required this._ctx});
-
+final class GuildAuditLogEntryCreatePacket({
+  required final LoggerContract logger,
+  required final EntityContext _ctx,
+}) implements EventPacket {
   @override
   PacketType get packetType => PacketType.guildAuditLogEntryCreate;
 

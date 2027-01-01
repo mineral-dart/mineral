@@ -12,11 +12,7 @@ import 'seed_store.dart';
 /// — that contract makes HTTP calls; this one is what tests assert against.
 /// It only shows what the test seeded: the entries a simulator provides on
 /// its own (the invoking member, a default channel) stay out of it.
-final class TestDataStoreFacade {
-  final SeedStore _store;
-
-  TestDataStoreFacade(this._store);
-
+final class TestDataStoreFacade(final SeedStore _store) {
   /// Seeds users, guilds, roles, channels and members; the REST layer answers
   /// `GET` requests from this data.
   void seed({

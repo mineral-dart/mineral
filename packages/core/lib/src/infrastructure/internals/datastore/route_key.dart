@@ -4,32 +4,25 @@
 /// "major" parameters: `channel_id`, `guild_id`, `webhook_id` (and
 /// `webhook_token` for webhook execution). Other path parameters (message
 /// ids, member ids, etc.) are minor and shared across the same route.
-final class RouteKey {
-  final String method;
-  final String normalizedPath;
+final class const RouteKey._(
+  final String method,
+  final String normalizedPath,
 
   /// Method and path with every major parameter and token segment replaced
   /// by a placeholder. Identical for all channels, guilds, webhooks and
   /// tokens of one API route, and never contains a raw token.
-  final String template;
+  final String template,
 
   /// Identity of the rate-limit scope inside [template]: the channel id,
   /// the guild id, the webhook id, or for webhook and interaction routes the
   /// id followed by the hash of the token (never the token itself). Empty
   /// when the route has no major parameter.
-  final String majorParameter;
-
+  final String majorParameter,
+) {
   /// Whether the path holds the token of an interaction or of a webhook.
   bool get hasToken => template.contains('{token}');
 
-  const RouteKey._(
-    this.method,
-    this.normalizedPath,
-    this.template,
-    this.majorParameter,
-  );
-
-  factory RouteKey(String method, String path) {
+  factory(String method, String path) {
     final upper = method.toUpperCase();
     final analysis = _analyze(upper, path);
     return RouteKey._(

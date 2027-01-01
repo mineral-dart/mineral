@@ -1,1 +1,1 @@
-abstract interface class Listenable {}
+abstract interface class Listenable;

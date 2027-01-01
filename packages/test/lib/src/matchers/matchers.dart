@@ -141,16 +141,15 @@ Matcher isChannelDeleted({Object? channelId, Object? reason}) {
   );
 }
 
-class _FieldsMatcher<T extends RecordedAction> extends Matcher {
-  final String label;
-  final Map<String, Object? Function(T)> _readers;
-  final Map<String, Matcher> _expected;
-
-  _FieldsMatcher(this.label, this._readers, Map<String, Object?> expectations)
-    : _expected = {
-        for (final e in expectations.entries)
-          if (e.value != null) e.key: _stringOrMatcher(e.value),
-      };
+class _FieldsMatcher<T extends RecordedAction>(
+  final String label,
+  final Map<String, Object? Function(T)> _readers,
+  Map<String, Object?> expectations,
+) extends Matcher {
+  final Map<String, Matcher> _expected = {
+    for (final e in expectations.entries)
+      if (e.value != null) e.key: _stringOrMatcher(e.value),
+  };
 
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
@@ -172,12 +171,10 @@ class _FieldsMatcher<T extends RecordedAction> extends Matcher {
   }
 }
 
-class _SentMessageMatcher extends Matcher {
-  final Matcher? channelMatcher;
-  final Matcher? contentMatcher;
-
-  _SentMessageMatcher({this.channelMatcher, this.contentMatcher});
-
+class _SentMessageMatcher({
+  final Matcher? channelMatcher,
+  final Matcher? contentMatcher,
+}) extends Matcher {
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
     if (item is! SentMessage) {
@@ -207,17 +204,11 @@ class _SentMessageMatcher extends Matcher {
   }
 }
 
-class _InteractionReplyMatcher extends Matcher {
-  final Matcher? contentMatcher;
-  final bool? ephemeral;
-  final bool? isUpdate;
-
-  _InteractionReplyMatcher({
-    this.contentMatcher,
-    this.ephemeral,
-    this.isUpdate,
-  });
-
+class _InteractionReplyMatcher({
+  final Matcher? contentMatcher,
+  final bool? ephemeral,
+  final bool? isUpdate,
+}) extends Matcher {
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
     if (item is! InteractionReply) {
@@ -252,12 +243,10 @@ class _InteractionReplyMatcher extends Matcher {
   }
 }
 
-class _ModalShownMatcher extends Matcher {
-  final Matcher? customIdMatcher;
-  final Matcher? titleMatcher;
-
-  _ModalShownMatcher({this.customIdMatcher, this.titleMatcher});
-
+class _ModalShownMatcher({
+  final Matcher? customIdMatcher,
+  final Matcher? titleMatcher,
+}) extends Matcher {
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
     if (item is! ModalShown) {
@@ -287,12 +276,10 @@ class _ModalShownMatcher extends Matcher {
   }
 }
 
-class _MemberBannedMatcher extends Matcher {
-  final Matcher? memberMatcher;
-  final Matcher? reasonMatcher;
-
-  _MemberBannedMatcher({this.memberMatcher, this.reasonMatcher});
-
+class _MemberBannedMatcher({
+  final Matcher? memberMatcher,
+  final Matcher? reasonMatcher,
+}) extends Matcher {
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
     if (item is! MemberBanned) {
@@ -322,12 +309,10 @@ class _MemberBannedMatcher extends Matcher {
   }
 }
 
-class _RoleAssignedMatcher extends Matcher {
-  final Matcher? memberMatcher;
-  final Matcher? roleMatcher;
-
-  _RoleAssignedMatcher({this.memberMatcher, this.roleMatcher});
-
+class _RoleAssignedMatcher({
+  final Matcher? memberMatcher,
+  final Matcher? roleMatcher,
+}) extends Matcher {
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
     if (item is! RoleAssigned) {
@@ -356,12 +341,10 @@ class _RoleAssignedMatcher extends Matcher {
   }
 }
 
-class _RoleRemovedMatcher extends Matcher {
-  final Matcher? memberMatcher;
-  final Matcher? roleMatcher;
-
-  _RoleRemovedMatcher({this.memberMatcher, this.roleMatcher});
-
+class _RoleRemovedMatcher({
+  final Matcher? memberMatcher,
+  final Matcher? roleMatcher,
+}) extends Matcher {
   @override
   bool matches(Object? item, Map<dynamic, dynamic> matchState) {
     if (item is! RoleRemoved) {

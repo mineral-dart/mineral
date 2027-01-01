@@ -5,11 +5,7 @@ import 'package:mineral/src/domains/events/contracts/private_events.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 
-final class PrivateBucket {
-  final EventBucket _events;
-
-  PrivateBucket(this._events);
-
+final class PrivateBucket(final EventBucket _events) {
   void messageCreate(FutureOr<void> Function(PrivateMessage message) handle) =>
       _events.make(
         Event.privateMessageCreate,

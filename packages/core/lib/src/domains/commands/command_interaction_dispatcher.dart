@@ -10,22 +10,14 @@ import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/guards/run_guards.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 
-final class CommandInteractionDispatcher
-    implements InteractionDispatcherContract {
+final class CommandInteractionDispatcher(
+  final CommandInteractionManagerContract _interactionManager, {
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+  required final EntityContext _ctx,
+}) implements InteractionDispatcherContract {
   @override
   InteractionType get type => InteractionType.applicationCommand;
-
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-  final EntityContext _ctx;
-  final CommandInteractionManagerContract _interactionManager;
-
-  CommandInteractionDispatcher(
-    this._interactionManager, {
-    required this._marshaller,
-    required this._dataStore,
-    required this._ctx,
-  });
 
   @override
   Future<void> dispatch(Map<String, dynamic> data) async {

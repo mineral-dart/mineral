@@ -2,11 +2,14 @@ import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
-final class RoleCreateAuditLog extends AuditLog {
+final class RoleCreateAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final Snowflake roleId,
+  required final List<Change> changes,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
-
-  final Snowflake roleId;
-  final List<Change> changes;
 
   String get roleName =>
       changes.firstWhere((element) => element.key == 'name').after as String;
@@ -26,13 +29,7 @@ final class RoleCreateAuditLog extends AuditLog {
       changes.firstWhere((element) => element.key == 'mentionable').after
           as bool;
 
-  RoleCreateAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.roleId,
-    required this.changes,
-  }) : super(AuditLogType.roleCreate, guildId, userId);
+  this : super(AuditLogType.roleCreate, guildId, userId);
 
   Future<Role> resolveRole({bool force = false}) async {
     final role = await _datastore.role.get(guildId.value, roleId.value, force);
@@ -40,11 +37,14 @@ final class RoleCreateAuditLog extends AuditLog {
   }
 }
 
-final class RoleUpdateAuditLog extends AuditLog {
+final class RoleUpdateAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final Snowflake roleId,
+  required final List<Change> changes,
+}) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
-
-  final Snowflake roleId;
-  final List<Change> changes;
 
   Change get roleName => changes.firstWhere((element) => element.key == 'name');
 
@@ -91,24 +91,15 @@ final class RoleUpdateAuditLog extends AuditLog {
     return role!;
   }
 
-  RoleUpdateAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.roleId,
-    required this.changes,
-  }) : super(AuditLogType.roleCreate, guildId, userId);
+  this : super(AuditLogType.roleCreate, guildId, userId);
 }
 
-final class RoleDeleteAuditLog extends AuditLog {
-  final Snowflake roleId;
-  final String roleName;
-
-  RoleDeleteAuditLog({
-    required Snowflake guildId,
-    required Snowflake userId,
-    required super.ctx,
-    required this.roleId,
-    required this.roleName,
-  }) : super(AuditLogType.emojiDelete, guildId, userId);
+final class RoleDeleteAuditLog({
+  required Snowflake guildId,
+  required Snowflake userId,
+  required super.ctx,
+  required final Snowflake roleId,
+  required final String roleName,
+}) extends AuditLog {
+  this : super(AuditLogType.emojiDelete, guildId, userId);
 }

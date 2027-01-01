@@ -11,7 +11,7 @@ final class MediaItem {
   final String? contentType;
   final String? description;
 
-  factory MediaItem.fromFile(
+  factory fromFile(
     File file,
     String name, {
     bool? spoiler,
@@ -42,7 +42,7 @@ final class MediaItem {
     )..bytes = bytes;
   }
 
-  MediaItem.fromNetwork(
+  new fromNetwork(
     this.url, {
     this.spoiler,
     this.proxyUrl,
@@ -52,7 +52,7 @@ final class MediaItem {
     this.description,
   });
 
-  MediaItem._(
+  new _(
     this.url, {
     required this.proxyUrl,
     required this.height,

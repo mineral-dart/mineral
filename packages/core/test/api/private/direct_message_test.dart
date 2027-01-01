@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 import '../../helpers/fake_logger.dart';
 import '../../helpers/fake_websocket_orchestrator.dart';
 
-final class _Sent implements Exception {}
+final class _Sent implements Exception;
 
 final class _FakeChannelPart implements ChannelPartContract {
   Object? id;
@@ -68,18 +68,11 @@ final class _FakeUserPart implements UserPartContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeDataStore implements DataStoreContract {
-  @override
-  final ChannelPartContract channel;
-
-  @override
-  final MessagePartContract message;
-
-  @override
-  final UserPartContract user;
-
-  _FakeDataStore(this.channel, this.message, this.user);
-
+final class _FakeDataStore(
+  @override final ChannelPartContract channel,
+  @override final MessagePartContract message,
+  @override final UserPartContract user,
+) implements DataStoreContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');

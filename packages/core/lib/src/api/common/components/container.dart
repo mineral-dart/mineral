@@ -1,13 +1,11 @@
 import 'package:mineral/api.dart';
 
-final class Container implements MessageComponent {
+final class Container(
+  final Color? _color,
+  final bool? _spoiler,
+  final MessageBuilder? _components,
+) implements MessageComponent {
   ComponentType get type => ComponentType.container;
-
-  final Color? _color;
-  final bool? _spoiler;
-  final MessageBuilder? _components;
-
-  Container(this._color, this._spoiler, this._components);
 
   /// The accent color of the container.
   Color? get color => _color;

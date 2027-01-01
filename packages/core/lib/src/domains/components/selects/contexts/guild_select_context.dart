@@ -5,33 +5,24 @@ import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 
-final class GuildSelectContext extends SelectContextBase {
-  DataStoreContract get _datastore => ctx.datastore;
-
-  @override
-  final Snowflake? memberId;
-
-  @override
-  final Snowflake guildId;
+final class GuildSelectContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.customId,
+  @override required final Snowflake guildId,
+  required super.messageId,
+  @override required final Snowflake? memberId,
+  required super.channelId,
+  required super.ctx,
 
   /// The permissions of the bot and of the invoking user in each channel picked
   /// in the select, by channel id.
-  final Map<Snowflake, ChannelPermissions> channelPermissions;
-
-  GuildSelectContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.customId,
-    required this.guildId,
-    required super.messageId,
-    required this.memberId,
-    required super.channelId,
-    required super.ctx,
-    this.channelPermissions = const {},
-    super.details,
-  });
+  final Map<Snowflake, ChannelPermissions> channelPermissions = const {},
+  super.details,
+}) extends SelectContextBase {
+  DataStoreContract get _datastore => ctx.datastore;
 
   @override
   Future<Member?> resolveMember({bool force = false}) async {

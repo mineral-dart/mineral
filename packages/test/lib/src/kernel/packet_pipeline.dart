@@ -13,23 +13,16 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'gateway_events.dart';
 import 'pending_tracker.dart';
 
-final class PacketPipeline {
+final class PacketPipeline(
+  final PacketDispatcherContract _dispatcher,
+  final PendingTracker _tracker,
+  final FakeLogger _logger,
+  final PendingWaits _waits,
+  final int _intents,
+) {
   static const String _failurePrefix = 'PacketDispatcher: ';
 
-  final PacketDispatcherContract _dispatcher;
-  final PendingTracker _tracker;
-  final FakeLogger _logger;
-  final PendingWaits _waits;
-  final int _intents;
   int _sequence = 0;
-
-  PacketPipeline(
-    this._dispatcher,
-    this._tracker,
-    this._logger,
-    this._waits,
-    this._intents,
-  );
 
   Future<void> settle() => _tracker.settle();
 

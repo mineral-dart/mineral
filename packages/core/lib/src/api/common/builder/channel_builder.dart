@@ -91,10 +91,9 @@ abstract interface class ThreadChannelBuilder extends ChannelBuilderContract {
   void setLocked(bool value);
 }
 
-abstract interface class CategoryChannelBuilder
-    extends ChannelBuilderContract {}
+abstract interface class CategoryChannelBuilder extends ChannelBuilderContract;
 
-final class ChannelBuilder
+final class ChannelBuilder(final ChannelType? _type)
     implements
         TextChannelBuilder,
         AnnouncementChannelBuilder,
@@ -102,7 +101,6 @@ final class ChannelBuilder
         ForumChannelBuilder,
         CategoryChannelBuilder,
         ThreadChannelBuilder {
-  final ChannelType? _type;
   String? _name;
   String? _topic;
   int? _position;
@@ -122,8 +120,6 @@ final class ChannelBuilder
   Duration? _defaultThreadRateLimitPerUser;
   bool? _archived;
   bool? _locked;
-
-  ChannelBuilder(this._type);
 
   @override
   void setName(String value) => _name = value;

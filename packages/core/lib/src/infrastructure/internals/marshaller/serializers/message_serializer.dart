@@ -3,13 +3,10 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class MessageSerializer<T extends Message>
-    implements SerializerContract<T> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  MessageSerializer(this._marshaller, this._ctx);
-
+final class MessageSerializer<T extends Message>(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<T> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final author = json['author'] as Map<String, dynamic>?;

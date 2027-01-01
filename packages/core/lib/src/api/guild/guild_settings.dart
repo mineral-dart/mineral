@@ -1,37 +1,19 @@
 import 'package:mineral/api.dart';
 
-final class GuildSettings {
-  final String? bitfieldPermission;
-  final int? afkTimeout;
-  final bool hasWidgetEnabled;
-  final VerificationLevel verificationLevel;
-  final DefaultMessageNotification defaultMessageNotifications;
-  final ExplicitContentFilter explicitContentFilter;
-  final List<String> features;
-  final MfaLevel mfaLevel;
-  final List<SystemChannelFlag> systemChannelFlags;
-  final String? vanityUrlCode;
-  final GuildSubscription subscription;
-  final String preferredLocale;
-  final int? maxVideoChannelUsers;
-  final NsfwLevel nsfwLevel;
-  final RulesManager rulesManager;
-
-  GuildSettings({
-    required this.bitfieldPermission,
-    required this.afkTimeout,
-    required this.hasWidgetEnabled,
-    required this.verificationLevel,
-    required this.defaultMessageNotifications,
-    required this.explicitContentFilter,
-    required this.features,
-    required this.mfaLevel,
-    required this.systemChannelFlags,
-    required this.vanityUrlCode,
-    required this.subscription,
-    required this.preferredLocale,
-    required this.maxVideoChannelUsers,
-    required this.nsfwLevel,
-    required this.rulesManager,
-  });
-}
+final class GuildSettings({
+  required final String? bitfieldPermission,
+  required final int? afkTimeout,
+  required final bool hasWidgetEnabled,
+  required final VerificationLevel verificationLevel,
+  required final DefaultMessageNotification defaultMessageNotifications,
+  required final ExplicitContentFilter explicitContentFilter,
+  required final List<String> features,
+  required final MfaLevel mfaLevel,
+  required final List<SystemChannelFlag> systemChannelFlags,
+  required final String? vanityUrlCode,
+  required final GuildSubscription subscription,
+  required final String preferredLocale,
+  required final int? maxVideoChannelUsers,
+  required final NsfwLevel nsfwLevel,
+  required final RulesManager rulesManager,
+});

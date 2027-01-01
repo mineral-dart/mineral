@@ -36,7 +36,8 @@ import 'package:recase/recase.dart';
 /// performs literal substring substitution — this class restricts which
 /// *values* can be substituted into a template, it does not sanitise the
 /// template itself.
-final class EnvPlaceholder implements PlaceholderContract {
+final class EnvPlaceholder({Set<String> keys = const {}})
+    implements PlaceholderContract {
   final Map<String, dynamic> _values = {};
 
   @override
@@ -51,7 +52,7 @@ final class EnvPlaceholder implements PlaceholderContract {
   /// case-insensitive. Omitting [keys], or passing an empty set, exposes
   /// nothing: that is the only safe default for a class whose output can
   /// reach Discord.
-  EnvPlaceholder({Set<String> keys = const {}}) {
+  this {
     final allowedKeys = keys.map((key) => key.toUpperCase()).toSet();
     final tokenKey = AppEnv.token.toUpperCase();
 

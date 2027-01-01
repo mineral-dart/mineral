@@ -1,5 +1,4 @@
 import 'package:mineral/src/infrastructure/io/exceptions/mineral_exception.dart';
 
-final class InvalidCommandException extends RecoverableMineralException {
-  InvalidCommandException(super.message);
-}
+final class InvalidCommandException(super.message)
+    extends RecoverableMineralException;

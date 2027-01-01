@@ -1,20 +1,17 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
-class PublicThreadChannel extends GuildChannel
-    implements ThreadChannel, MessageChannel {
+class PublicThreadChannel(
+  @override final ChannelProperties properties,
+  final ThreadMetadata metadata,
+) extends GuildChannel implements ThreadChannel, MessageChannel {
   DataStoreContract get _datastore => properties.ctx.datastore;
-
-  @override
-  final ChannelProperties properties;
 
   @override
   late final ChannelMethods methods;
 
   @override
   late final MessageManager<GuildMessage> messages;
-
-  final ThreadMetadata metadata;
 
   int get rateLimitPerUser => properties.rateLimitPerUser!;
 
@@ -42,7 +39,7 @@ class PublicThreadChannel extends GuildChannel
 
   Snowflake? get parentId => properties.categoryId;
 
-  PublicThreadChannel(this.properties, this.metadata) {
+  this {
     methods = ChannelMethods(
       properties.guildId!,
       properties.id,

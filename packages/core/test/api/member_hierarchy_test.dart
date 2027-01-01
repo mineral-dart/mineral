@@ -7,9 +7,9 @@ import 'package:test/test.dart';
 import '../helpers/mocks.dart';
 import '../packets/helpers/packet_test_helpers.dart';
 
-class _GuildPart extends Mock implements GuildPartContract {}
+class _GuildPart extends Mock implements GuildPartContract;
 
-class _RolePart extends Mock implements RolePartContract {}
+class _RolePart extends Mock implements RolePartContract;
 
 void main() {
   const guildId = '222';

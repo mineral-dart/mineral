@@ -3,11 +3,8 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/voice_states.dart';
 
-final class VoiceStateSerializer implements SerializerContract<VoiceState> {
-  final EntityContext _ctx;
-
-  VoiceStateSerializer(this._ctx);
-
+final class VoiceStateSerializer(final EntityContext _ctx)
+    implements SerializerContract<VoiceState> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async =>
       VoiceStates.trim(json);

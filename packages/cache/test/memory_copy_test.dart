@@ -2,11 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral_cache/providers/memory.dart';
 import 'package:test/test.dart';
 
-final class _Badge {
-  final String name;
-
-  _Badge(this.name);
-
+final class _Badge(final String name) {
   Map<String, dynamic> toJson() => {'name': name};
 }
 

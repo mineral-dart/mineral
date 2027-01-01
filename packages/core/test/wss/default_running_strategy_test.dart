@@ -13,11 +13,10 @@ import '../helpers/fake_logger.dart';
 
 /// A [DefaultRunningStrategy] subclass that overrides [readPubspec] so tests
 /// control what the strategy reads without touching the filesystem.
-final class _FakeReadStrategy extends DefaultRunningStrategy {
-  final Future<Map<dynamic, dynamic>> Function(String) _readFn;
-
-  _FakeReadStrategy(this._readFn)
-    : super(_NoopPacketDispatcher(), logger: FakeLogger());
+final class _FakeReadStrategy(
+  final Future<Map<dynamic, dynamic>> Function(String) _readFn,
+) extends DefaultRunningStrategy {
+  this : super(_NoopPacketDispatcher(), logger: FakeLogger());
 
   @override
   Future<Map<dynamic, dynamic>> readPubspec(String location) =>

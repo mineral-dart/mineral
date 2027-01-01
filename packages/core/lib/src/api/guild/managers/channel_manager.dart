@@ -3,26 +3,16 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
-final class ChannelManager<C extends Channel> {
-  final EntityContext _ctx;
+final class ChannelManager<C extends Channel>(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+  required final Snowflake? afkChannelId,
+  required final Snowflake? systemChannelId,
+  required final Snowflake? rulesChannelId,
+  required final Snowflake? publicUpdatesChannelId,
+  required final Snowflake? safetyAlertsChannelId,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-  final Snowflake? afkChannelId;
-  final Snowflake? systemChannelId;
-  final Snowflake? rulesChannelId;
-  final Snowflake? publicUpdatesChannelId;
-  final Snowflake? safetyAlertsChannelId;
-
-  ChannelManager(
-    this._guildId, {
-    required this._ctx,
-    required this.afkChannelId,
-    required this.systemChannelId,
-    required this.rulesChannelId,
-    required this.publicUpdatesChannelId,
-    required this.safetyAlertsChannelId,
-  });
 
   /// Fetch the guild's channels.
   /// ```dart
@@ -170,7 +160,7 @@ final class ChannelManager<C extends Channel> {
     }, reason);
   }
 
-  factory ChannelManager.empty(String guildId, {required EntityContext ctx}) {
+  factory empty(String guildId, {required EntityContext ctx}) {
     return ChannelManager(
       Snowflake.parse(guildId),
       ctx: ctx,
@@ -182,7 +172,7 @@ final class ChannelManager<C extends Channel> {
     );
   }
 
-  factory ChannelManager.fromMap(
+  factory fromMap(
     Object guildId,
     Map<String, dynamic> payload, {
     required EntityContext ctx,

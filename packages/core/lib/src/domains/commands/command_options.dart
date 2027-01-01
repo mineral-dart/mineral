@@ -1,8 +1,4 @@
-final class CommandOptions {
-  final Map<String, dynamic> _values;
-
-  const CommandOptions(this._values);
-
+final class const CommandOptions(final Map<String, dynamic> _values) {
   T? get<T>(String name) {
     final value = _values[name];
 

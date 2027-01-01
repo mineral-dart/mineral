@@ -1,12 +1,11 @@
 import 'package:mineral/contracts.dart';
 
 /// Spaces the sessions of the shards of one process.
-final class LocalIdentifyLimiter implements IdentifyLimiterContract {
-  final Duration _window;
+final class LocalIdentifyLimiter({
+  final Duration _window = IdentifyLimiterContract.window,
+}) implements IdentifyLimiterContract {
   final Stopwatch _clock = Stopwatch()..start();
   final Map<int, Duration> _freeAt = {};
-
-  LocalIdentifyLimiter({this._window = IdentifyLimiterContract.window});
 
   @override
   Future<void> init() async {}

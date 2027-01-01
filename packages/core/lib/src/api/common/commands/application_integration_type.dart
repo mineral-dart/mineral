@@ -1,7 +1,4 @@
-enum ApplicationIntegrationType {
+enum ApplicationIntegrationType(final int value) {
   guildInstall(0),
-  userInstall(1);
-
-  final int value;
-  const ApplicationIntegrationType(this.value);
+  userInstall(1),
 }

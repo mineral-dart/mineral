@@ -151,21 +151,13 @@ _Json _eventJson(String id, String name) => {
   'entity_type': 2,
 };
 
-final class _Case {
-  final String description;
-  final PacketType type;
-  final _Json payload;
-  final Map<String, _Json> written;
-  final Set<String> removed;
-
-  const _Case(
-    this.description,
-    this.type,
-    this.payload, {
-    this.written = const {},
-    this.removed = const {},
-  });
-}
+final class const _Case(
+  final String description,
+  final PacketType type,
+  final _Json payload, {
+  final Map<String, _Json> written = const {},
+  final Set<String> removed = const {},
+});
 
 final _cases = [
   _Case(
@@ -432,11 +424,8 @@ final _cases = [
   ),
 ];
 
-final class _MemberUpdate extends GuildMemberUpdateEvent {
-  final List<String?> nicknames;
-
-  _MemberUpdate(this.nicknames);
-
+final class _MemberUpdate(final List<String?> nicknames)
+    extends GuildMemberUpdateEvent {
   @override
   void handle(Guild guild, Member? before, Member after) =>
       nicknames.addAll([before?.nickname, after.nickname]);

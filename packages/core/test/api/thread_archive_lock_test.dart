@@ -32,12 +32,8 @@ final class _FakeChannelPart implements ChannelPartContract {
       throw UnimplementedError('${invocation.memberName}');
 }
 
-final class _FakeDataStore implements DataStoreContract {
-  @override
-  final ChannelPartContract channel;
-
-  _FakeDataStore(this.channel);
-
+final class _FakeDataStore(@override final ChannelPartContract channel)
+    implements DataStoreContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');

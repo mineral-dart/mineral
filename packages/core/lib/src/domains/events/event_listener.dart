@@ -22,7 +22,7 @@ abstract interface class EventListenerContract {
   void dispose();
 }
 
-final class EventListener implements EventListenerContract {
+final class EventListener() implements EventListenerContract {
   final List<StreamSubscription> _subscriptions = [];
 
   @override
@@ -34,7 +34,7 @@ final class EventListener implements EventListenerContract {
   @override
   void Function(Event event, Object error, StackTrace stackTrace)? onEventError;
 
-  EventListener() {
+  this {
     dispatcher = EventDispatcher();
   }
 

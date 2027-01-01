@@ -106,12 +106,9 @@ final class _Slow implements CommandDeclaration {
   }
 }
 
-final class _Welcome extends GuildMemberAddEvent {
-  final String roleId;
+final class _Welcome(final String roleId) extends GuildMemberAddEvent {
   String? username;
   String? guildName;
-
-  _Welcome(this.roleId);
 
   @override
   Future<void> handle(Member member, Guild guild) async {

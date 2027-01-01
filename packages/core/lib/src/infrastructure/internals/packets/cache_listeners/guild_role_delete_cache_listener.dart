@@ -3,12 +3,9 @@ import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildRoleDeleteCacheListener
-    implements CacheListener<Map<String, dynamic>?> {
-  final MarshallerContract _marshaller;
-
-  GuildRoleDeleteCacheListener({required this._marshaller});
-
+final class GuildRoleDeleteCacheListener({
+  required final MarshallerContract _marshaller,
+}) implements CacheListener<Map<String, dynamic>?> {
   @override
   Future<Map<String, dynamic>?> update(ShardMessage message) async {
     final cacheKey = _marshaller.cacheKey.guildRole(

@@ -1,7 +1,4 @@
-enum CommandContextType {
+enum CommandContextType(final int value) {
   guild(0),
-  global(1);
-
-  final int value;
-  const CommandContextType(this.value);
+  global(1),
 }

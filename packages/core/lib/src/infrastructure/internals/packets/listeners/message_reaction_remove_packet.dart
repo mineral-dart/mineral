@@ -5,7 +5,9 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageReactionRemovePacket implements EventPacket {
+final class MessageReactionRemovePacket({
+  required final MarshallerContract _marshaller,
+}) implements EventPacket {
   @override
   PacketType get packetType => PacketType.messageReactionRemove;
 
@@ -14,10 +16,6 @@ final class MessageReactionRemovePacket implements EventPacket {
     Event.guildMessageReactionRemove,
     Event.privateMessageReactionRemove,
   };
-
-  final MarshallerContract _marshaller;
-
-  MessageReactionRemovePacket({required this._marshaller});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

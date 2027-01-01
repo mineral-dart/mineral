@@ -3,12 +3,9 @@ import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildEmojisUpdateCacheListener
-    implements CacheListener<List<Map<String, dynamic>>> {
-  final MarshallerContract _marshaller;
-
-  GuildEmojisUpdateCacheListener({required this._marshaller});
-
+final class GuildEmojisUpdateCacheListener({
+  required final MarshallerContract _marshaller,
+}) implements CacheListener<List<Map<String, dynamic>>> {
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {
     final guildId = message.payload['guild_id'] as Object;

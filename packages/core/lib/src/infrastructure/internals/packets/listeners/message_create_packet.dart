@@ -6,7 +6,10 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageCreatePacket implements ChangePacket<Map<String, dynamic>?> {
+final class MessageCreatePacket({
+  required final MarshallerContract _marshaller,
+  required final PendingWaits _waits,
+}) implements ChangePacket<Map<String, dynamic>?> {
   @override
   PacketType get packetType => PacketType.messageCreate;
 
@@ -15,11 +18,6 @@ final class MessageCreatePacket implements ChangePacket<Map<String, dynamic>?> {
     Event.guildMessageCreate,
     Event.privateMessageCreate,
   };
-
-  final MarshallerContract _marshaller;
-  final PendingWaits _waits;
-
-  MessageCreatePacket({required this._marshaller, required this._waits});
 
   @override
   Future<void> listen(

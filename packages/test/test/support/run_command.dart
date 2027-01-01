@@ -2,11 +2,9 @@ import 'package:mineral/api.dart';
 import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 
-final class _RunInGuild implements CommandDeclaration {
-  final Future<void> Function(GuildCommandContext ctx) _act;
-
-  _RunInGuild(this._act);
-
+final class _RunInGuild(
+  final Future<void> Function(GuildCommandContext ctx) _act,
+) implements CommandDeclaration {
   Future<void> handle(GuildCommandContext ctx, CommandOptions options) =>
       _act(ctx);
 

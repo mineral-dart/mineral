@@ -14,18 +14,16 @@ import 'package:redis/redis.dart' show RedisError;
 ///
 /// While Redis is unreachable, the commands fail without trying to connect for
 /// a short time.
-final class RedisSession {
+final class RedisSession(
+  final RedisSettings settings, {
+  required final String? _password,
+  required RedisTransport Function() transport,
+  final Future<void> Function(RedisTransport transport)? _prepare,
+  final Duration _timeout = const Duration(seconds: 10),
+}) {
   static const Duration _coolDown = Duration(seconds: 1);
 
-  final RedisSettings settings;
-
-  final String? _password;
-
-  final RedisTransport Function() _createTransport;
-
-  final Future<void> Function(RedisTransport transport)? _prepare;
-
-  final Duration _timeout;
+  final RedisTransport Function() _createTransport = transport;
 
   RedisTransport? _transport;
 
@@ -36,13 +34,7 @@ final class RedisSession {
   bool _isClosed = false;
 
   /// [prepare] runs on every new connection, once it is authenticated.
-  RedisSession(
-    this.settings, {
-    required this._password,
-    required RedisTransport Function() transport,
-    this._prepare,
-    this._timeout = const Duration(seconds: 10),
-  }) : _createTransport = transport;
+  this;
 
   Future<void> open() => _connect();
 

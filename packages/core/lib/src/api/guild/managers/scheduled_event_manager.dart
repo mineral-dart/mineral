@@ -3,13 +3,11 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
-final class ScheduledEventManager {
-  final EntityContext _ctx;
+final class ScheduledEventManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  ScheduledEventManager(this._guildId, {required this._ctx});
 
   /// Fetch all scheduled events for the guild, keyed by event id.
   /// ```dart

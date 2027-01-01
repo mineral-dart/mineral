@@ -13,23 +13,18 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class SelectInteractionCreatePacket implements ListenablePacket {
+final class SelectInteractionCreatePacket({
+  required final LoggerContract _logger,
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+  required InteractiveComponentManagerContract interactiveComponent,
+  required final EntityContext _entityContext,
+}) implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.interactionCreate;
 
-  final LoggerContract _logger;
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-  final InteractiveComponentManagerContract _interactiveComponentManager;
-  final EntityContext _entityContext;
-
-  SelectInteractionCreatePacket({
-    required this._logger,
-    required this._marshaller,
-    required this._dataStore,
-    required InteractiveComponentManagerContract interactiveComponent,
-    required this._entityContext,
-  }) : _interactiveComponentManager = interactiveComponent;
+  final InteractiveComponentManagerContract _interactiveComponentManager =
+      interactiveComponent;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

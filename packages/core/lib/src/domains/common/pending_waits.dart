@@ -57,11 +57,8 @@ final class PendingWaits {
   }
 }
 
-final class _Wait<T extends Object> {
-  final bool Function(T answer) _matches;
+final class _Wait<T extends Object>(final bool Function(T answer) _matches) {
   final Completer<T?> answer = Completer();
-
-  _Wait(this._matches);
 
   bool accept(T value) {
     try {

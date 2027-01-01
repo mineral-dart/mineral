@@ -122,7 +122,18 @@ import 'package:mineral/src/infrastructure/internals/packets/packet_queue.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class PacketListener implements PacketListenerContract {
+final class PacketListener({
+  required final MarshallerContract marshaller,
+  required final DataStoreContract dataStore,
+  required final InteractiveComponentManagerContract interactiveComponent,
+  required final CommandInteractionManagerContract commandManager,
+  required final EntityContext entityContext,
+  required final RuntimeState runtimeState,
+  final CacheConfig? cacheConfig,
+
+  /// `false` in the processes that do not have shard 0.
+  final bool registersGlobalCommands = true,
+}) implements PacketListenerContract {
   @override
   late final PacketDispatcherContract dispatcher;
 
@@ -133,29 +144,7 @@ final class PacketListener implements PacketListenerContract {
   // and is therefore passed as a required constructor parameter.
   late Kernel kernel;
 
-  final MarshallerContract marshaller;
-  final DataStoreContract dataStore;
-  final InteractiveComponentManagerContract interactiveComponent;
-  final CommandInteractionManagerContract commandManager;
-  final EntityContext entityContext;
-  final RuntimeState runtimeState;
-  final CacheConfig? cacheConfig;
-
-  /// `false` in the processes that do not have shard 0.
-  final bool registersGlobalCommands;
-
   late final PacketQueue _queue = PacketQueue(logger: marshaller.logger);
-
-  PacketListener({
-    required this.marshaller,
-    required this.dataStore,
-    required this.interactiveComponent,
-    required this.commandManager,
-    required this.entityContext,
-    required this.runtimeState,
-    this.cacheConfig,
-    this.registersGlobalCommands = true,
-  });
 
   void subscribe(ListenablePacket packet) {
     dispatcher.listen(

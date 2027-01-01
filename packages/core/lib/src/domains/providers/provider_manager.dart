@@ -7,12 +7,9 @@ abstract interface class ProviderManagerContract {
   Future<void> dispose();
 }
 
-final class ProviderManager implements ProviderManagerContract {
+final class ProviderManager({required final LoggerContract _logger})
+    implements ProviderManagerContract {
   final List<ProviderContract> _providers = [];
-
-  final LoggerContract _logger;
-
-  ProviderManager({required this._logger});
 
   @override
   void register(ProviderContract provider) {

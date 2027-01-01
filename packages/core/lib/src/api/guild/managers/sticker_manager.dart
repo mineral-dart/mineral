@@ -4,13 +4,11 @@ import 'package:mineral/src/api/common/sticker.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
-final class StickerManager {
-  final EntityContext _ctx;
+final class StickerManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  StickerManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's stickers.
   /// ```dart

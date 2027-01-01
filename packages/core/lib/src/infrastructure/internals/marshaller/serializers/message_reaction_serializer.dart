@@ -3,14 +3,10 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class MessageReactionSerializer<T extends Message>
-    implements SerializerContract<MessageReaction> {
-  // ignore: unused_field
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  MessageReactionSerializer(this._marshaller, this._ctx);
-
+final class MessageReactionSerializer<T extends Message>(
+  MarshallerContract marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<MessageReaction> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     return {

@@ -3,11 +3,9 @@ import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class GuildBanAddCacheListener implements CacheListener<void> {
-  final MarshallerContract _marshaller;
-
-  GuildBanAddCacheListener({required this._marshaller});
-
+final class GuildBanAddCacheListener({
+  required final MarshallerContract _marshaller,
+}) implements CacheListener<void> {
   @override
   Future<void> update(ShardMessage message) async =>
       _marshaller.cache.invalidate(

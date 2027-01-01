@@ -3,13 +3,11 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 
-final class RulesManager {
-  final EntityContext _ctx;
+final class RulesManager(
+  final Snowflake _guildId, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake _guildId;
-
-  RulesManager(this._guildId, {required this._ctx});
 
   /// Fetch the guild's auto moderation rules.
   /// ```dart

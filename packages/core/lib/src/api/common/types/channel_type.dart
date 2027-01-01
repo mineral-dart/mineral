@@ -1,6 +1,6 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum ChannelType implements EnhancedEnum<int> {
+enum ChannelType(@override final int value) implements EnhancedEnum<int> {
   guildText(0),
   dm(1),
   guildVoice(2),
@@ -15,11 +15,6 @@ enum ChannelType implements EnhancedEnum<int> {
   guildForum(15),
   guildMedia(16),
   unknown(-1);
-
-  @override
-  final int value;
-
-  const ChannelType(this.value);
 
   static List<ChannelType> guildTypes = [
     guildText,

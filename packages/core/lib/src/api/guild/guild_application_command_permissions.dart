@@ -2,23 +2,17 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/enums/application_command_permission_type.dart';
 
 /// A single permission entry for a guild application command.
-final class ApplicationCommandPermission {
+final class const ApplicationCommandPermission({
   /// The id of the role, user, or channel — or a guild permission constant.
-  final Snowflake id;
+  required final Snowflake id,
 
   /// Whether this entry targets a role, user, or channel.
-  final ApplicationCommandPermissionType type;
+  required final ApplicationCommandPermissionType type,
 
   /// Whether the permission is allowed (`true`) or denied (`false`).
-  final bool permission;
-
-  const ApplicationCommandPermission({
-    required this.id,
-    required this.type,
-    required this.permission,
-  });
-
-  factory ApplicationCommandPermission.fromJson(Map<String, dynamic> json) {
+  required final bool permission,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     final typeValue = json['type'] as int;
     final type = ApplicationCommandPermissionType.values.firstWhere(
       (e) => e.value == typeValue,
@@ -37,29 +31,20 @@ final class ApplicationCommandPermission {
 
 /// The full permissions object for a guild application command as sent by
 /// the [APPLICATION_COMMAND_PERMISSIONS_UPDATE] gateway event.
-final class GuildApplicationCommandPermissions {
+final class const GuildApplicationCommandPermissions({
   /// The id of the command, or the application id when it applies to all commands.
-  final Snowflake id;
+  required final Snowflake id,
 
   /// The id of the application.
-  final Snowflake applicationId;
+  required final Snowflake applicationId,
 
   /// The id of the guild.
-  final Snowflake guildId;
+  required final Snowflake guildId,
 
   /// The permissions for the command in the guild.
-  final List<ApplicationCommandPermission> permissions;
-
-  const GuildApplicationCommandPermissions({
-    required this.id,
-    required this.applicationId,
-    required this.guildId,
-    required this.permissions,
-  });
-
-  factory GuildApplicationCommandPermissions.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  required final List<ApplicationCommandPermission> permissions,
+}) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawPerms = json['permissions'] as List<dynamic>;
     return GuildApplicationCommandPermissions(
       id: Snowflake.parse(json['id']),

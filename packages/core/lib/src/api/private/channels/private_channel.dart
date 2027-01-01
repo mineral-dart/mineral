@@ -1,8 +1,8 @@
 import 'package:mineral/api.dart';
 
-final class PrivateChannel extends Channel implements MessageChannel {
-  final ChannelProperties _properties;
-
+final class PrivateChannel(final ChannelProperties _properties)
+    extends Channel
+    implements MessageChannel {
   @override
   late final MessageManager<PrivateMessage> messages;
   late final ChannelMethods methods;
@@ -24,7 +24,7 @@ final class PrivateChannel extends Channel implements MessageChannel {
 
   List<User> get recipients => _properties.recipients;
 
-  PrivateChannel(this._properties) {
+  this {
     messages = MessageManager(_properties.id, ctx: _properties.ctx);
     methods = ChannelMethods(null, _properties.id, ctx: _properties.ctx);
   }

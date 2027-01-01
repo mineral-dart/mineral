@@ -3,13 +3,11 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class MemberVoice {
-  final EntityContext _ctx;
+final class MemberVoice(
+  final Member _member, {
+  required final EntityContext _ctx,
+}) {
   MemberPartContract get _memberMethods => _ctx.datastore.member;
-
-  final Member _member;
-
-  MemberVoice(this._member, {required this._ctx});
 
   /// Move the member to a different voice channel.
   ///

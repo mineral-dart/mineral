@@ -5,9 +5,9 @@ import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class UserPart extends BasePart implements UserPartContract {
-  UserPart(super.marshaller, super.dataStore);
-
+final class UserPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements UserPartContract {
   @override
   Future<User?> get(Object id, bool force) async {
     final userId = Snowflake.parse(id);

@@ -6,12 +6,8 @@ import 'package:test/test.dart';
 
 import '../helpers/ioc_test_helper.dart';
 
-final class _TrackingProvider implements ProviderContract {
-  final String name;
-  final List<String> log;
-
-  _TrackingProvider(this.name, this.log);
-
+final class _TrackingProvider(final String name, final List<String> log)
+    implements ProviderContract {
   @override
   FutureOr<void> ready() {
     log.add('ready:$name');
@@ -23,12 +19,8 @@ final class _TrackingProvider implements ProviderContract {
   }
 }
 
-final class _FailingReadyProvider implements ProviderContract {
-  final String name;
-  final List<String> log;
-
-  _FailingReadyProvider(this.name, this.log);
-
+final class _FailingReadyProvider(final String name, final List<String> log)
+    implements ProviderContract {
   @override
   FutureOr<void> ready() {
     log.add('ready:$name');
@@ -41,12 +33,8 @@ final class _FailingReadyProvider implements ProviderContract {
   }
 }
 
-final class _FailingDisposeProvider implements ProviderContract {
-  final String name;
-  final List<String> log;
-
-  _FailingDisposeProvider(this.name, this.log);
-
+final class _FailingDisposeProvider(final String name, final List<String> log)
+    implements ProviderContract {
   @override
   FutureOr<void> ready() {
     log.add('ready:$name');

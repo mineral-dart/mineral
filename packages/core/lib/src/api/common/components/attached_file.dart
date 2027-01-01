@@ -12,11 +12,11 @@ final class AttachedFile implements MessageComponent {
 
   static const int _defaultMaxBytes = 25 * 1024 * 1024;
 
-  AttachedFile._(this.item);
+  new _(this.item);
 
   /// Wraps a [MediaItem] that already references a file, such as the file
   /// component of a fetched message.
-  AttachedFile(this.item);
+  new(this.item);
 
   /// Creates an [AttachedFile] from a local file.
   ///
@@ -25,7 +25,7 @@ final class AttachedFile implements MessageComponent {
   /// final file = File('assets/image.png');
   /// final attachedFile = AttachedFile.fromFile(file, 'image.png', spoiler: false);
   /// ```
-  factory AttachedFile.fromFile(
+  factory fromFile(
     File file,
     String name, {
     bool? spoiler,
@@ -54,7 +54,7 @@ final class AttachedFile implements MessageComponent {
   /// ```dart
   /// final file = AttachedFile.fromBytes(utf8.encode(report), 'report.txt');
   /// ```
-  factory AttachedFile.fromBytes(
+  factory fromBytes(
     List<int> bytes,
     String name, {
     bool? spoiler,

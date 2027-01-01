@@ -31,10 +31,8 @@ MockDataStore _buildFakeDataStore() {
   return ds;
 }
 
-final class _FakeUserPart implements UserPartContract {
-  final EntityContext _ctx;
-  _FakeUserPart(this._ctx);
-
+final class _FakeUserPart(final EntityContext _ctx)
+    implements UserPartContract {
   @override
   Future<User?> get(Object id, bool force) async {
     return User(

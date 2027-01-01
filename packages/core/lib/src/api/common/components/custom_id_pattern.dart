@@ -27,12 +27,10 @@ import 'package:mineral/src/infrastructure/io/exceptions/invalid_component_excep
 /// A value holds at least one character and cannot contain `:`, `{` or `}`.
 /// Anyone who can see the component can read its custom id: do not put a
 /// secret in it.
-final class CustomIdPattern {
+final class CustomIdPattern(final String pattern) {
   static const _maxLength = 100;
   static final _parameter = RegExp(r'\{([a-zA-Z][a-zA-Z0-9_]*)\}');
   static final _value = RegExp(r'^[^:{}]+$');
-
-  final String pattern;
 
   /// The names of the parameters, in the order of [pattern].
   late final List<String> parameters = List.unmodifiable({
@@ -40,8 +38,6 @@ final class CustomIdPattern {
   });
 
   late final RegExp _matcher = _compile();
-
-  CustomIdPattern(this.pattern);
 
   /// Builds a custom id from [values], one for each of the [parameters].
   ///
@@ -134,11 +130,7 @@ final class CustomIdPattern {
 }
 
 /// The values read from a custom id by [CustomIdPattern.parse].
-final class CustomIdParams {
-  final Map<String, String> _values;
-
-  const CustomIdParams._(this._values);
-
+final class const CustomIdParams._(final Map<String, String> _values) {
   /// The value of [name], as a [String], a `Snowflake`, an [int] or a [bool].
   ///
   /// Throws an [ArgumentError] when the pattern has no such parameter, or when

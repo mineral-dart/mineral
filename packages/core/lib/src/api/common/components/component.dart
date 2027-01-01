@@ -1,6 +1,6 @@
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
-enum ComponentType implements EnhancedEnum<int> {
+enum ComponentType(@override final int value) implements EnhancedEnum<int> {
   actionRow(1),
   button(2),
   textSelectMenu(3),
@@ -34,11 +34,6 @@ enum ComponentType implements EnhancedEnum<int> {
     mentionableSelectMenu,
     channelSelectMenu,
   ];
-
-  @override
-  final int value;
-
-  const ComponentType(this.value);
 }
 
 abstract interface class Component {

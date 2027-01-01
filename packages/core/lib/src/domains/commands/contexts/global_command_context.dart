@@ -6,20 +6,16 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
 
-final class GlobalCommandContext extends CommandContext {
-  final User user;
-
-  GlobalCommandContext({
-    required super.id,
-    required super.applicationId,
-    required super.token,
-    required super.version,
-    required super.ctx,
-    required this.user,
-    super.channel,
-    super.details,
-  });
-
+final class GlobalCommandContext({
+  required super.id,
+  required super.applicationId,
+  required super.token,
+  required super.version,
+  required super.ctx,
+  required final User user,
+  super.channel,
+  super.details,
+}) extends CommandContext {
   static Future<GlobalCommandContext> fromMap(
     MarshallerContract marshaller,
     DataStoreContract datastore,

@@ -64,11 +64,8 @@ final class _RecordingInteractiveComponent
       throw UnimplementedError();
 }
 
-final class _MemberPart implements MemberPartContract {
-  final EntityContext ctx;
+final class _MemberPart(final EntityContext ctx) implements MemberPartContract {
   final List<({Object guildId, Object id, bool force})> requested = [];
-
-  _MemberPart(this.ctx);
 
   @override
   Future<Member?> get(Object guildId, Object id, bool force) async {
@@ -105,12 +102,8 @@ final class _MemberPart implements MemberPartContract {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class _MemberDataStore implements DataStoreContract {
-  @override
-  final _MemberPart member;
-
-  _MemberDataStore(this.member);
-
+final class _MemberDataStore(@override final _MemberPart member)
+    implements DataStoreContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());

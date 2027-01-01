@@ -1,29 +1,15 @@
 import 'package:mineral/api.dart';
 
-final class AutoModerationRule {
-  final Snowflake id;
-  final Snowflake guildId;
-  final String name;
-  final Snowflake creatorId;
-  final AutoModerationEventType eventTypes;
-  final TriggerType triggerTypes;
-  final TriggerMetadata triggerMetadata;
-  final List<Action> action;
-  final bool enabled;
-  final List<Snowflake> exemptRoles;
-  final List<Snowflake> exemptChannels;
-
-  AutoModerationRule({
-    required this.id,
-    required this.guildId,
-    required this.name,
-    required this.creatorId,
-    required this.eventTypes,
-    required this.triggerTypes,
-    required this.triggerMetadata,
-    required this.action,
-    required this.enabled,
-    required this.exemptRoles,
-    required this.exemptChannels,
-  });
-}
+final class AutoModerationRule({
+  required final Snowflake id,
+  required final Snowflake guildId,
+  required final String name,
+  required final Snowflake creatorId,
+  required final AutoModerationEventType eventTypes,
+  required final TriggerType triggerTypes,
+  required final TriggerMetadata triggerMetadata,
+  required final List<Action> action,
+  required final bool enabled,
+  required final List<Snowflake> exemptRoles,
+  required final List<Snowflake> exemptChannels,
+});

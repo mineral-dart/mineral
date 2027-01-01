@@ -16,14 +16,12 @@ abstract interface class ChannelThreadManager {
   );
 }
 
-final class ThreadsManager implements GuildThreadManager, ChannelThreadManager {
-  final EntityContext _ctx;
+final class ThreadsManager(
+  final Snowflake? _guildId,
+  final Snowflake? _channelId, {
+  required final EntityContext _ctx,
+}) implements GuildThreadManager, ChannelThreadManager {
   DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake? _guildId;
-  final Snowflake? _channelId;
-
-  ThreadsManager(this._guildId, this._channelId, {required this._ctx});
 
   @override
   Future<ThreadResult> fetchActives() =>

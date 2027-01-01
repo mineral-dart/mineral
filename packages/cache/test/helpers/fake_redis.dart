@@ -4,12 +4,8 @@ import 'dart:io';
 import 'package:mineral_cache/providers/redis.dart';
 
 /// Stored value with insertion order used as a stable SCAN cursor.
-final class FakeRedisEntry {
-  String value;
-  final int sequence;
+final class FakeRedisEntry(var String value, final int sequence) {
   final Map<String, String> fields = {};
-
-  FakeRedisEntry(this.value, this.sequence);
 }
 
 /// Shared in-memory keyspaces, one per database.
@@ -40,8 +36,9 @@ final class FakeRedisStore {
 }
 
 /// In-memory Redis subset that records every command it receives.
-final class FakeRedisTransport implements RedisTransport {
-  final FakeRedisStore store;
+final class FakeRedisTransport({FakeRedisStore? store})
+    implements RedisTransport {
+  final FakeRedisStore store = store ?? FakeRedisStore();
   final List<List<Object?>> commands = [];
   final Map<String, int> pxByKey = {};
 
@@ -57,9 +54,6 @@ final class FakeRedisTransport implements RedisTransport {
 
   /// The commands with these names are never answered.
   final Set<String> hanging = {};
-
-  FakeRedisTransport({FakeRedisStore? store})
-    : store = store ?? FakeRedisStore();
 
   Set<String> get keys => store.keys(selectedDb);
 

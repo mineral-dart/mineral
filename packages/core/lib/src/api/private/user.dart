@@ -3,50 +3,29 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/user_client.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class User implements UserClient {
-  final EntityContext _ctx;
-  DataStoreContract get _datastore => _ctx.datastore;
-
-  final Snowflake id;
-  final String username;
-  final String discriminator;
-  final String? avatar;
-  final bool? bot;
-  final bool? system;
-  final bool? mfaEnabled;
-  final String? locale;
-  final bool? verified;
-  final String? email;
-  final int? flags;
-  final PremiumTier? premiumType;
-  final int? publicFlags;
-  final UserAssets assets;
-  final DateTime? createdAt;
+final class User({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final String username,
+  required final String discriminator,
+  required final String? avatar,
+  required final bool? bot,
+  required final bool? system,
+  required final bool? mfaEnabled,
+  required final String? locale,
+  required final bool? verified,
+  required final String? email,
+  required final int? flags,
+  required final PremiumTier? premiumType,
+  required final int? publicFlags,
+  required final UserAssets assets,
+  required final DateTime? createdAt,
+  required var Presence? presence,
 
   /// The guild whose server tag the user displays, if any.
-  final PrimaryGuild? primaryGuild;
-  Presence? presence;
-
-  User({
-    required this._ctx,
-    required this.id,
-    required this.username,
-    required this.discriminator,
-    required this.avatar,
-    required this.bot,
-    required this.system,
-    required this.mfaEnabled,
-    required this.locale,
-    required this.verified,
-    required this.email,
-    required this.flags,
-    required this.premiumType,
-    required this.publicFlags,
-    required this.assets,
-    required this.createdAt,
-    required this.presence,
-    this.primaryGuild,
-  });
+  final PrimaryGuild? primaryGuild,
+}) implements UserClient {
+  DataStoreContract get _datastore => _ctx.datastore;
 
   /// Resolve the user as [Member] from [Guild] id.
   /// ```dart

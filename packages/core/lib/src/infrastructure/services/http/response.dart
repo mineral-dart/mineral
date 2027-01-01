@@ -17,28 +17,14 @@ abstract interface class Response<T> {
   String get method;
 }
 
-final class ResponseImpl<T> implements Response<T> {
-  @override
-  final int statusCode;
-
-  @override
-  final Set<Header> headers;
-
-  @override
-  final String bodyString;
-
-  @override
-  final Uri uri;
-
-  @override
-  final String? reasonPhrase;
-
-  @override
-  final String method;
+final class ResponseImpl<T>._({
+  @override required final int statusCode,
+  @override required final Set<Header> headers,
+  @override required final String bodyString,
 
   /// The successfully JSON-decoded body (a `Map`, `List`, or JSON scalar).
   /// `null` whenever [_decodeError] is set.
-  final Object? _decoded;
+  required final Object? _decoded,
 
   /// Set when [bodyString] could not be parsed as JSON — e.g. an HTML error
   /// page or a plain-text ban message served by Cloudflare in front of
@@ -46,19 +32,11 @@ final class ResponseImpl<T> implements Response<T> {
   /// response: [statusCode]/[headers]/[bodyString] stay usable (the retry
   /// and error-reporting paths only need those), and the failure is only
   /// surfaced, as a typed exception, if something actually reads [body].
-  final FormatException? _decodeError;
-
-  ResponseImpl._({
-    required this.statusCode,
-    required this.headers,
-    required this.bodyString,
-    required this._decoded,
-    required this._decodeError,
-    required this.uri,
-    required this.reasonPhrase,
-    required this.method,
-  });
-
+  required final FormatException? _decodeError,
+  @override required final Uri uri,
+  @override required final String? reasonPhrase,
+  @override required final String method,
+}) implements Response<T> {
   @override
   T get body {
     final decodeError = _decodeError;

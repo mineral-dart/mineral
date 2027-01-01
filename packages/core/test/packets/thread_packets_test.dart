@@ -114,10 +114,8 @@ Member _buildMember(EntityContext ctx) {
   );
 }
 
-final class _FakeMemberPart implements MemberPartContract {
-  final Member? _member;
-  _FakeMemberPart(this._member);
-
+final class _FakeMemberPart(final Member? _member)
+    implements MemberPartContract {
   @override
   Future<Member?> get(Object guildId, Object id, bool force) async => _member;
 

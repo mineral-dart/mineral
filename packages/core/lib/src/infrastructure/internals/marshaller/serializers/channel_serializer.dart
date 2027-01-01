@@ -18,13 +18,10 @@ import 'package:mineral/src/infrastructure/internals/marshaller/factories/channe
 import 'package:mineral/src/infrastructure/internals/marshaller/types/channel_factory.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class ChannelSerializer<T extends Channel?>
-    implements SerializerContract<T> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  ChannelSerializer(this._marshaller, this._ctx);
-
+final class ChannelSerializer<T extends Channel?>(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<T> {
   final List<ChannelFactoryContract> _factories = [
     GuildTextChannelFactory(),
     GuildVoiceChannelFactory(),

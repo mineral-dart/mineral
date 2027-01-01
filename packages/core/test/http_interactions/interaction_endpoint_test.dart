@@ -20,12 +20,8 @@ const _user = '300000000000000001';
 String _hex(List<int> bytes) =>
     bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0')).join();
 
-final class _Reply implements CommandDeclaration {
-  _Reply(this.name, this.context);
-
-  final String name;
-  final CommandContextType context;
-
+final class _Reply(final String name, final CommandContextType context)
+    implements CommandDeclaration {
   Future<void> handle(CommandContext ctx, CommandOptions options) async {
     await ctx.interaction.reply(builder: MessageBuilder.text('pong'));
     await ctx.interaction.editReply(builder: MessageBuilder.text('edited'));

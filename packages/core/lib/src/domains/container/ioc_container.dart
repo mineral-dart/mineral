@@ -8,14 +8,11 @@ abstract interface class Disposable {
   FutureOr<void> dispose();
 }
 
-final class IocContainer {
-  final IocContainer? _parent;
+final class IocContainer([final IocContainer? _parent]) {
   final Map<Type, dynamic> _services = {};
   final Map<Type, dynamic> _defaults = {};
   final Map<Type, dynamic> _factories = {};
   final Set<Type> _requiredBindings = {};
-
-  IocContainer([this._parent]);
 
   UnmodifiableMapView<Type, dynamic> get services =>
       UnmodifiableMapView(_services);

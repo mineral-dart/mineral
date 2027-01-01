@@ -8,40 +8,25 @@ import 'package:mineral/src/api/guild/role_colors.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
-final class Role {
-  final EntityContext _ctx;
+final class Role({
+  required final EntityContext _ctx,
+  required final Snowflake id,
+  required final String name,
+  required final Color color,
+  required final bool hoist,
+  required final int position,
+  required final Permissions permissions,
+  required final bool managed,
+  required final bool mentionable,
+  required final int flags,
+  required final String? icon,
+  required final String? unicodeEmoji,
+  required final Snowflake guildId,
+  RoleColors? colors,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
 
-  final Snowflake id;
-  final String name;
-  final Color color;
-  final RoleColors colors;
-  final bool hoist;
-  final int position;
-  final bool managed;
-  final bool mentionable;
-  final int flags;
-  final String? icon;
-  final String? unicodeEmoji;
-  final Permissions permissions;
-  final Snowflake guildId;
-
-  Role({
-    required this._ctx,
-    required this.id,
-    required this.name,
-    required this.color,
-    required this.hoist,
-    required this.position,
-    required this.permissions,
-    required this.managed,
-    required this.mentionable,
-    required this.flags,
-    required this.icon,
-    required this.unicodeEmoji,
-    required this.guildId,
-    RoleColors? colors,
-  }) : colors = colors ?? RoleColors(primary: color);
+  final RoleColors colors = colors ?? RoleColors(primary: color);
 
   /// Whether this role is higher than [other] in the list of roles.
   ///

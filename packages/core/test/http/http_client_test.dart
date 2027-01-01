@@ -53,11 +53,8 @@ void main() {
   });
 }
 
-final class _StallingClient extends http.BaseClient {
-  final Stream<List<int>> body;
-
-  _StallingClient(this.body);
-
+final class _StallingClient(final Stream<List<int>> body)
+    extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async =>
       http.StreamedResponse(body, 200, request: request);

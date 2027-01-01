@@ -1,7 +1,7 @@
 import 'package:mineral/src/api/common/message.dart';
 
 /// Things a searched message can have, usable in [MessageSearchQuery.has].
-enum MessageSearchHas {
+enum MessageSearchHas(final String value) {
   image('image'),
   sound('sound'),
   video('video'),
@@ -10,115 +10,66 @@ enum MessageSearchHas {
   embed('embed'),
   link('link'),
   poll('poll'),
-  snapshot('snapshot');
-
-  final String value;
-
-  const MessageSearchHas(this.value);
+  snapshot('snapshot'),
 }
 
 /// Author kinds usable in [MessageSearchQuery.authorType].
-enum MessageSearchAuthorType {
+enum MessageSearchAuthorType(final String value) {
   user('user'),
   bot('bot'),
-  webhook('webhook');
-
-  final String value;
-
-  const MessageSearchAuthorType(this.value);
+  webhook('webhook'),
 }
 
 /// Embed kinds usable in [MessageSearchQuery.embedType].
-enum MessageSearchEmbedType {
+enum MessageSearchEmbedType(final String value) {
   image('image'),
   video('video'),
   gif('gif'),
   sound('sound'),
-  article('article');
-
-  final String value;
-
-  const MessageSearchEmbedType(this.value);
+  article('article'),
 }
 
 /// Sorting algorithm of a message search.
-enum MessageSearchSortBy {
+enum MessageSearchSortBy(final String value) {
   timestamp('timestamp'),
-  relevance('relevance');
-
-  final String value;
-
-  const MessageSearchSortBy(this.value);
+  relevance('relevance'),
 }
 
 /// Sort direction of a message search.
-enum MessageSearchSortOrder {
+enum MessageSearchSortOrder(final String value) {
   asc('asc'),
-  desc('desc');
-
-  final String value;
-
-  const MessageSearchSortOrder(this.value);
+  desc('desc'),
 }
 
 /// Filters of a guild message search, every field being optional.
-final class MessageSearchQuery {
-  final int? limit;
-  final int? offset;
-  final Object? maxId;
-  final Object? minId;
-  final int? slop;
-  final String? content;
-  final List<Object>? channelIds;
-  final List<MessageSearchAuthorType>? authorType;
-  final List<MessageSearchAuthorType>? notAuthorType;
-  final List<Object>? authorIds;
-  final List<Object>? mentions;
-  final List<Object>? mentionsRoleIds;
-  final bool? mentionEveryone;
-  final List<Object>? repliedToUserIds;
-  final List<Object>? repliedToMessageIds;
-  final bool? pinned;
-  final List<MessageSearchHas>? has;
-  final List<MessageSearchHas>? notHas;
-  final List<MessageSearchEmbedType>? embedType;
-  final List<String>? embedProviders;
-  final List<String>? linkHostnames;
-  final List<String>? attachmentFilenames;
-  final List<String>? attachmentExtensions;
-  final MessageSearchSortBy? sortBy;
-  final MessageSearchSortOrder? sortOrder;
-  final bool? includeNsfw;
-
-  const MessageSearchQuery({
-    this.limit,
-    this.offset,
-    this.maxId,
-    this.minId,
-    this.slop,
-    this.content,
-    this.channelIds,
-    this.authorType,
-    this.notAuthorType,
-    this.authorIds,
-    this.mentions,
-    this.mentionsRoleIds,
-    this.mentionEveryone,
-    this.repliedToUserIds,
-    this.repliedToMessageIds,
-    this.pinned,
-    this.has,
-    this.notHas,
-    this.embedType,
-    this.embedProviders,
-    this.linkHostnames,
-    this.attachmentFilenames,
-    this.attachmentExtensions,
-    this.sortBy,
-    this.sortOrder,
-    this.includeNsfw,
-  });
-
+final class const MessageSearchQuery({
+  final int? limit,
+  final int? offset,
+  final Object? maxId,
+  final Object? minId,
+  final int? slop,
+  final String? content,
+  final List<Object>? channelIds,
+  final List<MessageSearchAuthorType>? authorType,
+  final List<MessageSearchAuthorType>? notAuthorType,
+  final List<Object>? authorIds,
+  final List<Object>? mentions,
+  final List<Object>? mentionsRoleIds,
+  final bool? mentionEveryone,
+  final List<Object>? repliedToUserIds,
+  final List<Object>? repliedToMessageIds,
+  final bool? pinned,
+  final List<MessageSearchHas>? has,
+  final List<MessageSearchHas>? notHas,
+  final List<MessageSearchEmbedType>? embedType,
+  final List<String>? embedProviders,
+  final List<String>? linkHostnames,
+  final List<String>? attachmentFilenames,
+  final List<String>? attachmentExtensions,
+  final MessageSearchSortBy? sortBy,
+  final MessageSearchSortOrder? sortOrder,
+  final bool? includeNsfw,
+}) {
   /// Builds the query string parameters of the request.
   ///
   /// An array parameter holds one entry per value: Discord expects the key
@@ -177,30 +128,22 @@ final class MessageSearchQuery {
 }
 
 /// The outcome of a guild message search.
-final class MessageSearchResult {
+final class MessageSearchResult({
   /// The matching messages, with Discord's nested arrays flattened.
-  final List<Message> messages;
+  required final List<Message> messages,
 
   /// The total number of messages matching the query.
-  final int totalResults;
+  required final int totalResults,
 
   /// Whether the guild is undergoing a deep historical indexing operation.
-  final bool doingDeepHistoricalIndex;
-
-  MessageSearchResult({
-    required this.messages,
-    required this.totalResults,
-    required this.doingDeepHistoricalIndex,
-  });
-}
+  required final bool doingDeepHistoricalIndex,
+});
 
 /// Thrown by a message search when Discord has not indexed the guild yet.
-final class MessageSearchIndexNotReady implements Exception {
+final class MessageSearchIndexNotReady(
   /// How long Discord asks to wait before searching again.
-  final Duration retryAfter;
-
-  MessageSearchIndexNotReady(this.retryAfter);
-
+  final Duration retryAfter,
+) implements Exception {
   @override
   String toString() =>
       'MessageSearchIndexNotReady: retry after ${retryAfter.inMilliseconds} ms';

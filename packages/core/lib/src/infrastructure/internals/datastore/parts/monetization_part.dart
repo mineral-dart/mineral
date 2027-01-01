@@ -8,10 +8,9 @@ import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class MonetizationPart extends BasePart
+final class MonetizationPart(super.marshaller, super.dataStore)
+    extends BasePart
     implements MonetizationPartContract {
-  MonetizationPart(super.marshaller, super.dataStore);
-
   @override
   Future<List<Sku>> fetchSkus(Object applicationId) async {
     final appId = Snowflake.parse(applicationId);

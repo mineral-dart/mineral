@@ -5,7 +5,9 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessagePollVoteRemovePacket implements EventPacket {
+final class MessagePollVoteRemovePacket({
+  required final DataStoreContract _dataStore,
+}) implements EventPacket {
   @override
   PacketType get packetType => PacketType.messagePollVoteRemove;
 
@@ -14,10 +16,6 @@ final class MessagePollVoteRemovePacket implements EventPacket {
     Event.guildPollVoteRemove,
     Event.privatePollVoteRemove,
   };
-
-  final DataStoreContract _dataStore;
-
-  MessagePollVoteRemovePacket({required this._dataStore});
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {

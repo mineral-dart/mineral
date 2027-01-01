@@ -5,7 +5,10 @@ import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.d
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
-final class MessageDeletePacket implements ChangePacket<Map<String, dynamic>?> {
+final class MessageDeletePacket({
+  required final MarshallerContract _marshaller,
+  required final DataStoreContract _dataStore,
+}) implements ChangePacket<Map<String, dynamic>?> {
   @override
   PacketType get packetType => PacketType.messageDelete;
 
@@ -14,11 +17,6 @@ final class MessageDeletePacket implements ChangePacket<Map<String, dynamic>?> {
     Event.guildMessageDelete,
     Event.privateMessageDelete,
   };
-
-  final MarshallerContract _marshaller;
-  final DataStoreContract _dataStore;
-
-  MessageDeletePacket({required this._marshaller, required this._dataStore});
 
   @override
   Future<void> listen(

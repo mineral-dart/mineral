@@ -8,22 +8,11 @@ abstract interface class WebsocketMessage<T> {
   abstract T content;
 }
 
-final class WebsocketMessageImpl<T> implements WebsocketMessage<T> {
-  @override
-  final String channelName;
-
+final class WebsocketMessageImpl<T>({
+  @override required final String channelName,
+  @override required final dynamic originalContent,
+  @override required var T content,
+}) implements WebsocketMessage<T> {
   @override
   final DateTime createdAt = DateTime.now();
-
-  @override
-  final dynamic originalContent;
-
-  @override
-  T content;
-
-  WebsocketMessageImpl({
-    required this.channelName,
-    required this.originalContent,
-    required this.content,
-  });
 }

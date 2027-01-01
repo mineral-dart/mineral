@@ -18,9 +18,9 @@ const int _maxResumeUrlAttempts = 3;
 
 const int _maxBackoffExponent = 20;
 
-final class ShardAuthentication implements ShardAuthenticationContract {
-  final Shard shard;
-  final Random _random;
+final class ShardAuthentication(final Shard shard, {Random? random})
+    implements ShardAuthenticationContract {
+  final Random _random = random ?? Random();
 
   int? sequence;
   String? sessionId;
@@ -76,9 +76,6 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   Timer? _heartbeatTimer;
   Timer? _backoffTimer;
   Completer<void>? _backoff;
-
-  ShardAuthentication(this.shard, {Random? random})
-    : _random = random ?? Random();
 
   @override
   void identify(Map<String, dynamic> payload) {

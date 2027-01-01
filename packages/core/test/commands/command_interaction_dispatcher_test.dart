@@ -33,10 +33,8 @@ MockDataStore _buildFakeDataStore() {
   return ds;
 }
 
-final class _FakeUserPart implements UserPartContract {
-  final EntityContext _ctx;
-  _FakeUserPart(this._ctx);
-
+final class _FakeUserPart(final EntityContext _ctx)
+    implements UserPartContract {
   @override
   Future<User?> get(Object id, bool force) async {
     return User(
@@ -64,10 +62,10 @@ final class _FakeUserPart implements UserPartContract {
 const _guildId = '123456789012345678';
 const _memberId = '444444444444444444';
 
-final class _RecordingMemberPart extends Mock implements MemberPartContract {
-  final Member _member;
+final class _RecordingMemberPart(final Member _member)
+    extends Mock
+    implements MemberPartContract {
   final List<String> calls = [];
-  _RecordingMemberPart(this._member);
 
   @override
   Future<Member?> get(Object guildId, Object id, bool force) async {
@@ -76,10 +74,9 @@ final class _RecordingMemberPart extends Mock implements MemberPartContract {
   }
 }
 
-final class _RecordingUserPart implements UserPartContract {
-  final UserPartContract _inner;
+final class _RecordingUserPart(final UserPartContract _inner)
+    implements UserPartContract {
   final List<String> calls = [];
-  _RecordingUserPart(this._inner);
 
   @override
   Future<User?> get(Object id, bool force) {

@@ -1,33 +1,24 @@
 /// A unit of work saved to run at a given date.
-final class ScheduledTask {
+final class ScheduledTask({
   /// Unique identifier.
-  final String id;
+  required final String id,
 
   /// Name of the handler that runs the task.
-  final String name;
+  required final String name,
+  required DateTime runAt,
+  final Map<String, dynamic> data = const {},
 
-  /// When the task must run, in UTC.
-  final DateTime runAt;
-
-  final Map<String, dynamic> data;
+  /// Number of failed runs so far.
+  final int attempts = 0,
 
   /// The first shard of the process that created the task, when the shards of
   /// the bot run in several processes. This process also runs the task.
-  final int? shard;
+  final int? shard,
+}) {
+  /// When the task must run, in UTC.
+  final DateTime runAt = runAt.toUtc();
 
-  /// Number of failed runs so far.
-  final int attempts;
-
-  ScheduledTask({
-    required this.id,
-    required this.name,
-    required DateTime runAt,
-    this.data = const {},
-    this.attempts = 0,
-    this.shard,
-  }) : runAt = runAt.toUtc();
-
-  factory ScheduledTask.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return ScheduledTask(
       id: json['id'] as String,
       name: json['name'] as String,

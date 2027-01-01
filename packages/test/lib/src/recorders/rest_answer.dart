@@ -8,9 +8,9 @@ final class RestAnswer {
   final int statusCode;
   final Object body;
 
-  const RestAnswer.ok(this.body) : statusCode = 200;
+  const new ok(this.body) : statusCode = 200;
 
-  RestAnswer.notFound(String message, int code)
+  new notFound(String message, int code)
     : statusCode = 404,
       body = <String, dynamic>{'message': message, 'code': code};
 
@@ -22,29 +22,21 @@ final class RestAnswer {
   }
 }
 
-final class _StubResponse<T> implements Response<T> {
-  @override
-  final int statusCode;
-
+final class _StubResponse<T>(
+  @override final String method,
+  @override final Uri uri,
+  @override final int statusCode,
+  Object bodyValue,
+) implements Response<T> {
   @override
   final Set<infra.Header> headers = const {};
 
   @override
-  final String bodyString;
-
-  @override
-  final Uri uri;
+  final String bodyString = jsonEncode(bodyValue);
 
   @override
   final String? reasonPhrase = null;
 
   @override
-  final String method;
-
-  @override
-  final T body;
-
-  _StubResponse(this.method, this.uri, this.statusCode, Object bodyValue)
-    : body = bodyValue as T,
-      bodyString = jsonEncode(bodyValue);
+  final T body = bodyValue as T;
 }

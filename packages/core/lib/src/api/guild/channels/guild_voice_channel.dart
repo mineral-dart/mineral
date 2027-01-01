@@ -1,9 +1,8 @@
 import 'package:mineral/api.dart';
 
-final class GuildVoiceChannel extends GuildChannel implements MessageChannel {
-  @override
-  final ChannelProperties properties;
-
+final class GuildVoiceChannel(@override final ChannelProperties properties)
+    extends GuildChannel
+    implements MessageChannel {
   @override
   late final ChannelMethods methods;
 
@@ -20,7 +19,7 @@ final class GuildVoiceChannel extends GuildChannel implements MessageChannel {
 
   late final List<VoiceState> members;
 
-  GuildVoiceChannel(this.properties) {
+  this {
     methods = ChannelMethods(
       properties.guildId!,
       properties.id,

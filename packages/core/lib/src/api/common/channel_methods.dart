@@ -2,15 +2,12 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class ChannelMethods {
-  final EntityContext _ctx;
+final class ChannelMethods(
+  final Snowflake? _guildId,
+  final Snowflake id, {
+  required final EntityContext _ctx,
+}) {
   DataStoreContract get _datastore => _ctx.datastore;
-  final Snowflake? _guildId;
-
-  final Snowflake id;
-
-  ChannelMethods(this._guildId, this.id, {required this._ctx});
-
   Future<void> setName(String name, String? reason) async {
     final builder = ChannelBuilder(null)..setName(name);
     await _datastore.channel.update(

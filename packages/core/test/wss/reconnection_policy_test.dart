@@ -27,26 +27,18 @@ final class _NoJitter implements Random {
   int nextInt(int max) => 0;
 }
 
-final class _Config implements ShardingConfigContract {
-  @override
-  final int? maxReconnectAttempts;
-
+final class _Config(@override final int? maxReconnectAttempts)
+    implements ShardingConfigContract {
   @override
   final Duration maxReconnectDelay = Duration.zero;
-
-  _Config(this.maxReconnectAttempts);
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-final class _Wss implements WebsocketOrchestratorContract {
-  @override
-  final ShardingConfigContract config;
-
-  _Wss(this.config);
-
+final class _Wss(@override final ShardingConfigContract config)
+    implements WebsocketOrchestratorContract {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError(invocation.memberName.toString());

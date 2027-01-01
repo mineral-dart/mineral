@@ -7,12 +7,10 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/types/serializer.dart';
 
-final class GuildSerializer implements SerializerContract<Guild> {
-  final MarshallerContract _marshaller;
-  final EntityContext _ctx;
-
-  GuildSerializer(this._marshaller, this._ctx);
-
+final class GuildSerializer(
+  final MarshallerContract _marshaller,
+  final EntityContext _ctx,
+) implements SerializerContract<Guild> {
   @override
   Future<Map<String, dynamic>> normalize(Map<String, dynamic> json) async {
     final Map<String, dynamic> guildPayload = {

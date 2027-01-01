@@ -6,21 +6,21 @@ import 'package:mansion/mansion.dart';
 import 'package:mineral/src/domains/services/logger/log_level.dart';
 import 'package:mineral/src/domains/services/logger/logger_contract.dart';
 
-final class Logger implements LoggerContract {
+final class Logger(
+  final LogLevel _logLevel,
+  final String _dartEnv, {
+  final String _label = 'mineral',
+}) implements LoggerContract {
   static Color get primaryColor => Color.fromRGB(140, 169, 238);
 
   static Color get mutedColor => Color.brightBlack;
-
-  final LogLevel _logLevel;
-  final String _dartEnv;
-  final String _label;
 
   // Detached so records do NOT propagate to `logging.Logger.root`. Listening
   // on the root would double-dispatch when multiple Logger instances exist
   // (e.g. the default `[mineral]` logger + the dedicated `[websocket]` one).
   final logging.Logger _logger = logging.Logger.detached('core');
 
-  Logger(this._logLevel, this._dartEnv, {this._label = 'mineral'}) {
+  this {
     _logger.level = _logLevel.level;
 
     _logger.onRecord.listen((record) {

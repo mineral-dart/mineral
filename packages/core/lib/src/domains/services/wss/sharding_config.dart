@@ -1,11 +1,8 @@
 import 'package:mineral/contracts.dart';
 
-enum WsEncoder {
+enum WsEncoder(final String value) {
   json('json'),
-  etf('etf');
-
-  final String value;
-  const WsEncoder(this.value);
+  etf('etf'),
 }
 
 abstract interface class ShardingConfigContract {

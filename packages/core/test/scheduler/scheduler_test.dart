@@ -9,11 +9,9 @@ import 'package:test/test.dart';
 
 import '../helpers/fake_logger.dart';
 
-final class _SlowReads implements StorageContract {
-  final StorageContract _storage;
+final class _SlowReads(final StorageContract _storage)
+    implements StorageContract {
   Future<void> gate = Future.value();
-
-  _SlowReads(this._storage);
 
   @override
   Future<Map<String, dynamic>?> read(String key) async {
@@ -42,12 +40,9 @@ final class _SlowReads implements StorageContract {
   Future<void> dispose() => _storage.dispose();
 }
 
-final class _FakeTimer implements Timer {
-  final Duration delay;
-  final void Function() run;
+final class _FakeTimer(final Duration delay, final void Function() run)
+    implements Timer {
   bool active = true;
-
-  _FakeTimer(this.delay, this.run);
 
   @override
   void cancel() => active = false;

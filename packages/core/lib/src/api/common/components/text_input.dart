@@ -1,36 +1,21 @@
 import 'package:mineral/api.dart';
 
-enum TextInputStyle implements EnhancedEnum<int> {
+enum TextInputStyle(@override final int value) implements EnhancedEnum<int> {
   short(1),
   paragraph(2),
-  unknown(-1);
-
-  @override
-  final int value;
-
-  const TextInputStyle(this.value);
+  unknown(-1),
 }
 
-final class TextInput implements ModalComponent {
+final class TextInput(
+  final String customId, {
+  required final TextInputStyle style,
+  final int? minLength,
+  final int? maxLength,
+  final bool? isRequired,
+  final String? value,
+  final String? placeholder,
+}) implements ModalComponent {
   ComponentType get type => ComponentType.textInput;
-
-  final String customId;
-  final TextInputStyle style;
-  final int? minLength;
-  final int? maxLength;
-  final bool? isRequired;
-  final String? value;
-  final String? placeholder;
-
-  TextInput(
-    this.customId, {
-    required this.style,
-    this.minLength,
-    this.maxLength,
-    this.isRequired,
-    this.value,
-    this.placeholder,
-  });
 
   @override
   Map<String, dynamic> toJson() {

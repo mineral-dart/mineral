@@ -20,21 +20,18 @@ const int _updateMessageCallback = 7;
 /// becomes a 200/empty response so that handlers proceed without crashing —
 /// failing fast on novel routes would leak Discord's REST surface into user
 /// tests.
-final class RecordingHttpClient implements HttpClientContract {
-  final BotActions _actions;
-  final PendingTracker _tracker;
-  final SeedStore _data;
+final class RecordingHttpClient(
+  final BotActions _actions,
+  final PendingTracker _tracker,
+  final SeedStore _data,
+) implements HttpClientContract {
   final HttpClientConfig _config = HttpClientConfigImpl(
     uri: Uri.parse('https://discord.com/api/v10'),
   );
   final Map<String, ({String id, bool ephemeral})> _callbacks = {};
-  final ModerationRoutes _moderation;
-  final ChannelRoutes _channels;
+  final ModerationRoutes _moderation = ModerationRoutes(_actions, _data);
+  final ChannelRoutes _channels = ChannelRoutes(_actions, _data);
   int _autoId = 1000;
-
-  RecordingHttpClient(this._actions, this._tracker, this._data)
-    : _moderation = ModerationRoutes(_actions, _data),
-      _channels = ChannelRoutes(_actions, _data);
 
   @override
   HttpClientStatus get status => HttpClientStatusImpl();

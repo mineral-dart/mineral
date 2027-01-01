@@ -6,26 +6,19 @@ import 'package:mineral/src/domains/common/utils/not_found.dart';
 /// Discord accepts the token of an interaction for 15 minutes.
 const _maxConfirmation = Duration(minutes: 14);
 
-final class Interaction implements InteractionContract {
-  final String _token;
-  final Snowflake _id;
+final class Interaction(
+  final String _token,
+  final Snowflake _id, {
+  required final DataStoreContract _datastore,
+  required final RuntimeState _runtimeState,
+}) implements InteractionContract {
   Snowflake? _followupId;
-
-  final DataStoreContract _datastore;
-  final RuntimeState _runtimeState;
 
   Snowflake get _botId =>
       _runtimeState.bot?.id ??
       (throw StateError(
         'Interaction created before bot identity was set by READY.',
       ));
-
-  Interaction(
-    this._token,
-    this._id, {
-    required this._datastore,
-    required this._runtimeState,
-  });
 
   Snowflake get _followupMessageId =>
       _followupId ??

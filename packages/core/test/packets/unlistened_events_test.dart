@@ -68,10 +68,8 @@ Map<String, dynamic> _identifiers() => {
   'channels': <dynamic>[],
 };
 
-final class _AlwaysPacket implements ListenablePacket {
-  final List<String> calls;
-  _AlwaysPacket(this.calls);
-
+final class _AlwaysPacket(final List<String> calls)
+    implements ListenablePacket {
   @override
   PacketType get packetType => PacketType.resumed;
 
@@ -80,17 +78,15 @@ final class _AlwaysPacket implements ListenablePacket {
       calls.add('listen');
 }
 
-final class _EventOnlyPacket extends _AlwaysPacket implements EventPacket {
-  _EventOnlyPacket(super.calls);
-
+final class _EventOnlyPacket(super.calls)
+    extends _AlwaysPacket
+    implements EventPacket {
   @override
   Set<Event> get events => const {Event.typing, Event.inviteDelete};
 }
 
-final class _RecordingCacheListener implements CacheListener<String> {
-  final List<String> calls;
-  _RecordingCacheListener(this.calls);
-
+final class _RecordingCacheListener(final List<String> calls)
+    implements CacheListener<String> {
   @override
   Future<String> update(ShardMessage message) async {
     calls.add('cache');
@@ -98,10 +94,8 @@ final class _RecordingCacheListener implements CacheListener<String> {
   }
 }
 
-final class _ChangePacket implements ChangePacket<String> {
-  final List<String> calls;
-  _ChangePacket(this.calls);
-
+final class _ChangePacket(final List<String> calls)
+    implements ChangePacket<String> {
   @override
   PacketType get packetType => PacketType.resumed;
 

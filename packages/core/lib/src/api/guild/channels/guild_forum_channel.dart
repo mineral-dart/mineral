@@ -6,10 +6,11 @@ import 'package:mineral/src/api/guild/enums/forum_layout_types.dart';
 import 'package:mineral/src/api/guild/enums/sort_order_forum.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 
-final class GuildForumChannel extends GuildChannel {
-  @override
-  final ChannelProperties properties;
-
+final class GuildForumChannel(
+  @override final ChannelProperties properties, {
+  required final SortOrderType? sortOrder,
+  required final ForumLayoutType? layoutType,
+}) extends GuildChannel {
   @override
   late final ChannelMethods methods;
 
@@ -17,21 +18,13 @@ final class GuildForumChannel extends GuildChannel {
 
   ThreadsManager get threads => properties.threads;
 
-  final SortOrderType? sortOrder;
-
-  final ForumLayoutType? layoutType;
-
   /// Always `null` unless set manually; the parent is not attached on build.
   ///
   /// Use [resolveCategory] to fetch it from [categoryId].
   @Deprecated('Use resolveCategory() instead.')
   GuildCategoryChannel? category;
 
-  GuildForumChannel(
-    this.properties, {
-    required this.sortOrder,
-    required this.layoutType,
-  }) {
+  this {
     methods = ChannelMethods(
       properties.guildId!,
       properties.id,

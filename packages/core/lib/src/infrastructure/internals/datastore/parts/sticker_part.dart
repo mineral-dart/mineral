@@ -6,9 +6,9 @@ import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
-final class StickerPart extends BasePart implements StickerPartContract {
-  StickerPart(super.marshaller, super.dataStore);
-
+final class StickerPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements StickerPartContract {
   @override
   Future<Map<Snowflake, Sticker>> fetch(Object guildId, bool force) async {
     final parsedGuildId = Snowflake.parse(guildId);

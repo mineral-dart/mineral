@@ -5,9 +5,9 @@ import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.d
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
 
-final class ThreadPart extends BasePart implements ThreadPartContract {
-  ThreadPart(super.marshaller, super.dataStore);
-
+final class ThreadPart(super.marshaller, super.dataStore)
+    extends BasePart
+    implements ThreadPartContract {
   Iterable<Map<String, dynamic>> _threads(Map<String, dynamic> result) {
     return (result['threads'] as List<dynamic>? ?? const []).cast();
   }

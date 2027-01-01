@@ -2,42 +2,23 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
-final class Bot {
-  final WebsocketOrchestratorContract _wss;
-  final EntityContext? _ctx;
-
-  final Snowflake id;
-  final String? discriminator;
-  final int version;
-  final String username;
-  final bool hasEnabledMfa;
-  final String? globalName;
-  final int flags;
-  final String? avatar;
-  final String sessionType;
-  final List<dynamic> privateChannels;
-  final List<dynamic> presences;
-  final List<String> guildIds;
-  final PartialApplication application;
-
-  Bot._({
-    required this._wss,
-    required this.id,
-    required this.discriminator,
-    required this.version,
-    required this.username,
-    required this.hasEnabledMfa,
-    required this.globalName,
-    required this.flags,
-    required this.avatar,
-    required this.sessionType,
-    required this.privateChannels,
-    required this.presences,
-    required this.guildIds,
-    required this.application,
-    this._ctx,
-  });
-
+final class Bot._({
+  required final WebsocketOrchestratorContract _wss,
+  required final Snowflake id,
+  required final String? discriminator,
+  required final int version,
+  required final String username,
+  required final bool hasEnabledMfa,
+  required final String? globalName,
+  required final int flags,
+  required final String? avatar,
+  required final String sessionType,
+  required final List<dynamic> privateChannels,
+  required final List<dynamic> presences,
+  required final List<String> guildIds,
+  required final PartialApplication application,
+  final EntityContext? _ctx,
+}) {
   /// Manager for application-owned emojis (usable across all guilds).
   /// ```dart
   /// final emojis = await bot.emojis.fetch();
@@ -78,7 +59,7 @@ final class Bot {
   @override
   String toString() => '<@$id>';
 
-  factory Bot.fromJson(
+  factory fromJson(
     Map<String, dynamic> json, {
     required WebsocketOrchestratorContract wss,
     EntityContext? entityContext,

@@ -2,11 +2,7 @@
 ///
 /// Sealed so that every catch site can exhaustively switch on
 /// [RecoverableMineralException] vs [FatalMineralException].
-sealed class MineralException implements Exception {
-  final String message;
-
-  MineralException(this.message);
-
+sealed class MineralException(final String message) implements Exception {
   @override
   String toString() => '$runtimeType: $message';
 }
@@ -15,14 +11,11 @@ sealed class MineralException implements Exception {
 ///
 /// Examples: invalid command definition, serialisation failure for a single
 /// event, unknown service binding.
-abstract class RecoverableMineralException extends MineralException {
-  RecoverableMineralException(super.message);
-}
+abstract class RecoverableMineralException(super.message)
+    extends MineralException;
 
 /// An exception that indicates the bot cannot continue running.
 ///
 /// Examples: invalid bot token, Discord gateway permanently closed the
 /// connection.
-abstract class FatalMineralException extends MineralException {
-  FatalMineralException(super.message);
-}
+abstract class FatalMineralException(super.message) extends MineralException;

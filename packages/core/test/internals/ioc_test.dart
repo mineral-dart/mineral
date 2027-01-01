@@ -4,13 +4,13 @@ import 'package:mineral/container.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/service_not_found_exception.dart';
 import 'package:test/test.dart';
 
-abstract interface class AbstractClass {}
+abstract interface class AbstractClass;
 
-final class FooWithoutAbstract {}
+final class FooWithoutAbstract;
 
-final class Foo implements AbstractClass {}
+final class Foo implements AbstractClass;
 
-final class Bar implements AbstractClass {}
+final class Bar implements AbstractClass;
 
 final class DisposableService implements Disposable {
   bool disposed = false;
