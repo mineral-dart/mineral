@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 class PublicThreadChannel(
   @override final ChannelProperties properties,
@@ -96,8 +97,7 @@ class PublicThreadChannel(
   }) => methods.setDefaultThreadRateLimitPerUser(value, reason: reason);
 
   Future<User> resolveOwner() async {
-    final user = await _datastore.user.get(ownerId.value);
-    return user!;
+    return _datastore.user.get(ownerId.value).orNotFound('user', ownerId);
   }
 
   @override

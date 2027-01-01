@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ApplicationEmojiManager(
   final Snowflake _applicationId, {
@@ -20,9 +19,8 @@ final class ApplicationEmojiManager(
   /// ```dart
   /// final emoji = await bot.emojis.get('1234567890');
   /// ```
-  Future<Emoji?> get(Object id) => _datastore.applicationEmoji
-      .get(_applicationId.value, id)
-      .nullIfNotFound();
+  Future<Emoji?> get(Object id) =>
+      _datastore.applicationEmoji.get(_applicationId.value, id);
 
   /// Create a new application emoji.
   /// ```dart
@@ -35,7 +33,7 @@ final class ApplicationEmojiManager(
   /// ```dart
   /// await bot.emojis.update('1234567890', name: 'new_name');
   /// ```
-  Future<Emoji?> update(Object id, {required String name}) =>
+  Future<Emoji> update(Object id, {required String name}) =>
       _datastore.applicationEmoji.update(_applicationId.value, id, name);
 
   /// Delete an application emoji.

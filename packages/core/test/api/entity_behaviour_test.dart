@@ -14,6 +14,8 @@ import '../helpers/mocks.dart';
 /// Minimal no-op [ChannelBuilderContract] needed as a mocktail fallback value.
 final class _FakeChannelBuilder extends Fake implements ChannelBuilderContract;
 
+final class _FakeChannel extends Fake implements Channel;
+
 class _MockMemberPart extends Mock implements MemberPartContract;
 
 class _MockRolePart extends Mock implements RolePartContract;
@@ -627,7 +629,7 @@ void main() {
           payload: any(named: 'payload'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => role);
 
       await role.setName('admin', reason: 'rename reason');
 
@@ -654,7 +656,7 @@ void main() {
           payload: any(named: 'payload'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => role);
 
       await role.update(permissions: [.sendMessages, .moderateMembers]);
 
@@ -681,7 +683,7 @@ void main() {
           payload: any(named: 'payload'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => role);
 
       await role.setColor(Color.blue_500);
 
@@ -707,7 +709,7 @@ void main() {
           payload: any(named: 'payload'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => role);
 
       await role.setMentionable(false, reason: 'no-mention');
 
@@ -751,7 +753,7 @@ void main() {
           payload: any(named: 'payload'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => role);
 
       await role.update(name: 'senior', hoist: true, mentionable: false);
 
@@ -817,7 +819,7 @@ void main() {
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => _FakeChannel());
 
       await channel.setName('announcements');
 
@@ -889,7 +891,7 @@ void main() {
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => _FakeChannel());
 
       await voiceChannel.setBitrate(96000);
 
@@ -911,7 +913,7 @@ void main() {
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => _FakeChannel());
 
       await voiceChannel.setUserLimit(10);
 
@@ -933,7 +935,7 @@ void main() {
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => _FakeChannel());
 
       await voiceChannel.setName('stage');
 
@@ -1124,7 +1126,7 @@ void main() {
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => _FakeChannel());
 
       await methods.setDescription('A text channel', reason: null);
 
@@ -1146,7 +1148,7 @@ void main() {
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => _FakeChannel());
 
       await methods.setPosition(5, reason: null);
 

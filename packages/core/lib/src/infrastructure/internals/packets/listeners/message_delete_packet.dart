@@ -32,7 +32,7 @@ final class MessageDeletePacket({
     final guildId = Snowflake.nullable(payload['guild_id']);
     switch (guildId) {
       case Snowflake():
-        final guild = await _dataStore.guild.get(guildId.value);
+        final guild = await _dataStore.guild.getOrFail(guildId.value);
         final channel = await _dataStore.channel.get(channelId.value);
         if (channel is! GuildChannel) {
           return;

@@ -1,11 +1,12 @@
 import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 Future<AuditLog> guildUpdateAuditLogHandler(
   Map<String, dynamic> json,
   EntityContext ctx,
 ) async {
-  final guild = await ctx.datastore.guild.get(
+  final guild = await ctx.datastore.guild.getOrFail(
     json['guild_id'] as Object,
     force: true,
   );

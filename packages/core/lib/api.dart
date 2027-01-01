@@ -288,6 +288,7 @@ export 'package:mineral/src/domains/storage/guild_store.dart';
 export 'package:mineral/src/infrastructure/internals/environment/app_env.dart';
 export 'package:mineral/src/infrastructure/internals/wss/encoding_strategies/websocket_encoder.dart';
 export 'package:mineral/src/infrastructure/io/exceptions/command_name_exception.dart';
+export 'package:mineral/src/infrastructure/io/exceptions/entity_not_found_exception.dart';
 export 'package:mineral/src/infrastructure/io/exceptions/fatal_gateway_exception.dart';
 export 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
 export 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';

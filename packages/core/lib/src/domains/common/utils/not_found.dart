@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:mineral/src/infrastructure/io/exceptions/entity_not_found_exception.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
 
 extension NotFoundAsNull<T> on Future<T?> {
@@ -14,4 +15,10 @@ extension NotFoundAsNull<T> on Future<T?> {
       rethrow;
     }
   }
+}
+
+extension OrNotFound<T extends Object> on Future<T?> {
+  /// Throws an [EntityNotFoundException] in place of `null`.
+  Future<T> orNotFound(String entity, Object? id) async =>
+      await this ?? (throw EntityNotFoundException(entity, id));
 }

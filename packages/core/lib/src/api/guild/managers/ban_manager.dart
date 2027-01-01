@@ -2,7 +2,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild_ban.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 /// The bans of a guild. The bot needs `Permission.banMembers`.
 final class BanManager(
@@ -32,7 +31,7 @@ final class BanManager(
 
   /// Returns `null` when the user is not banned.
   Future<GuildBan?> get(Object userId) =>
-      _datastore.ban.get(_guildId.value, userId).nullIfNotFound();
+      _datastore.ban.get(_guildId.value, userId);
 
   /// Bans a user, who does not have to be in the guild.
   ///

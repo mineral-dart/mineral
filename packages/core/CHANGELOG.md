@@ -19,6 +19,18 @@ in `docs/specs/api-rules.md` of the repository.
   used to return `null` (#793).
 - The analyzer reports a `!` or a `?.` on a `Snowflake` that cannot be `null`:
   remove it (#793).
+- A `get` by id returns `null` when Discord answers 404, on every manager and on
+  every part of `client.rest`. `bans.get`, `templates.getByCode`,
+  `soundboardSounds.get`, `monetization.getSubscription` and
+  `fetchStageInstance` used to throw, and now have a nullable type (#793).
+- Any other HTTP error is thrown as an `HttpStatusException` (#793).
+- `getOrFail`, and a `resolve` whose type is not nullable, throw an
+  `EntityNotFoundException` with the `entity` and its `id`. Replace
+  `on StateError` with `on EntityNotFoundException` (#793).
+- An `update` of `client.rest` and `createPrivateChannel` return a non-null type
+  (#793).
+- The `resolve` methods of `MessageReaction`, `VoiceState`, `Member` and
+  `AuditLogAction` read the cache first. Pass `force: true` to ask Discord (#793).
 
 # 5.5.0
 

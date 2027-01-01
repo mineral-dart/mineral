@@ -28,7 +28,9 @@ final class ThreadMemberUpdatePacket({
       return;
     }
 
-    final guild = await _dataStore.guild.get(payload['guild_id'] as Object);
+    final guild = await _dataStore.guild.getOrFail(
+      payload['guild_id'] as Object,
+    );
     final thread = await _dataStore.channel.get<ThreadChannel>(threadId);
     final member = await _dataStore.member.get(guild.id.value, userId);
 

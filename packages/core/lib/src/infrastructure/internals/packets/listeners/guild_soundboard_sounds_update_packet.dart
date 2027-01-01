@@ -17,7 +17,9 @@ final class GuildSoundboardSoundsUpdatePacket({
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
-    final guild = await _dataStore.guild.get(payload['guild_id'] as Object);
+    final guild = await _dataStore.guild.getOrFail(
+      payload['guild_id'] as Object,
+    );
 
     final rawSounds = (payload['soundboard_sounds'] as List<dynamic>)
         .cast<Map<String, dynamic>>();

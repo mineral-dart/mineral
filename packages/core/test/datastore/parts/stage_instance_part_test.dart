@@ -76,7 +76,7 @@ void main() {
         final instance = await p.get(_channelId);
         restore();
 
-        expect(instance.id, equals(Snowflake.parse(_instanceId)));
+        expect(instance!.id, equals(Snowflake.parse(_instanceId)));
         expect(instance.guildId, equals(Snowflake.parse(_guildId)));
         expect(instance.channelId, equals(Snowflake.parse(_channelId)));
         expect(instance.topic, equals('Hello World'));
@@ -96,7 +96,7 @@ void main() {
         final instance = await p.get(_channelId);
         restore();
 
-        expect(instance.privacyLevel, equals(StagePrivacyLevel.public));
+        expect(instance!.privacyLevel, equals(StagePrivacyLevel.public));
       });
 
       test('parses guildScheduledEventId when present', () async {
@@ -113,7 +113,7 @@ void main() {
         restore();
 
         expect(
-          instance.guildScheduledEventId,
+          instance!.guildScheduledEventId,
           equals(Snowflake.parse(eventId)),
         );
       });

@@ -1,4 +1,5 @@
 import 'package:mineral/api.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 abstract interface class DataStorePart;
 
@@ -16,9 +17,9 @@ abstract interface class ChannelPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<PrivateChannel?> createPrivateChannel(Object id, Object recipientId);
+  Future<PrivateChannel> createPrivateChannel(Object id, Object recipientId);
 
-  Future<T?> update<T extends Channel>(
+  Future<T> update<T extends Channel>(
     Object id,
     ChannelBuilderContract builder, {
     Object? guildId,
@@ -201,7 +202,7 @@ abstract interface class BanPartContract implements DataStorePart {
     Object? after,
   });
 
-  Future<GuildBan> get(Object guildId, Object userId);
+  Future<GuildBan?> get(Object guildId, Object userId);
 
   Future<void> remove(Object guildId, Object userId, {String? reason});
 
@@ -361,7 +362,7 @@ abstract interface class RolePartContract implements DataStorePart {
     required String? reason,
   });
 
-  Future<Role?> update({
+  Future<Role> update({
     required Object id,
     required Object guildId,
     required Map<String, dynamic> payload,
@@ -379,7 +380,7 @@ abstract interface class RolePartContract implements DataStorePart {
 }
 
 abstract interface class GuildPartContract implements DataStorePart {
-  Future<Guild> get(Object id, {bool force = false});
+  Future<Guild?> get(Object id, {bool force = false});
 
   Future<Guild> update(
     Object id,
@@ -388,6 +389,13 @@ abstract interface class GuildPartContract implements DataStorePart {
   });
 
   Future<void> delete(Object id, {String? reason});
+}
+
+extension GuildPartLookup on GuildPartContract {
+  /// Like [GuildPartContract.get], but throws an [EntityNotFoundException]
+  /// instead of returning `null`.
+  Future<Guild> getOrFail(Object id, {bool force = false}) =>
+      get(id, force: force).orNotFound('guild', id);
 }
 
 abstract interface class StickerPartContract implements DataStorePart {
@@ -415,7 +423,7 @@ abstract interface class EmojiPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<Emoji?> update({
+  Future<Emoji> update({
     required Object id,
     required Object guildId,
     required Map<String, dynamic> payload,
@@ -450,7 +458,7 @@ abstract interface class RulesPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<AutoModerationRule?> update({
+  Future<AutoModerationRule> update({
     required Object id,
     required Object guildId,
     required Map<String, dynamic> payload,
@@ -503,7 +511,7 @@ abstract interface class WebhookPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<Webhook?> update({
+  Future<Webhook> update({
     required Object id,
     String? name,
     String? avatar,
@@ -511,7 +519,7 @@ abstract interface class WebhookPartContract implements DataStorePart {
     String? reason,
   });
 
-  Future<Webhook?> updateWithToken({
+  Future<Webhook> updateWithToken({
     required Object id,
     required String token,
     String? name,
@@ -595,7 +603,7 @@ abstract interface class GuildScheduledEventPartContract
     String? reason,
   });
 
-  Future<GuildScheduledEvent?> update({
+  Future<GuildScheduledEvent> update({
     required Object guildId,
     required Object id,
     Object? channelId,
@@ -677,7 +685,7 @@ abstract interface class ApplicationEmojiPartContract implements DataStorePart {
 
   Future<Emoji> create(Object applicationId, String name, Image image);
 
-  Future<Emoji?> update(Object applicationId, Object emojiId, String name);
+  Future<Emoji> update(Object applicationId, Object emojiId, String name);
 
   Future<void> delete(Object applicationId, Object emojiId);
 }
@@ -710,7 +718,7 @@ abstract interface class OnboardingPartContract implements DataStorePart {
 abstract interface class TemplatePartContract implements DataStorePart {
   Future<Map<String, GuildTemplate>> fetchForServer(Object guildId);
 
-  Future<GuildTemplate> getByCode(String code);
+  Future<GuildTemplate?> getByCode(String code);
 
   Future<GuildTemplate> create(
     Object guildId, {
@@ -731,7 +739,7 @@ abstract interface class TemplatePartContract implements DataStorePart {
 }
 
 abstract interface class StageInstancePartContract implements DataStorePart {
-  Future<StageInstance> get(Object channelId);
+  Future<StageInstance?> get(Object channelId);
 
   Future<StageInstance> create({
     required Object channelId,
@@ -757,7 +765,7 @@ abstract interface class SoundboardPartContract implements DataStorePart {
 
   Future<Map<Snowflake, SoundboardSound>> fetchForServer(Object guildId);
 
-  Future<SoundboardSound> get(Object guildId, Object soundId);
+  Future<SoundboardSound?> get(Object guildId, Object soundId);
 
   Future<SoundboardSound> create(
     Object guildId, {
@@ -830,5 +838,5 @@ abstract interface class MonetizationPartContract implements DataStorePart {
     Object? after,
   });
 
-  Future<Subscription> getSubscription(Object skuId, Object subscriptionId);
+  Future<Subscription?> getSubscription(Object skuId, Object subscriptionId);
 }

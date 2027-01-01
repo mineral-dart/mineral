@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/services/cache/cache_collection.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
@@ -57,7 +58,12 @@ final class EmojiPart(super.marshaller, super.dataStore)
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/emojis/${idSegment(emojiId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.emojis.normalize({
       ...result,
@@ -100,7 +106,7 @@ final class EmojiPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Emoji?> update({
+  Future<Emoji> update({
     required Object id,
     required Object guildId,
     required Map<String, dynamic> payload,

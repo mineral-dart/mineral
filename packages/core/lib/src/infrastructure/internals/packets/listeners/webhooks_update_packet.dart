@@ -15,7 +15,7 @@ final class WebhooksUpdatePacket({required final DataStoreContract _dataStore})
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       message.payload['guild_id'] as Object,
     );
     final channel = await _dataStore.channel.get<GuildChannel>(

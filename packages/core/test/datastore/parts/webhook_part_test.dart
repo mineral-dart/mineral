@@ -261,7 +261,9 @@ void main() {
     });
 
     group('getMessage', () {
-      test('sends GET to /webhooks/:id/:token/messages/:messageId and returns null on empty body', () async {
+      test('sends GET to /webhooks/:id/:token/messages/:messageId and returns null on a 404', () async {
+        http.respond = (_) => 404;
+
         final result = await webhook.getMessage(
           id: '111111111111111111',
           token: 'secret-token',

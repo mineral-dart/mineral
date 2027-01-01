@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ChannelManager<C extends Channel>(
   final Snowflake _guildId, {
@@ -28,7 +27,7 @@ final class ChannelManager<C extends Channel>(
   /// final channel = await guild.channels.get('1091121140090535956');
   /// ```
   Future<T?> get<T extends C>(Object id, {bool force = false}) =>
-      _datastore.channel.get<T>(id, force: force).nullIfNotFound();
+      _datastore.channel.get<T>(id, force: force);
 
   /// Create a channel.
   /// ```dart

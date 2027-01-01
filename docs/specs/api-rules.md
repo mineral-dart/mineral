@@ -12,3 +12,12 @@ The same verb behaves the same way on every entity, manager and context. Issue
   `Snowflake`.
 - `force` is `false` by default. `true` skips the cache and asks Discord.
 - `reason` is always a named parameter.
+
+## Reads and errors
+
+- `get(id)` returns `T?`: `null` when Discord answers 404.
+- `getOrFail(id)`, and a `resolve` whose type is not nullable, throw an
+  `EntityNotFoundException`.
+- A `resolve` whose type is nullable returns `null` when the entity is missing.
+- Another HTTP error is thrown as an `HttpStatusException`.
+- A mistake in the code of the bot, such as a missing intent, is a Dart `Error`.

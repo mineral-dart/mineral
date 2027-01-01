@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -51,7 +52,12 @@ final class RulesPart(super.marshaller, super.dataStore)
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules/${idSegment(rulesId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.rules.normalize(result);
     final rule = await marshaller.serializers.rules.serialize(raw);
@@ -118,7 +124,7 @@ final class RulesPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<AutoModerationRule?> update({
+  Future<AutoModerationRule> update({
     required Object id,
     required Object guildId,
     required Map<String, dynamic> payload,

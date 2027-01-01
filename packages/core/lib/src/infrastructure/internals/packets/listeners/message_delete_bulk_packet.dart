@@ -40,7 +40,7 @@ final class MessageDeleteBulkPacket({
           .serialize(raw);
     }
 
-    final guild = await _dataStore.guild.get(guildId.value);
+    final guild = await _dataStore.guild.getOrFail(guildId.value);
     final channel = await _dataStore.channel.get(channelId.value);
     if (channel is! GuildChannel) {
       return;

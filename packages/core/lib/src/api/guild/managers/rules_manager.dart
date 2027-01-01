@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class RulesManager(
   final Snowflake _guildId, {
@@ -23,7 +22,7 @@ final class RulesManager(
   /// final rule = await guild.settings.rulesManager.get('1091121140090535956');
   /// ```
   Future<AutoModerationRule?> get(Object id, {bool force = false}) =>
-      _datastore.rules.get(_guildId.value, id, force: force).nullIfNotFound();
+      _datastore.rules.get(_guildId.value, id, force: force);
 
   /// Create an auto moderation rule.
   /// ```dart

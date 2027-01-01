@@ -23,7 +23,9 @@ final class ThreadUpdatePacket({
   ) async {
     final payload = message.payload as Map<String, dynamic>;
 
-    final guild = await _dataStore.guild.get(payload['guild_id'] as Object);
+    final guild = await _dataStore.guild.getOrFail(
+      payload['guild_id'] as Object,
+    );
     final (before: beforeRaw, after: afterRaw) = change;
     final before = beforeRaw != null
         ? await _marshaller.serializers.channels.serialize(beforeRaw)

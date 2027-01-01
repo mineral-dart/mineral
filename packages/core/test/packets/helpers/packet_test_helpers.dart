@@ -191,13 +191,11 @@ final class FakeChannelPart([final Channel? _channel])
   }) => throw UnimplementedError();
 
   @override
-  Future<PrivateChannel?> createPrivateChannel(
-    Object id,
-    Object recipientId,
-  ) async => null;
+  Future<PrivateChannel> createPrivateChannel(Object id, Object recipientId) =>
+      throw UnimplementedError();
 
   @override
-  Future<T?> update<T extends Channel>(
+  Future<T> update<T extends Channel>(
     Object id,
     ChannelBuilderContract builder, {
     Object? guildId,

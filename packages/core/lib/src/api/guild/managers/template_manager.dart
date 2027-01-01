@@ -19,7 +19,7 @@ final class TemplateManager(
   /// ```dart
   /// final template = await guild.templates.getByCode('AbCdEfGhIj');
   /// ```
-  Future<GuildTemplate> getByCode(String code) =>
+  Future<GuildTemplate?> getByCode(String code) =>
       _datastore.template.getByCode(code);
 
   /// Create a new template from the current guild state.

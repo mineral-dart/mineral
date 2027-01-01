@@ -2,7 +2,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/sticker.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class StickerManager(
   final Snowflake _guildId, {
@@ -24,5 +23,5 @@ final class StickerManager(
   /// final sticker = await guild.assets.stickers.get('1091121140090535956');
   /// ```
   Future<Sticker?> get(Object id, {bool force = false}) =>
-      _datastore.sticker.get(_guildId.value, id, force: force).nullIfNotFound();
+      _datastore.sticker.get(_guildId.value, id, force: force);
 }

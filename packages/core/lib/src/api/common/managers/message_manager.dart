@@ -30,13 +30,15 @@ final class MessageManager<T extends BaseMessage>(
   /// ```dart
   /// final message = await channel.messages.get(messageId);
   /// ```
-  Future<T?> get(Object id, {bool force = false}) => _datastore.message
-      .get<T>(_channelId.value, id, force: force, guildId: _guildId?.value)
-      .nullIfNotFound();
+  Future<T?> get(Object id, {bool force = false}) => _datastore.message.get<T>(
+    _channelId.value,
+    id,
+    force: force,
+    guildId: _guildId?.value,
+  );
 
   Future<T> getOrFail(Object id, {bool force = false}) async {
-    final message = await get(id, force: force);
-    return message ?? (throw StateError('Unable to resolve the message $id.'));
+    return get(id, force: force).orNotFound('message', id);
   }
 
   /// Reads the messages of the channel from the newest to the oldest, one page

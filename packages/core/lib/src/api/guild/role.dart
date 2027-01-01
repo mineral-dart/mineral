@@ -187,5 +187,5 @@ final class Role({
   /// final guild = await role.resolveServer();
   /// ```
   Future<Guild> resolveServer({bool force = false}) =>
-      _datastore.guild.get(guildId.value, force: force);
+      _datastore.guild.getOrFail(guildId.value, force: force);
 }

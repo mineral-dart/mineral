@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -43,18 +44,18 @@ final class MessageReactionRemoveEmojiPacket({
     Snowflake messageId,
     PartialEmoji emoji,
   ) async {
-    final channel = await _dataStore.channel.get<GuildTextChannel>(
-      channelId.value,
-    );
-    final message = await channel?.messages.getOrFail(messageId);
-    final guild = await _dataStore.guild.get(guildId.value);
+    final channel = await _dataStore.channel
+        .get<GuildTextChannel>(channelId.value)
+        .orNotFound('channel', channelId.value);
+    final message = await channel.messages.getOrFail(messageId);
+    final guild = await _dataStore.guild.getOrFail(guildId.value);
 
     dispatch<GuildMessageReactionRemoveEmojiArgs>(
       event: .guildMessageReactionRemoveEmoji,
       payload: (
         guild: guild,
-        channel: channel!,
-        message: message! as Message,
+        channel: channel,
+        message: message as Message,
         emoji: emoji,
       ),
     );
@@ -66,14 +67,14 @@ final class MessageReactionRemoveEmojiPacket({
     Snowflake messageId,
     PartialEmoji emoji,
   ) async {
-    final channel = await _dataStore.channel.get<PrivateChannel>(
-      channelId.value,
-    );
-    final message = await channel?.messages.getOrFail(messageId);
+    final channel = await _dataStore.channel
+        .get<PrivateChannel>(channelId.value)
+        .orNotFound('channel', channelId.value);
+    final message = await channel.messages.getOrFail(messageId);
 
     dispatch<PrivateMessageReactionRemoveEmojiArgs>(
       event: .privateMessageReactionRemoveEmoji,
-      payload: (channel: channel!, message: message! as Message, emoji: emoji),
+      payload: (channel: channel, message: message as Message, emoji: emoji),
     );
   }
 }

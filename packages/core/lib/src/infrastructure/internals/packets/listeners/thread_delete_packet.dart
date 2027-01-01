@@ -23,7 +23,9 @@ final class ThreadDeletePacket({
   ) async {
     final payload = message.payload as Map<String, dynamic>;
 
-    final guild = await _dataStore.guild.get(payload['guild_id'] as Object);
+    final guild = await _dataStore.guild.getOrFail(
+      payload['guild_id'] as Object,
+    );
 
     final thread = threadRaw != null
         ? await _marshaller.serializers.channels.serialize(threadRaw)
