@@ -20,7 +20,7 @@ jobs:
         with:
           sdk: stable
       - name: Install dependencies
-        run: dart pub get
+        run: dart pub get --enforce-lockfile
       - name: Format check
         run: dart format --output=none --set-exit-if-changed .
         working-directory: packages/${{ matrix.package }}
@@ -33,3 +33,29 @@ jobs:
       - name: Dry-run publish
         run: dart pub publish --dry-run
         working-directory: packages/${{ matrix.package }}
+
+  minimum-sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - name: Read the minimum SDK
+        id: minimum
+        run: |
+          versions="$(sed -nE 's/^  sdk: *">=([0-9.]+) .*/\1/p' pubspec.yaml packages/*/pubspec.yaml | sort -u)"
+          if [ "$(echo "$versions" | grep -c .)" != 1 ]; then
+            echo "::error::The packages do not declare the same minimum SDK: $versions"
+            exit 1
+          fi
+          echo "sdk=$versions" >> "$GITHUB_OUTPUT"
+      - uses: dart-lang/setup-dart@65eb853c7ba17dde3be364c3d2858773e7144260 # v1
+        with:
+          sdk: ${{ steps.minimum.outputs.sdk }}
+      - name: Install dependencies
+        run: dart pub get --enforce-lockfile
+      - name: Analyze
+        run: dart analyze packages
+      - name: Test
+        run: |
+          for package in core cache test; do
+            (cd "packages/$package" && dart test)
+          done
