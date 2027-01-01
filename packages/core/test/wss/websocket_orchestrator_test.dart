@@ -261,4 +261,31 @@ void main() {
       );
     });
   });
+
+  group('WebsocketOrchestrator.getMemberPresence', () {
+    test('sends a nonce of at most 32 bytes that keys the request', () {
+      final client = FakeWebsocketClient();
+      final wss = WebsocketOrchestrator(
+        FakeShardingConfig(),
+        logger: FakeLogger(),
+        httpClient: _NoopHttpClient(),
+      );
+      wss.shards[0] = Shard(
+        shardName: 'shard-0',
+        shardIndex: 0,
+        shardCount: 1,
+        url: 'wss://fake',
+        wss: wss,
+        logger: FakeLogger(),
+        strategy: FakeRunningStrategy(),
+      )..client = client;
+
+      unawaited(wss.getMemberPresence('613425648685547541', '1'));
+
+      final sent = jsonDecode(client.sentMessages.single) as Map;
+      final nonce = (sent['d'] as Map)['nonce'] as String;
+      expect(utf8.encode(nonce).length, lessThanOrEqualTo(32));
+      expect(wss.findInRequestQueue(nonce), isNotNull);
+    });
+  });
 }
