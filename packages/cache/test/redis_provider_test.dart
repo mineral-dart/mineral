@@ -308,6 +308,41 @@ void main() {
     });
   });
 
+  group('key prefix', () {
+    test('a prefix without a separator gets one', () {
+      expect(
+        _provider(FakeRedisTransport(), keyPrefix: 'bot1').settings.keyPrefix,
+        'bot1:',
+      );
+      expect(
+        _provider(FakeRedisTransport(), keyPrefix: 'bot:').settings.keyPrefix,
+        'bot:',
+      );
+    });
+
+    test('clear of a prefix keeps the keys of a longer prefix', () async {
+      final store = FakeRedisStore();
+      final first = _provider(
+        FakeRedisTransport(store: store),
+        keyPrefix: 'bot1',
+      );
+      final second = _provider(
+        FakeRedisTransport(store: store),
+        keyPrefix: 'bot10',
+      );
+      await first.init();
+      await second.init();
+      await first.put('k', {'n': 1});
+      await second.put('k', {'n': 2});
+
+      await first.clear();
+      await pumpEventQueue();
+
+      expect(await first.get('k'), isNull);
+      expect(await second.get('k'), {'n': 2});
+    });
+  });
+
   group('connection', () {
     late FakeRedisStore store;
     late List<FakeRedisTransport> transports;
