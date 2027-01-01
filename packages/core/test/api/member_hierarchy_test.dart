@@ -73,17 +73,24 @@ void main() {
     when(
       () => guildPart.get(guildId, false),
     ).thenAnswer((_) async => buildMinimalGuild(guildId, ctx));
-    when(() => rolePart.fetch(guildId, any())).thenAnswer(
-      (_) async => {
-        for (final role in [
-          role(guildId, 0),
-          role('900', 1),
-          role('1000', 1),
-          role('30', 5),
-        ])
-          role.id: role,
-      },
-    );
+    final all = {
+      for (final role in [
+        role(guildId, 0),
+        role('900', 1),
+        role('1000', 1),
+        role('30', 5),
+      ])
+        role.id: role,
+    };
+    when(() => rolePart.getMany(guildId, any())).thenAnswer((invocation) async {
+      final ids = (invocation.positionalArguments[1] as Iterable<Object>).map(
+        Snowflake.parse,
+      );
+      return {
+        for (final id in ids)
+          if (all[id] case final found?) id: found,
+      };
+    });
   });
 
   group('Member.isAbove', () {
@@ -119,8 +126,17 @@ void main() {
       expect(await owner.isAbove(admin), isTrue);
       expect(await admin.isAbove(owner), isFalse);
       expect(await owner.isAbove(member(ownerId)), isFalse);
-      verifyNever(() => rolePart.fetch(any(), any()));
+      verifyNever(() => rolePart.getMany(any(), any()));
     });
+  });
+
+  test('isAbove reads the roles of both members in one call', () async {
+    await member('2', ['900', '30']).isAbove(member('3', ['1000']));
+
+    final ids =
+        verify(() => rolePart.getMany(guildId, captureAny())).captured.single
+            as Iterable<Object>;
+    expect(ids.map((id) => id.toString()).toSet(), {'900', '30', '1000'});
   });
 
   test('roles.highest', () async {
