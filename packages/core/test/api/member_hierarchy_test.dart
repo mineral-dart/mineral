@@ -85,10 +85,7 @@ void main() {
       final ids = (invocation.positionalArguments[1] as Iterable<Object>).map(
         Snowflake.parse,
       );
-      return {
-        for (final id in ids)
-          if (all[id] case final found?) id: found,
-      };
+      return {for (final id in ids) id: ?all[id]};
     });
   });
 

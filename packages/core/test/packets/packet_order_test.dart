@@ -69,7 +69,7 @@ Map<String, dynamic> _edit(String content, {String? guild}) => {
   'id': _message,
   'type': 0,
   'channel_id': _channel,
-  if (guild != null) 'guild_id': guild,
+  'guild_id': ?guild,
   'author': {
     'id': '200000000000000001',
     'username': 'alice',

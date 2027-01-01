@@ -22,10 +22,7 @@ final class MemberPart extends BasePart implements MemberPartContract {
     while (true) {
       final req = Request.json(
         endpoint: '/guilds/${idSegment(parsedGuildId)}/members',
-        queryParameters: {
-          'limit': '$pageSize',
-          if (after != null) 'after': after,
-        },
+        queryParameters: {'limit': '$pageSize', 'after': ?after},
       );
       final result = await dataStore.requestBucket
           .get<List<Map<String, dynamic>>>(req);
@@ -218,10 +215,10 @@ final class MemberPart extends BasePart implements MemberPartContract {
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/members/@me',
       body: {
-        if (nickname != null) 'nick': nickname,
+        'nick': ?nickname,
         if (avatar != null) 'avatar': avatar.base64,
         if (banner != null) 'banner': banner.base64,
-        if (bio != null) 'bio': bio,
+        'bio': ?bio,
       },
       headers: {DiscordHeader.auditLogReason(reason)},
     );

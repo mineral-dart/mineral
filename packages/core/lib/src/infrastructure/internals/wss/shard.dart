@@ -129,10 +129,7 @@ final class Shard implements ShardContract {
   /// [ShardNetworkError.dispatch] — routes fatal errors to the graceful
   /// shutdown path instead.
   void handleGatewayMessage(WebsocketMessage message) {
-    if (message.content case ShardMessage(
-      opCode: final code,
-      payload: final payload,
-    )) {
+    if (message.content case ShardMessage(opCode: final code, :final payload)) {
       try {
         switch (code) {
           case OpCode.hello:

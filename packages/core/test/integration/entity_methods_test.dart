@@ -498,7 +498,6 @@ void main() {
 
       expect(released.isExcluded, isFalse);
       expect(released.excludedUntil, isNull);
-      // ignore: deprecated_member_use_from_same_package
       expect(released.timeout.isTimeout, isFalse);
     });
 

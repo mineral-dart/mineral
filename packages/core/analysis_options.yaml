@@ -21,6 +21,10 @@ analyzer:
 
 linter:
   rules:
+    use_null_aware_elements: true
+    simplify_variable_pattern: true
+    simple_directive_paths: true
+    unnecessary_ignore: true
     lines_longer_than_80_chars: false
     avoid_multiple_declarations_per_line: true
     always_put_control_body_on_new_line: true
@@ -52,10 +56,6 @@ linter:
     use_string_buffers: true
     unawaited_futures: true
     only_throw_errors: true
-    # Disabled: the null-aware element syntax (`{'k': ?v}`) requires a newer
-    # language version than the supported SDK floor and breaks consumers on
-    # older SDKs. Keep the explicit `if (v != null)` form instead.
-    use_null_aware_elements: false
 
     # analyzer:
     #   exclude:

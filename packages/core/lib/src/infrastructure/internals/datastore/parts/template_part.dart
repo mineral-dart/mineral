@@ -35,10 +35,7 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
     String? description,
   }) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final body = <String, dynamic>{
-      'name': name,
-      if (description != null) 'description': description,
-    };
+    final body = <String, dynamic>{'name': name, 'description': ?description};
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/templates',
       body: body,
@@ -68,10 +65,7 @@ final class TemplatePart extends BasePart implements TemplatePartContract {
     String? description,
   }) async {
     final parsedGuildId = Snowflake.parse(guildId);
-    final body = <String, dynamic>{
-      if (name != null) 'name': name,
-      if (description != null) 'description': description,
-    };
+    final body = <String, dynamic>{'name': ?name, 'description': ?description};
     final req = Request.json(
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/templates/${textSegment(code)}',

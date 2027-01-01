@@ -127,7 +127,7 @@ final class SeedStore {
     }
     final granted = [
       ...member.roles,
-      if (role(guild.id) case final everyone?) everyone,
+      ?role(guild.id),
     ].fold(0, (bits, role) => bits | bitsOf(role.permissions));
     return isAdministrator(granted) ? allPermissionBits : granted;
   }

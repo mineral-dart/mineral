@@ -174,7 +174,7 @@ final class MessageBuilder {
   /// See also:
   /// - [addButton] to add a single button
   void addButtons(List<Button> buttons, {OverflowMenu? overflowMenu}) {
-    final components = [...buttons, if (overflowMenu != null) overflowMenu];
+    final components = [...buttons, ?overflowMenu];
     if (components.length > 5) {
       throw ArgumentError.value(
         components.length,

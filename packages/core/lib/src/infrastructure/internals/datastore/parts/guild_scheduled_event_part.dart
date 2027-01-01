@@ -84,8 +84,8 @@ final class GuildScheduledEventPart extends BasePart
       if (entityMetadata != null) 'entity_metadata': entityMetadata.toJson(),
       if (scheduledEndTime != null)
         'scheduled_end_time': toDiscordTimestamp(scheduledEndTime),
-      if (description != null) 'description': description,
-      if (image != null) 'image': image,
+      'description': ?description,
+      'image': ?image,
     };
 
     final req = Request.json(
@@ -121,16 +121,16 @@ final class GuildScheduledEventPart extends BasePart
     final body = <String, dynamic>{
       if (channelId != null) 'channel_id': channelId.toString(),
       if (entityMetadata != null) 'entity_metadata': entityMetadata.toJson(),
-      if (name != null) 'name': name,
+      'name': ?name,
       if (privacyLevel != null) 'privacy_level': privacyLevel.value,
       if (scheduledStartTime != null)
         'scheduled_start_time': toDiscordTimestamp(scheduledStartTime),
       if (scheduledEndTime != null)
         'scheduled_end_time': toDiscordTimestamp(scheduledEndTime),
-      if (description != null) 'description': description,
+      'description': ?description,
       if (entityType != null) 'entity_type': entityType.value,
       if (status != null) 'status': status.value,
-      if (image != null) 'image': image,
+      'image': ?image,
     };
 
     final req = Request.json(

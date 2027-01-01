@@ -43,7 +43,6 @@ final class CommandSimulationBuilder {
   }
 
   // Named to mirror the matcher-style `simulateCommand(in_:)`.
-  // ignore: non_constant_identifier_names
   CommandSimulationBuilder in_(TestGuild guild) {
     _guild = guild;
     return this;
@@ -86,7 +85,6 @@ final class ButtonSimulationBuilder {
     return this;
   }
 
-  // ignore: non_constant_identifier_names
   ButtonSimulationBuilder in_(TestGuild guild) {
     _guild = guild;
     return this;
@@ -134,7 +132,6 @@ final class SelectSimulationBuilder {
     return this;
   }
 
-  // ignore: non_constant_identifier_names
   SelectSimulationBuilder in_(TestGuild guild) {
     _guild = guild;
     return this;
@@ -175,7 +172,6 @@ final class ModalSimulationBuilder {
     return this;
   }
 
-  // ignore: non_constant_identifier_names
   ModalSimulationBuilder in_(TestGuild guild) {
     _guild = guild;
     return this;

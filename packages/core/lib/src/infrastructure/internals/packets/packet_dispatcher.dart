@@ -52,7 +52,7 @@ final class PacketDispatcher implements PacketDispatcherContract {
 
   @override
   void dispatch(dynamic payload) {
-    if (payload case ShardMessage(type: final String type)) {
+    if (payload case ShardMessage(:final String type)) {
       final controller = _controllers[type];
       if (controller != null && controller.hasListener) {
         controller.add(payload);
