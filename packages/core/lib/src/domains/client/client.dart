@@ -25,6 +25,10 @@ final class Client {
 
   final CacheProviderContract? _cache;
 
+  void Function(FatalGatewayException error)? _fatalHandler;
+
+  bool _stoppedByFatalError = false;
+
   IocContainer get container => ioc;
 
   LoggerContract get logger => _kernel.logger;
@@ -79,7 +83,12 @@ final class Client {
        commands = CommandBucket(commandManager),
        _commands = commandManager,
        _cache = cache,
-       _kernel = kernel;
+       _kernel = kernel {
+    _kernel.wss.onFatalError = (error) {
+      _stoppedByFatalError = true;
+      _fatalHandler?.call(error);
+    };
+  }
 
   void register<T>(Listenable Function() constructor) {
     final instance = constructor();
@@ -182,14 +191,16 @@ final class Client {
   ///
   /// A token already invalid at startup makes [init] throw instead.
   set onFatalError(void Function(FatalGatewayException error) handler) {
-    _kernel.wss.onFatalError = handler;
+    _fatalHandler = handler;
   }
 
   /// Starts the bot, then disposes the client when the process receives
   /// `SIGINT` (Ctrl+C) or `SIGTERM` (`docker stop`, Kubernetes, systemd).
   ///
   /// Completes when the client is disposed, including by [dispose] or by a fatal
-  /// gateway error. A second signal stops the process without waiting.
+  /// gateway error. After a fatal gateway error, it sets `exitCode` to 1 unless
+  /// the code already set one. A second signal stops the process without
+  /// waiting.
   ///
   /// Windows has no `SIGTERM`: only Ctrl+C is handled there.
   /// ```dart
@@ -220,6 +231,9 @@ final class Client {
       await signal.cancel();
     }
     await dispose();
+    if (_stoppedByFatalError && exitCode == 0) {
+      exitCode = 1;
+    }
   }
 
   /// Starts the bot. The caller disposes the client, [run] does both.

@@ -23,7 +23,7 @@ final class ShardingConfig implements ShardingConfigContract {
   final int? shardCount;
 
   @override
-  final int maxReconnectAttempts;
+  final int? maxReconnectAttempts;
 
   @override
   final Duration maxReconnectDelay;
@@ -36,7 +36,7 @@ final class ShardingConfig implements ShardingConfigContract {
     this.shardCount,
     this.compress = false,
     this.largeThreshold = 50,
-    this.maxReconnectAttempts = 10,
+    this.maxReconnectAttempts,
     this.maxReconnectDelay = const Duration(seconds: 60),
   });
 }

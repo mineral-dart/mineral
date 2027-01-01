@@ -16,9 +16,11 @@ const int _internalCloseCode = 4900;
 /// Failed connections to the resume url before the main url is used.
 const int _maxResumeUrlAttempts = 3;
 
+const int _maxBackoffExponent = 20;
+
 final class ShardAuthentication implements ShardAuthenticationContract {
   final Shard shard;
-  final Random _random = Random();
+  final Random _random;
 
   int? sequence;
   String? sessionId;
@@ -75,7 +77,8 @@ final class ShardAuthentication implements ShardAuthenticationContract {
   Timer? _backoffTimer;
   Completer<void>? _backoff;
 
-  ShardAuthentication(this.shard);
+  ShardAuthentication(this.shard, {Random? random})
+    : _random = random ?? Random();
 
   @override
   void identify(Map<String, dynamic> payload) {
@@ -200,13 +203,12 @@ final class ShardAuthentication implements ShardAuthenticationContract {
     return backoff.future;
   }
 
-  Duration _backoffDelay() {
-    final maxDelay = shard.wss.config.maxReconnectDelay;
+  static Duration backoff(int attempt, Duration maxDelay, Random random) {
     final baseSeconds = min(
-      pow(2, _reconnectAttempts).toInt(),
+      pow(2, min(attempt, _maxBackoffExponent)).toInt(),
       maxDelay.inSeconds,
     );
-    final jitter = Duration(milliseconds: _random.nextInt(1000));
+    final jitter = Duration(milliseconds: random.nextInt(1000));
     return Duration(seconds: baseSeconds) + jitter;
   }
 
@@ -269,7 +271,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
 
       _reconnectAttempts++;
 
-      if (_reconnectAttempts > maxAttempts) {
+      if (maxAttempts != null && _reconnectAttempts > maxAttempts) {
         logger.error(
           'Max reconnect attempts ($maxAttempts) reached for ${shard.shardName}',
         );
@@ -279,9 +281,14 @@ final class ShardAuthentication implements ShardAuthenticationContract {
         );
       }
 
-      final delay = _backoffDelay();
+      final delay = backoff(
+        _reconnectAttempts,
+        shard.wss.config.maxReconnectDelay,
+        _random,
+      );
+      final limit = maxAttempts == null ? '' : '/$maxAttempts';
       logger.warn(
-        '$action ${shard.shardName} in ${delay.inSeconds}s (attempt $_reconnectAttempts/$maxAttempts)',
+        '$action ${shard.shardName} in ${delay.inSeconds}s (attempt $_reconnectAttempts$limit)',
       );
       await _waitBackoff(delay);
 

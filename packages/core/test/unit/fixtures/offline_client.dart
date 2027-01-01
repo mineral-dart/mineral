@@ -51,9 +51,17 @@ Client offlineClient(Directory root, {Provider? provider}) {
 }
 
 Future<void> main(List<String> args) async {
-  final run = offlineClient(Directory(args.single), provider: _Printer()).run();
+  final client = offlineClient(Directory(args.first), provider: _Printer());
+  final run = client.run();
   await Future<void>.delayed(const Duration(milliseconds: 200));
   stdout.writeln('running');
+  if (args.length > 1) {
+    exitCode = int.parse(args[1]);
+  }
+  if (args.length > 2) {
+    client.wss.onFatalError?.call(FatalGatewayException('Invalid token', 4004));
+    await client.dispose();
+  }
   await run;
   stdout.writeln('stopped');
 }
