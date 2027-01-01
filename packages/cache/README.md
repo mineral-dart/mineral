@@ -44,11 +44,13 @@ final client = ClientBuilder()
 | `REDIS_PASSWORD` | no       | Sent with `AUTH` after connecting. Leave unset for a Redis without auth. |
 | `REDIS_TLS`      | no       | `true` connects over TLS with certificate validation (default `false`). |
 | `REDIS_DB`       | no       | Database index selected with `SELECT` after connecting (default `0`). |
-| `REDIS_KEY_PREFIX` | no     | Prefix added to every key (default `mineral:`).          |
+| `REDIS_KEY_PREFIX` | no     | Prefix added to every key (default `mineral:`). The cache adds a `:` at the end when it is missing. |
 
 Programmatically: `RedisProvider(host: ..., port: ..., password: ..., tls: true, db: 1, keyPrefix: 'my-bot:')`.
 
 Every key is stored under the prefix, so the Redis database can be shared with other applications. Give each bot its own prefix when several bots share a database. The prefix cannot be empty.
+
+The connection is opened again when it is lost. Meanwhile, the bot runs without its cache.
 
 `clear()` takes one command whatever the number of keys: it gives the next keys a new generation (`<prefix><generation>:<key>`), and the old keys are deleted in the background with `SCAN` and `UNLINK` (Redis 4 or later).
 
@@ -103,7 +105,7 @@ final client = ClientBuilder()
 
 ## Cache strategy
 
-`CacheConfig.defaults()` is applied automatically when `setCache(provider)` is called without a config. It enables four behaviors:
+`CacheConfig.defaults()` is applied automatically when `setCache(provider)` is called without a config. It enables these behaviors:
 
 | Flag                   | Default               | What it does                                                                 |
 | ---------------------- | --------------------- | ---------------------------------------------------------------------------- |
@@ -111,14 +113,12 @@ final client = ClientBuilder()
 | `clearOnReady`         | `true`                | Clears the cache on the first `READY` to discard data stale during downtime. |
 | `invalidationEnabled`  | `true`                | Routes `cache.invalidate(...)` calls inside packet listeners to `cache.remove(...)`. |
 | `sweeperInterval`      | `1 minute`            | In-memory provider sweeps expired entries on this cadence (`Duration.zero` disables it). |
-| `staggerClearMs`       | `500`                 | Random delay applied before `clearOnReady` runs, to spread reconnect storms across shards. |
 
 ### TTL policy defaults
 
 | Key family           | Example                          | TTL        |
 | -------------------- | -------------------------------- | ---------- |
 | `ref:…`              | `ref:guild/123/assets`           | never      |
-| `voice_states/…`     | `voice_states/guild/1/members/2` | 5 minutes  |
 | `…/members/…`        | `guild/1/members/2`              | 30 minutes |
 | `…/roles/…`          | `guild/1/roles/9`                | 4 hours    |
 | `…/emojis/…`         | `guild/1/emojis/9`               | 12 hours   |

@@ -1,6 +1,11 @@
 ## 0.1.0
 
-- Require `mineral` 5.4. Each minor release of `mineral` needs its own release of
+- `bot.dispose` throws `UnreadHandlerErrors` when a handler threw and the test
+  never read `bot.errors` (#789)
+- `TestBot.create(intents: ...)` sets the intents of the bot, all of them by
+  default. Simulating an event whose intent is missing throws (#789)
+- Add `TestBot.simulateMessage`, for a handler that waits for a message (#766)
+- Require `mineral` 5.5. Each minor release of `mineral` needs its own release of
   `mineral_test`
 - Add `TestBot.simulateConfirmation` to answer `interaction.confirm`
 - Simulated commands carry the chosen users, members, roles and channels in

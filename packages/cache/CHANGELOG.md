@@ -1,3 +1,21 @@
+## 3.1.0
+
+- Require `mineral` 5.5
+- `RedisProvider` opens its connection again when it is lost, and each command
+  has a timeout. It used to fail until the bot restarted (#776)
+- A `keyPrefix` of `RedisProvider` that does not end with `:` gets one, so that
+  `bot1` no longer clears the keys of `bot10`. The cache starts empty once for
+  these bots. The storage keeps its keys (#783)
+- Add `RedisStorage`, to keep the scheduled tasks and the guild settings in Redis
+  (#762)
+- Add `RedisIdentifyLimiter`, for the shards that run in several processes (#768)
+- `RedisStorage.fromEnvironment` and `RedisIdentifyLimiter.fromEnvironment` take a
+  `keyPrefix` (#783)
+- `RedisProvider.clear` takes one command, the old keys are deleted in the
+  background with `UNLINK`, which needs Redis 4 or later (#763)
+- `MemoryProvider` copies its values without JSON: a read or a write of a member
+  takes about 1.5 µs instead of 6 (#784)
+
 ## 3.0.0
 
 - **Breaking:** `RedisProvider` stores every key under a prefix (`keyPrefix`,

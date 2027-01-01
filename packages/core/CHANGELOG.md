@@ -1,3 +1,85 @@
+# 5.5.0
+
+Minor release on top of 5.4.0. A bot can receive its interactions over HTTP, run
+its shards in several processes, and wait for an answer inside a handler. It also
+keeps working when its network, or its cache, goes away. A few defaults change:
+read "Before you upgrade".
+
+## Before you upgrade
+
+- After a network failure, a shard reconnects without a limit. It used to stop
+  the bot after 10 attempts, about six minutes. `ClientBuilder.setReconnection`
+  sets a limit (#778).
+- The event of a select menu is emitted before its registered component runs,
+  as for the buttons and the modals (#780).
+- The guards of a command also run for its autocomplete. A guard of your own that
+  counts the uses must let `interaction.isAutocomplete` through (#775).
+- `WebhookType`, `InviteType`, `GuildScheduledEventStatus`,
+  `GuildScheduledEventEntityType` and `GuildScheduledEventPrivacyLevel` have an
+  `unknown` value: a `switch` without a default must handle it (#781).
+- Classes that implement an interface of the framework, test fakes for instance,
+  must add its new members: `RolePartContract.getMany` (#785) and
+  `InteractiveComponentManagerContract.onComponentFailure` (#780).
+  `ShardingConfigContract.maxReconnectAttempts` can be `null` (#778).
+
+## Added
+
+- `ClientBuilder.receiveInteractionsOverHttp` for a bot that only has commands
+  and components: the gateway is not contacted (#767).
+- `ClientBuilder.setShards` to run the shards in several processes (#768).
+- `waitForMessage`, `waitForButton` and `waitForSelect` in the command and
+  component contexts (#766).
+- `addCollapsible` and `addOverflowMenu` on `MessageBuilder`, `addColorPicker` on
+  `ModalBuilder`, and a `size` for `Thumbnail` (#765).
+- `client.health` gives the state and the latency of each shard (#764), and
+  `isCacheAvailable` (#777).
+- `client.run` stops the bot on `SIGINT` and `SIGTERM` (#759), also while it
+  starts (#790). It sets the exit code to 1 after a fatal gateway error (#778).
+- `CommandFailure.interaction` answers the member when a command throws, and an
+  autocomplete that throws reaches `onCommandError` (#758).
+- `client.onComponentFailure` does the same for the components (#780).
+- `timeout` and `maxBytes` on `AttachedFile.fromNetwork` and `fromMediaItem`, 30
+  seconds and 25 MiB by default. An answer that is not 2xx throws (#787).
+- The audit log actions and the thread, voice and moderation types that the
+  entities give are exported (#791).
+
+## Fixed
+
+- A 429 on a request that returns a list is waited for and sent again. It used
+  to throw a `TypeError` (#771).
+- The events are still emitted while the cache is down. Once it is back, it is
+  cleared before its first use (#777).
+- `bot.setPresence` sends a status that Discord knows (#773).
+- `member.resolvePresence` sends a nonce that Discord gives back (#774).
+- A connection that opens without an answer is dropped after 30 seconds (#778).
+- At most 120 messages per minute leave on a gateway connection, heartbeats
+  first. A queued message no longer throws with the ETF encoding (#790).
+- A select in a modal is read by its type, not by its custom id (#780).
+- An error thrown by `onComponentError` or `onEventError` is logged (#780).
+- A value that Discord adds to an enum no longer loses the event (#781).
+- With `setShards`, a task that failed no longer runs twice. Two stores given by
+  `client.guildStore` for one name no longer lose an update (#782).
+- The time limit of a request covers its whole answer, and an emoji cannot change
+  the route of a reaction (#788).
+- A slash command and a context menu command can have the same name (#751), and
+  two sub-commands an option of the same name (#752).
+- Answers that come back out of order no longer cause a 429 (#753).
+- A channel select reads only the picked channels (#756).
+- Webhook tokens are no longer written in the cache (#757).
+
+## Performance
+
+- `member.roles.highest` and `isAbove` read the cached roles (#785).
+- Without a cache, a guild of 1,000 members is read in 8 µs at startup instead of
+  2.2 ms (#786).
+- A bulk delete sends two commands to the cache, whatever the number of messages
+  (#784).
+
+## Deprecated
+
+- `force` on every `fetch`, which always asks Discord, and `MessageEmbedBuilder`,
+  which no message accepts (#757).
+
 # 5.4.0
 
 Minor release on top of 5.3.0. Scheduled tasks and guild settings survive

@@ -10,7 +10,7 @@ resolution: workspace
 
 dependencies:
   # Uses the internals of mineral, which a minor release may change.
-  mineral: ">=5.4.0 <5.5.0"
+  mineral: ">=5.5.0 <5.6.0"
   test: ^1.28.0
 
 dev_dependencies:
