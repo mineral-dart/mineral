@@ -12,7 +12,9 @@ final class GuildStore<T> {
   final T Function(Map<String, dynamic> json) _decode;
   final Map<String, dynamic> Function(T value) _encode;
   final T Function() _defaults;
-  final Map<String, Future<void>> _tails = {};
+
+  static final Expando<Map<String, Future<void>>> _tailsByStorage = Expando();
+  final Map<String, Future<void>> _tails;
 
   GuildStore(
     StorageContract storage, {
@@ -21,6 +23,7 @@ final class GuildStore<T> {
     required Map<String, dynamic> Function(T value) encode,
     required T Function() defaults,
   }) : _storage = storage,
+       _tails = _tailsByStorage[storage] ??= {},
        _name = name,
        _decode = decode,
        _encode = encode,

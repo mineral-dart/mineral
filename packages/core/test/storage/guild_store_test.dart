@@ -64,6 +64,21 @@ void main() {
     expect(await store.get(guild), 11);
   });
 
+  test('two stores of one name do not lose an update', () async {
+    final gate = Completer<void>();
+
+    final slow = store.update(guild, (current) async {
+      await gate.future;
+      return current + 1;
+    });
+    final fast = build().update(guild, (current) => current + 10);
+
+    gate.complete();
+    await Future.wait([slow, fast]);
+
+    expect(await store.get(guild), 11);
+  });
+
   test('a failing update does not block the next one', () async {
     final failing = store.update(guild, (_) => throw StateError('boom'));
     await expectLater(failing, throwsStateError);
