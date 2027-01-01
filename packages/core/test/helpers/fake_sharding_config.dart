@@ -19,5 +19,5 @@ final class FakeShardingConfig({final int _maxReconnectAttempts = 3})
   @override
   int get maxReconnectAttempts => _maxReconnectAttempts;
   @override
-  Duration get maxReconnectDelay => Duration.zero;
+  Duration get maxReconnectDelay => .zero;
 }

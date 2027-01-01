@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/dispatchers/shard_authentication.dart';
@@ -105,7 +104,7 @@ void main() {
         );
         final msg = ShardMessage(
           type: 'GUILD_CREATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: <String, dynamic>{'token': 'secret', 'id': '1'},
         );
@@ -136,7 +135,7 @@ void main() {
     test('forwards payload.content to packetDispatcher.dispatch', () {
       final msg = ShardMessage(
         type: 'GUILD_CREATE',
-        opCode: OpCode.dispatch,
+        opCode: .dispatch,
         sequence: 1,
         payload: {'id': '123'},
       );
@@ -148,24 +147,9 @@ void main() {
 
     test('dispatches multiple messages in order', () {
       final messages = [
-        ShardMessage(
-          type: 'M1',
-          opCode: OpCode.dispatch,
-          sequence: 1,
-          payload: {},
-        ),
-        ShardMessage(
-          type: 'M2',
-          opCode: OpCode.dispatch,
-          sequence: 2,
-          payload: {},
-        ),
-        ShardMessage(
-          type: 'M3',
-          opCode: OpCode.dispatch,
-          sequence: 3,
-          payload: {},
-        ),
+        ShardMessage(type: 'M1', opCode: .dispatch, sequence: 1, payload: {}),
+        ShardMessage(type: 'M2', opCode: .dispatch, sequence: 2, payload: {}),
+        ShardMessage(type: 'M3', opCode: .dispatch, sequence: 3, payload: {}),
       ];
 
       for (final m in messages) {
@@ -181,7 +165,7 @@ void main() {
     test('dispatches messages with null type', () {
       final msg = ShardMessage(
         type: null,
-        opCode: OpCode.heartbeatAck,
+        opCode: .heartbeatAck,
         sequence: null,
         payload: null,
       );
@@ -304,7 +288,7 @@ void main() {
       final msg = _message(
         ShardMessage(
           type: 'MESSAGE_CREATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 5,
           payload: {'content': 'hello'},
         ),
@@ -324,7 +308,7 @@ void main() {
         _message(
           ShardMessage(
             type: 'CHANNEL_UPDATE',
-            opCode: OpCode.dispatch,
+            opCode: .dispatch,
             sequence: 77,
             payload: {},
           ),
@@ -339,7 +323,7 @@ void main() {
         _message(
           ShardMessage(
             type: 'READY',
-            opCode: OpCode.dispatch,
+            opCode: .dispatch,
             sequence: 1,
             payload: {
               'session_id': 'sess-abc',
@@ -359,7 +343,7 @@ void main() {
           _message(
             ShardMessage(
               type: null,
-              opCode: OpCode.heartbeatAck,
+              opCode: .heartbeatAck,
               sequence: null,
               payload: null,
             ),
@@ -392,7 +376,7 @@ void main() {
         _message(
           ShardMessage(
             type: 'EVT',
-            opCode: OpCode.dispatch,
+            opCode: .dispatch,
             sequence: 10,
             payload: {},
           ),
@@ -405,7 +389,7 @@ void main() {
         _message(
           ShardMessage(
             type: 'EVT',
-            opCode: OpCode.dispatch,
+            opCode: .dispatch,
             sequence: 20,
             payload: {},
           ),
@@ -422,7 +406,7 @@ void main() {
         _message(
           ShardMessage(
             type: null,
-            opCode: OpCode.heartbeatAck,
+            opCode: .heartbeatAck,
             sequence: null,
             payload: null,
           ),
@@ -472,7 +456,7 @@ void main() {
             _message(
               ShardMessage(
                 type: null,
-                opCode: OpCode.reconnect,
+                opCode: .reconnect,
                 sequence: null,
                 payload: null,
               ),
@@ -518,7 +502,7 @@ void main() {
           _message(
             ShardMessage(
               type: null,
-              opCode: OpCode.invalidSession,
+              opCode: .invalidSession,
               sequence: null,
               payload: true,
             ),
@@ -549,7 +533,7 @@ void main() {
           _message(
             ShardMessage(
               type: null,
-              opCode: OpCode.invalidSession,
+              opCode: .invalidSession,
               sequence: null,
               payload: false,
             ),

@@ -4,7 +4,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
-import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_cache_provider.dart';
@@ -172,7 +171,7 @@ _Json _command(
   List<_Json> options, {
   bool dm = false,
   bool withResolved = true,
-}) => _interaction(InteractionType.applicationCommand, {
+}) => _interaction(.applicationCommand, {
   'id': '771825006014889984',
   'name': 'run',
   'type': 1,
@@ -181,7 +180,7 @@ _Json _command(
 }, dm: dm);
 
 _Json _menuCommand(int type, String target, _Json resolved) =>
-    _interaction(InteractionType.applicationCommand, {
+    _interaction(.applicationCommand, {
       'id': '771825006014889984',
       'name': 'run',
       'type': type,
@@ -189,19 +188,18 @@ _Json _menuCommand(int type, String target, _Json resolved) =>
       'resolved': resolved,
     });
 
-_Json _autocomplete() =>
-    _interaction(InteractionType.applicationCommandAutocomplete, {
-      'id': '771825006014889984',
-      'name': 'find',
-      'type': 1,
-      'options': [
-        {'name': 'query', 'type': 3, 'value': 'a', 'focused': true},
-      ],
-    });
+_Json _autocomplete() => _interaction(.applicationCommandAutocomplete, {
+  'id': '771825006014889984',
+  'name': 'find',
+  'type': 1,
+  'options': [
+    {'name': 'query', 'type': 3, 'value': 'a', 'focused': true},
+  ],
+});
 
 _Json _component(ComponentType type, _Json data, {bool dm = false}) =>
     _interaction(
-      InteractionType.messageComponent,
+      .messageComponent,
       {'component_type': type.value, 'custom_id': 'it', ...data},
       dm: dm,
       extra: {
@@ -228,7 +226,7 @@ final _modalSelectTypes = {
 };
 
 _Json _modal(Map<String, List<String>> selects, {bool dm = false}) =>
-    _interaction(InteractionType.modal, {
+    _interaction(.modal, {
       'custom_id': 'it',
       'resolved': _resolved,
       'components': [
@@ -254,13 +252,9 @@ _Json _option(String name, CommandOptionType type, String value) => {
   'value': value,
 };
 
-final _memberOption = _option('member', CommandOptionType.user, _target);
-final _roleOption = _option('role', CommandOptionType.role, _role);
-final _channelOption = _option(
-  'channel',
-  CommandOptionType.channel,
-  _otherChannel,
-);
+final _memberOption = _option('member', .user, _target);
+final _roleOption = _option('role', .role, _role);
+final _channelOption = _option('channel', .channel, _otherChannel);
 
 const _Json _pickedChannel = {
   'values': [_otherChannel],
@@ -314,31 +308,25 @@ final class _Bot._(final PacketHarness harness) {
         ..setHandle((GuildCommandContext ctx, CommandOptions options) {}),
     );
     return bot
-      .._on(Event.guildButtonClick, (GuildButtonClickArgs p) => [p.ctx])
-      .._on(Event.privateButtonClick, (PrivateButtonClickArgs p) => [p.ctx])
+      .._on(.guildButtonClick, (GuildButtonClickArgs p) => [p.ctx])
+      .._on(.privateButtonClick, (PrivateButtonClickArgs p) => [p.ctx])
       .._on(
-        Event.guildModalSubmit,
+        .guildModalSubmit,
         (GuildModalSubmitArgs<dynamic> p) => [p.ctx, p.data],
       )
       .._on(
-        Event.privateModalSubmit,
+        .privateModalSubmit,
         (PrivateModalSubmitArgs<dynamic> p) => [p.ctx, p.data],
       )
+      .._on(.guildMemberSelect, (GuildMemberSelectArgs p) => [p.ctx, p.members])
+      .._on(.privateUserSelect, (PrivateUserSelectArgs p) => [p.ctx, p.users])
+      .._on(.guildRoleSelect, (GuildRoleSelectArgs p) => [p.ctx, p.roles])
       .._on(
-        Event.guildMemberSelect,
-        (GuildMemberSelectArgs p) => [p.ctx, p.members],
-      )
-      .._on(
-        Event.privateUserSelect,
-        (PrivateUserSelectArgs p) => [p.ctx, p.users],
-      )
-      .._on(Event.guildRoleSelect, (GuildRoleSelectArgs p) => [p.ctx, p.roles])
-      .._on(
-        Event.guildMentionableSelect,
+        .guildMentionableSelect,
         (GuildMentionableSelectArgs p) => [p.ctx, p.mentionables],
       )
       .._on(
-        Event.guildChannelSelect,
+        .guildChannelSelect,
         (GuildChannelSelectArgs p) => [p.ctx, p.channels],
       );
   }
@@ -351,8 +339,7 @@ final class _Bot._(final PacketHarness harness) {
       if (!_path(request).endsWith('/callback')) _path(request),
   ];
 
-  Future<void> send(_Json payload) =>
-      harness.send(PacketType.interactionCreate, payload);
+  Future<void> send(_Json payload) => harness.send(.interactionCreate, payload);
 
   T get<T>() => received.whereType<T>().single;
 }
@@ -462,13 +449,13 @@ final _cases = [
   }),
   _Case(
     'button',
-    () => _component(ComponentType.button, const {}),
+    () => _component(.button, const {}),
     {},
     (bot) => expect(bot.get<GuildButtonContext>().member.id.value, _invoker),
   ),
   _Case(
     'button in a DM',
-    () => _component(ComponentType.button, const {}, dm: true),
+    () => _component(.button, const {}, dm: true),
     {},
     (bot) => expect(bot.get<PrivateButtonContext>().authorId?.value, _invoker),
   ),
@@ -506,7 +493,7 @@ final _cases = [
   ),
   _Case(
     'user select',
-    () => _component(ComponentType.userSelectMenu, {
+    () => _component(.userSelectMenu, {
       'values': [_target],
       'resolved': _resolved,
     }),
@@ -515,7 +502,7 @@ final _cases = [
   ),
   _Case(
     'user select in a DM',
-    () => _component(ComponentType.userSelectMenu, {
+    () => _component(.userSelectMenu, {
       'values': [_target],
       'resolved': _resolved,
     }, dm: true),
@@ -524,7 +511,7 @@ final _cases = [
   ),
   _Case(
     'role select',
-    () => _component(ComponentType.roleSelectMenu, {
+    () => _component(.roleSelectMenu, {
       'values': [_role],
       'resolved': _resolved,
     }),
@@ -533,14 +520,14 @@ final _cases = [
   ),
   _Case(
     'channel select',
-    () => _component(ComponentType.channelSelectMenu, _pickedChannel),
+    () => _component(.channelSelectMenu, _pickedChannel),
     {'channels/$_otherChannel'},
     (bot) =>
         expect(bot.get<List<GuildChannel>>().single.id.value, _otherChannel),
   ),
   _Case(
     'mentionable select',
-    () => _component(ComponentType.mentionableSelectMenu, {
+    () => _component(.mentionableSelectMenu, {
       'values': [_target, _role],
       'resolved': _resolved,
     }),
@@ -601,7 +588,7 @@ void main() {
 
     final member = bot.get<GuildCommandContext>().member;
     expect(member.roles.currentIds, [Snowflake.parse(_role)]);
-    expect(member.permissions.has(Permission.banMembers), isTrue);
+    expect(member.permissions.has(.banMembers), isTrue);
     expect(
       bot.get<CommandOptions>().require<Member>('member').roles.currentIds,
       [Snowflake.parse(_role)],
@@ -645,7 +632,7 @@ void main() {
 
     test('each kind runs its own handler', () async {
       bot.harness.commands
-        ..addCommand(slash(CommandContextType.guild))
+        ..addCommand(slash(.guild))
         ..addCommand(
           UserCommandBuilder()
             ..setName('report')
@@ -673,8 +660,8 @@ void main() {
 
     test('a global and a guild command run their own handler', () async {
       bot.harness.commands
-        ..addCommand(slash(CommandContextType.global))
-        ..addCommand(slash(CommandContextType.guild));
+        ..addCommand(slash(.global))
+        ..addCommand(slash(.guild));
 
       for (final guildId in [_guild, null]) {
         final payload = _command(const [], withResolved: false);
@@ -737,7 +724,7 @@ void main() {
       },
     ]) {
       await bot.send(
-        _interaction(InteractionType.applicationCommandAutocomplete, {
+        _interaction(.applicationCommandAutocomplete, {
           'id': '771825006014889984',
           'name': 'shop',
           'type': 1,
@@ -766,7 +753,7 @@ void main() {
   };
 
   _Json commandWith(_Json resolved, {List<_Json>? options}) =>
-      _interaction(InteractionType.applicationCommand, {
+      _interaction(.applicationCommand, {
         'id': '771825006014889984',
         'name': 'run',
         'type': 1,
@@ -828,7 +815,7 @@ void main() {
           _path(request) == 'channels/$_otherChannel' ? 403 : _discord(request),
     );
 
-    await bot.send(_component(ComponentType.channelSelectMenu, _pickedChannel));
+    await bot.send(_component(.channelSelectMenu, _pickedChannel));
 
     expect(bot.get<List<GuildChannel>>().single.id.value, _otherChannel);
   });
@@ -839,7 +826,7 @@ void main() {
           _path(request) == 'channels/$_otherChannel' ? 404 : _discord(request),
     );
 
-    await bot.send(_component(ComponentType.channelSelectMenu, _pickedChannel));
+    await bot.send(_component(.channelSelectMenu, _pickedChannel));
 
     expect(bot.get<List<GuildChannel>>(), isEmpty);
   });
@@ -849,7 +836,7 @@ void main() {
     final bot = _Bot(cache: await _seededCache());
 
     await bot.send(
-      _component(ComponentType.channelSelectMenu, {
+      _component(.channelSelectMenu, {
         'values': [_otherChannel],
         'resolved': resolvedChannel(),
       }),

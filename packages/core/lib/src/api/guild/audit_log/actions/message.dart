@@ -8,7 +8,7 @@ final class MessageDeleteAuditLog({
   required final Snowflake messageId,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.messageDelete, guildId, userId);
+  this : super(.messageDelete, guildId, userId);
 }
 
 final class MessageBulkDeleteAuditLog({
@@ -18,7 +18,7 @@ final class MessageBulkDeleteAuditLog({
   required final int count,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.messageBulkDelete, guildId, userId);
+  this : super(.messageBulkDelete, guildId, userId);
 }
 
 final class MessagePinAuditLog({
@@ -30,7 +30,7 @@ final class MessagePinAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.messagePin, guildId, userId);
+  this : super(.messagePin, guildId, userId);
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
     final message = await _datastore.message.get<GuildMessage>(
@@ -52,7 +52,7 @@ final class MessageUnpinAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.messageUnpin, guildId, userId);
+  this : super(.messageUnpin, guildId, userId);
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
     final message = await _datastore.message.get<GuildMessage>(

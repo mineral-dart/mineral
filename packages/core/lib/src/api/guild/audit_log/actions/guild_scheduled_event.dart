@@ -6,7 +6,7 @@ final class GuildScheduledEventCreateAuditLog({
   required super.ctx,
   required final Snowflake eventId,
 }) extends AuditLog {
-  this : super(AuditLogType.guildScheduledEventCreate, guildId, userId);
+  this : super(.guildScheduledEventCreate, guildId, userId);
 }
 
 final class GuildScheduledEventUpdateAuditLog({
@@ -16,7 +16,7 @@ final class GuildScheduledEventUpdateAuditLog({
   required final Snowflake eventId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.guildScheduledEventUpdate, guildId, userId);
+  this : super(.guildScheduledEventUpdate, guildId, userId);
 }
 
 final class GuildScheduledEventDeleteAuditLog({
@@ -25,5 +25,5 @@ final class GuildScheduledEventDeleteAuditLog({
   required super.ctx,
   required final Snowflake eventId,
 }) extends AuditLog {
-  this : super(AuditLogType.guildScheduledEventDelete, guildId, userId);
+  this : super(.guildScheduledEventDelete, guildId, userId);
 }

@@ -19,7 +19,7 @@ final class PendingTracker(
   Future<void> settle() async {
     var idleTurns = 0;
     while (idleTurns < 2) {
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
       if (_pending.length <= _openWaits()) {
         idleTurns++;
         continue;

@@ -9,12 +9,12 @@ final class MessageReactionRemovePacket({
   required final MarshallerContract _marshaller,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.messageReactionRemove;
+  PacketType get packetType => .messageReactionRemove;
 
   @override
   Set<Event> get events => const {
-    Event.guildMessageReactionRemove,
-    Event.privateMessageReactionRemove,
+    .guildMessageReactionRemove,
+    .privateMessageReactionRemove,
   };
 
   @override
@@ -28,12 +28,12 @@ final class MessageReactionRemovePacket({
     switch (guildId) {
       case String():
         dispatch<GuildMessageReactionRemoveArgs>(
-          event: Event.guildMessageReactionRemove,
+          event: .guildMessageReactionRemove,
           payload: (reaction: reaction),
         );
       default:
         dispatch<PrivateMessageReactionRemoveArgs>(
-          event: Event.privateMessageReactionRemove,
+          event: .privateMessageReactionRemove,
           payload: (reaction: reaction),
         );
     }

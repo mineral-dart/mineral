@@ -7,10 +7,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class GuildUpdatePacket({required final MarshallerContract _marshaller})
     implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.guildUpdate;
+  PacketType get packetType => .guildUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildUpdate};
+  Set<Event> get events => const {.guildUpdate};
 
   @override
   Future<void> listen(
@@ -26,7 +26,7 @@ final class GuildUpdatePacket({required final MarshallerContract _marshaller})
     final after = await _marshaller.serializers.guild.serialize(rawAfter);
 
     dispatch<GuildUpdateArgs>(
-      event: Event.guildUpdate,
+      event: .guildUpdate,
       payload: (before: before, after: after),
     );
   }

@@ -13,5 +13,5 @@ final class UnknownChannel({
   required final String name,
 }) extends Channel {
   @override
-  final ChannelType type = ChannelType.unknown;
+  final ChannelType type = .unknown;
 }

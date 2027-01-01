@@ -9,10 +9,10 @@ final class GuildSoundboardSoundDeletePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.guildSoundboardSoundDelete;
+  PacketType get packetType => .guildSoundboardSoundDelete;
 
   @override
-  Set<Event> get events => const {Event.guildSoundboardSoundDelete};
+  Set<Event> get events => const {.guildSoundboardSoundDelete};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -24,7 +24,7 @@ final class GuildSoundboardSoundDeletePacket({
     final soundId = Snowflake.parse(payload['sound_id'] as Object);
 
     dispatch<GuildSoundboardSoundDeleteArgs>(
-      event: Event.guildSoundboardSoundDelete,
+      event: .guildSoundboardSoundDelete,
       payload: (guild: guild, soundId: soundId),
     );
   }

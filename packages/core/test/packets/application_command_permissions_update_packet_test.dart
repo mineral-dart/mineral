@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/application_command_permissions_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -24,7 +23,7 @@ const _channelId = '555666777888999000';
 
 ShardMessage<dynamic> _buildShardMessage() => ShardMessage(
   type: 'APPLICATION_COMMAND_PERMISSIONS_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: {
     'id': _commandId,
@@ -123,7 +122,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildApplicationCommandPermissionsUpdate) {
+          if (event == .guildApplicationCommandPermissionsUpdate) {
             args = payload as GuildApplicationCommandPermissionsUpdateArgs;
           }
         }
@@ -143,7 +142,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildApplicationCommandPermissionsUpdate) {
+          if (event == .guildApplicationCommandPermissionsUpdate) {
             args = payload as GuildApplicationCommandPermissionsUpdateArgs;
           }
         }
@@ -165,7 +164,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildApplicationCommandPermissionsUpdate) {
+          if (event == .guildApplicationCommandPermissionsUpdate) {
             args = payload as GuildApplicationCommandPermissionsUpdateArgs;
           }
         }

@@ -17,18 +17,18 @@ class BotActivity({
   }
 
   factory playing(String name) {
-    return BotActivity(name: name, type: GamePresence.game);
+    return BotActivity(name: name, type: .game);
   }
 
   factory watching(String name) {
-    return BotActivity(name: name, type: GamePresence.watching);
+    return BotActivity(name: name, type: .watching);
   }
 
   factory listening(String name) {
-    return BotActivity(name: name, type: GamePresence.listening);
+    return BotActivity(name: name, type: .listening);
   }
 
   factory streaming(String name, String url) {
-    return BotActivity(name: name, type: GamePresence.streaming, url: url);
+    return BotActivity(name: name, type: .streaming, url: url);
   }
 }

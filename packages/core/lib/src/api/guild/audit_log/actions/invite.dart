@@ -10,7 +10,7 @@ final class InviteCreateAuditLog({
   required final bool temporary,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.inviteCreate, guildId, userId);
+  this : super(.inviteCreate, guildId, userId);
 }
 
 final class InviteUpdateAuditLog({
@@ -20,7 +20,7 @@ final class InviteUpdateAuditLog({
   required final String inviteCode,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.inviteUpdate, guildId, userId);
+  this : super(.inviteUpdate, guildId, userId);
 }
 
 final class InviteDeleteAuditLog({
@@ -30,5 +30,5 @@ final class InviteDeleteAuditLog({
   required final String inviteCode,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.inviteDelete, guildId, userId);
+  this : super(.inviteDelete, guildId, userId);
 }

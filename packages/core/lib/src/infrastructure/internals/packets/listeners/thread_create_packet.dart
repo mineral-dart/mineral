@@ -10,10 +10,10 @@ final class ThreadCreatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.threadCreate;
+  PacketType get packetType => .threadCreate;
 
   @override
-  Set<Event> get events => const {Event.guildThreadCreate};
+  Set<Event> get events => const {.guildThreadCreate};
 
   @override
   Future<void> listen(
@@ -30,7 +30,7 @@ final class ThreadCreatePacket({
     final thread = await _marshaller.serializers.channels.serialize(threadRaw);
 
     dispatch<GuildThreadCreateArgs>(
-      event: Event.guildThreadCreate,
+      event: .guildThreadCreate,
       payload: (guild: guild, channel: thread as ThreadChannel),
     );
   }

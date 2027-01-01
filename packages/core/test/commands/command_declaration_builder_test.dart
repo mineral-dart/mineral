@@ -63,12 +63,12 @@ void main() {
       });
 
       test('changes to global context', () {
-        builder.setContext(CommandContextType.global);
+        builder.setContext(.global);
         expect(builder.context, CommandContextType.global);
       });
 
       test('returns self for chaining', () {
-        final result = builder.setContext(CommandContextType.global);
+        final result = builder.setContext(.global);
         expect(result, same(builder));
       });
     });

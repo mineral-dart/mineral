@@ -1,5 +1,4 @@
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/voice_states.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/voice_state_update_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
@@ -33,7 +32,7 @@ Map<String, dynamic> _state(String? channelId, {bool mute = false}) => {
 
 ShardMessage<dynamic> _msg(Map<String, dynamic> payload) => ShardMessage(
   type: 'VOICE_STATE_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: payload,
 );

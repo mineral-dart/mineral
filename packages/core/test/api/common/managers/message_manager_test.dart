@@ -124,10 +124,7 @@ void main() {
     });
 
     test('bulkDelete leaves the messages Discord refuses', () async {
-      final recent = [
-        sentAgo(Duration.zero),
-        sentAgo(const Duration(days: 13)),
-      ];
+      final recent = [sentAgo(.zero), sentAgo(const Duration(days: 13))];
       final old = sentAgo(const Duration(days: 14));
 
       final left = await manager.bulkDelete([old, ...recent]);

@@ -8,7 +8,7 @@ typedef GuildAuditLogArgs = ({AuditLog audit});
 
 abstract class GuildAuditLogEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildAuditLog;
+  Event get event => .guildAuditLog;
 
   @override
   Function get handler =>
@@ -21,7 +21,7 @@ typedef GuildBanAddArgs = ({User user, Guild guild});
 
 abstract class GuildBanAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildBanAdd;
+  Event get event => .guildBanAdd;
 
   @override
   Function get handler =>
@@ -34,7 +34,7 @@ typedef GuildBanRemoveArgs = ({User user, Guild guild});
 
 abstract class GuildBanRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildBanRemove;
+  Event get event => .guildBanRemove;
 
   @override
   Function get handler =>
@@ -47,7 +47,7 @@ typedef GuildButtonClickArgs = ({GuildButtonContext ctx});
 
 abstract class GuildButtonClickEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildButtonClick;
+  Event get event => .guildButtonClick;
 
   @override
   Function get handler =>
@@ -60,7 +60,7 @@ typedef GuildChannelCreateArgs = ({GuildChannel channel});
 
 abstract class GuildChannelCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildChannelCreate;
+  Event get event => .guildChannelCreate;
 
   @override
   Function get handler =>
@@ -73,7 +73,7 @@ typedef GuildChannelDeleteArgs = ({GuildChannel? channel});
 
 abstract class GuildChannelDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildChannelDelete;
+  Event get event => .guildChannelDelete;
 
   @override
   Function get handler =>
@@ -86,7 +86,7 @@ typedef GuildChannelPinsUpdateArgs = ({Guild guild, GuildChannel channel});
 
 abstract class GuildChannelPinsUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildChannelPinsUpdate;
+  Event get event => .guildChannelPinsUpdate;
 
   @override
   Function get handler =>
@@ -99,7 +99,7 @@ typedef GuildChannelUpdateArgs = ({GuildChannel? before, GuildChannel after});
 
 abstract class GuildChannelUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildChannelUpdate;
+  Event get event => .guildChannelUpdate;
 
   @override
   Function get handler =>
@@ -112,7 +112,7 @@ typedef GuildCreateArgs = ({Guild guild});
 
 abstract class GuildCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildCreate;
+  Event get event => .guildCreate;
 
   @override
   Function get handler =>
@@ -125,7 +125,7 @@ typedef GuildDeleteArgs = ({Guild? guild});
 
 abstract class GuildDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildDelete;
+  Event get event => .guildDelete;
 
   @override
   Function get handler =>
@@ -138,7 +138,7 @@ typedef GuildUpdateArgs = ({Guild? before, Guild after});
 
 abstract class GuildUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildUpdate;
+  Event get event => .guildUpdate;
 
   @override
   Function get handler =>
@@ -151,7 +151,7 @@ typedef GuildEmojisUpdateArgs = ({Map<Snowflake, Emoji> emojis, Guild guild});
 
 abstract class GuildEmojisUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildEmojisUpdate;
+  Event get event => .guildEmojisUpdate;
 
   @override
   Function get handler =>
@@ -167,7 +167,7 @@ typedef GuildStickersUpdateArgs = ({
 
 abstract class GuildStickersUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildStickersUpdate;
+  Event get event => .guildStickersUpdate;
 
   @override
   Function get handler =>
@@ -180,7 +180,7 @@ typedef GuildMemberAddArgs = ({Member member, Guild guild});
 
 abstract class GuildMemberAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMemberAdd;
+  Event get event => .guildMemberAdd;
 
   @override
   Function get handler =>
@@ -193,7 +193,7 @@ typedef GuildMemberChunkArgs = ({Guild guild, List<Member> members});
 
 abstract class GuildMemberChunkEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMemberChunk;
+  Event get event => .guildMemberChunk;
 
   @override
   Function get handler =>
@@ -206,7 +206,7 @@ typedef GuildMemberRemoveArgs = ({User? user, Guild guild});
 
 abstract class GuildMemberRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMemberRemove;
+  Event get event => .guildMemberRemove;
 
   @override
   Function get handler =>
@@ -219,7 +219,7 @@ typedef GuildMemberUpdateArgs = ({Guild guild, Member? before, Member after});
 
 abstract class GuildMemberUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMemberUpdate;
+  Event get event => .guildMemberUpdate;
 
   @override
   Function get handler =>
@@ -234,7 +234,7 @@ typedef GuildMessageCreateArgs = ({GuildMessage message});
 
 abstract class GuildMessageCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageCreate;
+  Event get event => .guildMessageCreate;
 
   @override
   Function get handler =>
@@ -247,7 +247,7 @@ typedef GuildMessageUpdateArgs = ({GuildMessage? before, GuildMessage after});
 
 abstract class GuildMessageUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageUpdate;
+  Event get event => .guildMessageUpdate;
 
   @override
   Function get handler =>
@@ -265,7 +265,7 @@ typedef GuildMessageDeleteArgs = ({
 
 abstract class GuildMessageDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageDelete;
+  Event get event => .guildMessageDelete;
 
   @override
   Function get handler =>
@@ -289,7 +289,7 @@ typedef GuildMessageDeleteBulkArgs = ({
 
 abstract class GuildMessageDeleteBulkEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageDeleteBulk;
+  Event get event => .guildMessageDeleteBulk;
 
   @override
   Function get handler =>
@@ -308,7 +308,7 @@ typedef GuildMessageReactionAddArgs = ({MessageReaction reaction});
 
 abstract class GuildMessageReactionAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageReactionAdd;
+  Event get event => .guildMessageReactionAdd;
 
   @override
   Function get handler =>
@@ -321,7 +321,7 @@ typedef GuildMessageReactionRemoveArgs = ({MessageReaction reaction});
 
 abstract class GuildMessageReactionRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageReactionRemove;
+  Event get event => .guildMessageReactionRemove;
 
   @override
   Function get handler =>
@@ -338,7 +338,7 @@ typedef GuildMessageReactionRemoveAllArgs = ({
 
 abstract class GuildMessageReactionRemoveAllEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageReactionRemoveAll;
+  Event get event => .guildMessageReactionRemoveAll;
 
   @override
   Function get handler =>
@@ -358,7 +358,7 @@ typedef GuildMessageReactionRemoveEmojiArgs = ({
 abstract class GuildMessageReactionRemoveEmojiEvent
     extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMessageReactionRemoveEmoji;
+  Event get event => .guildMessageReactionRemoveEmoji;
 
   @override
   Function get handler =>
@@ -377,7 +377,7 @@ typedef GuildModalSubmitArgs<T> = ({GuildModalContext ctx, T data});
 
 abstract class GuildModalSubmitEvent<T> extends BaseListenableEvent {
   @override
-  Event get event => Event.guildModalSubmit;
+  Event get event => .guildModalSubmit;
 
   @override
   Function get handler =>
@@ -390,7 +390,7 @@ typedef GuildPollVoteAddArgs = ({PollAnswerVote<Message> answer, User user});
 
 abstract class GuildPollVoteAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildPollVoteAdd;
+  Event get event => .guildPollVoteAdd;
 
   @override
   Function get handler =>
@@ -403,7 +403,7 @@ typedef GuildPollVoteRemoveArgs = ({PollAnswerVote<Message> answer, User user});
 
 abstract class GuildPollVoteRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildPollVoteRemove;
+  Event get event => .guildPollVoteRemove;
 
   @override
   Function get handler =>
@@ -416,7 +416,7 @@ typedef GuildPresenceUpdateArgs = ({Member member, Presence presence});
 
 abstract class GuildPresenceUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildPresenceUpdate;
+  Event get event => .guildPresenceUpdate;
 
   @override
   Function get handler =>
@@ -429,7 +429,7 @@ typedef GuildRoleCreateArgs = ({Guild guild, Role role});
 
 abstract class GuildRolesCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRoleCreate;
+  Event get event => .guildRoleCreate;
 
   @override
   Function get handler =>
@@ -442,7 +442,7 @@ typedef GuildRoleDeleteArgs = ({Guild guild, Role? role});
 
 abstract class GuildRolesDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRoleDelete;
+  Event get event => .guildRoleDelete;
 
   @override
   Function get handler =>
@@ -455,7 +455,7 @@ typedef GuildRoleUpdateArgs = ({Guild guild, Role? before, Role after});
 
 abstract class GuildRolesUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRoleUpdate;
+  Event get event => .guildRoleUpdate;
 
   @override
   Function get handler =>
@@ -468,7 +468,7 @@ typedef GuildRuleCreateArgs = ({AutoModerationRule rule});
 
 abstract class GuildRuleCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRuleCreate;
+  Event get event => .guildRuleCreate;
 
   @override
   Function get handler =>
@@ -481,7 +481,7 @@ typedef GuildRuleDeleteArgs = ({AutoModerationRule rule});
 
 abstract class GuildRuleDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRuleDelete;
+  Event get event => .guildRuleDelete;
 
   @override
   Function get handler =>
@@ -494,7 +494,7 @@ typedef GuildRuleExecutionArgs = ({RuleExecution execution});
 
 abstract class GuildRuleExecutionEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRuleExecution;
+  Event get event => .guildRuleExecution;
 
   @override
   Function get handler =>
@@ -510,7 +510,7 @@ typedef GuildRuleUpdateArgs = ({
 
 abstract class GuildRuleUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRuleUpdate;
+  Event get event => .guildRuleUpdate;
 
   @override
   Function get handler =>
@@ -526,7 +526,7 @@ typedef GuildChannelSelectArgs = ({
 
 abstract class GuildChannelSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildChannelSelect;
+  Event get event => .guildChannelSelect;
 
   @override
   Function get handler =>
@@ -542,7 +542,7 @@ typedef GuildMemberSelectArgs = ({
 
 abstract class GuildMemberSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMemberSelect;
+  Event get event => .guildMemberSelect;
 
   @override
   Function get handler =>
@@ -558,7 +558,7 @@ typedef GuildMentionableSelectArgs = ({
 
 abstract class GuildMentionableSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildMentionableSelect;
+  Event get event => .guildMentionableSelect;
 
   @override
   Function get handler =>
@@ -571,7 +571,7 @@ typedef GuildRoleSelectArgs = ({GuildSelectContext ctx, List<Role> roles});
 
 abstract class GuildRoleSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildRoleSelect;
+  Event get event => .guildRoleSelect;
 
   @override
   Function get handler =>
@@ -584,7 +584,7 @@ typedef GuildTextSelectArgs = ({GuildSelectContext ctx, List<String> values});
 
 abstract class GuildTextSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildTextSelect;
+  Event get event => .guildTextSelect;
 
   @override
   Function get handler =>
@@ -597,7 +597,7 @@ typedef GuildThreadCreateArgs = ({Guild guild, ThreadChannel channel});
 
 abstract class GuildThreadCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadCreate;
+  Event get event => .guildThreadCreate;
 
   @override
   Function get handler =>
@@ -610,7 +610,7 @@ typedef GuildThreadDeleteArgs = ({ThreadChannel? thread, Guild guild});
 
 abstract class GuildThreadDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadDelete;
+  Event get event => .guildThreadDelete;
 
   @override
   Function get handler =>
@@ -623,7 +623,7 @@ typedef GuildThreadListSyncArgs = ({List<ThreadChannel> threads, Guild guild});
 
 abstract class GuildThreadListSyncEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadListSync;
+  Event get event => .guildThreadListSync;
 
   @override
   Function get handler =>
@@ -640,7 +640,7 @@ typedef GuildThreadMemberArgs = ({
 
 abstract class GuildThreadMemberAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadMemberAdd;
+  Event get event => .guildThreadMemberAdd;
 
   @override
   Function get handler =>
@@ -651,7 +651,7 @@ abstract class GuildThreadMemberAddEvent extends BaseListenableEvent {
 
 abstract class GuildThreadMemberRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadMemberRemove;
+  Event get event => .guildThreadMemberRemove;
 
   @override
   Function get handler =>
@@ -662,7 +662,7 @@ abstract class GuildThreadMemberRemoveEvent extends BaseListenableEvent {
 
 abstract class GuildThreadMemberUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadMemberUpdate;
+  Event get event => .guildThreadMemberUpdate;
 
   @override
   Function get handler =>
@@ -675,7 +675,7 @@ typedef GuildWebhooksUpdateArgs = ({Guild guild, GuildChannel? channel});
 
 abstract class GuildWebhooksUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildWebhooksUpdate;
+  Event get event => .guildWebhooksUpdate;
 
   @override
   Function get handler =>
@@ -692,7 +692,7 @@ typedef GuildThreadUpdateArgs = ({
 
 abstract class GuildThreadUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildThreadUpdate;
+  Event get event => .guildThreadUpdate;
 
   @override
   Function get handler =>
@@ -713,7 +713,7 @@ typedef GuildApplicationCommandPermissionsUpdateArgs = ({
 abstract class GuildApplicationCommandPermissionsUpdateEvent
     extends BaseListenableEvent {
   @override
-  Event get event => Event.guildApplicationCommandPermissionsUpdate;
+  Event get event => .guildApplicationCommandPermissionsUpdate;
 
   @override
   Function get handler =>
@@ -730,7 +730,7 @@ typedef GuildIntegrationsUpdateArgs = ({Guild guild});
 
 abstract class GuildIntegrationsUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildIntegrationsUpdate;
+  Event get event => .guildIntegrationsUpdate;
 
   @override
   Function get handler =>
@@ -743,7 +743,7 @@ typedef GuildIntegrationCreateArgs = ({Guild guild, Integration integration});
 
 abstract class GuildIntegrationCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildIntegrationCreate;
+  Event get event => .guildIntegrationCreate;
 
   @override
   Function get handler =>
@@ -756,7 +756,7 @@ typedef GuildIntegrationUpdateArgs = ({Guild guild, Integration integration});
 
 abstract class GuildIntegrationUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildIntegrationUpdate;
+  Event get event => .guildIntegrationUpdate;
 
   @override
   Function get handler =>
@@ -773,7 +773,7 @@ typedef GuildIntegrationDeleteArgs = ({
 
 abstract class GuildIntegrationDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildIntegrationDelete;
+  Event get event => .guildIntegrationDelete;
 
   @override
   Function get handler =>
@@ -794,7 +794,7 @@ typedef GuildScheduledEventCreateArgs = ({
 
 abstract class GuildScheduledEventCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildScheduledEventCreate;
+  Event get event => .guildScheduledEventCreate;
 
   @override
   Function get handler =>
@@ -811,7 +811,7 @@ typedef GuildScheduledEventUpdateArgs = ({
 
 abstract class GuildScheduledEventUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildScheduledEventUpdate;
+  Event get event => .guildScheduledEventUpdate;
 
   @override
   Function get handler =>
@@ -831,7 +831,7 @@ typedef GuildScheduledEventDeleteArgs = ({
 
 abstract class GuildScheduledEventDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildScheduledEventDelete;
+  Event get event => .guildScheduledEventDelete;
 
   @override
   Function get handler =>
@@ -848,7 +848,7 @@ typedef GuildScheduledEventUserAddArgs = ({
 
 abstract class GuildScheduledEventUserAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildScheduledEventUserAdd;
+  Event get event => .guildScheduledEventUserAdd;
 
   @override
   Function get handler =>
@@ -865,7 +865,7 @@ typedef GuildScheduledEventUserRemoveArgs = ({
 
 abstract class GuildScheduledEventUserRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildScheduledEventUserRemove;
+  Event get event => .guildScheduledEventUserRemove;
 
   @override
   Function get handler =>
@@ -888,7 +888,7 @@ typedef GuildVoiceChannelEffectSendArgs = ({
 
 abstract class GuildVoiceChannelEffectSendEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildVoiceChannelEffectSend;
+  Event get event => .guildVoiceChannelEffectSend;
 
   @override
   Function get handler =>
@@ -919,7 +919,7 @@ typedef GuildStageInstanceCreateArgs = ({Guild guild, StageInstance instance});
 
 abstract class GuildStageInstanceCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildStageInstanceCreate;
+  Event get event => .guildStageInstanceCreate;
 
   @override
   Function get handler =>
@@ -932,7 +932,7 @@ typedef GuildStageInstanceUpdateArgs = ({Guild guild, StageInstance instance});
 
 abstract class GuildStageInstanceUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildStageInstanceUpdate;
+  Event get event => .guildStageInstanceUpdate;
 
   @override
   Function get handler =>
@@ -945,7 +945,7 @@ typedef GuildStageInstanceDeleteArgs = ({Guild guild, StageInstance instance});
 
 abstract class GuildStageInstanceDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildStageInstanceDelete;
+  Event get event => .guildStageInstanceDelete;
 
   @override
   Function get handler =>
@@ -958,7 +958,7 @@ typedef GuildSoundboardSoundCreateArgs = ({Guild guild, SoundboardSound sound});
 
 abstract class GuildSoundboardSoundCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildSoundboardSoundCreate;
+  Event get event => .guildSoundboardSoundCreate;
 
   @override
   Function get handler =>
@@ -971,7 +971,7 @@ typedef GuildSoundboardSoundUpdateArgs = ({Guild guild, SoundboardSound sound});
 
 abstract class GuildSoundboardSoundUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildSoundboardSoundUpdate;
+  Event get event => .guildSoundboardSoundUpdate;
 
   @override
   Function get handler =>
@@ -984,7 +984,7 @@ typedef GuildSoundboardSoundDeleteArgs = ({Guild guild, Snowflake soundId});
 
 abstract class GuildSoundboardSoundDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildSoundboardSoundDelete;
+  Event get event => .guildSoundboardSoundDelete;
 
   @override
   Function get handler =>
@@ -1000,7 +1000,7 @@ typedef GuildSoundboardSoundsUpdateArgs = ({
 
 abstract class GuildSoundboardSoundsUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildSoundboardSoundsUpdate;
+  Event get event => .guildSoundboardSoundsUpdate;
 
   @override
   Function get handler =>
@@ -1016,7 +1016,7 @@ typedef GuildSoundboardSoundsArgs = ({
 
 abstract class GuildSoundboardSoundsEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildSoundboardSounds;
+  Event get event => .guildSoundboardSounds;
 
   @override
   Function get handler =>

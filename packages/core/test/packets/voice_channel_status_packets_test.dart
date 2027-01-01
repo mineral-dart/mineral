@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/channel_info_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_channel_start_time_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_channel_status_update_packet.dart';
@@ -23,7 +22,7 @@ GuildVoiceChannel _buildVoiceChannel(EntityContext ctx) => GuildVoiceChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.guildVoice,
+    type: .guildVoice,
     name: 'general-voice',
     description: null,
     guildId: Snowflake.parse(_guildId),
@@ -88,12 +87,7 @@ MockDataStore _ds({bool withChannel = true}) {
 }
 
 ShardMessage<dynamic> _message(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 void main() {
   group('VoiceChannelStatusUpdatePacket', () {

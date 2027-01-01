@@ -48,7 +48,7 @@ final class Button({
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
-    type: ButtonType.primary,
+    type: .primary,
     customId: customId,
     label: label,
     emoji: emoji,
@@ -61,7 +61,7 @@ final class Button({
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
-    type: ButtonType.secondary,
+    type: .secondary,
     customId: customId,
     label: label,
     emoji: emoji,
@@ -74,7 +74,7 @@ final class Button({
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
-    type: ButtonType.success,
+    type: .success,
     customId: customId,
     label: label,
     emoji: emoji,
@@ -87,7 +87,7 @@ final class Button({
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
-    type: ButtonType.danger,
+    type: .danger,
     customId: customId,
     label: label,
     emoji: emoji,
@@ -100,7 +100,7 @@ final class Button({
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
-    type: ButtonType.link,
+    type: .link,
     url: url,
     label: label,
     emoji: emoji,
@@ -113,7 +113,7 @@ final class Button({
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
-    type: ButtonType.premium,
+    type: .premium,
     skuId: skuId,
     label: label,
     emoji: emoji,

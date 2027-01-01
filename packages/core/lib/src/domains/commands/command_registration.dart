@@ -9,7 +9,7 @@ final class const CommandRegistration({
   required final Function handler,
   required final List<CommandOption> declaredOptions,
   final List<Guard> guards = const [],
-  final CommandKind kind = CommandKind.chatInput,
+  final CommandKind kind = .chatInput,
 
   /// Where the command is registered, `null` when it is not known.
   final CommandContextType? context,

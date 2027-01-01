@@ -409,7 +409,7 @@ void main() {
   group('every', () {
     test('rejects a non positive interval', () {
       expect(
-        () => scheduler.every(Duration.zero, () {}, name: 'x'),
+        () => scheduler.every(.zero, () {}, name: 'x'),
         throwsArgumentError,
       );
     });

@@ -12,10 +12,10 @@ final class AutomoderationActionExecutionPacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.autoModerationActionExecution;
+  PacketType get packetType => .autoModerationActionExecution;
 
   @override
-  Set<Event> get events => const {Event.guildRuleExecution};
+  Set<Event> get events => const {.guildRuleExecution};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -64,7 +64,7 @@ final class AutomoderationActionExecutionPacket({
     );
 
     dispatch<GuildRuleExecutionArgs>(
-      event: Event.guildRuleExecution,
+      event: .guildRuleExecution,
       payload: (execution: ruleExecution),
     );
   }

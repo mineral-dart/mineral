@@ -10,10 +10,10 @@ final class AutoModerationRuleUpdatePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.autoModerationRuleUpdate;
+  PacketType get packetType => .autoModerationRuleUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildRuleUpdate};
+  Set<Event> get events => const {.guildRuleUpdate};
 
   @override
   Future<void> listen(
@@ -31,7 +31,7 @@ final class AutoModerationRuleUpdatePacket({
     final after = await _marshaller.serializers.rules.serialize(rawAfterRule);
 
     dispatch<GuildRuleUpdateArgs>(
-      event: Event.guildRuleUpdate,
+      event: .guildRuleUpdate,
       payload: (before: before, after: after),
     );
   }

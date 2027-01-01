@@ -158,7 +158,7 @@ void main() {
             FatalGatewayException('nope', 4004),
             StackTrace.current,
           );
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
 
           expect(fatalCalls, equals(1));
           expect(fakeClient.disconnectCount, equals(1));
@@ -208,7 +208,7 @@ void main() {
           ),
           returnsNormally,
         );
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(fakeClient.disconnectCount, equals(0));
         expect(shard.authentication.intentionalDisconnect, isFalse);
@@ -470,7 +470,7 @@ void main() {
         await runZonedGuarded(() async {
           ShardNetworkError(shard).dispatch(4000); // resume code
           // Give the fire-and-forget future time to complete.
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
         }, (e, _) => uncaughtErrors.add(e));
 
         expect(
@@ -506,7 +506,7 @@ void main() {
         final uncaughtErrors = <Object>[];
         await runZonedGuarded(() async {
           ShardNetworkError(shard).dispatch(1000); // reconnect code
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
         }, (e, _) => uncaughtErrors.add(e));
 
         expect(
@@ -542,7 +542,7 @@ void main() {
         final uncaughtErrors = <Object>[];
         await runZonedGuarded(() async {
           ShardNetworkError(shard).dispatch(9999); // unknown code
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
         }, (e, _) => uncaughtErrors.add(e));
 
         expect(
@@ -576,7 +576,7 @@ void main() {
             () => ShardNetworkError(shard).dispatch(4004),
             returnsNormally,
           );
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
         }, (e, _) => uncaughtErrors.add(e));
 
         expect(
@@ -613,7 +613,7 @@ void main() {
   group('ShardDisconnectError enum', () {
     test('fatal codes include all expected Discord fatal codes', () {
       final fatalCodes = ShardDisconnectError.values
-          .where((e) => e.action == DisconnectAction.fatal)
+          .where((e) => e.action == .fatal)
           .map((e) => e.code)
           .toList();
 

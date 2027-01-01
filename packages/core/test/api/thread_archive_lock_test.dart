@@ -46,7 +46,7 @@ PublicThreadChannel _publicThread(EntityContext ctx) => PublicThreadChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake('777'),
-    type: ChannelType.guildPublicThread,
+    type: .guildPublicThread,
     name: 'incident',
     description: null,
     guildId: Snowflake('111'),
@@ -99,7 +99,7 @@ PrivateThreadChannel _privateThread(EntityContext ctx) => PrivateThreadChannel(
 void main() {
   group('ThreadChannelBuilder', () {
     test('setArchived and setLocked emit archived and locked', () {
-      final builder = ChannelBuilder.thread(ChannelType.guildPublicThread)
+      final builder = ChannelBuilder.thread(.guildPublicThread)
         ..setArchived(true)
         ..setLocked(false);
 
@@ -110,7 +110,7 @@ void main() {
     });
 
     test('archived and locked are absent when not set', () {
-      final json = ChannelBuilder.thread(ChannelType.guildPublicThread).build();
+      final json = ChannelBuilder.thread(.guildPublicThread).build();
 
       expect(json.containsKey('archived'), isFalse);
       expect(json.containsKey('locked'), isFalse);

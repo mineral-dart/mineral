@@ -36,7 +36,7 @@ final class ImageAsset(final List<String> _fragments, final String hash) {
   /// Builds the CDN url with the given [extension], optional [size] and
   /// the `animated` query flag.
   String makeUrl({
-    ImageExtension extension = ImageExtension.png,
+    ImageExtension extension = .png,
     int? size,
     bool animated = false,
   }) {

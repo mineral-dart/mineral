@@ -17,7 +17,7 @@ final class CommandInteractionDispatcher(
   required final EntityContext _ctx,
 }) implements InteractionDispatcherContract {
   @override
-  InteractionType get type => InteractionType.applicationCommand;
+  InteractionType get type => .applicationCommand;
 
   @override
   Future<void> dispatch(Map<String, dynamic> data) async {
@@ -53,7 +53,7 @@ final class CommandInteractionDispatcher(
     final dataData = rawData;
 
     final kind = CommandKind.of(dataData['type'] as int? ?? 1);
-    if (kind == CommandKind.user || kind == CommandKind.message) {
+    if (kind == .user || kind == .message) {
       return _handleContextMenu(data, kind);
     }
 
@@ -75,9 +75,9 @@ final class CommandInteractionDispatcher(
         }
 
         return switch (type) {
-          CommandType.subCommand => await _handleSubCommand(data, opt),
-          CommandType.subCommandGroup => await _handleGroups(data, opt),
-          CommandType.unknown => null,
+          .subCommand => await _handleSubCommand(data, opt),
+          .subCommandGroup => await _handleGroups(data, opt),
+          .unknown => null,
         };
       }
     }
@@ -174,19 +174,18 @@ final class CommandInteractionDispatcher(
   ) async {
     final guildId = interaction.guildId;
     return switch (type) {
-      CommandOptionType.user
+      .user
           when guildId != null &&
               !interaction.isResolvedOutsideGuild(value! as String) =>
         await interaction.resolveMember(guildId, value as String),
-      CommandOptionType.user => await interaction.resolveUser(value! as String),
-      CommandOptionType.channel => await _dataStore.channel.get(
+      .user => await interaction.resolveUser(value! as String),
+      .channel => await _dataStore.channel.get(value! as String, false),
+      .role when guildId != null => await interaction.resolveRole(
+        guildId,
         value! as String,
-        false,
       ),
-      CommandOptionType.role when guildId != null =>
-        await interaction.resolveRole(guildId, value! as String),
-      CommandOptionType.role => null,
-      CommandOptionType.attachment => _resolveAttachment(resolved, value),
+      .role => null,
+      .attachment => _resolveAttachment(resolved, value),
       _ => value,
     };
   }
@@ -227,13 +226,13 @@ final class CommandInteractionDispatcher(
 
     await _run(registration, data, () async {
       final commandContext = await switch (kind) {
-        CommandKind.user => UserCommandContext.fromMap(
+        .user => UserCommandContext.fromMap(
           _marshaller,
           _dataStore,
           _ctx,
           data,
         ),
-        CommandKind.message => MessageCommandContext.fromMap(
+        .message => MessageCommandContext.fromMap(
           _marshaller,
           _dataStore,
           _ctx,

@@ -12,7 +12,7 @@ import 'package:mineral/src/infrastructure/internals/marshaller/types/channel_fa
 final class GuildForumChannelFactory
     implements ChannelFactoryContract<GuildForumChannel> {
   @override
-  ChannelType get type => ChannelType.guildForum;
+  ChannelType get type => .guildForum;
 
   @override
   Future<Map<String, dynamic>> normalize(

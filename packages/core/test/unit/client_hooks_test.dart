@@ -74,7 +74,7 @@ void main() {
       ..events.ready((_) => throw StateError('event'));
 
     app.kernel.eventListener.dispatcher.dispatch<Object>(
-      event: Event.ready,
+      event: .ready,
       payload: 'not a bot',
     );
     await pumpEventQueue();

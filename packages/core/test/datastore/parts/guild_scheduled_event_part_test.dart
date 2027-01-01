@@ -1,4 +1,3 @@
-import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/guild_scheduled_event_part.dart';
 import 'package:test/test.dart';
@@ -105,9 +104,9 @@ void main() {
           guildId: '222222222222222222',
           channelId: '333333333333333333',
           name: 'Stage event',
-          privacyLevel: GuildScheduledEventPrivacyLevel.guildOnly,
+          privacyLevel: .guildOnly,
           scheduledStartTime: DateTime.parse('2026-06-01T18:00:00.000Z'),
-          entityType: GuildScheduledEventEntityType.voice,
+          entityType: .voice,
         );
 
         expect(http.calls, hasLength(1));
@@ -173,10 +172,10 @@ void main() {
           guildId: '222222222222222222',
           channelId: '333333333333333333',
           name: 'Stage event',
-          privacyLevel: GuildScheduledEventPrivacyLevel.guildOnly,
+          privacyLevel: .guildOnly,
           scheduledStartTime: utcStart.toLocal(),
           scheduledEndTime: utcEnd.toLocal(),
-          entityType: GuildScheduledEventEntityType.voice,
+          entityType: .voice,
         );
 
         final body = http.requests.single.body as Map<String, dynamic>;

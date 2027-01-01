@@ -9,10 +9,10 @@ final class GuildMemberUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.guildMemberUpdate;
+  PacketType get packetType => .guildMemberUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildMemberUpdate};
+  Set<Event> get events => const {.guildMemberUpdate};
 
   @override
   Future<void> listen(
@@ -31,7 +31,7 @@ final class GuildMemberUpdatePacket({
     final member = await _marshaller.serializers.member.serialize(rawMember);
 
     dispatch<GuildMemberUpdateArgs>(
-      event: Event.guildMemberUpdate,
+      event: .guildMemberUpdate,
       payload: (guild: guild, before: before, after: member),
     );
   }

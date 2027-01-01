@@ -3,7 +3,6 @@ import 'dart:convert';
 
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/utils/redact.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/infrastructure/internals/wss/dispatchers/shard_authentication.dart';
 import 'package:mineral/src/infrastructure/internals/wss/dispatchers/shard_data.dart';
@@ -119,7 +118,7 @@ final class Shard({
     if (message.content case ShardMessage(opCode: final code, :final payload)) {
       try {
         switch (code) {
-          case OpCode.hello:
+          case .hello:
             if (payload is! Map<String, dynamic>) {
               logger.error(
                 'OpCode.hello: expected Map payload, got ${payload.runtimeType}',
@@ -127,14 +126,14 @@ final class Shard({
               break;
             }
             authentication.identify(payload);
-          case OpCode.heartbeatAck:
+          case .heartbeatAck:
             authentication.ack();
-          case OpCode.reconnect:
+          case .reconnect:
             unawaited(
               Future.sync(() => authentication.resume())
                   .catchError(networkError.onReconnectError),
             );
-          case OpCode.invalidSession:
+          case .invalidSession:
             if (payload == true) {
               unawaited(
                 Future.sync(() => authentication.resume())
@@ -146,9 +145,9 @@ final class Shard({
                     .catchError(networkError.onReconnectError),
               );
             }
-          case OpCode.dispatch:
+          case .dispatch:
             dispatchEvent.dispatch(message);
-          case OpCode.heartbeat:
+          case .heartbeat:
             unawaited(
               Future.sync(() => authentication.heartbeat(requested: true))
                   .catchError(networkError.onReconnectError),

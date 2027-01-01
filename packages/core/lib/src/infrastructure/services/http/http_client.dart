@@ -90,11 +90,11 @@ class HttpClient._(
     }
 
     final req = switch (request.type) {
-      RequestType.json =>
+      .json =>
         http.Request(request.method!, request.url)
           ..headers.addAll(_serializeHeaders(request.headers))
           ..body = request.body != null ? jsonEncode(request.body) : '',
-      RequestType.formData =>
+      .formData =>
         http.MultipartRequest(request.method!, request.url)
           ..headers.addAll(_serializeHeaders(request.headers))
           ..fields['payload_json'] = jsonEncode(request.body)

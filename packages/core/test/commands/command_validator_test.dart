@@ -236,7 +236,7 @@ void main() {
     test('accepts the same name in another scope or kind', () {
       manager
         ..addCommand(_command())
-        ..addCommand(_command()..setContext(CommandContextType.global))
+        ..addCommand(_command()..setContext(.global))
         ..addCommand(
           UserCommandBuilder()
             ..setName('ban')

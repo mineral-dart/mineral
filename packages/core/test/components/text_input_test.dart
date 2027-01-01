@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 void main() {
   group('TextInput', () {
     test('generates valid Discord API JSON with minimal fields', () {
-      final input = TextInput('username', style: TextInputStyle.short);
+      final input = TextInput('username', style: .short);
 
       expect(
         input.toJson(),
@@ -18,7 +18,7 @@ void main() {
     });
 
     test('omits optional fields when not set', () {
-      final json = TextInput('id', style: TextInputStyle.short).toJson();
+      final json = TextInput('id', style: .short).toJson();
 
       expect(json.containsKey('min_length'), isFalse);
       expect(json.containsKey('max_length'), isFalse);
@@ -30,7 +30,7 @@ void main() {
     test('generates valid Discord API JSON with all fields', () {
       final input = TextInput(
         'feedback',
-        style: TextInputStyle.paragraph,
+        style: .paragraph,
         minLength: 10,
         maxLength: 500,
         placeholder: 'Tell us what you think...',
@@ -54,23 +54,19 @@ void main() {
     });
 
     test('generates valid Discord API JSON with short style', () {
-      final input = TextInput('name', style: TextInputStyle.short);
+      final input = TextInput('name', style: .short);
 
       expect(input.toJson()['style'], equals(1));
     });
 
     test('generates valid Discord API JSON with paragraph style', () {
-      final input = TextInput('bio', style: TextInputStyle.paragraph);
+      final input = TextInput('bio', style: .paragraph);
 
       expect(input.toJson()['style'], equals(2));
     });
 
     test('generates valid Discord API JSON with required false', () {
-      final input = TextInput(
-        'optional',
-        style: TextInputStyle.short,
-        isRequired: false,
-      );
+      final input = TextInput('optional', style: .short, isRequired: false);
 
       expect(input.toJson()['required'], equals(false));
     });

@@ -14,7 +14,7 @@ import 'package:test/test.dart';
 void main() {
   group('Separator', () {
     test('generates valid Discord API JSON with defaults', () {
-      final separator = Separator(true, SeparatorSize.small);
+      final separator = Separator(true, .small);
 
       expect(
         separator.toJson(),
@@ -27,7 +27,7 @@ void main() {
     });
 
     test('generates valid Discord API JSON with large spacing', () {
-      final separator = Separator(false, SeparatorSize.large);
+      final separator = Separator(false, .large);
 
       expect(
         separator.toJson(),

@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_delete_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/channel_update_cache_listener.dart';
@@ -44,12 +43,7 @@ Map<String, dynamic> _guildTextChannelPayload() => {
 };
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -130,7 +124,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildChannelCreate) {
+        if (event == .guildChannelCreate) {
           args = payload as GuildChannelCreateArgs;
         }
       }
@@ -215,7 +209,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildChannelUpdate) {
+        if (event == .guildChannelUpdate) {
           args = payload as GuildChannelUpdateArgs;
         }
       }
@@ -248,7 +242,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildChannelUpdate) {
+        if (event == .guildChannelUpdate) {
           args = payload as GuildChannelUpdateArgs;
         }
       }
@@ -314,7 +308,7 @@ void main() {
         bool Function(String?)? constraint,
       }) {
         events.add(event);
-        if (event == Event.privateChannelDelete) {
+        if (event == .privateChannelDelete) {
           args = payload as PrivateChannelDeleteArgs;
         }
       }
@@ -369,7 +363,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildChannelDelete) {
+        if (event == .guildChannelDelete) {
           args = payload as GuildChannelDeleteArgs;
         }
       }
@@ -443,7 +437,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildChannelPinsUpdate) {
+        if (event == .guildChannelPinsUpdate) {
           args = payload as GuildChannelPinsUpdateArgs;
         }
       }
@@ -469,7 +463,7 @@ GuildTextChannel _buildGuildTextChannel(EntityContext ctx) => GuildTextChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.guildText,
+    type: .guildText,
     name: 'general',
     description: null,
     guildId: Snowflake.parse(_guildId),

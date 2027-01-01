@@ -7,6 +7,5 @@ final class ApplicationCommandPermissionUpdateAuditLog({
   required final Snowflake applicationId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this
-    : super(AuditLogType.applicationCommandPermissionUpdate, guildId, userId);
+  this : super(.applicationCommandPermissionUpdate, guildId, userId);
 }

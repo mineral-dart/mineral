@@ -117,7 +117,7 @@ void main() {
 /// in [Event.value], so it is `dynamic` here too.
 Map<String, List<String>> _handlerSignatures() {
   final declaration = RegExp(
-    r'Event get event => Event\.(\w+);.*?FutureOr<void> handle\((.*?)\);',
+    r'Event get event => \.(\w+);.*?FutureOr<void> handle\((.*?)\);',
     dotAll: true,
   );
   final separator = RegExp(r',(?![^<]*>)');

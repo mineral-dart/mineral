@@ -88,11 +88,11 @@ void main() {
         intent: 0,
         version: 10,
         encoding: JsonEncoderStrategy(logger: logger),
-        maxReconnectDelay: Duration.zero,
+        maxReconnectDelay: .zero,
       ),
       logger: logger,
       plan: ids == null ? null : ShardPlan(total: 4, ids: ids),
-      identifyLimiter: limiter ?? LocalIdentifyLimiter(window: Duration.zero),
+      identifyLimiter: limiter ?? LocalIdentifyLimiter(window: .zero),
       httpClient: FakeHttpClient(
         const [],
         (_) => <String, dynamic>{
@@ -287,7 +287,7 @@ void main() {
     };
 
     final storage = MemoryStorage();
-    final limiter = LocalIdentifyLimiter(window: Duration.zero);
+    final limiter = LocalIdentifyLimiter(window: .zero);
     final registrations = <int, List<String>>{0: [], 1: []};
     final ready = <int>[];
     final tasks = <(int, String)>[];
@@ -326,7 +326,7 @@ void main() {
       );
       clients.add(client);
       client
-        ..register<_Command>(() => _Command('ping', CommandContextType.global))
+        ..register<_Command>(() => _Command('ping', .global))
         ..events.ready((_) => ready.add(shard))
         ..scheduler.handle('unban', (task) => tasks.add((shard, task.id)));
       await client.init();

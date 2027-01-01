@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/events/contracts/private_events.dart';
-import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 
 final class PrivateBucket(final EventBucket _events) {
   void messageCreate(FutureOr<void> Function(PrivateMessage message) handle) =>
       _events.make(
-        Event.privateMessageCreate,
+        .privateMessageCreate,
         (PrivateMessageCreateArgs p) => handle(p.message),
       );
 
@@ -16,7 +15,7 @@ final class PrivateBucket(final EventBucket _events) {
     FutureOr<void> Function(PrivateMessage? before, PrivateMessage after)
     handle,
   ) => _events.make(
-    Event.privateMessageUpdate,
+    .privateMessageUpdate,
     (PrivateMessageUpdateArgs p) => handle(p.before, p.after),
   );
 
@@ -28,20 +27,20 @@ final class PrivateBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.privateMessageDelete,
+    .privateMessageDelete,
     (PrivateMessageDeleteArgs p) => handle(p.channel, p.messageId, p.message),
   );
 
   void channelCreate(FutureOr<void> Function(PrivateChannel channel) handle) =>
       _events.make(
-        Event.privateChannelCreate,
+        .privateChannelCreate,
         (PrivateChannelCreateArgs p) => handle(p.channel),
       );
 
   void channelPinsUpdate(
     FutureOr<void> Function(PrivateChannel channel) handle,
   ) => _events.make(
-    Event.privateChannelPinsUpdate,
+    .privateChannelPinsUpdate,
     (PrivateChannelPinsUpdateArgs p) => handle(p.channel),
   );
 
@@ -49,7 +48,7 @@ final class PrivateBucket(final EventBucket _events) {
     FutureOr<void> Function(PrivateButtonContext ctx) handle, {
     String? customId,
   }) => _events.make(
-    Event.privateButtonClick,
+    .privateButtonClick,
     (PrivateButtonClickArgs p) => handle(p.ctx),
     customId: customId,
   );
@@ -58,7 +57,7 @@ final class PrivateBucket(final EventBucket _events) {
     FutureOr<void> Function(PrivateModalContext ctx, T data) handle, {
     String? customId,
   }) => _events.make(
-    Event.privateModalSubmit,
+    .privateModalSubmit,
     (PrivateModalSubmitArgs<T> p) => handle(p.ctx, p.data),
     customId: customId,
   );
@@ -68,7 +67,7 @@ final class PrivateBucket(final EventBucket _events) {
     handle, {
     String? customId,
   }) => _events.make(
-    Event.privateUserSelect,
+    .privateUserSelect,
     (PrivateUserSelectArgs p) => handle(p.ctx, p.users),
     customId: customId,
   );
@@ -78,7 +77,7 @@ final class PrivateBucket(final EventBucket _events) {
     handle, {
     String? customId,
   }) => _events.make(
-    Event.privateTextSelect,
+    .privateTextSelect,
     (PrivateTextSelectArgs p) => handle(p.ctx, p.values),
     customId: customId,
   );
@@ -86,21 +85,21 @@ final class PrivateBucket(final EventBucket _events) {
   void messageReactionAdd(
     FutureOr<void> Function(MessageReaction reaction) handle,
   ) => _events.make(
-    Event.privateMessageReactionAdd,
+    .privateMessageReactionAdd,
     (PrivateMessageReactionAddArgs p) => handle(p.reaction),
   );
 
   void messageReactionRemove(
     FutureOr<void> Function(MessageReaction reaction) handle,
   ) => _events.make(
-    Event.privateMessageReactionRemove,
+    .privateMessageReactionRemove,
     (PrivateMessageReactionRemoveArgs p) => handle(p.reaction),
   );
 
   void messageReactionRemoveAll(
     FutureOr<void> Function(PrivateChannel channel, Message message) handle,
   ) => _events.make(
-    Event.privateMessageReactionRemoveAll,
+    .privateMessageReactionRemoveAll,
     (PrivateMessageReactionRemoveAllArgs p) => handle(p.channel, p.message),
   );
 
@@ -112,7 +111,7 @@ final class PrivateBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.privateMessageReactionRemoveEmoji,
+    .privateMessageReactionRemoveEmoji,
     (PrivateMessageReactionRemoveEmojiArgs p) =>
         handle(p.channel, p.message, p.emoji),
   );
@@ -120,14 +119,14 @@ final class PrivateBucket(final EventBucket _events) {
   void pollVoteAdd(
     FutureOr<void> Function(PollAnswerVote<Message> answer, User user) handle,
   ) => _events.make(
-    Event.privatePollVoteAdd,
+    .privatePollVoteAdd,
     (PrivatePollVoteAddArgs p) => handle(p.answer, p.user),
   );
 
   void pollVoteRemove(
     FutureOr<void> Function(PollAnswerVote<Message> answer, User user) handle,
   ) => _events.make(
-    Event.privatePollVoteRemove,
+    .privatePollVoteRemove,
     (PrivatePollVoteRemoveArgs p) => handle(p.answer, p.user),
   );
 }

@@ -9,10 +9,10 @@ final class GuildRoleCreatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.guildRoleCreate;
+  PacketType get packetType => .guildRoleCreate;
 
   @override
-  Set<Event> get events => const {Event.guildRoleCreate};
+  Set<Event> get events => const {.guildRoleCreate};
 
   @override
   Future<void> listen(
@@ -27,7 +27,7 @@ final class GuildRoleCreatePacket({
 
     final role = await _marshaller.serializers.role.serialize(rawRole);
     dispatch<GuildRoleCreateArgs>(
-      event: Event.guildRoleCreate,
+      event: .guildRoleCreate,
       payload: (guild: guild, role: role),
     );
   }

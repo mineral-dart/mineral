@@ -311,7 +311,7 @@ final class ModalBuilder(final String _customId) {
   void addTextInput({
     required String customId,
     required String label,
-    TextInputStyle style = TextInputStyle.short,
+    TextInputStyle style = .short,
     String? placeholder,
     String? value,
     int? minLength,

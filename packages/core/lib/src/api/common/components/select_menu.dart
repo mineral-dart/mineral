@@ -83,7 +83,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     int? maxValues,
     bool? disabled,
   }) => SelectMenu(
-    ComponentType.textSelectMenu,
+    .textSelectMenu,
     customId,
     placeholder: placeholder,
     minValues: minValues,
@@ -101,7 +101,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     List<Snowflake> defaultValues = const [],
     List<ChannelType> channelTypes = const [],
   }) => SelectMenu<String>(
-    ComponentType.channelSelectMenu,
+    .channelSelectMenu,
     customId,
     placeholder: placeholder,
     minValues: minValues,
@@ -119,7 +119,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     bool? disabled,
     List<Snowflake> defaultValues = const [],
   }) => SelectMenu(
-    ComponentType.userSelectMenu,
+    .userSelectMenu,
     customId,
     placeholder: placeholder,
     minValues: minValues,
@@ -136,7 +136,7 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
     bool? disabled,
     List<Snowflake> defaultValues = const [],
   }) => SelectMenu(
-    ComponentType.roleSelectMenu,
+    .roleSelectMenu,
     customId,
     placeholder: placeholder,
     minValues: minValues,
@@ -193,15 +193,14 @@ final class SelectMenu<T> implements MessageComponent, ModalComponent {
             (e) => {
               'id': e.value,
               'type': switch (_type) {
-                ComponentType.userSelectMenu => 'user',
-                ComponentType.roleSelectMenu => 'role',
-                ComponentType.channelSelectMenu => 'channel',
-                ComponentType.mentionableSelectMenu =>
-                  throw InvalidComponentException(
-                    'A mentionable select menu needs typed default values: '
-                    'use defaultUsers and defaultRoles instead of '
-                    'defaultValues',
-                  ),
+                .userSelectMenu => 'user',
+                .roleSelectMenu => 'role',
+                .channelSelectMenu => 'channel',
+                .mentionableSelectMenu => throw InvalidComponentException(
+                  'A mentionable select menu needs typed default values: '
+                  'use defaultUsers and defaultRoles instead of '
+                  'defaultValues',
+                ),
                 _ => throw InvalidComponentException(
                   'Invalid select menu type',
                 ),

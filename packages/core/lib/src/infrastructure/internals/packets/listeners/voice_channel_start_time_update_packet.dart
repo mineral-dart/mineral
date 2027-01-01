@@ -11,10 +11,10 @@ final class VoiceChannelStartTimeUpdatePacket({
   required final LoggerContract _logger,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.voiceChannelStartTimeUpdate;
+  PacketType get packetType => .voiceChannelStartTimeUpdate;
 
   @override
-  Set<Event> get events => const {Event.voiceChannelStartTimeUpdate};
+  Set<Event> get events => const {.voiceChannelStartTimeUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -53,7 +53,7 @@ final class VoiceChannelStartTimeUpdatePacket({
     final seconds = rawSeconds is int ? rawSeconds : null;
 
     dispatch<VoiceChannelStartTimeUpdateArgs>(
-      event: Event.voiceChannelStartTimeUpdate,
+      event: .voiceChannelStartTimeUpdate,
       payload: (
         guild: guild,
         channel: channel,

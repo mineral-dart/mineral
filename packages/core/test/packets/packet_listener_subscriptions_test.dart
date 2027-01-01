@@ -13,8 +13,8 @@ final _classPattern = RegExp(
   r'(ListenablePacket|EventPacket|ChangePacket)\b',
 );
 final _eventsPattern = RegExp(r'Set<Event> get events =>\s+const \{([^}]*)\}');
-final _eventPattern = RegExp(r'Event\.(\w+)');
-final _dispatchPattern = RegExp(r'event: Event\.(\w+)');
+final _eventPattern = RegExp(r'\.(\w+)');
+final _dispatchPattern = RegExp(r'event: \.(\w+)');
 
 typedef _Packet = ({String name, String contract, String source});
 

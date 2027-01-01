@@ -48,7 +48,7 @@ final class CheckboxGroup(
   final int? maxValues,
   final bool? isRequired,
 }) implements ModalComponent {
-  ComponentType get type => ComponentType.checkboxGroup;
+  ComponentType get type => .checkboxGroup;
 
   /// Creates a checkbox group.
   ///

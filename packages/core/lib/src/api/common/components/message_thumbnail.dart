@@ -13,9 +13,9 @@ enum ThumbnailSize(final int value) {
 
 final class Thumbnail(
   final MediaItem media, {
-  final ThumbnailSize size = ThumbnailSize.largeResponsive,
+  final ThumbnailSize size = .largeResponsive,
 }) implements MessageComponent {
-  ComponentType get type => ComponentType.thumbnail;
+  ComponentType get type => .thumbnail;
   @override
   Map<String, dynamic> toJson() {
     return {
@@ -30,7 +30,7 @@ final class Thumbnail(
       },
       if (media.description != null) 'description': media.description,
       if (media.spoiler != null) 'spoiler': media.spoiler,
-      if (size != ThumbnailSize.largeResponsive) 'size': size.value,
+      if (size != .largeResponsive) 'size': size.value,
     };
   }
 }

@@ -50,41 +50,39 @@ void main() {
   test('a member without role has no permission', () async {
     final permissions = await permissionsOf();
 
-    expect(permissions.has(Permission.banMembers), isFalse);
+    expect(permissions.has(.banMembers), isFalse);
     expect(permissions.list, isEmpty);
   });
 
   test('the permissions of the roles are added together', () async {
     final permissions = await permissionsOf(
       roles: [
-        role([Permission.banMembers]),
-        role([Permission.kickMembers, Permission.viewChannel]),
+        role([.banMembers]),
+        role([.kickMembers, .viewChannel]),
       ],
     );
 
-    expect(permissions.has(Permission.banMembers), isTrue);
-    expect(permissions.has(Permission.kickMembers), isTrue);
-    expect(permissions.has(Permission.manageChannels), isFalse);
+    expect(permissions.has(.banMembers), isTrue);
+    expect(permissions.has(.kickMembers), isTrue);
+    expect(permissions.has(.manageChannels), isFalse);
   });
 
   test('the role of the guild id applies to everyone', () async {
-    final everyone = role([Permission.sendMessages], id: guild.id);
+    final everyone = role([.sendMessages], id: guild.id);
 
     final permissions = await permissionsOf(roles: [everyone]);
 
-    expect(permissions.has(Permission.sendMessages), isTrue);
+    expect(permissions.has(.sendMessages), isTrue);
   });
 
   test('administrator grants every permission', () async {
     final permissions = await permissionsOf(
       roles: [
-        role([Permission.administrator]),
+        role([.administrator]),
       ],
     );
 
-    for (final permission in Permission.values.where(
-      (p) => p != Permission.unknown,
-    )) {
+    for (final permission in Permission.values.where((p) => p != .unknown)) {
       expect(permissions.has(permission), isTrue, reason: '$permission');
     }
   });
@@ -94,8 +92,8 @@ void main() {
 
     final permissions = await permissionsOf(in_: owned);
 
-    expect(permissions.has(Permission.manageGuilds), isTrue);
-    expect(permissions.has(Permission.administrator), isTrue);
+    expect(permissions.has(.manageGuilds), isTrue);
+    expect(permissions.has(.administrator), isTrue);
   });
 
   test('a member that was not seeded has no permission', () async {
@@ -104,12 +102,11 @@ void main() {
       permissions = ctx.member.permissions;
     }, invokedBy: user);
 
-    expect(permissions.has(Permission.banMembers), isFalse);
+    expect(permissions.has(.banMembers), isFalse);
   });
 
   test('the role payload carries its permissions', () {
-    final json = role([Permission.banMembers, Permission.kickMembers])
-        .toRawJson();
+    final json = role([.banMembers, .kickMembers]).toRawJson();
 
     expect(json['permissions'], '6');
   });

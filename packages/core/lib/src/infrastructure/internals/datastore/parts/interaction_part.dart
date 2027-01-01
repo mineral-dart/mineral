@@ -19,7 +19,7 @@ final class InteractionPart(
     MessageBuilder builder,
     bool ephemeral,
   ) => _respond(
-    InteractionCallbackType.channelMessageWithSource,
+    .channelMessageWithSource,
     id,
     token,
     builder,
@@ -31,7 +31,7 @@ final class InteractionPart(
     Snowflake id,
     String token,
     MessageBuilder builder,
-  ) => _respond(InteractionCallbackType.updateMessage, id, token, builder);
+  ) => _respond(.updateMessage, id, token, builder);
 
   Future<void> _respond(
     InteractionCallbackType type,

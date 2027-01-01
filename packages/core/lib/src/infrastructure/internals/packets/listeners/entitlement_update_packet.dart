@@ -6,10 +6,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 final class EntitlementUpdatePacket implements EventPacket {
   @override
-  PacketType get packetType => PacketType.entitlementUpdate;
+  PacketType get packetType => .entitlementUpdate;
 
   @override
-  Set<Event> get events => const {Event.entitlementUpdate};
+  Set<Event> get events => const {.entitlementUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -18,7 +18,7 @@ final class EntitlementUpdatePacket implements EventPacket {
     );
 
     dispatch<EntitlementUpdateArgs>(
-      event: Event.entitlementUpdate,
+      event: .entitlementUpdate,
       payload: (entitlement: entitlement),
     );
   }

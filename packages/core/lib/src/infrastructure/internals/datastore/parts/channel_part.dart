@@ -194,7 +194,7 @@ final class ChannelPart(super.marshaller, super.dataStore)
     ChannelPermissionOverwrite overwrite, {
     String? reason,
   }) async {
-    if (overwrite.type == ChannelPermissionOverwriteType.unknown) {
+    if (overwrite.type == .unknown) {
       throw ArgumentError.value(
         overwrite.type,
         'overwrite',

@@ -103,7 +103,7 @@ void main() {
     () async {
       final edits = <(String?, String?)>[];
       bot.on(
-        Event.guildMessageUpdate,
+        .guildMessageUpdate,
         (GuildMessageUpdateArgs p) =>
             edits.add((p.before?.content, p.after.content)),
       );
@@ -122,7 +122,7 @@ void main() {
     () async {
       final edits = <(String?, String?)>[];
       bot.on(
-        Event.privateMessageUpdate,
+        .privateMessageUpdate,
         (PrivateMessageUpdateArgs p) =>
             edits.add((p.before?.content, p.after.content)),
       );
@@ -148,24 +148,21 @@ void main() {
 
   group('while a guild is held', () {
     setUp(() async {
-      await bot.send(PacketType.messageUpdate, _edit('first', guild: _guild));
+      await bot.send(.messageUpdate, _edit('first', guild: _guild));
       expect(cache.inner.store, isEmpty);
     });
 
     test('another guild does not wait', () async {
-      await bot.send(
-        PacketType.messageUpdate,
-        _edit('other', guild: _otherGuild),
-      );
+      await bot.send(.messageUpdate, _edit('other', guild: _otherGuild));
 
       expect(cache.inner.store, hasLength(1));
     });
 
     test('an interaction does not wait', () async {
-      final probe = _Probe(PacketType.interactionCreate);
+      final probe = _Probe(.interactionCreate);
       bot.packets.subscribe(probe);
 
-      await bot.send(PacketType.interactionCreate, {
+      await bot.send(.interactionCreate, {
         'type': 1,
         'guild_id': _guild,
         'data': <String, dynamic>{},
@@ -175,10 +172,10 @@ void main() {
     });
 
     test('a packet that only reads the cache waits', () async {
-      final probe = _Probe(PacketType.webhooksUpdate);
+      final probe = _Probe(.webhooksUpdate);
       bot.packets.subscribe(probe);
 
-      await bot.send(PacketType.webhooksUpdate, {'guild_id': _guild});
+      await bot.send(.webhooksUpdate, {'guild_id': _guild});
       expect(probe.calls, 0);
 
       cache.release();
@@ -189,24 +186,24 @@ void main() {
 
   test('a packet that only reads the cache holds nothing', () async {
     final slow = Completer<void>();
-    final probe = _Probe(PacketType.webhooksUpdate, until: slow.future);
+    final probe = _Probe(.webhooksUpdate, until: slow.future);
     bot.packets.subscribe(probe);
     addTearDown(slow.complete);
 
-    await bot.send(PacketType.webhooksUpdate, {'guild_id': _guild});
-    await bot.send(PacketType.webhooksUpdate, {'guild_id': _guild});
+    await bot.send(.webhooksUpdate, {'guild_id': _guild});
+    await bot.send(.webhooksUpdate, {'guild_id': _guild});
 
     expect(probe.calls, 2);
   });
 
   test('without a cache, no packet waits', () async {
     final slow = Completer<void>();
-    final probe = _Probe(PacketType.guildMemberChunk, until: slow.future);
+    final probe = _Probe(.guildMemberChunk, until: slow.future);
     addTearDown(slow.complete);
     final uncached = PacketHarness()..packets.subscribe(probe);
 
-    await uncached.send(PacketType.guildMemberChunk, {'guild_id': _guild});
-    await uncached.send(PacketType.guildMemberChunk, {'guild_id': _guild});
+    await uncached.send(.guildMemberChunk, {'guild_id': _guild});
+    await uncached.send(.guildMemberChunk, {'guild_id': _guild});
 
     expect(probe.calls, 2);
   });

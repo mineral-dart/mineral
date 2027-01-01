@@ -9,7 +9,6 @@ import 'package:mineral/src/domains/common/runtime_state.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/modal_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
@@ -68,7 +67,7 @@ final class _RecordingComponents
 
 Map<String, dynamic> _payload(
   List<Map<String, dynamic>> components, {
-  InteractionContextType context = InteractionContextType.botDm,
+  InteractionContextType context = .botDm,
 }) => {
   'id': '1100000000000000001',
   'application_id': '1100000000000000002',
@@ -90,7 +89,7 @@ Map<String, dynamic> _payload(
 
 ShardMessage<dynamic> _msg(Map<String, dynamic> payload) => ShardMessage(
   type: 'INTERACTION_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: payload,
 );
@@ -131,7 +130,7 @@ void main() {
 
   Future<void> submit(
     List<Map<String, dynamic>> rows, {
-    InteractionContextType context = InteractionContextType.botDm,
+    InteractionContextType context = .botDm,
   }) async {
     await packet.listen(
       _msg(_payload(rows, context: context)),
@@ -145,7 +144,7 @@ void main() {
   ) async {
     Map<String, dynamic>? data;
     listener.listen(
-      event: Event.privateModalSubmit,
+      event: .privateModalSubmit,
       handle: (PrivateModalSubmitArgs<Map<String, dynamic>> p) {
         data = p.data;
       },
@@ -251,7 +250,7 @@ void main() {
     () async {
       Map<String, String>? typed;
       listener.listen(
-        event: Event.privateModalSubmit,
+        event: .privateModalSubmit,
         handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
           typed = p.data;
         },

@@ -8,7 +8,7 @@ typedef PrivateButtonClickArgs = ({PrivateButtonContext ctx});
 
 abstract class PrivateButtonClickEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateButtonClick;
+  Event get event => .privateButtonClick;
 
   @override
   Function get handler =>
@@ -21,7 +21,7 @@ typedef PrivateChannelCreateArgs = ({PrivateChannel channel});
 
 abstract class PrivateChannelCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateChannelCreate;
+  Event get event => .privateChannelCreate;
 
   @override
   Function get handler =>
@@ -34,7 +34,7 @@ typedef PrivateChannelDeleteArgs = ({PrivateChannel channel});
 
 abstract class PrivateChannelDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateChannelDelete;
+  Event get event => .privateChannelDelete;
 
   @override
   Function get handler =>
@@ -47,7 +47,7 @@ typedef PrivateChannelPinsUpdateArgs = ({PrivateChannel channel});
 
 abstract class PrivateChannelPinsUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateChannelPinsUpdate;
+  Event get event => .privateChannelPinsUpdate;
 
   @override
   Function get handler =>
@@ -63,7 +63,7 @@ typedef PrivateChannelUpdateArgs = ({
 
 abstract class PrivateChannelUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateChannelUpdate;
+  Event get event => .privateChannelUpdate;
 
   @override
   Function get handler =>
@@ -76,7 +76,7 @@ typedef PrivateMessageCreateArgs = ({PrivateMessage message});
 
 abstract class PrivateMessageCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageCreate;
+  Event get event => .privateMessageCreate;
 
   @override
   Function get handler =>
@@ -92,7 +92,7 @@ typedef PrivateMessageUpdateArgs = ({
 
 abstract class PrivateMessageUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageUpdate;
+  Event get event => .privateMessageUpdate;
 
   @override
   Function get handler =>
@@ -109,7 +109,7 @@ typedef PrivateMessageDeleteArgs = ({
 
 abstract class PrivateMessageDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageDelete;
+  Event get event => .privateMessageDelete;
 
   @override
   Function get handler =>
@@ -126,7 +126,7 @@ typedef PrivateMessageReactionAddArgs = ({MessageReaction reaction});
 
 abstract class PrivateMessageReactionAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageReactionAdd;
+  Event get event => .privateMessageReactionAdd;
 
   @override
   Function get handler =>
@@ -139,7 +139,7 @@ typedef PrivateMessageReactionRemoveArgs = ({MessageReaction reaction});
 
 abstract class PrivateMessageReactionRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageReactionRemove;
+  Event get event => .privateMessageReactionRemove;
 
   @override
   Function get handler =>
@@ -156,7 +156,7 @@ typedef PrivateMessageReactionRemoveAllArgs = ({
 abstract class PrivateMessageReactionRemoveAllEvent
     extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageReactionRemoveAll;
+  Event get event => .privateMessageReactionRemoveAll;
 
   @override
   Function get handler =>
@@ -174,7 +174,7 @@ typedef PrivateMessageReactionRemoveEmojiArgs = ({
 abstract class PrivateMessageReactionRemoveEmojiEvent
     extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMessageReactionRemoveEmoji;
+  Event get event => .privateMessageReactionRemoveEmoji;
 
   @override
   Function get handler =>
@@ -192,7 +192,7 @@ typedef PrivateModalSubmitArgs<T> = ({PrivateModalContext ctx, T data});
 
 abstract class PrivateModalSubmitEvent<T> extends BaseListenableEvent {
   @override
-  Event get event => Event.privateModalSubmit;
+  Event get event => .privateModalSubmit;
 
   @override
   Function get handler =>
@@ -205,7 +205,7 @@ typedef PrivatePollVoteAddArgs = ({PollAnswerVote<Message> answer, User user});
 
 abstract class PrivatePollVoteAddEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privatePollVoteAdd;
+  Event get event => .privatePollVoteAdd;
 
   @override
   Function get handler =>
@@ -221,7 +221,7 @@ typedef PrivatePollVoteRemoveArgs = ({
 
 abstract class PrivatePollVoteRemoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privatePollVoteRemove;
+  Event get event => .privatePollVoteRemove;
 
   @override
   Function get handler =>
@@ -237,7 +237,7 @@ typedef PrivateMentionableSelectArgs = ({
 
 abstract class PrivateMentionableSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateMentionableSelect;
+  Event get event => .privateMentionableSelect;
 
   @override
   Function get handler =>
@@ -253,7 +253,7 @@ typedef PrivateTextSelectArgs = ({
 
 abstract class PrivateTextSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateTextSelect;
+  Event get event => .privateTextSelect;
 
   @override
   Function get handler =>
@@ -266,7 +266,7 @@ typedef PrivateUserSelectArgs = ({PrivateSelectContext ctx, List<User> users});
 
 abstract class PrivateUserSelectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.privateUserSelect;
+  Event get event => .privateUserSelect;
 
   @override
   Function get handler =>

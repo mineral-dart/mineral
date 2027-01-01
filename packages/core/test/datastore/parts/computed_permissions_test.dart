@@ -45,7 +45,7 @@ void main() {
         equals('/guilds/222/permissions/member/111'),
       );
       expect(result.raw, equals(8));
-      expect(result.has(Permission.administrator), isTrue);
+      expect(result.has(.administrator), isTrue);
     });
 
     test('member channel permissions without implicit', () async {
@@ -135,7 +135,7 @@ void main() {
       timeout: MemberTimeout(duration: null),
       mfaEnabled: false,
       locale: null,
-      premiumType: PremiumTier.none,
+      premiumType: .none,
       joinedAt: null,
       permissions: Permissions.fromInt(0),
       accentColor: null,

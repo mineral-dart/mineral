@@ -9,12 +9,12 @@ final class MessageReactionRemoveAllPacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.messageReactionRemoveAll;
+  PacketType get packetType => .messageReactionRemoveAll;
 
   @override
   Set<Event> get events => const {
-    Event.guildMessageReactionRemoveAll,
-    Event.privateMessageReactionRemoveAll,
+    .guildMessageReactionRemoveAll,
+    .privateMessageReactionRemoveAll,
   };
 
   @override
@@ -44,7 +44,7 @@ final class MessageReactionRemoveAllPacket({
     final guild = await _dataStore.guild.get(guildId.value, false);
 
     dispatch<GuildMessageReactionRemoveAllArgs>(
-      event: Event.guildMessageReactionRemoveAll,
+      event: .guildMessageReactionRemoveAll,
       payload: (guild: guild, channel: channel!, message: message! as Message),
     );
   }
@@ -61,7 +61,7 @@ final class MessageReactionRemoveAllPacket({
     final message = await channel?.messages.getOrFail(messageId);
 
     dispatch<PrivateMessageReactionRemoveAllArgs>(
-      event: Event.privateMessageReactionRemoveAll,
+      event: .privateMessageReactionRemoveAll,
       payload: (channel: channel!, message: message! as Message),
     );
   }

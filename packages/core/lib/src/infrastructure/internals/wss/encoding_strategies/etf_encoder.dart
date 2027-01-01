@@ -11,7 +11,7 @@ import 'package:mineral/src/infrastructure/services/wss/websocket_requested_mess
 final class EtfEncoderStrategy({required final LoggerContract _logger})
     implements EncodingStrategy {
   @override
-  WsEncoder get encoder => WsEncoder.etf;
+  WsEncoder get encoder => .etf;
 
   @override
   WebsocketMessage decode(WebsocketMessage message) {

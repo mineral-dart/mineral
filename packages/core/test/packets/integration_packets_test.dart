@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_integrations_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/integration_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/integration_delete_packet.dart';
@@ -26,7 +25,7 @@ const _userId = '444555666777888999';
 
 ShardMessage<dynamic> _buildGuildIntegrationsUpdateMessage() => ShardMessage(
   type: 'GUILD_INTEGRATIONS_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: {'guild_id': _guildId},
 );
@@ -58,14 +57,14 @@ Map<String, dynamic> _integrationPayload({bool withApplicationId = false}) => {
 
 ShardMessage<dynamic> _buildIntegrationCreateMessage() => ShardMessage(
   type: 'INTEGRATION_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 2,
   payload: _integrationPayload(),
 );
 
 ShardMessage<dynamic> _buildIntegrationUpdateMessage() => ShardMessage(
   type: 'INTEGRATION_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 3,
   payload: _integrationPayload(),
 );
@@ -74,7 +73,7 @@ ShardMessage<dynamic> _buildIntegrationDeleteMessage({
   bool withApplicationId = false,
 }) => ShardMessage(
   type: 'INTEGRATION_DELETE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 4,
   payload: {
     'id': _integrationId,
@@ -154,7 +153,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildIntegrationsUpdate) {
+        if (event == .guildIntegrationsUpdate) {
           args = payload as GuildIntegrationsUpdateArgs;
         }
       }
@@ -207,7 +206,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildIntegrationCreate) {
+        if (event == .guildIntegrationCreate) {
           args = payload as GuildIntegrationCreateArgs;
         }
       }
@@ -272,7 +271,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildIntegrationUpdate) {
+        if (event == .guildIntegrationUpdate) {
           args = payload as GuildIntegrationUpdateArgs;
         }
       }
@@ -335,7 +334,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildIntegrationDelete) {
+          if (event == .guildIntegrationDelete) {
             args = payload as GuildIntegrationDeleteArgs;
           }
         }
@@ -358,7 +357,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildIntegrationDelete) {
+        if (event == .guildIntegrationDelete) {
           args = payload as GuildIntegrationDeleteArgs;
         }
       }

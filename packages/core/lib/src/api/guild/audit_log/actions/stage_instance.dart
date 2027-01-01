@@ -8,7 +8,7 @@ final class StageInstanceCreateAuditLog({
   required final String topic,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.stageInstanceCreate, guildId, userId);
+  this : super(.stageInstanceCreate, guildId, userId);
 }
 
 final class StageInstanceUpdateAuditLog({
@@ -18,7 +18,7 @@ final class StageInstanceUpdateAuditLog({
   required final Snowflake stageInstanceId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.stageInstanceUpdate, guildId, userId);
+  this : super(.stageInstanceUpdate, guildId, userId);
 }
 
 final class StageInstanceDeleteAuditLog({
@@ -29,5 +29,5 @@ final class StageInstanceDeleteAuditLog({
   required final String topic,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.stageInstanceDelete, guildId, userId);
+  this : super(.stageInstanceDelete, guildId, userId);
 }

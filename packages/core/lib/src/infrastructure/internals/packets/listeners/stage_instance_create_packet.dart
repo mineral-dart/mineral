@@ -9,10 +9,10 @@ final class StageInstanceCreatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.stageInstanceCreate;
+  PacketType get packetType => .stageInstanceCreate;
 
   @override
-  Set<Event> get events => const {Event.guildStageInstanceCreate};
+  Set<Event> get events => const {.guildStageInstanceCreate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -26,7 +26,7 @@ final class StageInstanceCreatePacket({
     );
 
     dispatch<GuildStageInstanceCreateArgs>(
-      event: Event.guildStageInstanceCreate,
+      event: .guildStageInstanceCreate,
       payload: (guild: guild, instance: instance),
     );
   }

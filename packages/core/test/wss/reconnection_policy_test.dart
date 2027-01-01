@@ -30,7 +30,7 @@ final class _NoJitter implements Random {
 final class _Config(@override final int? maxReconnectAttempts)
     implements ShardingConfigContract {
   @override
-  final Duration maxReconnectDelay = Duration.zero;
+  final Duration maxReconnectDelay = .zero;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -146,7 +146,7 @@ void main() {
         intent: 0,
         version: 10,
         encoding: JsonEncoderStrategy(logger: logger),
-        maxReconnectDelay: Duration.zero,
+        maxReconnectDelay: .zero,
       );
       final shard = _shard(config, logger, 'ws://127.0.0.1:$port');
 

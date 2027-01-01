@@ -21,7 +21,7 @@ final class SelectInteractionCreatePacket({
   required final EntityContext _entityContext,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.interactionCreate;
+  PacketType get packetType => .interactionCreate;
 
   final InteractiveComponentManagerContract _interactiveComponentManager =
       interactiveComponent;
@@ -38,7 +38,7 @@ final class SelectInteractionCreatePacket({
       (e) => e.value == data['component_type'],
     );
 
-    if (type == InteractionType.messageComponent &&
+    if (type == .messageComponent &&
         ComponentType.selectMenus.contains(componentType)) {
       final selectMenuType = ComponentType.values.firstWhereOrNull(
         (e) => e.value == data['component_type'],
@@ -60,15 +60,15 @@ final class SelectInteractionCreatePacket({
       };
 
       switch (selectMenuType) {
-        case ComponentType.channelSelectMenu:
+        case .channelSelectMenu:
           await _dispatchChannelSelectMenu(ctx, payload, dispatch);
-        case ComponentType.roleSelectMenu:
+        case .roleSelectMenu:
           await _dispatchRoleSelectMenu(ctx, payload, dispatch);
-        case ComponentType.userSelectMenu:
+        case .userSelectMenu:
           await _dispatchUserSelectMenu(ctx, payload, dispatch);
-        case ComponentType.mentionableSelectMenu:
+        case .mentionableSelectMenu:
           await _dispatchMentionableSelectMenu(ctx, payload, dispatch);
-        case ComponentType.textSelectMenu:
+        case .textSelectMenu:
           await _dispatchTextSelectMenu(ctx, payload, dispatch);
         default:
           _logger.warn('Select menu type $selectMenuType not found');
@@ -117,7 +117,7 @@ final class SelectInteractionCreatePacket({
       channels,
       () => switch (ctx) {
         GuildSelectContext() => dispatch<GuildChannelSelectArgs>(
-          event: Event.guildChannelSelect,
+          event: .guildChannelSelect,
           payload: (ctx: ctx, channels: channels),
           constraint: _constraint(ctx),
         ),
@@ -172,7 +172,7 @@ final class SelectInteractionCreatePacket({
       ctx,
       resolvedRoles,
       () => dispatch<GuildRoleSelectArgs>(
-        event: Event.guildRoleSelect,
+        event: .guildRoleSelect,
         payload: (
           ctx: ctx as GuildSelectContext,
           roles: resolvedRoles.whereType<Role>().toList(),
@@ -275,12 +275,12 @@ final class SelectInteractionCreatePacket({
       mentionables,
       () => switch (ctx) {
         GuildSelectContext() => dispatch<GuildMentionableSelectArgs>(
-          event: Event.guildMentionableSelect,
+          event: .guildMentionableSelect,
           payload: (ctx: ctx, mentionables: mentionables),
           constraint: _constraint(ctx),
         ),
         PrivateSelectContext() => dispatch<PrivateMentionableSelectArgs>(
-          event: Event.privateMentionableSelect,
+          event: .privateMentionableSelect,
           payload: (ctx: ctx, mentionables: mentionables),
           constraint: _constraint(ctx),
         ),
@@ -303,12 +303,12 @@ final class SelectInteractionCreatePacket({
       resolvedText,
       () => switch (ctx) {
         GuildSelectContext() => dispatch<GuildTextSelectArgs>(
-          event: Event.guildTextSelect,
+          event: .guildTextSelect,
           payload: (ctx: ctx, values: resolvedText),
           constraint: _constraint(ctx),
         ),
         PrivateSelectContext() => dispatch<PrivateTextSelectArgs>(
-          event: Event.privateTextSelect,
+          event: .privateTextSelect,
           payload: (ctx: ctx, values: resolvedText),
           constraint: _constraint(ctx),
         ),

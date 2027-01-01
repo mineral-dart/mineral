@@ -4,7 +4,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:test/test.dart';
@@ -89,7 +88,7 @@ final class _MemberPart(final EntityContext ctx) implements MemberPartContract {
       timeout: MemberTimeout(duration: null),
       mfaEnabled: false,
       locale: null,
-      premiumType: PremiumTier.none,
+      premiumType: .none,
       joinedAt: null,
       permissions: Permissions.fromInt(0),
       accentColor: null,
@@ -155,7 +154,7 @@ Map<String, dynamic> _dmButtonPayload({String customId = 'confirm_button'}) {
 
 ShardMessage<dynamic> _dmMsg(Map<String, dynamic> payload) => ShardMessage(
   type: 'INTERACTION_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: payload,
 );
@@ -274,7 +273,7 @@ void main() {
   group('ButtonInteractionCreatePacket.listen - guild button clicks', () {
     Map<String, dynamic> guildButtonPayload({
       String customId = 'confirm',
-      ComponentType type = ComponentType.button,
+      ComponentType type = .button,
       List<Map<String, dynamic>>? components,
     }) {
       return {

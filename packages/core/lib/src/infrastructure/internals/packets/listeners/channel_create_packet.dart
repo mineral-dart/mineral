@@ -9,13 +9,10 @@ final class ChannelCreatePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.channelCreate;
+  PacketType get packetType => .channelCreate;
 
   @override
-  Set<Event> get events => const {
-    Event.guildChannelCreate,
-    Event.privateChannelCreate,
-  };
+  Set<Event> get events => const {.guildChannelCreate, .privateChannelCreate};
 
   @override
   Future<void> listen(
@@ -29,11 +26,11 @@ final class ChannelCreatePacket({
 
     return switch (channel) {
       GuildChannel() => dispatch<GuildChannelCreateArgs>(
-        event: Event.guildChannelCreate,
+        event: .guildChannelCreate,
         payload: (channel: channel),
       ),
       PrivateChannel() => dispatch<PrivateChannelCreateArgs>(
-        event: Event.privateChannelCreate,
+        event: .privateChannelCreate,
         payload: (channel: channel),
       ),
       _ => _logger.warn(

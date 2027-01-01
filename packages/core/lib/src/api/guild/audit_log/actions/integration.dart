@@ -7,7 +7,7 @@ final class IntegrationCreateAuditLog({
   required final Snowflake integrationId,
   required final String integrationType,
 }) extends AuditLog {
-  this : super(AuditLogType.integrationCreate, guildId, userId);
+  this : super(.integrationCreate, guildId, userId);
 }
 
 final class IntegrationUpdateAuditLog({
@@ -17,7 +17,7 @@ final class IntegrationUpdateAuditLog({
   required final Snowflake integrationId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.integrationUpdate, guildId, userId);
+  this : super(.integrationUpdate, guildId, userId);
 }
 
 final class IntegrationDeleteAuditLog({
@@ -27,5 +27,5 @@ final class IntegrationDeleteAuditLog({
   required final Snowflake integrationId,
   required final String integrationType,
 }) extends AuditLog {
-  this : super(AuditLogType.integrationDelete, guildId, userId);
+  this : super(.integrationDelete, guildId, userId);
 }

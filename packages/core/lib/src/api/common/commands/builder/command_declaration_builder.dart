@@ -28,7 +28,7 @@ final class CommandDeclarationBuilder implements CommandBuilder {
   String? _description;
   Map<String, String>? _descriptionLocalizations;
   @override
-  CommandContextType context = CommandContextType.guild;
+  CommandContextType context = .guild;
   List<ApplicationIntegrationType>? integrationTypes;
   List<InteractionContextType>? interactionContexts;
   List<Permission>? defaultPermissions;

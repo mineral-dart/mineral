@@ -56,7 +56,7 @@ void main() {
     timeout: MemberTimeout(duration: null),
     mfaEnabled: false,
     locale: null,
-    premiumType: PremiumTier.none,
+    premiumType: .none,
     joinedAt: null,
     permissions: Permissions.fromInt(0),
     accentColor: null,

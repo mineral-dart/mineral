@@ -185,7 +185,7 @@ void main() {
         await p.create(
           channelId: _channelId,
           topic: 'Test',
-          privacyLevel: StagePrivacyLevel.public,
+          privacyLevel: .public,
         );
         restore();
 
@@ -311,10 +311,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        await p.update(
-          channelId: _channelId,
-          privacyLevel: StagePrivacyLevel.guildOnly,
-        );
+        await p.update(channelId: _channelId, privacyLevel: .guildOnly);
         restore();
 
         final body = client.requests.single.body as Map<String, dynamic>;
@@ -355,7 +352,7 @@ void main() {
         final instance = await p.update(
           channelId: _channelId,
           topic: 'Both',
-          privacyLevel: StagePrivacyLevel.public,
+          privacyLevel: .public,
         );
         restore();
 

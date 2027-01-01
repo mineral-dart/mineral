@@ -1,5 +1,4 @@
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/user_update_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/user_update_packet.dart';
@@ -37,7 +36,7 @@ void main() {
     ShardMessage<dynamic> buildMessage(Map<String, dynamic> payload) =>
         ShardMessage(
           type: 'USER_UPDATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: payload,
         );

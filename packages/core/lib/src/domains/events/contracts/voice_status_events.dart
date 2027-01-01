@@ -12,7 +12,7 @@ typedef VoiceChannelStatusUpdateArgs = ({
 
 abstract class VoiceChannelStatusUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceChannelStatusUpdate;
+  Event get event => .voiceChannelStatusUpdate;
 
   @override
   Function get handler =>
@@ -29,7 +29,7 @@ typedef VoiceChannelStartTimeUpdateArgs = ({
 
 abstract class VoiceChannelStartTimeUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceChannelStartTimeUpdate;
+  Event get event => .voiceChannelStartTimeUpdate;
 
   @override
   Function get handler =>
@@ -47,7 +47,7 @@ typedef GuildChannelInfoArgs = ({Guild guild, List<ChannelInfo> channels});
 
 abstract class GuildChannelInfoEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.guildChannelInfo;
+  Event get event => .guildChannelInfo;
 
   @override
   Function get handler =>

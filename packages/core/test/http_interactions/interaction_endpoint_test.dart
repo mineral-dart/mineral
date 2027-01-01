@@ -171,7 +171,7 @@ void main() {
       toDiscord.where((request) => request.url.path == '/api/v10$path');
 
   test('a signed command reaches its handler, which replies', () async {
-    client.register<_Reply>(() => _Reply('ping', CommandContextType.global));
+    client.register<_Reply>(() => _Reply('ping', .global));
     await client.init();
 
     expect(await sendSigned(command('ping')), (202, ''));
@@ -194,7 +194,7 @@ void main() {
   });
 
   test('a request that Discord did not sign reaches no handler', () async {
-    client.register<_Reply>(() => _Reply('ping', CommandContextType.global));
+    client.register<_Reply>(() => _Reply('ping', .global));
     await client.init();
     final body = utf8.encode(jsonEncode(command('ping')));
 
@@ -222,8 +222,8 @@ void main() {
   test('registers the commands and opens no gateway', () async {
     Bot? ready;
     client
-      ..register<_Reply>(() => _Reply('ping', CommandContextType.global))
-      ..register<_Reply>(() => _Reply('ban', CommandContextType.guild))
+      ..register<_Reply>(() => _Reply('ping', .global))
+      ..register<_Reply>(() => _Reply('ban', .guild))
       ..events.ready((bot) => ready = bot);
     await client.init();
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -258,7 +258,7 @@ void main() {
     Bot? ready;
     client.events.ready((bot) => ready = bot);
     await client.init();
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
 
     expect(ready!.guildIds, hasLength(201));
   });
@@ -298,10 +298,10 @@ void main() {
     Bot? ready;
     client.events.ready((bot) => ready = bot);
     await client.init();
-    await Future<void>.delayed(Duration.zero);
+    await Future<void>.delayed(.zero);
 
     expect(
-      () => ready!.setPresence(status: StatusType.idle),
+      () => ready!.setPresence(status: .idle),
       throwsA(
         isA<StateError>().having((e) => e.message, 'message', contains('HTTP')),
       ),

@@ -16,13 +16,13 @@ final class BucketState({
   /// 429). Used to optimistically re-arm [remaining] once [resetAt] has
   /// elapsed but no fresh response has reconciled the state yet — see
   /// [RateLimitRegistry.reserve].
-  var Duration window = Duration.zero,
+  var Duration window = .zero,
 }) {
   bool get isExhausted => remaining <= 0 && resetAt.isAfter(DateTime.now());
 
   Duration get timeUntilReset {
     final delta = resetAt.difference(DateTime.now());
-    return delta.isNegative ? Duration.zero : delta;
+    return delta.isNegative ? .zero : delta;
   }
 }
 
@@ -126,7 +126,7 @@ final class RateLimitRegistry({
       }
       _recent.add(_clock.elapsed);
     }
-    return Duration.zero;
+    return .zero;
   }
 
   /// How long a request bound to the global limit must wait.
@@ -136,7 +136,7 @@ final class RateLimitRegistry({
       return lock.difference(now);
     }
     if (_recent.length < globalLimit) {
-      return Duration.zero;
+      return .zero;
     }
     return _recent.first + globalWindow - _clock.elapsed;
   }
@@ -153,9 +153,7 @@ final class RateLimitRegistry({
     var state = _buckets[key];
     if (state == null) {
       final profile = _hashProfiles[hash];
-      if (profile == null ||
-          profile.limit <= 0 ||
-          profile.window == Duration.zero) {
+      if (profile == null || profile.limit <= 0 || profile.window == .zero) {
         return null;
       }
       state = BucketState(
@@ -310,9 +308,7 @@ class _RateLimitHeaders({
             // a sane non-negative value so a malformed/negative header
             // can't produce a permanently-elapsed re-arm target.
             resetAt = DateTime.now().add(rawResetAfter);
-            resetAfter = rawResetAfter.isNegative
-                ? Duration.zero
-                : rawResetAfter;
+            resetAfter = rawResetAfter.isNegative ? .zero : rawResetAfter;
           }
       }
     }

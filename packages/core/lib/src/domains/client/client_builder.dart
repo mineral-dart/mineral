@@ -55,7 +55,7 @@ AppComposition composeApp({
   int? intent,
   int? discordRestHttpVersion,
   int? discordWssVersion,
-  WebsocketEncoder wssEncoder = WebsocketEncoder.json,
+  WebsocketEncoder wssEncoder = .json,
   AllowedMentions? allowedMentions,
   InteractionAddress? interactionAddress,
   ShardPlan? shardPlan,
@@ -254,7 +254,7 @@ final class ClientBuilder {
   final List<DefineEnvironment Function()> _definitions = [];
   final List<ConstructableWithArgs<ProviderContract, Client>> _providers = [];
 
-  WebsocketEncoder _wssEncoder = WebsocketEncoder.json;
+  WebsocketEncoder _wssEncoder = .json;
 
   String? _token;
   int? _intent;

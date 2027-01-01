@@ -20,7 +20,7 @@ final class FeedbackButton extends GuildButtonClickEvent {
       ..addTextInput(
         customId: 'body',
         label: 'Details',
-        style: TextInputStyle.paragraph,
+        style: .paragraph,
         placeholder: 'Tell us more…',
         minLength: 10,
         maxLength: 1000,

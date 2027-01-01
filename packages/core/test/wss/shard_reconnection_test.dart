@@ -47,7 +47,7 @@ Shard _createShard({required FakeLogger logger, int maxReconnectAttempts = 3}) {
 final class _WorkingShardingConfig({
   required LoggerContract logger,
   final int _maxReconnectAttempts = 5,
-  @override final Duration maxReconnectDelay = Duration.zero,
+  @override final Duration maxReconnectDelay = .zero,
 }) implements ShardingConfigContract {
   @override
   final EncodingStrategy encoding = JsonEncoderStrategy(logger: logger);
@@ -77,7 +77,7 @@ final class _WorkingShardingConfig({
 final class _RealConnectOrchestrator({
   required LoggerContract logger,
   int maxReconnectAttempts = 5,
-  Duration maxReconnectDelay = Duration.zero,
+  Duration maxReconnectDelay = .zero,
 }) implements WebsocketOrchestratorContract {
   @override
   final ShardingConfigContract config = _WorkingShardingConfig(
@@ -202,7 +202,7 @@ void main() {
           auth.reconnect();
         }, (_, _) {});
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(logger.warnings, contains(contains('Reconnecting')));
         expect(logger.warnings, contains(contains('test-shard-0')));
@@ -234,7 +234,7 @@ void main() {
           auth.resume();
         }, (_, _) {});
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         // Simulate the identify call that shard.init() would trigger.
         // Because _pendingResume is true, identify() should send OpCode.resume.
@@ -265,7 +265,7 @@ void main() {
           auth.resume();
         }, (_, _) {});
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(logger.warnings, contains(contains('Resuming')));
         expect(logger.warnings, contains(contains('test-shard-0')));
@@ -312,7 +312,7 @@ void main() {
           },
         );
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(caught, isNotNull);
         expect(caught!.message, contains('Max reconnect attempts'));
@@ -463,7 +463,7 @@ void main() {
           unawaited(auth.resume());
         }, (_, _) {});
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(fakeClient.disconnectCount, equals(1));
         final resumeWarnings = logger.warnings

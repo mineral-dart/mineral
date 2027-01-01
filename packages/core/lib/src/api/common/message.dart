@@ -188,7 +188,7 @@ final class Message(
   List<MessageSnapshot> get snapshots => _properties.snapshots;
 
   @override
-  bool get isForwarded => referenceType == MessageReferenceType.forward;
+  bool get isForwarded => referenceType == .forward;
 
   @override
   Future<void> edit(MessageBuilder builder) async {
@@ -273,7 +273,7 @@ final class Message(
   @override
   Future<void> crosspost() async {
     final channel = await resolveChannel();
-    if (channel.type != ChannelType.guildAnnouncement) {
+    if (channel.type != .guildAnnouncement) {
       return;
     }
 

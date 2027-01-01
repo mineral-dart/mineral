@@ -46,7 +46,7 @@ final class RadioGroup(
   required final List<RadioGroupOption> options,
   final bool? isRequired,
 }) implements ModalComponent {
-  ComponentType get type => ComponentType.radioGroup;
+  ComponentType get type => .radioGroup;
 
   /// Creates a radio group.
   ///

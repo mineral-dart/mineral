@@ -82,7 +82,7 @@ PrivateChannel _privateChannel(EntityContext ctx) => PrivateChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake('555'),
-    type: ChannelType.dm,
+    type: .dm,
     name: 'dm',
     description: null,
     guildId: null,
@@ -152,7 +152,7 @@ Member _member(EntityContext ctx) => Member(
   timeout: MemberTimeout(duration: null),
   mfaEnabled: false,
   locale: null,
-  premiumType: PremiumTier.none,
+  premiumType: .none,
   joinedAt: null,
   permissions: Permissions.fromInt(0),
   accentColor: null,

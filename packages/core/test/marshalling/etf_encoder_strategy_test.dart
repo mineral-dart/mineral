@@ -51,7 +51,7 @@ void main() {
           originalContent: packed,
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),
@@ -74,7 +74,7 @@ void main() {
             originalContent: 'a plain string is not etf bytes',
             content: ShardMessage(
               type: null,
-              opCode: OpCode.unknown,
+              opCode: .unknown,
               sequence: null,
               payload: null,
             ),
@@ -102,7 +102,7 @@ void main() {
           originalContent: packed,
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),
@@ -160,7 +160,7 @@ void main() {
           originalContent: encoded.content,
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),

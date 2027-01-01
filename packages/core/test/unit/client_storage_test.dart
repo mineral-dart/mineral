@@ -4,7 +4,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:test/test.dart';
 
@@ -95,7 +94,7 @@ void main() {
       app.packetListener.dispatcher.dispatch(
         ShardMessage(
           type: 'GUILD_DELETE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: payload,
         ),

@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/webhooks_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -23,7 +22,7 @@ GuildTextChannel _buildServerTextChannel(EntityContext ctx) => GuildTextChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.guildText,
+    type: .guildText,
     name: 'general',
     description: null,
     guildId: Snowflake.parse(_guildId),
@@ -64,7 +63,7 @@ GuildTextChannel _buildServerTextChannel(EntityContext ctx) => GuildTextChannel(
 
 ShardMessage<dynamic> _buildShardMessage() => ShardMessage(
   type: 'WEBHOOKS_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: {'guild_id': _guildId, 'channel_id': _channelId},
 );
@@ -141,7 +140,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildWebhooksUpdate) {
+          if (event == .guildWebhooksUpdate) {
             args = payload as GuildWebhooksUpdateArgs;
           }
         }
@@ -161,7 +160,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildWebhooksUpdate) {
+          if (event == .guildWebhooksUpdate) {
             args = payload as GuildWebhooksUpdateArgs;
           }
         }

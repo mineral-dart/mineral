@@ -233,7 +233,7 @@ void main() {
             as Map<String, dynamic>;
 
     test('sends the wire value of the status', () {
-      wss.setBotPresence(null, StatusType.doNotDerange, null);
+      wss.setBotPresence(null, .doNotDerange, null);
 
       expect(sent()['status'], equals('dnd'));
     });
@@ -245,7 +245,7 @@ void main() {
     });
 
     test('encodes the activities and the since', () {
-      wss.setBotPresence([BotActivity.playing('x')], StatusType.idle, true);
+      wss.setBotPresence([BotActivity.playing('x')], .idle, true);
 
       expect(sent()['status'], equals('idle'));
       expect(sent()['since'], isA<int>());

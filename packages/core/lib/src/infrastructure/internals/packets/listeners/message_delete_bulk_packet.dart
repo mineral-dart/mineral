@@ -10,10 +10,10 @@ final class MessageDeleteBulkPacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<List<Map<String, dynamic>>> {
   @override
-  PacketType get packetType => PacketType.messageDeleteBulk;
+  PacketType get packetType => .messageDeleteBulk;
 
   @override
-  Set<Event> get events => const {Event.guildMessageDeleteBulk};
+  Set<Event> get events => const {.guildMessageDeleteBulk};
 
   @override
   Future<void> listen(
@@ -47,7 +47,7 @@ final class MessageDeleteBulkPacket({
     }
 
     dispatch<GuildMessageDeleteBulkArgs>(
-      event: Event.guildMessageDeleteBulk,
+      event: .guildMessageDeleteBulk,
       payload: (
         guild: guild,
         channel: channel,

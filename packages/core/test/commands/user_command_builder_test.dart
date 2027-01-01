@@ -47,8 +47,7 @@ void main() {
     });
 
     test('setContext mutates context', () {
-      final builder = UserCommandBuilder()
-        ..setContext(CommandContextType.global);
+      final builder = UserCommandBuilder()..setContext(.global);
       expect(builder.context, equals(CommandContextType.global));
     });
 

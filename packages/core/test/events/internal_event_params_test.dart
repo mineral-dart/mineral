@@ -7,7 +7,7 @@ void main() {
     test('stores event, payload, and constraint', () {
       bool constraint(String? id) => id == 'btn-1';
 
-      final params = InternalEventParams(Event.ready, (
+      final params = InternalEventParams(.ready, (
         label: 'param1',
         value: 'param2',
       ), constraint);
@@ -22,26 +22,22 @@ void main() {
     });
 
     test('constraint can be null', () {
-      final params = InternalEventParams(
-        Event.guildMessageCreate,
-        'message',
-        null,
-      );
+      final params = InternalEventParams(.guildMessageCreate, 'message', null);
 
       expect(params.constraint, isNull);
     });
 
     test('payload can be a simple value', () {
-      final params = InternalEventParams(Event.ready, 'bot', null);
+      final params = InternalEventParams(.ready, 'bot', null);
       expect(params.payload, 'bot');
     });
 
     test('works with different event types', () {
-      final readyParams = InternalEventParams(Event.ready, (bot: 'bot'), null);
-      final msgParams = InternalEventParams(Event.guildMessageCreate, (
+      final readyParams = InternalEventParams(.ready, (bot: 'bot'), null);
+      final msgParams = InternalEventParams(.guildMessageCreate, (
         message: 'msg',
       ), null);
-      final voiceParams = InternalEventParams(Event.voiceStateUpdate, (
+      final voiceParams = InternalEventParams(.voiceStateUpdate, (
         before: 'before',
         after: 'after',
       ), null);

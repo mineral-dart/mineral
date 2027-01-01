@@ -6,7 +6,7 @@ final class CreatorMonetizationRequestCreatedAuditLog({
   required super.ctx,
   required final String requestId,
 }) extends AuditLog {
-  this : super(AuditLogType.creatorMonetizationRequestCreated, guildId, userId);
+  this : super(.creatorMonetizationRequestCreated, guildId, userId);
 }
 
 final class CreatorMonetizationTermsAcceptedAuditLog({
@@ -15,7 +15,7 @@ final class CreatorMonetizationTermsAcceptedAuditLog({
   required super.ctx,
   required final String termsId,
 }) extends AuditLog {
-  this : super(AuditLogType.creatorMonetizationTermsAccepted, guildId, userId);
+  this : super(.creatorMonetizationTermsAccepted, guildId, userId);
 }
 
 final class OnboardingPromptCreateAuditLog({
@@ -25,7 +25,7 @@ final class OnboardingPromptCreateAuditLog({
   required final Snowflake promptId,
   required final String promptTitle,
 }) extends AuditLog {
-  this : super(AuditLogType.onboardingPromptCreate, guildId, userId);
+  this : super(.onboardingPromptCreate, guildId, userId);
 }
 
 final class OnboardingPromptUpdateAuditLog({
@@ -35,7 +35,7 @@ final class OnboardingPromptUpdateAuditLog({
   required final Snowflake promptId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.onboardingPromptUpdate, guildId, userId);
+  this : super(.onboardingPromptUpdate, guildId, userId);
 }
 
 final class OnboardingPromptDeleteAuditLog({
@@ -45,7 +45,7 @@ final class OnboardingPromptDeleteAuditLog({
   required final Snowflake promptId,
   required final String promptTitle,
 }) extends AuditLog {
-  this : super(AuditLogType.onboardingPromptDelete, guildId, userId);
+  this : super(.onboardingPromptDelete, guildId, userId);
 }
 
 final class OnboardingCreateAuditLog({
@@ -54,7 +54,7 @@ final class OnboardingCreateAuditLog({
   required super.ctx,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.onboardingCreate, guildId, userId);
+  this : super(.onboardingCreate, guildId, userId);
 }
 
 final class OnboardingUpdateAuditLog({
@@ -63,7 +63,7 @@ final class OnboardingUpdateAuditLog({
   required super.ctx,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.onboardingUpdate, guildId, userId);
+  this : super(.onboardingUpdate, guildId, userId);
 }
 
 final class HomeSettingsCreateAuditLog({
@@ -72,7 +72,7 @@ final class HomeSettingsCreateAuditLog({
   required super.ctx,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.homeSettingsCreate, guildId, userId);
+  this : super(.homeSettingsCreate, guildId, userId);
 }
 
 final class HomeSettingsUpdateAuditLog({
@@ -81,5 +81,5 @@ final class HomeSettingsUpdateAuditLog({
   required super.ctx,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.homeSettingsUpdate, guildId, userId);
+  this : super(.homeSettingsUpdate, guildId, userId);
 }

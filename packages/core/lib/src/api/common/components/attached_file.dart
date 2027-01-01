@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:mineral/api.dart';
 
 final class AttachedFile implements MessageComponent {
-  ComponentType get type => ComponentType.file;
+  ComponentType get type => .file;
 
   MediaItem item;
 

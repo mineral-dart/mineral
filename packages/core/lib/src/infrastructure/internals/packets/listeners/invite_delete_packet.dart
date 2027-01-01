@@ -7,10 +7,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class InviteDeletePacket({required DataStoreContract dataStore})
     implements EventPacket {
   @override
-  PacketType get packetType => PacketType.inviteDelete;
+  PacketType get packetType => .inviteDelete;
 
   @override
-  Set<Event> get events => const {Event.inviteDelete};
+  Set<Event> get events => const {.inviteDelete};
 
   final DataStoreContract _datastore = dataStore;
 
@@ -23,7 +23,7 @@ final class InviteDeletePacket({required DataStoreContract dataStore})
     );
 
     dispatch<InviteDeleteArgs>(
-      event: Event.inviteDelete,
+      event: .inviteDelete,
       payload: (code: code, channel: channel),
     );
   }

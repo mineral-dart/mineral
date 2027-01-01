@@ -6,7 +6,7 @@ import 'package:mineral/api.dart';
 /// state as a `bool`.
 final class Checkbox(final String customId, {final bool? isDefault})
     implements ModalComponent {
-  ComponentType get type => ComponentType.checkbox;
+  ComponentType get type => .checkbox;
 
   /// Creates a checkbox.
   ///

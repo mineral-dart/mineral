@@ -306,7 +306,7 @@ final class Scheduler({
   Duration _delayUntil(DateTime target) {
     final delay = target.difference(_now());
     if (delay.isNegative) {
-      return Duration.zero;
+      return .zero;
     }
     return delay > _maxArm ? _maxArm : delay;
   }

@@ -10,7 +10,7 @@ final class MemberKickAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberKick, guildId, userId);
+  this : super(.memberKick, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -33,7 +33,7 @@ final class MemberPruneAuditLog({
   required final int deleteMemberDays,
   required final int membersRemoved,
 }) extends AuditLog {
-  this : super(AuditLogType.memberPrune, guildId, userId);
+  this : super(.memberPrune, guildId, userId);
 }
 
 final class MemberBanAddAuditLog({
@@ -45,7 +45,7 @@ final class MemberBanAddAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberBanAdd, guildId, userId);
+  this : super(.memberBanAdd, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -68,7 +68,7 @@ final class MemberBanRemoveAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberBanRemove, guildId, userId);
+  this : super(.memberBanRemove, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -93,7 +93,7 @@ final class MemberUpdateAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberUpdate, guildId, userId);
+  this : super(.memberUpdate, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -118,7 +118,7 @@ final class MemberRoleUpdateAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberRoleUpdate, guildId, userId);
+  this : super(.memberRoleUpdate, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -143,7 +143,7 @@ final class MemberMoveAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberMove, guildId, userId);
+  this : super(.memberMove, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -176,7 +176,7 @@ final class MemberDisconnectAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.memberDisconnect, guildId, userId);
+  this : super(.memberDisconnect, guildId, userId);
 
   Future<Member?> resolveMember({bool force = false}) async {
     if (memberId == null) {
@@ -200,7 +200,7 @@ final class BotAddAuditLog({
 }) extends AuditLog {
   DataStoreContract get _datastore => ctx.datastore;
 
-  this : super(AuditLogType.botAdd, guildId, userId);
+  this : super(.botAdd, guildId, userId);
 
   Future<Member?> resolveBot({bool force = false}) async {
     if (botId == null) {

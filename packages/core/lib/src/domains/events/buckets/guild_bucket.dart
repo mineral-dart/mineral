@@ -3,33 +3,32 @@ import 'dart:async';
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/events/contracts/guild_events.dart';
 import 'package:mineral/src/domains/events/contracts/voice_status_events.dart';
-import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 
 final class GuildBucket(final EventBucket _events) {
   void guildCreate(FutureOr<void> Function(Guild guild) handle) =>
-      _events.make(Event.guildCreate, (GuildCreateArgs p) => handle(p.guild));
+      _events.make(.guildCreate, (GuildCreateArgs p) => handle(p.guild));
 
   void guildUpdate(
     FutureOr<void> Function(Guild? before, Guild after) handle,
   ) => _events.make(
-    Event.guildUpdate,
+    .guildUpdate,
     (GuildUpdateArgs p) => handle(p.before, p.after),
   );
 
   void guildDelete(FutureOr<void> Function(Guild? guild) handle) =>
-      _events.make(Event.guildDelete, (GuildDeleteArgs p) => handle(p.guild));
+      _events.make(.guildDelete, (GuildDeleteArgs p) => handle(p.guild));
 
   void messageCreate(FutureOr<void> Function(GuildMessage message) handle) =>
       _events.make(
-        Event.guildMessageCreate,
+        .guildMessageCreate,
         (GuildMessageCreateArgs p) => handle(p.message),
       );
 
   void messageUpdate(
     FutureOr<void> Function(GuildMessage? before, GuildMessage after) handle,
   ) => _events.make(
-    Event.guildMessageUpdate,
+    .guildMessageUpdate,
     (GuildMessageUpdateArgs p) => handle(p.before, p.after),
   );
 
@@ -42,7 +41,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildMessageDelete,
+    .guildMessageDelete,
     (GuildMessageDeleteArgs p) =>
         handle(p.guild, p.channel, p.messageId, p.message),
   );
@@ -56,109 +55,109 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildMessageDeleteBulk,
+    .guildMessageDeleteBulk,
     (GuildMessageDeleteBulkArgs p) =>
         handle(p.guild, p.channel, p.messageIds, p.messages),
   );
 
   void channelCreate(FutureOr<void> Function(GuildChannel channel) handle) =>
       _events.make(
-        Event.guildChannelCreate,
+        .guildChannelCreate,
         (GuildChannelCreateArgs p) => handle(p.channel),
       );
 
   void channelUpdate(
     FutureOr<void> Function(GuildChannel? before, GuildChannel after) handle,
   ) => _events.make(
-    Event.guildChannelUpdate,
+    .guildChannelUpdate,
     (GuildChannelUpdateArgs p) => handle(p.before, p.after),
   );
 
   void channelDelete(FutureOr<void> Function(GuildChannel? channel) handle) =>
       _events.make(
-        Event.guildChannelDelete,
+        .guildChannelDelete,
         (GuildChannelDeleteArgs p) => handle(p.channel),
       );
 
   void channelPinsUpdate(
     FutureOr<void> Function(Guild guild, GuildChannel channel) handle,
   ) => _events.make(
-    Event.guildChannelPinsUpdate,
+    .guildChannelPinsUpdate,
     (GuildChannelPinsUpdateArgs p) => handle(p.guild, p.channel),
   );
 
   void webhooksUpdate(
     FutureOr<void> Function(Guild guild, GuildChannel? channel) handle,
   ) => _events.make(
-    Event.guildWebhooksUpdate,
+    .guildWebhooksUpdate,
     (GuildWebhooksUpdateArgs p) => handle(p.guild, p.channel),
   );
 
   void memberAdd(FutureOr<void> Function(Member member, Guild guild) handle) =>
       _events.make(
-        Event.guildMemberAdd,
+        .guildMemberAdd,
         (GuildMemberAddArgs p) => handle(p.member, p.guild),
       );
 
   void memberRemove(FutureOr<void> Function(User? user, Guild guild) handle) =>
       _events.make(
-        Event.guildMemberRemove,
+        .guildMemberRemove,
         (GuildMemberRemoveArgs p) => handle(p.user, p.guild),
       );
 
   void memberUpdate(
     FutureOr<void> Function(Guild guild, Member? before, Member after) handle,
   ) => _events.make(
-    Event.guildMemberUpdate,
+    .guildMemberUpdate,
     (GuildMemberUpdateArgs p) => handle(p.guild, p.before, p.after),
   );
 
   void memberChunk(
     FutureOr<void> Function(Guild guild, List<Member> members) handle,
   ) => _events.make(
-    Event.guildMemberChunk,
+    .guildMemberChunk,
     (GuildMemberChunkArgs p) => handle(p.guild, p.members),
   );
 
   void roleCreate(FutureOr<void> Function(Guild guild, Role role) handle) =>
       _events.make(
-        Event.guildRoleCreate,
+        .guildRoleCreate,
         (GuildRoleCreateArgs p) => handle(p.guild, p.role),
       );
 
   void roleUpdate(
     FutureOr<void> Function(Guild guild, Role? before, Role after) handle,
   ) => _events.make(
-    Event.guildRoleUpdate,
+    .guildRoleUpdate,
     (GuildRoleUpdateArgs p) => handle(p.guild, p.before, p.after),
   );
 
   void roleDelete(FutureOr<void> Function(Guild guild, Role? role) handle) =>
       _events.make(
-        Event.guildRoleDelete,
+        .guildRoleDelete,
         (GuildRoleDeleteArgs p) => handle(p.guild, p.role),
       );
 
   void presenceUpdate(
     FutureOr<void> Function(Member member, Presence presence) handle,
   ) => _events.make(
-    Event.guildPresenceUpdate,
+    .guildPresenceUpdate,
     (GuildPresenceUpdateArgs p) => handle(p.member, p.presence),
   );
 
   void banAdd(FutureOr<void> Function(User user, Guild guild) handle) => _events
-      .make(Event.guildBanAdd, (GuildBanAddArgs p) => handle(p.user, p.guild));
+      .make(.guildBanAdd, (GuildBanAddArgs p) => handle(p.user, p.guild));
 
   void banRemove(FutureOr<void> Function(User user, Guild guild) handle) =>
       _events.make(
-        Event.guildBanRemove,
+        .guildBanRemove,
         (GuildBanRemoveArgs p) => handle(p.user, p.guild),
       );
 
   void emojisUpdate(
     FutureOr<void> Function(Map<Snowflake, Emoji> emojis, Guild guild) handle,
   ) => _events.make(
-    Event.guildEmojisUpdate,
+    .guildEmojisUpdate,
     (GuildEmojisUpdateArgs p) => handle(p.emojis, p.guild),
   );
 
@@ -166,7 +165,7 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(Guild guild, Map<Snowflake, Sticker> stickers)
     handle,
   ) => _events.make(
-    Event.guildStickersUpdate,
+    .guildStickersUpdate,
     (GuildStickersUpdateArgs p) => handle(p.guild, p.stickers),
   );
 
@@ -174,7 +173,7 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(GuildButtonContext ctx) handle, {
     String? customId,
   }) => _events.make(
-    Event.guildButtonClick,
+    .guildButtonClick,
     (GuildButtonClickArgs p) => handle(p.ctx),
     customId: customId,
   );
@@ -183,7 +182,7 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(GuildModalContext ctx, T data) handle, {
     String? customId,
   }) => _events.make(
-    Event.guildModalSubmit,
+    .guildModalSubmit,
     (GuildModalSubmitArgs<T> p) => handle(p.ctx, p.data),
     customId: customId,
   );
@@ -193,7 +192,7 @@ final class GuildBucket(final EventBucket _events) {
     handle, {
     String? customId,
   }) => _events.make(
-    Event.guildChannelSelect,
+    .guildChannelSelect,
     (GuildChannelSelectArgs p) => handle(p.ctx, p.channels),
     customId: customId,
   );
@@ -202,7 +201,7 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(GuildSelectContext ctx, List<Role> roles) handle, {
     String? customId,
   }) => _events.make(
-    Event.guildRoleSelect,
+    .guildRoleSelect,
     (GuildRoleSelectArgs p) => handle(p.ctx, p.roles),
     customId: customId,
   );
@@ -212,7 +211,7 @@ final class GuildBucket(final EventBucket _events) {
     handle, {
     String? customId,
   }) => _events.make(
-    Event.guildMemberSelect,
+    .guildMemberSelect,
     (GuildMemberSelectArgs p) => handle(p.ctx, p.members),
     customId: customId,
   );
@@ -222,7 +221,7 @@ final class GuildBucket(final EventBucket _events) {
     handle, {
     String? customId,
   }) => _events.make(
-    Event.guildTextSelect,
+    .guildTextSelect,
     (GuildTextSelectArgs p) => handle(p.ctx, p.values),
     customId: customId,
   );
@@ -230,7 +229,7 @@ final class GuildBucket(final EventBucket _events) {
   void threadCreate(
     FutureOr<void> Function(Guild guild, ThreadChannel channel) handle,
   ) => _events.make(
-    Event.guildThreadCreate,
+    .guildThreadCreate,
     (GuildThreadCreateArgs p) => handle(p.guild, p.channel),
   );
 
@@ -242,21 +241,21 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildThreadUpdate,
+    .guildThreadUpdate,
     (GuildThreadUpdateArgs p) => handle(p.guild, p.before, p.after),
   );
 
   void threadDelete(
     FutureOr<void> Function(ThreadChannel? thread, Guild guild) handle,
   ) => _events.make(
-    Event.guildThreadDelete,
+    .guildThreadDelete,
     (GuildThreadDeleteArgs p) => handle(p.thread, p.guild),
   );
 
   void threadListSync(
     FutureOr<void> Function(List<ThreadChannel> threads, Guild guild) handle,
   ) => _events.make(
-    Event.guildThreadListSync,
+    .guildThreadListSync,
     (GuildThreadListSyncArgs p) => handle(p.threads, p.guild),
   );
 
@@ -264,7 +263,7 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(ThreadChannel thread, Guild guild, Member member)
     handle,
   ) => _events.make(
-    Event.guildThreadMemberUpdate,
+    .guildThreadMemberUpdate,
     (GuildThreadMemberArgs p) => handle(p.thread, p.guild, p.member),
   );
 
@@ -272,7 +271,7 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(ThreadChannel thread, Guild guild, Member member)
     handle,
   ) => _events.make(
-    Event.guildThreadMemberAdd,
+    .guildThreadMemberAdd,
     (GuildThreadMemberArgs p) => handle(p.thread, p.guild, p.member),
   );
 
@@ -280,21 +279,21 @@ final class GuildBucket(final EventBucket _events) {
     FutureOr<void> Function(ThreadChannel thread, Guild guild, Member member)
     handle,
   ) => _events.make(
-    Event.guildThreadMemberRemove,
+    .guildThreadMemberRemove,
     (GuildThreadMemberArgs p) => handle(p.thread, p.guild, p.member),
   );
 
   void messageReactionAdd(
     FutureOr<void> Function(MessageReaction reaction) handle,
   ) => _events.make(
-    Event.guildMessageReactionAdd,
+    .guildMessageReactionAdd,
     (GuildMessageReactionAddArgs p) => handle(p.reaction),
   );
 
   void messageReactionRemove(
     FutureOr<void> Function(MessageReaction reaction) handle,
   ) => _events.make(
-    Event.guildMessageReactionRemove,
+    .guildMessageReactionRemove,
     (GuildMessageReactionRemoveArgs p) => handle(p.reaction),
   );
 
@@ -306,7 +305,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildMessageReactionRemoveAll,
+    .guildMessageReactionRemoveAll,
     (GuildMessageReactionRemoveAllArgs p) =>
         handle(p.guild, p.channel, p.message),
   );
@@ -320,35 +319,30 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildMessageReactionRemoveEmoji,
+    .guildMessageReactionRemoveEmoji,
     (GuildMessageReactionRemoveEmojiArgs p) =>
         handle(p.guild, p.channel, p.message, p.emoji),
   );
 
-  void auditLog(FutureOr<void> Function(AuditLog audit) handle) => _events.make(
-    Event.guildAuditLog,
-    (GuildAuditLogArgs p) => handle(p.audit),
-  );
+  void auditLog(FutureOr<void> Function(AuditLog audit) handle) =>
+      _events.make(.guildAuditLog, (GuildAuditLogArgs p) => handle(p.audit));
 
   void pollVoteAdd(
     FutureOr<void> Function(PollAnswerVote<Message> answer, User user) handle,
   ) => _events.make(
-    Event.guildPollVoteAdd,
+    .guildPollVoteAdd,
     (GuildPollVoteAddArgs p) => handle(p.answer, p.user),
   );
 
   void pollVoteRemove(
     FutureOr<void> Function(PollAnswerVote<Message> answer, User user) handle,
   ) => _events.make(
-    Event.guildPollVoteRemove,
+    .guildPollVoteRemove,
     (GuildPollVoteRemoveArgs p) => handle(p.answer, p.user),
   );
 
   void ruleCreate(FutureOr<void> Function(AutoModerationRule rule) handle) =>
-      _events.make(
-        Event.guildRuleCreate,
-        (GuildRuleCreateArgs p) => handle(p.rule),
-      );
+      _events.make(.guildRuleCreate, (GuildRuleCreateArgs p) => handle(p.rule));
 
   void ruleUpdate(
     FutureOr<void> Function(
@@ -357,39 +351,36 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildRuleUpdate,
+    .guildRuleUpdate,
     (GuildRuleUpdateArgs p) => handle(p.before, p.after),
   );
 
   void ruleDelete(FutureOr<void> Function(AutoModerationRule rule) handle) =>
-      _events.make(
-        Event.guildRuleDelete,
-        (GuildRuleDeleteArgs p) => handle(p.rule),
-      );
+      _events.make(.guildRuleDelete, (GuildRuleDeleteArgs p) => handle(p.rule));
 
   void ruleExecution(FutureOr<void> Function(RuleExecution execution) handle) =>
       _events.make(
-        Event.guildRuleExecution,
+        .guildRuleExecution,
         (GuildRuleExecutionArgs p) => handle(p.execution),
       );
 
   void integrationsUpdate(FutureOr<void> Function(Guild guild) handle) =>
       _events.make(
-        Event.guildIntegrationsUpdate,
+        .guildIntegrationsUpdate,
         (GuildIntegrationsUpdateArgs p) => handle(p.guild),
       );
 
   void integrationCreate(
     FutureOr<void> Function(Guild guild, Integration integration) handle,
   ) => _events.make(
-    Event.guildIntegrationCreate,
+    .guildIntegrationCreate,
     (GuildIntegrationCreateArgs p) => handle(p.guild, p.integration),
   );
 
   void integrationUpdate(
     FutureOr<void> Function(Guild guild, Integration integration) handle,
   ) => _events.make(
-    Event.guildIntegrationUpdate,
+    .guildIntegrationUpdate,
     (GuildIntegrationUpdateArgs p) => handle(p.guild, p.integration),
   );
 
@@ -401,7 +392,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildIntegrationDelete,
+    .guildIntegrationDelete,
     (GuildIntegrationDeleteArgs p) =>
         handle(p.guild, p.integrationId, p.applicationId),
   );
@@ -413,7 +404,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildApplicationCommandPermissionsUpdate,
+    .guildApplicationCommandPermissionsUpdate,
     (GuildApplicationCommandPermissionsUpdateArgs p) =>
         handle(p.guild, p.permissions),
   );
@@ -421,7 +412,7 @@ final class GuildBucket(final EventBucket _events) {
   void scheduledEventCreate(
     FutureOr<void> Function(Guild guild, GuildScheduledEvent event) handle,
   ) => _events.make(
-    Event.guildScheduledEventCreate,
+    .guildScheduledEventCreate,
     (GuildScheduledEventCreateArgs p) => handle(p.guild, p.event),
   );
 
@@ -433,28 +424,28 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildScheduledEventUpdate,
+    .guildScheduledEventUpdate,
     (GuildScheduledEventUpdateArgs p) => handle(p.guild, p.before, p.after),
   );
 
   void scheduledEventDelete(
     FutureOr<void> Function(Guild guild, GuildScheduledEvent event) handle,
   ) => _events.make(
-    Event.guildScheduledEventDelete,
+    .guildScheduledEventDelete,
     (GuildScheduledEventDeleteArgs p) => handle(p.guild, p.event),
   );
 
   void scheduledEventUserAdd(
     FutureOr<void> Function(Guild guild, Snowflake eventId, User user) handle,
   ) => _events.make(
-    Event.guildScheduledEventUserAdd,
+    .guildScheduledEventUserAdd,
     (GuildScheduledEventUserAddArgs p) => handle(p.guild, p.eventId, p.user),
   );
 
   void scheduledEventUserRemove(
     FutureOr<void> Function(Guild guild, Snowflake eventId, User user) handle,
   ) => _events.make(
-    Event.guildScheduledEventUserRemove,
+    .guildScheduledEventUserRemove,
     (GuildScheduledEventUserRemoveArgs p) => handle(p.guild, p.eventId, p.user),
   );
 
@@ -471,7 +462,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.guildVoiceChannelEffectSend,
+    .guildVoiceChannelEffectSend,
     (GuildVoiceChannelEffectSendArgs p) => handle(
       p.guild,
       p.channel,
@@ -487,56 +478,56 @@ final class GuildBucket(final EventBucket _events) {
   void stageInstanceCreate(
     FutureOr<void> Function(Guild guild, StageInstance instance) handle,
   ) => _events.make(
-    Event.guildStageInstanceCreate,
+    .guildStageInstanceCreate,
     (GuildStageInstanceCreateArgs p) => handle(p.guild, p.instance),
   );
 
   void stageInstanceUpdate(
     FutureOr<void> Function(Guild guild, StageInstance instance) handle,
   ) => _events.make(
-    Event.guildStageInstanceUpdate,
+    .guildStageInstanceUpdate,
     (GuildStageInstanceUpdateArgs p) => handle(p.guild, p.instance),
   );
 
   void stageInstanceDelete(
     FutureOr<void> Function(Guild guild, StageInstance instance) handle,
   ) => _events.make(
-    Event.guildStageInstanceDelete,
+    .guildStageInstanceDelete,
     (GuildStageInstanceDeleteArgs p) => handle(p.guild, p.instance),
   );
 
   void soundboardSoundCreate(
     FutureOr<void> Function(Guild guild, SoundboardSound sound) handle,
   ) => _events.make(
-    Event.guildSoundboardSoundCreate,
+    .guildSoundboardSoundCreate,
     (GuildSoundboardSoundCreateArgs p) => handle(p.guild, p.sound),
   );
 
   void soundboardSoundUpdate(
     FutureOr<void> Function(Guild guild, SoundboardSound sound) handle,
   ) => _events.make(
-    Event.guildSoundboardSoundUpdate,
+    .guildSoundboardSoundUpdate,
     (GuildSoundboardSoundUpdateArgs p) => handle(p.guild, p.sound),
   );
 
   void soundboardSoundDelete(
     FutureOr<void> Function(Guild guild, Snowflake soundId) handle,
   ) => _events.make(
-    Event.guildSoundboardSoundDelete,
+    .guildSoundboardSoundDelete,
     (GuildSoundboardSoundDeleteArgs p) => handle(p.guild, p.soundId),
   );
 
   void soundboardSoundsUpdate(
     FutureOr<void> Function(Guild guild, List<SoundboardSound> sounds) handle,
   ) => _events.make(
-    Event.guildSoundboardSoundsUpdate,
+    .guildSoundboardSoundsUpdate,
     (GuildSoundboardSoundsUpdateArgs p) => handle(p.guild, p.sounds),
   );
 
   void soundboardSounds(
     FutureOr<void> Function(Guild guild, List<SoundboardSound> sounds) handle,
   ) => _events.make(
-    Event.guildSoundboardSounds,
+    .guildSoundboardSounds,
     (GuildSoundboardSoundsArgs p) => handle(p.guild, p.sounds),
   );
 
@@ -548,7 +539,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.voiceChannelStatusUpdate,
+    .voiceChannelStatusUpdate,
     (VoiceChannelStatusUpdateArgs p) => handle(p.guild, p.channel, p.status),
   );
 
@@ -560,7 +551,7 @@ final class GuildBucket(final EventBucket _events) {
     )
     handle,
   ) => _events.make(
-    Event.voiceChannelStartTimeUpdate,
+    .voiceChannelStartTimeUpdate,
     (VoiceChannelStartTimeUpdateArgs p) =>
         handle(p.guild, p.channel, p.startTime),
   );
@@ -568,7 +559,7 @@ final class GuildBucket(final EventBucket _events) {
   void channelInfo(
     FutureOr<void> Function(Guild guild, List<ChannelInfo> channels) handle,
   ) => _events.make(
-    Event.guildChannelInfo,
+    .guildChannelInfo,
     (GuildChannelInfoArgs p) => handle(p.guild, p.channels),
   );
 }

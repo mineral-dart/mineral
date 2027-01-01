@@ -27,19 +27,10 @@ ClientHealth _health(List<ShardState> states, {bool isStarted = true}) =>
 
 void main() {
   test('is ready when every shard of a started client is connected', () {
-    expect(
-      _health([ShardState.connected, ShardState.connected]).isReady,
-      isTrue,
-    );
-    expect(
-      _health([ShardState.connected, ShardState.connecting]).isReady,
-      isFalse,
-    );
-    expect(
-      _health([ShardState.connected, ShardState.stopped]).isReady,
-      isFalse,
-    );
-    expect(_health([ShardState.connected], isStarted: false).isReady, isFalse);
+    expect(_health([.connected, .connected]).isReady, isTrue);
+    expect(_health([.connected, .connecting]).isReady, isFalse);
+    expect(_health([.connected, .stopped]).isReady, isFalse);
+    expect(_health([.connected], isStarted: false).isReady, isFalse);
   });
 
   test('a cache that is down does not stop the bot from being ready', () async {

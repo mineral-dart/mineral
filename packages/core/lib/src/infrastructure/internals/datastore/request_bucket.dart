@@ -53,7 +53,7 @@ final class QueueableRequest<T>(
   LoggerContract get _logger => bucket.logger;
 
   DateTime? retryAt;
-  QueueableRequestStatus status = QueueableRequestStatus.init;
+  QueueableRequestStatus status = .init;
 
   Future<void> execute() async {
     final route = RouteKey(method, query.url.path);
@@ -76,7 +76,7 @@ final class QueueableRequest<T>(
           await Future<void>.delayed(delay);
         }
 
-        status = QueueableRequestStatus.pending;
+        status = .pending;
         final Response<T> response;
         try {
           response = await request(query);
@@ -89,7 +89,7 @@ final class QueueableRequest<T>(
         bucket.registry.updateFromHeaders(route, response.headers);
 
         if (httpStatus.isSuccess(response.statusCode)) {
-          status = QueueableRequestStatus.success;
+          status = .success;
           try {
             _onSuccess?.call(response.body);
             completer.complete(response.body);
@@ -129,14 +129,14 @@ final class QueueableRequest<T>(
             'Retrying in ${retryDelay.inMilliseconds}ms',
           );
 
-          status = QueueableRequestStatus.rateLimit;
+          status = .rateLimit;
           retryAt = DateTime.now().add(retryDelay);
 
           _onRateLimit?.call(retryDelay);
           await Future<void>.delayed(retryDelay);
           continue;
         } else if (httpStatus.isError(response.statusCode)) {
-          status = QueueableRequestStatus.error;
+          status = .error;
           final exception =
               _onError?.call(response) ??
               HttpStatusException(
@@ -153,7 +153,7 @@ final class QueueableRequest<T>(
           // every status should already match one of the branches above.
           // If a future classifier ever leaves a gap, fail loudly instead
           // of silently falling through and re-issuing the request.
-          status = QueueableRequestStatus.error;
+          status = .error;
           completer.completeError(
             HttpException(
               'Unclassified response status ${response.statusCode} '
@@ -164,19 +164,19 @@ final class QueueableRequest<T>(
         }
       }
 
-      status = QueueableRequestStatus.error;
+      status = .error;
       completer.completeError(
         HttpException('Rate limit retry cap ($_maxRateLimitRetries) reached'),
       );
     } on Object catch (error, stackTrace) {
       if (!completer.isCompleted) {
-        status = QueueableRequestStatus.error;
+        status = .error;
         completer.completeError(error, stackTrace);
       }
     } finally {
       bucket.queue.remove(this);
       if (!completer.isCompleted) {
-        status = QueueableRequestStatus.error;
+        status = .error;
         completer.completeError(
           HttpException(
             'Request for ${route.redactedString} terminated '

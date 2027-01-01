@@ -3,7 +3,6 @@ library;
 
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_delete_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_update_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
@@ -59,12 +58,7 @@ Map<String, dynamic> _guildPayload({String name = 'Test Guild'}) => {
 };
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -126,7 +120,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildUpdate) {
+        if (event == .guildUpdate) {
           args = payload as GuildUpdateArgs;
         }
       }
@@ -157,7 +151,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildUpdate) {
+        if (event == .guildUpdate) {
           args = payload as GuildUpdateArgs;
         }
       }
@@ -238,7 +232,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildDelete) {
+        if (event == .guildDelete) {
           args = payload as GuildDeleteArgs;
         }
       }
@@ -268,7 +262,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildDelete) {
+        if (event == .guildDelete) {
           args = payload as GuildDeleteArgs;
         }
       }

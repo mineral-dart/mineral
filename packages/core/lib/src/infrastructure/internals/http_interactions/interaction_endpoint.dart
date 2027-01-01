@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/infrastructure/internals/http_interactions/interaction_server.dart';
 import 'package:mineral/src/infrastructure/internals/http_interactions/interaction_signature.dart';
@@ -51,13 +50,13 @@ final class InteractionEndpoint(
     final server = _server = InteractionServer(
       signature: InteractionSignature(application['verify_key'] as String),
       onInteraction: (payload) =>
-          _dispatch(strategy, PacketType.interactionCreate, payload),
+          _dispatch(strategy, .interactionCreate, payload),
       logger: _logger,
     );
     await server.open(_address.host, _address.port);
     _logger.info('Waiting for interactions on port ${server.port}');
 
-    _dispatch(strategy, PacketType.ready, {
+    _dispatch(strategy, .ready, {
       'v': config.version,
       'user': {
         ...user,
@@ -94,7 +93,7 @@ final class InteractionEndpoint(
         originalContent: payload,
         content: ShardMessage<Map<String, dynamic>>(
           type: type.name,
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: null,
           payload: payload,
         ),

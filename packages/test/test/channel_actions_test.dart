@@ -53,9 +53,9 @@ void main() {
       ..addPermissionOverwrite(
         ChannelPermissionOverwrite(
           id: '777',
-          type: ChannelPermissionOverwriteType.member,
-          allow: [Permission.viewChannel],
-          deny: [Permission.sendMessages],
+          type: .member,
+          allow: [.viewChannel],
+          deny: [.sendMessages],
         ),
       );
     return ctx.guild.channels.create<GuildTextChannel>(

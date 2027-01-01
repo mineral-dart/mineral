@@ -50,8 +50,7 @@ void main() {
       });
 
       test('are sent as one bitfield, in a string', () {
-        final json = build([Permission.banMembers, Permission.moderateMembers])
-            .toJson();
+        final json = build([.banMembers, .moderateMembers]).toJson();
 
         expect(json[_key], '${(1 << 2) | (1 << 40)}');
       });
@@ -62,13 +61,10 @@ void main() {
 
       test('refuse the unknown permission', () {
         expect(
-          () => validateCommand(build([Permission.unknown])),
+          () => validateCommand(build([.unknown])),
           throwsA(isA<InvalidCommandException>()),
         );
-        expect(
-          () => validateCommand(build([Permission.banMembers])),
-          returnsNormally,
-        );
+        expect(() => validateCommand(build([.banMembers])), returnsNormally);
       });
     });
   }
@@ -90,7 +86,7 @@ commands:
       ..using(file)
       ..configure<CommandDeclarationBuilder>(
         'ban',
-        (command) => command.setDefaultPermissions([Permission.banMembers]),
+        (command) => command.setDefaultPermissions([.banMembers]),
       );
 
     expect(builder.toJson()[_key], '4');

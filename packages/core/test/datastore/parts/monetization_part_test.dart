@@ -211,7 +211,7 @@ void main() {
           _applicationId,
           skuId: _skuId,
           ownerId: '444555666777888999',
-          ownerType: EntitlementOwnerType.user,
+          ownerType: .user,
         );
         restore();
 
@@ -233,7 +233,7 @@ void main() {
           _applicationId,
           skuId: _skuId,
           ownerId: '444555666777888999',
-          ownerType: EntitlementOwnerType.guild,
+          ownerType: .guild,
         );
         restore();
 
@@ -256,7 +256,7 @@ void main() {
           _applicationId,
           skuId: _skuId,
           ownerId: '444555666777888999',
-          ownerType: EntitlementOwnerType.user,
+          ownerType: .user,
         );
         restore();
 

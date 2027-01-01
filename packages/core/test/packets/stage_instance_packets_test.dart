@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/stage_instance_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/stage_instance_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/stage_instance_update_packet.dart';
@@ -34,21 +33,21 @@ Map<String, dynamic> _stageInstancePayload({
 
 ShardMessage<dynamic> _buildCreateMessage() => ShardMessage(
   type: 'STAGE_INSTANCE_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: _stageInstancePayload(),
 );
 
 ShardMessage<dynamic> _buildUpdateMessage() => ShardMessage(
   type: 'STAGE_INSTANCE_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 2,
   payload: _stageInstancePayload(topic: 'Updated Topic'),
 );
 
 ShardMessage<dynamic> _buildDeleteMessage() => ShardMessage(
   type: 'STAGE_INSTANCE_DELETE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 3,
   payload: _stageInstancePayload(),
 );
@@ -117,7 +116,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildStageInstanceCreate) {
+        if (event == .guildStageInstanceCreate) {
           args = payload as GuildStageInstanceCreateArgs;
         }
       }
@@ -175,7 +174,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildStageInstanceUpdate) {
+        if (event == .guildStageInstanceUpdate) {
           args = payload as GuildStageInstanceUpdateArgs;
         }
       }
@@ -229,7 +228,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildStageInstanceDelete) {
+        if (event == .guildStageInstanceDelete) {
           args = payload as GuildStageInstanceDeleteArgs;
         }
       }

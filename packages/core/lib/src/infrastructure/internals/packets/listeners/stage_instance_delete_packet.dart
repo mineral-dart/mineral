@@ -9,10 +9,10 @@ final class StageInstanceDeletePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.stageInstanceDelete;
+  PacketType get packetType => .stageInstanceDelete;
 
   @override
-  Set<Event> get events => const {Event.guildStageInstanceDelete};
+  Set<Event> get events => const {.guildStageInstanceDelete};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -26,7 +26,7 @@ final class StageInstanceDeletePacket({
     );
 
     dispatch<GuildStageInstanceDeleteArgs>(
-      event: Event.guildStageInstanceDelete,
+      event: .guildStageInstanceDelete,
       payload: (guild: guild, instance: instance),
     );
   }

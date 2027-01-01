@@ -20,7 +20,7 @@ void main() {
           'test/unit/fixtures/offline_client.dart',
           root.path,
         ]);
-        addTearDown(() => bot.kill(ProcessSignal.sigkill));
+        addTearDown(() => bot.kill(.sigkill));
         final output = <String>[];
         final done = bot.stdout
             .transform(utf8.decoder)
@@ -72,7 +72,7 @@ void main() {
         root.path,
         'slow',
       ]);
-      addTearDown(() => bot.kill(ProcessSignal.sigkill));
+      addTearDown(() => bot.kill(.sigkill));
       final output = <String>[];
       final watch = Stopwatch();
       final done = bot.stdout
@@ -82,7 +82,7 @@ void main() {
             output.add(line);
             if (line == 'initializing') {
               watch.start();
-              bot.kill(ProcessSignal.sigint);
+              bot.kill(.sigint);
             }
             if (line == 'stopped') {
               watch.stop();

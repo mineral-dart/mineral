@@ -6,7 +6,7 @@ final class Section({
   final Thumbnail? _thumbnail,
   final OverflowMenu? _overflowMenu,
 }) implements MessageComponent {
-  ComponentType get type => ComponentType.section;
+  ComponentType get type => .section;
 
   this {
     if ([_button, _thumbnail, _overflowMenu].nonNulls.length > 1) {

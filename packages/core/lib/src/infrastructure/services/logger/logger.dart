@@ -13,7 +13,7 @@ final class Logger(
 }) implements LoggerContract {
   static Color get primaryColor => Color.fromRGB(140, 169, 238);
 
-  static Color get mutedColor => Color.brightBlack;
+  static Color get mutedColor => .brightBlack;
 
   // Detached so records do NOT propagate to `logging.Logger.root`. Listening
   // on the root would double-dispatch when multiple Logger instances exist
@@ -32,7 +32,7 @@ final class Logger(
         List<Sequence> message,
       ) {
         return [
-          SetStyles(Style.foreground(Color.brightBlack)),
+          SetStyles(Style.foreground(.brightBlack)),
           Print(time),
           SetStyles.reset,
           Print(' '),
@@ -51,17 +51,17 @@ final class Logger(
       }
 
       final message = switch (record.level) {
-        logging.Level.FINEST => makeMessage('trace', Color.white, [
-          SetStyles(Style.foreground(Color.brightBlack)),
+        logging.Level.FINEST => makeMessage('trace', .white, [
+          SetStyles(Style.foreground(.brightBlack)),
           Print(record.message),
         ]),
-        logging.Level.SHOUT => makeMessage('fatal', Color.brightRed, [
+        logging.Level.SHOUT => makeMessage('fatal', .brightRed, [
           Print(record.message),
         ]),
-        logging.Level.SEVERE => makeMessage('error', Color.red, [
+        logging.Level.SEVERE => makeMessage('error', .red, [
           Print(record.message),
         ]),
-        logging.Level.WARNING => makeMessage('warn', Color.yellow, [
+        logging.Level.WARNING => makeMessage('warn', .yellow, [
           Print(record.message),
         ]),
         logging.Level.INFO => makeMessage(
@@ -69,7 +69,7 @@ final class Logger(
           Color.fromRGB(140, 169, 238),
           [Print(record.message)],
         ),
-        _ => makeMessage('unknown', Color.blue, [Print(record.message)]),
+        _ => makeMessage('unknown', .blue, [Print(record.message)]),
       };
 
       if (_dartEnv == 'production') {

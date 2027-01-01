@@ -7,7 +7,7 @@ import 'package:test/test.dart';
 void main() {
   group('Label', () {
     test('generates valid Discord API JSON with TextInput', () {
-      final input = TextInput('name_input', style: TextInputStyle.short);
+      final input = TextInput('name_input', style: .short);
       final label = Label(label: 'Your Name', component: input);
 
       expect(
@@ -26,7 +26,7 @@ void main() {
     });
 
     test('generates valid Discord API JSON with description', () {
-      final input = TextInput('email', style: TextInputStyle.short);
+      final input = TextInput('email', style: .short);
       final label = Label(
         label: 'Email',
         component: input,

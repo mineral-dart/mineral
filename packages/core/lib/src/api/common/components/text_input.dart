@@ -15,7 +15,7 @@ final class TextInput(
   final String? value,
   final String? placeholder,
 }) implements ModalComponent {
-  ComponentType get type => ComponentType.textInput;
+  ComponentType get type => .textInput;
 
   @override
   Map<String, dynamic> toJson() {

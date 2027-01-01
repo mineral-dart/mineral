@@ -266,7 +266,7 @@ final class Member({
   /// await member.unExclude(reason: 'Testing');
   /// ```
   Future<void> unExclude({String? reason}) =>
-      edit(MemberBuilder(exclude: Exclusion.remove), reason: reason);
+      edit(MemberBuilder(exclude: .remove), reason: reason);
 
   /// Enable the member's MFA. This member will be required to verify their account for accessing the guild.
   ///

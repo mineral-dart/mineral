@@ -14,7 +14,7 @@ void main() {
 
     test('only codes that end the session start a new one', () {
       final newSession = ShardDisconnectError.values
-          .where((e) => e.action == DisconnectAction.reconnect)
+          .where((e) => e.action == .reconnect)
           .map((e) => e.code);
 
       expect(newSession, unorderedEquals([1000, 4005, 4007, 4009]));

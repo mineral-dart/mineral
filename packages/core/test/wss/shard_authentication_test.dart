@@ -132,7 +132,7 @@ void main() {
         runZonedGuarded(() {
           auth.heartbeat();
         }, (_, _) {});
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(logger.errors, contains(contains('not acknowledged')));
         expect(fakeClient.sentMessages, isEmpty);
@@ -216,7 +216,7 @@ void main() {
         }, (_, _) {});
 
         // Give async reconnect time to start
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         auth.resetReconnectAttempts();
 
@@ -225,7 +225,7 @@ void main() {
           auth.reconnect();
         }, (_, _) {});
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(logger.warnings, contains(contains('Reconnecting')));
       });
@@ -310,7 +310,7 @@ void main() {
           auth.reconnect();
         }, (_, _) {});
 
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(logger.warnings, contains(contains('Reconnecting')));
       });

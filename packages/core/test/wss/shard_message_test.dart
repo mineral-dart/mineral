@@ -126,7 +126,7 @@ void main() {
       test('returns map with correct keys', () {
         final message = ShardMessage(
           type: 'MESSAGE_CREATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 5,
           payload: {'content': 'test'},
         );
@@ -142,7 +142,7 @@ void main() {
       test('handles null values', () {
         final message = ShardMessage(
           type: null,
-          opCode: OpCode.heartbeatAck,
+          opCode: .heartbeatAck,
           sequence: null,
           payload: null,
         );

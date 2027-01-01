@@ -146,7 +146,7 @@ final class FileStorage(String path) implements StorageContract {
 
   Future<void> _writeAtomically(String content) async {
     final temporary = File('${_file.path}.tmp');
-    final handle = await temporary.open(mode: FileMode.write);
+    final handle = await temporary.open(mode: .write);
 
     try {
       await handle.writeString(content);

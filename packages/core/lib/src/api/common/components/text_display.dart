@@ -2,7 +2,7 @@ import 'package:mineral/api.dart';
 
 final class TextDisplay(final String _content)
     implements MessageComponent, ModalComponent {
-  ComponentType get type => ComponentType.textDisplay;
+  ComponentType get type => .textDisplay;
 
   /// The markdown text displayed by the component.
   String get content => _content;

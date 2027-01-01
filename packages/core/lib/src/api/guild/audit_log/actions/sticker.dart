@@ -7,7 +7,7 @@ final class StickerCreateAuditLog({
   required final Snowflake stickerId,
   required final Sticker sticker,
 }) extends AuditLog {
-  this : super(AuditLogType.stickerCreate, guildId, userId);
+  this : super(.stickerCreate, guildId, userId);
 }
 
 final class StickerUpdateAuditLog({
@@ -18,7 +18,7 @@ final class StickerUpdateAuditLog({
   required final List<Change> changes,
   required final Sticker sticker,
 }) extends AuditLog {
-  this : super(AuditLogType.stickerUpdate, guildId, userId);
+  this : super(.stickerUpdate, guildId, userId);
 }
 
 final class StickerDeleteAuditLog({
@@ -27,5 +27,5 @@ final class StickerDeleteAuditLog({
   required super.ctx,
   required final Snowflake stickerId,
 }) extends AuditLog {
-  this : super(AuditLogType.stickerDelete, guildId, userId);
+  this : super(.stickerDelete, guildId, userId);
 }

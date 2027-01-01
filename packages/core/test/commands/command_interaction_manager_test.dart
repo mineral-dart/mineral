@@ -390,9 +390,7 @@ void main() {
     });
 
     test('no guild command issues no PUT', () async {
-      manager.addCommand(
-        _guildCommand('only-global')..setContext(CommandContextType.global),
-      );
+      manager.addCommand(_guildCommand('only-global')..setContext(.global));
 
       await manager.registerServer(bot, guildOf('222222222222222222'));
 
@@ -580,7 +578,7 @@ void main() {
         final globalDeclaration = CommandDeclarationBuilder()
           ..setName('global-chat')
           ..setDescription('desc')
-          ..setContext(CommandContextType.global)
+          ..setContext(.global)
           ..setHandle((ctx, opts) {});
         final guildDeclaration = CommandDeclarationBuilder()
           ..setName('guild-chat')
@@ -588,7 +586,7 @@ void main() {
           ..setHandle((ctx, opts) {});
         final globalUser = UserCommandBuilder()
           ..setName('Global User')
-          ..setContext(CommandContextType.global)
+          ..setContext(.global)
           ..setHandle((ctx, opts) {});
         final guildMessage = MessageCommandBuilder()
           ..setName('Guild Message')
@@ -597,7 +595,7 @@ void main() {
         globalDefinition.command
           ..setName('global-defined')
           ..setDescription('desc')
-          ..setContext(CommandContextType.global)
+          ..setContext(.global)
           ..setHandle((ctx, opts) {});
 
         for (final command in [
@@ -633,7 +631,7 @@ void main() {
         final globalDeclaration = CommandDeclarationBuilder()
           ..setName('global-chat')
           ..setDescription('desc')
-          ..setContext(CommandContextType.global)
+          ..setContext(.global)
           ..setHandle((ctx, opts) {});
         final guildDeclaration = CommandDeclarationBuilder()
           ..setName('guild-chat')
@@ -641,7 +639,7 @@ void main() {
           ..setHandle((ctx, opts) {});
         final globalUser = UserCommandBuilder()
           ..setName('Global User')
-          ..setContext(CommandContextType.global)
+          ..setContext(.global)
           ..setHandle((ctx, opts) {});
         final guildMessage = MessageCommandBuilder()
           ..setName('Guild Message')

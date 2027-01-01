@@ -8,7 +8,7 @@ void main() {
     test('reports an event whose intent is absent', () {
       final check = IntentCheck(
         intents: Intent.guilds,
-        listened: {Event.guildMemberAdd},
+        listened: {.guildMemberAdd},
       );
 
       expect(check.missing, [
@@ -20,14 +20,14 @@ void main() {
     test('is empty when the intent is requested', () {
       final check = IntentCheck(
         intents: Intent.guildMembers,
-        listened: {Event.guildMemberAdd},
+        listened: {.guildMemberAdd},
       );
 
       expect(check.missing, isEmpty);
     });
 
     test('joins alternatives with or', () {
-      final check = IntentCheck(intents: 0, listened: {Event.typing});
+      final check = IntentCheck(intents: 0, listened: {.typing});
 
       expect(check.missing, [
         'typing will never be called: it needs Intent.guildMessageTyping or '
@@ -38,7 +38,7 @@ void main() {
     test('one alternative is enough', () {
       final check = IntentCheck(
         intents: Intent.directMessageTyping,
-        listened: {Event.typing},
+        listened: {.typing},
       );
 
       expect(check.missing, isEmpty);
@@ -47,11 +47,7 @@ void main() {
     test('ignores events that need no intent', () {
       final check = IntentCheck(
         intents: 0,
-        listened: {
-          Event.ready,
-          Event.guildButtonClick,
-          Event.entitlementCreate,
-        },
+        listened: {.ready, .guildButtonClick, .entitlementCreate},
       );
 
       expect(check.missing, isEmpty);
@@ -66,7 +62,7 @@ void main() {
     test('private and guild messages use different intents', () {
       final check = IntentCheck(
         intents: Intent.guildMessages,
-        listened: {Event.guildMessageCreate, Event.privateMessageCreate},
+        listened: {.guildMessageCreate, .privateMessageCreate},
       );
 
       expect(check.missing, hasLength(1));
@@ -76,7 +72,7 @@ void main() {
     test('message content never blocks a message event', () {
       final check = IntentCheck(
         intents: Intent.guildMessages,
-        listened: {Event.guildMessageCreate},
+        listened: {.guildMessageCreate},
       );
 
       expect(check.missing, isEmpty);
@@ -87,7 +83,7 @@ void main() {
     test('reports a privileged intent that nothing uses', () {
       final check = IntentCheck(
         intents: Intent.guildPresences,
-        listened: {Event.ready},
+        listened: {.ready},
       );
 
       expect(check.unused, [
@@ -108,7 +104,7 @@ void main() {
     test('guildMembers is used by a member event', () {
       final check = IntentCheck(
         intents: Intent.guildMembers,
-        listened: {Event.guildMemberUpdate},
+        listened: {.guildMemberUpdate},
       );
 
       expect(check.unused, isEmpty);
@@ -117,7 +113,7 @@ void main() {
     test('guildPresences is used by a presence event', () {
       final check = IntentCheck(
         intents: Intent.guildPresences,
-        listened: {Event.guildPresenceUpdate},
+        listened: {.guildPresenceUpdate},
       );
 
       expect(check.unused, isEmpty);
@@ -142,7 +138,7 @@ void main() {
     test('messageContent is not used by a message delete event', () {
       final check = IntentCheck(
         intents: Intent.messageContent,
-        listened: {Event.guildMessageDelete},
+        listened: {.guildMessageDelete},
       );
 
       expect(check.unused, hasLength(1));

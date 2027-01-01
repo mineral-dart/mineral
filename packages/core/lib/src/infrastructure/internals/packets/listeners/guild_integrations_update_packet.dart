@@ -8,10 +8,10 @@ final class GuildIntegrationsUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.guildIntegrationsUpdate;
+  PacketType get packetType => .guildIntegrationsUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildIntegrationsUpdate};
+  Set<Event> get events => const {.guildIntegrationsUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -21,7 +21,7 @@ final class GuildIntegrationsUpdatePacket({
     );
 
     dispatch<GuildIntegrationsUpdateArgs>(
-      event: Event.guildIntegrationsUpdate,
+      event: .guildIntegrationsUpdate,
       payload: (guild: guild),
     );
   }

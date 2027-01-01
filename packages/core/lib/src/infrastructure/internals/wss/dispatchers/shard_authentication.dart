@@ -66,9 +66,9 @@ final class ShardAuthentication(final Shard shard, {Random? random})
 
   ShardHealth get health => ShardHealth(
     state: switch (this) {
-      _ when shuttingDown => ShardState.stopped,
-      _ when _isSessionOpen => ShardState.connected,
-      _ => ShardState.connecting,
+      _ when shuttingDown => .stopped,
+      _ when _isSessionOpen => .connected,
+      _ => .connecting,
     },
     latency: _latency,
   );

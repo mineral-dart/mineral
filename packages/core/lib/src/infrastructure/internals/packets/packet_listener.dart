@@ -175,20 +175,18 @@ final class PacketListener({
       handle,
       holds:
           packet is CachedEventPacket ||
-          packet.packetType == PacketType.guildCreate ||
-          packet.packetType == PacketType.guildMemberChunk,
+          packet.packetType == .guildCreate ||
+          packet.packetType == .guildMemberChunk,
     );
   }
 
   String? _orderKey(PacketType type, Object? payload) {
-    if (payload is! Map || type == PacketType.interactionCreate) {
+    if (payload is! Map || type == .interactionCreate) {
       return null;
     }
 
     final guildId = switch (type) {
-      PacketType.guildCreate ||
-      PacketType.guildUpdate ||
-      PacketType.guildDelete => payload['id'],
+      .guildCreate || .guildUpdate || .guildDelete => payload['id'],
       _ => payload['guild_id'],
     };
     if (guildId != null) {
@@ -206,7 +204,7 @@ final class PacketListener({
   ) {
     if (packet is! EventPacket ||
         packet.events.any(kernel.eventListener.dispatcher.hasListener) ||
-        packet.packetType == PacketType.messageCreate &&
+        packet.packetType == .messageCreate &&
             runtimeState.waits.expectsMessage) {
       return packet.listen(message, dispatch);
     }

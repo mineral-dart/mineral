@@ -9,7 +9,7 @@ final class PollBuilder {
   final List<PollAnswer> _answers = [];
   Duration? _expireAt;
   bool _isAllowMultiple = false;
-  PollLayout _layout = PollLayout.initial;
+  PollLayout _layout = .initial;
 
   PollBuilder setQuestion({required String question, PartialEmoji? emoji}) {
     _question = PollQuestion(content: question, emoji: emoji);

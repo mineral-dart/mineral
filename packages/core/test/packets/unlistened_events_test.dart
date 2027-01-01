@@ -71,7 +71,7 @@ Map<String, dynamic> _identifiers() => {
 final class _AlwaysPacket(final List<String> calls)
     implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.resumed;
+  PacketType get packetType => .resumed;
 
   @override
   void listen(ShardMessage message, DispatchEvent dispatch) =>
@@ -82,7 +82,7 @@ final class _EventOnlyPacket(super.calls)
     extends _AlwaysPacket
     implements EventPacket {
   @override
-  Set<Event> get events => const {Event.typing, Event.inviteDelete};
+  Set<Event> get events => const {.typing, .inviteDelete};
 }
 
 final class _RecordingCacheListener(final List<String> calls)
@@ -97,10 +97,10 @@ final class _RecordingCacheListener(final List<String> calls)
 final class _ChangePacket(final List<String> calls)
     implements ChangePacket<String> {
   @override
-  PacketType get packetType => PacketType.resumed;
+  PacketType get packetType => .resumed;
 
   @override
-  Set<Event> get events => const {Event.typing, Event.inviteDelete};
+  Set<Event> get events => const {.typing, .inviteDelete};
 
   @override
   void listen(ShardMessage message, String change, DispatchEvent dispatch) =>
@@ -119,7 +119,7 @@ void main() {
     test('a packet with other effects still runs', () async {
       final bot = PacketHarness()..packets.subscribe(_AlwaysPacket(calls));
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
 
       expect(calls, ['listen']);
     });
@@ -128,7 +128,7 @@ void main() {
       final bot = PacketHarness(cache: FakeCacheProvider())
         ..packets.subscribe(_EventOnlyPacket(calls));
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
 
       expect(calls, isEmpty);
     });
@@ -136,7 +136,7 @@ void main() {
     test('a cached packet does nothing when there is no cache', () async {
       final bot = PacketHarness()..packets.subscribe(_cachedPacket(calls));
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
 
       expect(calls, isEmpty);
     });
@@ -145,7 +145,7 @@ void main() {
       final bot = PacketHarness(cache: FakeCacheProvider())
         ..packets.subscribe(_cachedPacket(calls));
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
 
       expect(calls, ['cache']);
     });
@@ -155,9 +155,9 @@ void main() {
     test('one handled event is enough to run the packet', () async {
       final bot = PacketHarness()
         ..packets.subscribe(_EventOnlyPacket(calls))
-        ..on(Event.inviteDelete);
+        ..on(.inviteDelete);
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
 
       expect(calls, ['listen']);
     });
@@ -165,9 +165,9 @@ void main() {
     test('a handler of another event does not run the packet', () async {
       final bot = PacketHarness()
         ..packets.subscribe(_EventOnlyPacket(calls))
-        ..on(Event.ready);
+        ..on(.ready);
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
 
       expect(calls, isEmpty);
     });
@@ -177,9 +177,9 @@ void main() {
       () async {
         final bot = PacketHarness(cache: FakeCacheProvider())
           ..packets.subscribe(_cachedPacket(calls))
-          ..on(Event.typing);
+          ..on(.typing);
 
-        await bot.send(PacketType.resumed);
+        await bot.send(.resumed);
 
         expect(calls, ['cache', 'listen change']);
       },
@@ -188,15 +188,15 @@ void main() {
     test('handlers added and removed at runtime are followed', () async {
       final bot = PacketHarness()..packets.subscribe(_EventOnlyPacket(calls));
 
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
       expect(calls, isEmpty);
 
-      final subscription = bot.on(Event.typing);
-      await bot.send(PacketType.resumed);
+      final subscription = bot.on(.typing);
+      await bot.send(.resumed);
       expect(calls, ['listen']);
 
       bot.kernel.eventListener.unsubscribe(subscription);
-      await bot.send(PacketType.resumed);
+      await bot.send(.resumed);
       expect(calls, ['listen']);
     });
   });
@@ -205,11 +205,11 @@ void main() {
     test('PRESENCE_UPDATE reads the member once a handler exists', () async {
       final bot = PacketHarness();
 
-      await bot.send(PacketType.presenceUpdate, _identifiers());
+      await bot.send(.presenceUpdate, _identifiers());
       expect(bot.http.calls, isEmpty);
 
-      bot.on(Event.guildPresenceUpdate);
-      await bot.send(PacketType.presenceUpdate, _identifiers());
+      bot.on(.guildPresenceUpdate);
+      await bot.send(.presenceUpdate, _identifiers());
       expect(bot.http.calls, isNotEmpty);
     });
 

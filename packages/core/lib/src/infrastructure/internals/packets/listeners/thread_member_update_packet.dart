@@ -10,10 +10,10 @@ final class ThreadMemberUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.threadMemberUpdate;
+  PacketType get packetType => .threadMemberUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildThreadMemberUpdate};
+  Set<Event> get events => const {.guildThreadMemberUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -44,7 +44,7 @@ final class ThreadMemberUpdatePacket({
     }
 
     dispatch<GuildThreadMemberArgs>(
-      event: Event.guildThreadMemberUpdate,
+      event: .guildThreadMemberUpdate,
       payload: (thread: thread, guild: guild, member: member),
     );
   }

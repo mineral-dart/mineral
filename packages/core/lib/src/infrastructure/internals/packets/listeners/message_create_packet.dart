@@ -11,13 +11,10 @@ final class MessageCreatePacket({
   required final PendingWaits _waits,
 }) implements ChangePacket<Map<String, dynamic>?> {
   @override
-  PacketType get packetType => PacketType.messageCreate;
+  PacketType get packetType => .messageCreate;
 
   @override
-  Set<Event> get events => const {
-    Event.guildMessageCreate,
-    Event.privateMessageCreate,
-  };
+  Set<Event> get events => const {.guildMessageCreate, .privateMessageCreate};
 
   @override
   Future<void> listen(
@@ -41,12 +38,12 @@ final class MessageCreatePacket({
     switch (guildId) {
       case String():
         dispatch<GuildMessageCreateArgs>(
-          event: Event.guildMessageCreate,
+          event: .guildMessageCreate,
           payload: (message: serializedMessage as GuildMessage),
         );
       default:
         dispatch<PrivateMessageCreateArgs>(
-          event: Event.privateMessageCreate,
+          event: .privateMessageCreate,
           payload: (message: serializedMessage as PrivateMessage),
         );
     }

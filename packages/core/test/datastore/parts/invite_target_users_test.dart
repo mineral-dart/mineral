@@ -63,7 +63,7 @@ final class _RecordingInvitePart implements InvitePartContract {
   ) async {
     calls.add('status $code');
     return InviteTargetUsersJobStatus(
-      status: InviteTargetUsersJobState.completed,
+      status: .completed,
       totalUsers: 1,
       processedUsers: 1,
     );
@@ -246,9 +246,9 @@ void main() {
           logger: FakeLogger(),
           runtimeState: RuntimeState(),
         ),
-        type: InviteType.guild,
+        type: .guild,
         code: 'abc',
-        maxAge: Duration.zero,
+        maxAge: .zero,
         maxUses: 0,
         isTemporary: false,
       );

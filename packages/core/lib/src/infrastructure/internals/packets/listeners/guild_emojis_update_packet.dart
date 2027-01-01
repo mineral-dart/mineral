@@ -9,10 +9,10 @@ final class GuildEmojisUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<List<Map<String, dynamic>>> {
   @override
-  PacketType get packetType => PacketType.guildEmojisUpdate;
+  PacketType get packetType => .guildEmojisUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildEmojisUpdate};
+  Set<Event> get events => const {.guildEmojisUpdate};
 
   @override
   Future<void> listen(
@@ -30,7 +30,7 @@ final class GuildEmojisUpdatePacket({
     }).wait;
 
     dispatch<GuildEmojisUpdateArgs>(
-      event: Event.guildEmojisUpdate,
+      event: .guildEmojisUpdate,
       payload: (
         emojis: Map.fromEntries(emojis.map((e) => MapEntry(e.id!, e))),
         guild: guild,

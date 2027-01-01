@@ -9,10 +9,10 @@ final class IntegrationDeletePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.integrationDelete;
+  PacketType get packetType => .integrationDelete;
 
   @override
-  Set<Event> get events => const {Event.guildIntegrationDelete};
+  Set<Event> get events => const {.guildIntegrationDelete};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -25,7 +25,7 @@ final class IntegrationDeletePacket({
     final applicationId = Snowflake.nullable(message.payload['application_id']);
 
     dispatch<GuildIntegrationDeleteArgs>(
-      event: Event.guildIntegrationDelete,
+      event: .guildIntegrationDelete,
       payload: (
         guild: guild,
         integrationId: integrationId,

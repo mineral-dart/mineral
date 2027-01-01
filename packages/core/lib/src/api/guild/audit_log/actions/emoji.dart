@@ -6,7 +6,7 @@ final class EmojiCreateAuditLog({
   required super.ctx,
   required final String emojiName,
 }) extends AuditLog {
-  this : super(AuditLogType.emojiCreate, guildId, userId);
+  this : super(.emojiCreate, guildId, userId);
 }
 
 final class EmojiUpdateAuditLog({
@@ -16,7 +16,7 @@ final class EmojiUpdateAuditLog({
   required final String beforeEmojiName,
   required final String afterEmojiName,
 }) extends AuditLog {
-  this : super(AuditLogType.emojiUpdate, guildId, userId);
+  this : super(.emojiUpdate, guildId, userId);
 }
 
 final class EmojiDeleteAuditLog({
@@ -25,5 +25,5 @@ final class EmojiDeleteAuditLog({
   required super.ctx,
   required final String emojiName,
 }) extends AuditLog {
-  this : super(AuditLogType.emojiDelete, guildId, userId);
+  this : super(.emojiDelete, guildId, userId);
 }

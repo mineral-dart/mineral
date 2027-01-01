@@ -33,10 +33,10 @@ void main() {
         intent: 0,
         version: 10,
         encoding: JsonEncoderStrategy(logger: logger),
-        maxReconnectDelay: Duration.zero,
+        maxReconnectDelay: .zero,
       ),
       logger: logger,
-      identifyLimiter: LocalIdentifyLimiter(window: Duration.zero),
+      identifyLimiter: LocalIdentifyLimiter(window: .zero),
       httpClient: FakeHttpClient(
         const [],
         (_) => <String, dynamic>{'url': gateway.url, 'shards': 1},
@@ -101,13 +101,9 @@ void main() {
         ..heartbeatInterval = const Duration(minutes: 1)
         ..connections.last.drop();
 
-      await until(
-        () => shard.authentication.health.state == ShardState.connecting,
-      );
+      await until(() => shard.authentication.health.state == .connecting);
       expect(shard.authentication.health.latency, isNull);
-      await until(
-        () => shard.authentication.health.state == ShardState.connected,
-      );
+      await until(() => shard.authentication.health.state == .connected);
 
       shard.authentication.shutdown();
       expect(shard.authentication.health.state, ShardState.stopped);

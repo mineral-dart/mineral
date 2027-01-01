@@ -11,12 +11,12 @@ final class ChannelPinsUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.channelPinsUpdate;
+  PacketType get packetType => .channelPinsUpdate;
 
   @override
   Set<Event> get events => const {
-    Event.guildChannelPinsUpdate,
-    Event.privateChannelPinsUpdate,
+    .guildChannelPinsUpdate,
+    .privateChannelPinsUpdate,
   };
 
   @override
@@ -42,7 +42,7 @@ final class ChannelPinsUpdatePacket({
     final guild = await _dataStore.guild.get(channel.guildId.value, false);
 
     dispatch<GuildChannelPinsUpdateArgs>(
-      event: Event.guildChannelPinsUpdate,
+      event: .guildChannelPinsUpdate,
       payload: (guild: guild, channel: channel),
     );
   }
@@ -52,7 +52,7 @@ final class ChannelPinsUpdatePacket({
     DispatchEvent dispatch,
   ) async {
     dispatch<PrivateChannelPinsUpdateArgs>(
-      event: Event.privateChannelPinsUpdate,
+      event: .privateChannelPinsUpdate,
       payload: (channel: channel),
     );
   }

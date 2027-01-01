@@ -1,7 +1,6 @@
 import 'package:mineral/src/api/common/components/builder/modal_builder.dart';
 import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/components/select_menu.dart';
-import 'package:mineral/src/api/common/components/text_input.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -41,7 +40,7 @@ void main() {
           modal.addTextInput(
             customId: 'feedback',
             label: 'Your Feedback',
-            style: TextInputStyle.paragraph,
+            style: .paragraph,
             placeholder: 'Tell us what you think...',
             minLength: 10,
             maxLength: 500,
@@ -78,11 +77,7 @@ void main() {
         modal
           ..setTitle('Registration')
           ..addTextInput(customId: 'username', label: 'Username')
-          ..addTextInput(
-            customId: 'bio',
-            label: 'Bio',
-            style: TextInputStyle.paragraph,
-          );
+          ..addTextInput(customId: 'bio', label: 'Bio', style: .paragraph);
 
         final result = modal.build();
         expect(result['components'], hasLength(2));
@@ -186,7 +181,7 @@ void main() {
           ..addTextInput(
             customId: 'title',
             label: 'Bug Title',
-            style: TextInputStyle.short,
+            style: .short,
             placeholder: 'Brief summary',
             maxLength: 100,
             isRequired: true,
@@ -194,7 +189,7 @@ void main() {
           ..addTextInput(
             customId: 'description',
             label: 'Description',
-            style: TextInputStyle.paragraph,
+            style: .paragraph,
             placeholder: 'Detailed description...',
             minLength: 20,
             maxLength: 2000,

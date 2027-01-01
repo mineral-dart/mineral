@@ -10,10 +10,10 @@ final class ThreadDeletePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<Map<String, dynamic>?> {
   @override
-  PacketType get packetType => PacketType.threadDelete;
+  PacketType get packetType => .threadDelete;
 
   @override
-  Set<Event> get events => const {Event.guildThreadDelete};
+  Set<Event> get events => const {.guildThreadDelete};
 
   @override
   Future<void> listen(
@@ -33,7 +33,7 @@ final class ThreadDeletePacket({
         : null;
 
     dispatch<GuildThreadDeleteArgs>(
-      event: Event.guildThreadDelete,
+      event: .guildThreadDelete,
       payload: (thread: thread as ThreadChannel?, guild: guild),
     );
   }

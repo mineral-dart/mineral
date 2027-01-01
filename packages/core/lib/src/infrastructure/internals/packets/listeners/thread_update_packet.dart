@@ -10,10 +10,10 @@ final class ThreadUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.threadUpdate;
+  PacketType get packetType => .threadUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildThreadUpdate};
+  Set<Event> get events => const {.guildThreadUpdate};
 
   @override
   Future<void> listen(
@@ -35,7 +35,7 @@ final class ThreadUpdatePacket({
     final after = await _marshaller.serializers.channels.serialize(afterRaw);
 
     dispatch<GuildThreadUpdateArgs>(
-      event: Event.guildThreadUpdate,
+      event: .guildThreadUpdate,
       payload: (
         guild: guild,
         before: before as ThreadChannel?,

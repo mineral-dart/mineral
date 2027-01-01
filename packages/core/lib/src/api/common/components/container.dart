@@ -5,7 +5,7 @@ final class Container(
   final bool? _spoiler,
   final MessageBuilder? _components,
 ) implements MessageComponent {
-  ComponentType get type => ComponentType.container;
+  ComponentType get type => .container;
 
   /// The accent color of the container.
   Color? get color => _color;

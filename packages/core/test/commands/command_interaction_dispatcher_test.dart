@@ -50,7 +50,7 @@ final class _FakeUserPart(final EntityContext _ctx)
       verified: true,
       email: null,
       flags: 0,
-      premiumType: PremiumTier.none,
+      premiumType: .none,
       publicFlags: 0,
       assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
       createdAt: DateTime.now(),
@@ -105,7 +105,7 @@ Member _buildMember(EntityContext ctx) {
     timeout: MemberTimeout(duration: null),
     mfaEnabled: false,
     locale: null,
-    premiumType: PremiumTier.none,
+    premiumType: .none,
     joinedAt: null,
     permissions: Permissions.fromInt(0),
     accentColor: null,
@@ -416,7 +416,7 @@ void main() {
       CommandRegistration register(
         String name, {
         List<Option> declaredOptions = const [],
-        CommandKind kind = CommandKind.chatInput,
+        CommandKind kind = .chatInput,
       }) {
         final registration = CommandRegistration(
           name: name,
@@ -490,7 +490,7 @@ void main() {
       });
 
       test('context menu context failure reaches onCommandError', () async {
-        register('Broken menu', kind: CommandKind.user);
+        register('Broken menu', kind: .user);
 
         await expectLater(
           dispatcher.dispatch({

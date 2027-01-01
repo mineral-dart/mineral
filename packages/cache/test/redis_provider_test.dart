@@ -54,7 +54,7 @@ void main() {
       await provider.putMany({
         'a/1': {'n': 1},
         'a/2': {'n': 2},
-      }, ttl: Duration.zero);
+      }, ttl: .zero);
       expect(transport.keys, {'mineral:a/1', 'mineral:a/2'});
       expect(transport.commandNames, contains('MSET'));
 

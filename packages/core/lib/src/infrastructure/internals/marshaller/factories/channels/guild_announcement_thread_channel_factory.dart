@@ -13,7 +13,7 @@ final class GuildAnnouncementThreadChannelFactory
       GuildPublicThreadChannelFactory();
 
   @override
-  ChannelType get type => ChannelType.announcementThread;
+  ChannelType get type => .announcementThread;
 
   @override
   Future<Map<String, dynamic>> normalize(
