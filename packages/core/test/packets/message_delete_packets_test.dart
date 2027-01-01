@@ -2,6 +2,7 @@
 library;
 
 import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
@@ -27,6 +28,8 @@ const _guildId = '123456789012345678';
 const _channelId = '777888999000111222';
 const _messageId = '111222333444555666';
 const _messageId2 = '222333444555666777';
+
+class _MockCache extends Mock implements CacheProviderContract {}
 
 // ── Payloads ──────────────────────────────────────────────────────────────────
 
@@ -268,6 +271,69 @@ void main() {
       expect(args!.guild.id, equals(Snowflake.parse(_guildId)));
       expect(args!.channel.id, equals(Snowflake.parse(_channelId)));
       expect(args!.messageIds, hasLength(2));
+    });
+
+    group('cache listener', () {
+      final keys = [
+        'channels/$_channelId/messages/$_messageId',
+        'channels/$_channelId/messages/$_messageId2',
+      ];
+
+      late _MockCache mockCache;
+      late MessageDeleteBulkCacheListener listener;
+
+      setUp(() {
+        mockCache = _MockCache();
+        when(() => mockCache.config).thenReturn(CacheConfig.defaults());
+        when(() => mockCache.getMany(any())).thenAnswer(
+          (_) async => [
+            {'id': _messageId},
+            null,
+          ],
+        );
+        when(() => mockCache.removeMany(any())).thenAnswer((_) async {});
+        listener = MessageDeleteBulkCacheListener(
+          marshaller: FakeMarshaller(cache: mockCache),
+        );
+      });
+
+      test('reads and removes the messages with one call each', () async {
+        final raws = await listener.update(
+          _msg('MESSAGE_DELETE_BULK', _deleteBulkPayload()),
+        );
+
+        expect(raws, [
+          {'id': _messageId},
+        ]);
+        verify(() => mockCache.getMany(keys)).called(1);
+        verify(() => mockCache.removeMany(keys)).called(1);
+        verifyNever(() => mockCache.get(any()));
+        verifyNever(() => mockCache.remove(any()));
+      });
+
+      test('keeps the messages when the invalidation is disabled', () async {
+        when(() => mockCache.config).thenReturn(CacheConfig.legacy());
+
+        await listener.update(
+          _msg('MESSAGE_DELETE_BULK', _deleteBulkPayload()),
+        );
+
+        verify(() => mockCache.getMany(keys)).called(1);
+        verifyNever(() => mockCache.removeMany(any()));
+      });
+
+      test('returns nothing without a cache', () async {
+        final withoutCache = MessageDeleteBulkCacheListener(
+          marshaller: FakeMarshaller(),
+        );
+
+        expect(
+          await withoutCache.update(
+            _msg('MESSAGE_DELETE_BULK', _deleteBulkPayload()),
+          ),
+          isEmpty,
+        );
+      });
     });
 
     test('does not dispatch when no guild_id in payload', () async {

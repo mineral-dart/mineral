@@ -151,13 +151,20 @@ final class MemoryProvider implements CacheProviderContract {
     }
   }
 
-  /// Returns a structural deep copy of [value] via a JSON round-trip.
+  /// Copies maps, lists and the scalars that JSON accepts. Any other object is
+  /// copied through JSON, which refuses what it cannot encode.
   ///
-  /// The marshaller normalises all entities to `Map<String, dynamic>` before
-  /// caching, so the stored values are always JSON-encodable.  The round-trip
-  /// matches Redis's serialisation semantics: after `put`, the caller cannot
-  /// mutate the cached entry by modifying the original object.
-  static dynamic _deepCopy(dynamic value) => jsonDecode(jsonEncode(value));
+  /// After `put`, the caller cannot mutate the cached entry by modifying the
+  /// original object, and the copy has the types of a decoded JSON.
+  static dynamic _deepCopy(dynamic value) => switch (value) {
+    null || bool() || int() || String() => value,
+    double() when value.isFinite => value,
+    Map<String, dynamic>() => {
+      for (final entry in value.entries) entry.key: _deepCopy(entry.value),
+    },
+    List() => [for (final item in value) _deepCopy(item)],
+    _ => jsonDecode(jsonEncode(value)),
+  };
 
   @override
   void remove(String key) => _storage.remove(key);

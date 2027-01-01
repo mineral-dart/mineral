@@ -1,5 +1,4 @@
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/services/cache/cache_invalidation.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
@@ -12,17 +11,21 @@ final class MessageDeleteBulkCacheListener
 
   @override
   Future<List<Map<String, dynamic>>> update(ShardMessage message) async {
-    final raws = <Map<String, dynamic>>[];
-    for (final id in message.payload['ids'] as List<dynamic>) {
-      final cacheKey = _marshaller.cacheKey.message(
-        message.payload['channel_id'] as Object,
-        id as Object,
-      );
-      final raw = await _marshaller.cache?.get(cacheKey);
-      if (raw != null) {
-        raws.add(raw);
-      }
-      await _marshaller.cache.invalidate(cacheKey);
+    final cache = _marshaller.cache;
+    if (cache == null) {
+      return [];
+    }
+
+    final keys = [
+      for (final id in message.payload['ids'] as List<dynamic>)
+        _marshaller.cacheKey.message(
+          message.payload['channel_id'] as Object,
+          id as Object,
+        ),
+    ];
+    final raws = [for (final raw in await cache.getMany(keys)) ?raw];
+    if (cache.config.invalidationEnabled) {
+      await cache.removeMany(keys);
     }
 
     return raws;
