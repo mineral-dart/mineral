@@ -8,8 +8,9 @@ final class ReactionPart extends BasePart implements ReactionPartContract {
   ReactionPart(super.marshaller, super.dataStore);
 
   String _encodeEmoji(PartialEmoji emoji) {
-    final name = Uri.encodeComponent(emoji.name);
-    return emoji.id != null ? '$name:${emoji.id}' : name;
+    final name = textSegment(emoji.name);
+    final id = emoji.id;
+    return id != null ? '$name:${idSegment(id)}' : name;
   }
 
   @override

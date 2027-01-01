@@ -1,4 +1,5 @@
 import 'package:mineral/src/api/common/partial_emoji.dart';
+import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/reaction_part.dart';
 import 'package:test/test.dart';
 
@@ -25,6 +26,42 @@ void main() {
     tearDown(() => restoreIoc());
 
     final unicode = PartialEmoji.fromUnicode('🔥');
+
+    group('emoji route', () {
+      test('keeps the unicode route byte-identical', () async {
+        await reaction.add('111', '222', PartialEmoji.fromUnicode('a b'));
+
+        expect(
+          http.calls.single.path,
+          equals('/channels/111/messages/222/reactions/a%20b/@me'),
+        );
+      });
+
+      test('keeps the custom route byte-identical', () async {
+        await reaction.add(
+          '111',
+          '222',
+          PartialEmoji(Snowflake('333'), 'party_time', true),
+        );
+
+        expect(
+          http.calls.single.path,
+          equals('/channels/111/messages/222/reactions/party_time:333/@me'),
+        );
+      });
+
+      test('refuses . and ..', () {
+        expect(
+          () => reaction.add('111', '222', PartialEmoji.fromUnicode('.')),
+          throwsArgumentError,
+        );
+        expect(
+          () => reaction.remove('111', '222', PartialEmoji.fromUnicode('..')),
+          throwsArgumentError,
+        );
+        expect(http.calls, isEmpty);
+      });
+    });
 
     group('add', () {
       test(
