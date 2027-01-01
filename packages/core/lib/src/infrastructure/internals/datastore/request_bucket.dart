@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -24,6 +25,14 @@ Duration resolveRetryAfter(Object? raw) {
     return _maxRetryAfter;
   }
   return Duration(milliseconds: milliseconds.round());
+}
+
+Object? _decodeErrorBody(String raw) {
+  try {
+    return jsonDecode(raw);
+  } on FormatException {
+    return null;
+  }
 }
 
 enum QueueableRequestStatus { init, success, error, rateLimit, pending }
@@ -106,7 +115,7 @@ final class QueueableRequest<T> {
           }
           return;
         } else if (httpStatus.isRateLimit(response.statusCode)) {
-          final body = response.body;
+          final body = _decodeErrorBody(response.bodyString);
           final isGlobal = body is Map && body['global'] == true;
           final retryAfter = body is Map ? body['retry_after'] : null;
           final retryDelay = resolveRetryAfter(retryAfter);
