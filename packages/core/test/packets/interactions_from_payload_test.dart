@@ -33,7 +33,7 @@ _Json _userJson(String id, {String? banner}) => {
   'global_name': null,
   'avatar': null,
   'public_flags': 0,
-  if (banner != null) 'banner': banner,
+  'banner': ?banner,
 };
 
 _Json _partialMemberJson({List<String> roles = const [_role]}) => {
@@ -764,8 +764,8 @@ void main() {
         'id': _otherChannel,
         'type': 0,
         'name': 'general',
-        if (user != null) 'permissions': user,
-        if (bot != null) 'app_permissions': bot,
+        'permissions': ?user,
+        'app_permissions': ?bot,
       },
     },
   };

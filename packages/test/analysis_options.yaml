@@ -13,6 +13,10 @@ analyzer:
 
 linter:
   rules:
+    use_null_aware_elements: true
+    simplify_variable_pattern: true
+    simple_directive_paths: true
+    unnecessary_ignore: true
     lines_longer_than_80_chars: false
     avoid_multiple_declarations_per_line: true
     always_put_control_body_on_new_line: true
@@ -44,4 +48,3 @@ linter:
     use_string_buffers: true
     unawaited_futures: true
     only_throw_errors: true
-    use_null_aware_elements: false

@@ -79,7 +79,7 @@ Map<String, dynamic> _payload(
   'data': {
     'custom_id': 'feedback',
     'components': components,
-    if (resolved != null) 'resolved': resolved,
+    'resolved': ?resolved,
   },
   'token': 'interaction-token',
   'version': 1,

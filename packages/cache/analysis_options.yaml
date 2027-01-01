@@ -15,9 +15,12 @@ include: package:lints/recommended.yaml
 
 linter:
   rules:
+    use_null_aware_elements: true
+    simplify_variable_pattern: true
+    simple_directive_paths: true
+    unnecessary_ignore: true
     unawaited_futures: true
     only_throw_errors: true
-    use_null_aware_elements: false
 
 # analyzer:
 #   exclude:

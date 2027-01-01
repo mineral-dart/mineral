@@ -158,12 +158,7 @@ void main() {
   Map<String, dynamic> select(int type, String id, {List<String>? values}) => {
     'id': 1,
     'type': 18,
-    'component': {
-      'id': 2,
-      'type': type,
-      'custom_id': id,
-      if (values != null) 'values': values,
-    },
+    'component': {'id': 2, 'type': type, 'custom_id': id, 'values': ?values},
   };
 
   final kinds = <String, ({int type, String id})>{

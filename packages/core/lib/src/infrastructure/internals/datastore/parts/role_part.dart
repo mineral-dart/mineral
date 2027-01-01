@@ -88,10 +88,7 @@ final class RolePart extends BasePart implements RolePartContract {
     }
 
     final roles = await fetch(parsedGuildId.value, false);
-    return {
-      for (final id in wanted)
-        if (roles[id] case final role?) id: role,
-    };
+    return {for (final id in wanted) id: ?roles[id]};
   }
 
   @override

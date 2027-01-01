@@ -26,7 +26,7 @@ Map<String, dynamic> _wireRole({Map<String, dynamic>? colors}) => {
   'id': '123456789',
   'name': 'Admin',
   'color': 11127295,
-  if (colors != null) 'colors': colors,
+  'colors': ?colors,
   'hoist': true,
   'icon': null,
   'unicode_emoji': null,

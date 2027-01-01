@@ -123,7 +123,6 @@ final class TestBot {
     String name, {
     required TestUser invokedBy,
     Map<String, Object?> options = const {},
-    // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
     String locale = 'en-US',
@@ -144,7 +143,6 @@ final class TestBot {
   Future<void> simulateButton(
     String customId, {
     required TestUser clickedBy,
-    // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
     String locale = 'en-US',
@@ -169,7 +167,6 @@ final class TestBot {
   Future<void> simulateMessage(
     String content, {
     required TestUser from,
-    // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
   }) => _simulator.simulateMessage(
@@ -190,7 +187,6 @@ final class TestBot {
     String customId, {
     required TestUser selectedBy,
     required List<Object> values,
-    // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
     String locale = 'en-US',
@@ -212,7 +208,6 @@ final class TestBot {
     String customId, {
     required TestUser submittedBy,
     Map<String, String> fields = const {},
-    // ignore: non_constant_identifier_names
     TestGuild? in_,
     TestChannel? channel,
     String locale = 'en-US',
