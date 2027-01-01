@@ -35,39 +35,9 @@ final class GuildCreatePacket implements ListenablePacket {
       ),
     );
 
-    await List.from(payload['channels'] as Iterable<dynamic>).map((
-      element,
-    ) async {
-      return _marshaller.serializers.channels.normalize({
-        ...(element as Map<String, dynamic>),
-        'guild_id': payload['id'],
-      });
-    }).wait;
-
-    await List.from(payload['members'] as Iterable<dynamic>).map((
-      element,
-    ) async {
-      return _marshaller.serializers.member.normalize({
-        ...(element as Map<String, dynamic>),
-        'guild_id': payload['id'],
-      });
-    }).wait;
-
-    await List.from(payload['roles'] as Iterable<dynamic>).map((element) async {
-      return _marshaller.serializers.role.normalize({
-        ...(element as Map<String, dynamic>),
-        'guild_id': payload['id'],
-      });
-    }).wait;
-
-    await List.from(payload['stickers'] as Iterable<dynamic>).map((
-      element,
-    ) async {
-      return _marshaller.serializers.sticker.normalize({
-        ...(element as Map<String, dynamic>),
-        'guild_id': payload['id'],
-      });
-    }).wait;
+    if (_marshaller.cache != null) {
+      await _cacheEntities(payload);
+    }
 
     final rawServer = await _marshaller.serializers.guild.normalize(payload);
     final guild = await _marshaller.serializers.guild.serialize(rawServer);
@@ -89,6 +59,31 @@ final class GuildCreatePacket implements ListenablePacket {
     // Not awaited: with many guilds the registration can wait a long time for
     // the rate limit, and the next packets of the guild wait for this one.
     unawaited(_registerCommands(bot, guild));
+  }
+
+  Future<void> _cacheEntities(Map<String, dynamic> payload) async {
+    final serializers = _marshaller.serializers;
+
+    await _normalizeAll(payload, 'channels', serializers.channels.normalize);
+    await _normalizeAll(payload, 'members', serializers.member.normalize);
+    await _normalizeAll(payload, 'roles', serializers.role.normalize);
+    await _normalizeAll(payload, 'stickers', serializers.sticker.normalize);
+  }
+
+  Future<void> _normalizeAll(
+    Map<String, dynamic> payload,
+    String key,
+    FutureOr<Map<String, dynamic>> Function(Map<String, dynamic>) normalize,
+  ) async {
+    await Future.wait([
+      for (final element in payload[key] as Iterable<dynamic>)
+        Future.sync(
+          () => normalize({
+            ...(element as Map<String, dynamic>),
+            'guild_id': payload['id'],
+          }),
+        ),
+    ]);
   }
 
   Future<void> _registerCommands(Bot bot, Guild guild) async {

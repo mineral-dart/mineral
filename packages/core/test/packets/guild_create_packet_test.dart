@@ -108,6 +108,30 @@ Map<String, dynamic> _guildPayload() => {
   'emojis': <Map<String, dynamic>>[],
 };
 
+final _entities = <String, dynamic>{
+  'channels': [
+    {'id': '44', 'type': 9999},
+  ],
+  'members': [
+    {
+      'user': {'id': '55', 'username': 'member'},
+      'roles': <String>[],
+    },
+  ],
+  'roles': [
+    {'id': '66', 'name': 'role'},
+  ],
+  'stickers': [
+    {'id': '77', 'name': 'sticker'},
+  ],
+};
+
+void _ignore<T extends Object>({
+  required Event event,
+  required T payload,
+  bool Function(String?)? constraint,
+}) {}
+
 ShardMessage<dynamic> _buildMessage([
   Map<String, dynamic> changes = const {},
 ]) => ShardMessage(
@@ -268,6 +292,74 @@ void main() {
       final states = marshaller.serializers.voiceStates;
       expect(states.of(_guildId, '1'), isNull);
       expect(states.of(_guildId, '2')?['guild_id'], _guildId);
+    });
+
+    test('caches the channels, members, roles and stickers', () async {
+      final packet = GuildCreatePacket(
+        marshaller: marshaller,
+        commandManager: commandManager,
+        runtimeState: runtimeState,
+      );
+
+      await packet.listen(_buildMessage(_entities), _ignore);
+
+      expect(
+        await cache.get(marshaller.cacheKey.member(_guildId, '55')),
+        isNotNull,
+      );
+      expect(
+        await cache.get(marshaller.cacheKey.guildRole(_guildId, '66')),
+        isNotNull,
+      );
+      expect(
+        await cache.get(marshaller.cacheKey.sticker(_guildId, '77')),
+        isNotNull,
+      );
+      expect(logger.warnings, hasLength(1));
+    });
+
+    test('does not normalize the entities without a cache', () async {
+      final cacheless = FakeMarshaller(logger: logger, entityContext: ctx);
+      final events = <Event>[];
+      final packet = GuildCreatePacket(
+        marshaller: cacheless,
+        commandManager: commandManager,
+        runtimeState: runtimeState,
+      );
+
+      await packet.listen(_buildMessage(_entities), <T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        events.add(event);
+      });
+
+      expect(logger.warnings, isEmpty);
+      expect(events, equals([Event.guildCreate]));
+    });
+
+    test('still registers the commands and keeps the voice states without '
+        'a cache', () async {
+      final cacheless = FakeMarshaller(logger: logger, entityContext: ctx);
+      final commands = _PendingCommandManager();
+      final packet = GuildCreatePacket(
+        marshaller: cacheless,
+        commandManager: commands,
+        runtimeState: runtimeState,
+      );
+
+      await packet.listen(
+        _buildMessage({
+          'voice_states': [
+            {'user_id': '1', 'channel_id': '900'},
+          ],
+        }),
+        _ignore,
+      );
+
+      expect(commands.registered, equals([_guildId]));
+      expect(cacheless.serializers.voiceStates.of(_guildId, '1'), isNotNull);
     });
 
     test('guild is cached after dispatch', () async {
