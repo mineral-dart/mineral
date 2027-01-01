@@ -28,8 +28,7 @@ final class ClientHealth({
   /// It goes back to `false` while a shard reconnects, which Discord asks for
   /// several times a day.
   bool get isReady =>
-      _isStarted &&
-      shards.values.every((shard) => shard.state == ShardState.connected);
+      _isStarted && shards.values.every((shard) => shard.state == .connected);
 }
 
 final class const ShardHealth({

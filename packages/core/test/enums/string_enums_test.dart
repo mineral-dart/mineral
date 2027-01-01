@@ -185,7 +185,7 @@ void main() {
       'listToBitfield(bitfieldToList(x)) round-trips every permission bit',
       () {
         for (final permission in Permission.values.where(
-          (p) => p != Permission.unknown,
+          (p) => p != .unknown,
         )) {
           final raw = permission.value;
           final roundTripped = listToBitfield(
@@ -203,7 +203,7 @@ void main() {
 
     test('listToBitfield(bitfieldToList(x)) round-trips a combination covering every bit', () {
       final raw = Permission.values
-          .where((p) => p != Permission.unknown)
+          .where((p) => p != .unknown)
           .fold<int>(0, (previous, permission) => previous | permission.value);
 
       final roundTripped = listToBitfield(

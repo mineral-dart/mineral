@@ -30,33 +30,33 @@ void main() {
         final messagePayloads = <Object>[];
 
         dispatcher
-            .controllerFor(Event.ready)
+            .controllerFor(.ready)
             .stream
             .listen((e) => readyPayloads.add(e.payload));
 
         dispatcher
-            .controllerFor(Event.guildMemberAdd)
+            .controllerFor(.guildMemberAdd)
             .stream
             .listen((e) => memberAddPayloads.add(e.payload));
 
         dispatcher
-            .controllerFor(Event.guildMessageCreate)
+            .controllerFor(.guildMessageCreate)
             .stream
             .listen((e) => messagePayloads.add(e.payload));
 
         dispatcher
-          ..dispatch(event: Event.ready, payload: (bot: 'bot-instance'))
+          ..dispatch(event: .ready, payload: (bot: 'bot-instance'))
           ..dispatch(
-            event: Event.guildMemberAdd,
+            event: .guildMemberAdd,
             payload: (guild: 'guild-1', member: 'user-42'),
           )
           ..dispatch(
-            event: Event.guildMessageCreate,
+            event: .guildMessageCreate,
             payload: (channel: 'channel-5', text: 'hello'),
           )
-          ..dispatch(event: Event.ready, payload: (bot: 'bot-reconnect'))
+          ..dispatch(event: .ready, payload: (bot: 'bot-reconnect'))
           ..dispatch(
-            event: Event.guildMessageCreate,
+            event: .guildMessageCreate,
             payload: (channel: 'channel-5', text: 'world'),
           );
 
@@ -78,13 +78,13 @@ void main() {
     test('passes payload accurately through the dispatch chain', () async {
       final captured = <InternalEventParams>[];
 
-      dispatcher.controllerFor(Event.guildUpdate).stream.listen(captured.add);
+      dispatcher.controllerFor(.guildUpdate).stream.listen(captured.add);
 
       final complexPayload = (
         before: 'before-state',
         after: {'name': 'My Guild', 'id': 123},
       );
-      dispatcher.dispatch(event: Event.guildUpdate, payload: complexPayload);
+      dispatcher.dispatch(event: .guildUpdate, payload: complexPayload);
 
       await Future.delayed(Duration(milliseconds: 50));
 
@@ -103,7 +103,7 @@ void main() {
 
         // Button listener filtered to 'btn-confirm'
         dispatcher
-            .controllerFor(Event.guildButtonClick)
+            .controllerFor(.guildButtonClick)
             .stream
             .where((e) {
               return switch (e.constraint) {
@@ -117,7 +117,7 @@ void main() {
 
         // Modal listener filtered to 'modal-settings'
         dispatcher
-            .controllerFor(Event.guildModalSubmit)
+            .controllerFor(.guildModalSubmit)
             .stream
             .where((e) {
               return switch (e.constraint) {
@@ -132,23 +132,23 @@ void main() {
         // Dispatch button and modal events with various constraints
         dispatcher
           ..dispatch(
-            event: Event.guildButtonClick,
+            event: .guildButtonClick,
             payload: 'click-1',
             constraint: (id) => id == 'btn-confirm',
           )
           ..dispatch(
-            event: Event.guildButtonClick,
+            event: .guildButtonClick,
             payload: 'click-2',
             constraint: (id) => id == 'btn-cancel',
           )
-          ..dispatch(event: Event.guildButtonClick, payload: 'click-3')
+          ..dispatch(event: .guildButtonClick, payload: 'click-3')
           ..dispatch(
-            event: Event.guildModalSubmit,
+            event: .guildModalSubmit,
             payload: 'submit-1',
             constraint: (id) => id == 'modal-settings',
           )
           ..dispatch(
-            event: Event.guildModalSubmit,
+            event: .guildModalSubmit,
             payload: 'submit-2',
             constraint: (id) => id == 'modal-profile',
           );
@@ -167,35 +167,35 @@ void main() {
       final allReceived = <String>[];
 
       dispatcher
-          .controllerFor(Event.guildMemberAdd)
+          .controllerFor(.guildMemberAdd)
           .stream
           .listen((e) => allReceived.add(e.payload as String));
 
       // First cycle
       dispatcher
-        ..dispatch(event: Event.guildMemberAdd, payload: 'user-1')
-        ..dispatch(event: Event.guildMemberAdd, payload: 'user-2');
+        ..dispatch(event: .guildMemberAdd, payload: 'user-1')
+        ..dispatch(event: .guildMemberAdd, payload: 'user-2');
 
       await Future.delayed(Duration(milliseconds: 50));
       expect(allReceived, ['user-1', 'user-2']);
 
       // Second cycle
       dispatcher
-        ..dispatch(event: Event.guildMemberAdd, payload: 'user-3')
-        ..dispatch(event: Event.guildMemberAdd, payload: 'user-4');
+        ..dispatch(event: .guildMemberAdd, payload: 'user-3')
+        ..dispatch(event: .guildMemberAdd, payload: 'user-4');
 
       await Future.delayed(Duration(milliseconds: 50));
       expect(allReceived, ['user-1', 'user-2', 'user-3', 'user-4']);
 
       // Third cycle with a different event interleaved
       dispatcher
-          .controllerFor(Event.guildMemberRemove)
+          .controllerFor(.guildMemberRemove)
           .stream
           .listen((e) => allReceived.add('removed:${e.payload}'));
 
       dispatcher
-        ..dispatch(event: Event.guildMemberAdd, payload: 'user-5')
-        ..dispatch(event: Event.guildMemberRemove, payload: 'user-1');
+        ..dispatch(event: .guildMemberAdd, payload: 'user-5')
+        ..dispatch(event: .guildMemberRemove, payload: 'user-1');
 
       await Future.delayed(Duration(milliseconds: 50));
       expect(allReceived, [
@@ -213,19 +213,19 @@ void main() {
       final messageEvents = <String>[];
 
       dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => readyEvents.add(e.payload as String));
 
       dispatcher
-          .controllerFor(Event.guildMessageCreate)
+          .controllerFor(.guildMessageCreate)
           .stream
           .listen((e) => messageEvents.add(e.payload as String));
 
       // Dispatch before dispose
       dispatcher
-        ..dispatch(event: Event.ready, payload: 'bot-1')
-        ..dispatch(event: Event.guildMessageCreate, payload: 'msg-1');
+        ..dispatch(event: .ready, payload: 'bot-1')
+        ..dispatch(event: .guildMessageCreate, payload: 'msg-1');
 
       await Future.delayed(Duration(milliseconds: 50));
       expect(readyEvents, ['bot-1']);
@@ -236,8 +236,8 @@ void main() {
         ..dispose()
         // Dispatch after dispose -- controllers are closed and cleared,
         // so dispatch should be a no-op (no controller found).
-        ..dispatch(event: Event.ready, payload: 'bot-2')
-        ..dispatch(event: Event.guildMessageCreate, payload: 'msg-2');
+        ..dispatch(event: .ready, payload: 'bot-2')
+        ..dispatch(event: .guildMessageCreate, payload: 'msg-2');
 
       await Future.delayed(Duration(milliseconds: 50));
 
@@ -250,7 +250,7 @@ void main() {
       final listener1 = <String>[];
       final listener2 = <String>[];
 
-      final controller = dispatcher.controllerFor(Event.guildMessageCreate);
+      final controller = dispatcher.controllerFor(.guildMessageCreate);
 
       final sub1 = controller.stream.listen(
         (e) => listener1.add(e.payload as String),
@@ -258,7 +258,7 @@ void main() {
       controller.stream.listen((e) => listener2.add(e.payload as String));
 
       // Both receive first dispatch
-      dispatcher.dispatch(event: Event.guildMessageCreate, payload: 'msg-1');
+      dispatcher.dispatch(event: .guildMessageCreate, payload: 'msg-1');
 
       await Future.delayed(Duration(milliseconds: 50));
       expect(listener1, ['msg-1']);
@@ -268,7 +268,7 @@ void main() {
       await sub1.cancel();
 
       // Only listener2 receives second dispatch
-      dispatcher.dispatch(event: Event.guildMessageCreate, payload: 'msg-2');
+      dispatcher.dispatch(event: .guildMessageCreate, payload: 'msg-2');
 
       await Future.delayed(Duration(milliseconds: 50));
       expect(listener1, ['msg-1']);
@@ -281,12 +281,12 @@ void main() {
         final received = <String>[];
 
         final sub = dispatcher
-            .controllerFor(Event.guildBanAdd)
+            .controllerFor(.guildBanAdd)
             .stream
             .listen((e) => received.add(e.payload as String));
 
         // Step 1: dispatch and confirm receipt
-        dispatcher.dispatch(event: Event.guildBanAdd, payload: 'ban-user-1');
+        dispatcher.dispatch(event: .guildBanAdd, payload: 'ban-user-1');
         await Future.delayed(Duration(milliseconds: 50));
         expect(received, ['ban-user-1']);
 
@@ -294,7 +294,7 @@ void main() {
         await sub.cancel();
 
         // Step 3: dispatch again
-        dispatcher.dispatch(event: Event.guildBanAdd, payload: 'ban-user-2');
+        dispatcher.dispatch(event: .guildBanAdd, payload: 'ban-user-2');
         await Future.delayed(Duration(milliseconds: 50));
 
         // Step 4: verify no new delivery
@@ -306,17 +306,17 @@ void main() {
     test('dispatch to event with no listeners is a silent no-op', () async {
       // No listener registered for guildDelete
       // This should not throw or cause any side effects
-      dispatcher.dispatch(event: Event.guildDelete, payload: 'guild-99');
+      dispatcher.dispatch(event: .guildDelete, payload: 'guild-99');
       await Future.delayed(Duration(milliseconds: 50));
 
       // Verify other events still work after dispatching to empty event
       final received = <String>[];
       dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => received.add(e.payload as String));
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot');
+      dispatcher.dispatch(event: .ready, payload: 'bot');
       await Future.delayed(Duration(milliseconds: 50));
       expect(received, ['bot']);
     });

@@ -18,9 +18,9 @@ void main() {
     test('dispatch adds event to the stream', () async {
       final received = <InternalEventParams>[];
 
-      dispatcher.controllerFor(Event.ready).stream.listen(received.add);
+      dispatcher.controllerFor(.ready).stream.listen(received.add);
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot');
+      dispatcher.dispatch(event: .ready, payload: 'bot');
 
       await Future.delayed(Duration(milliseconds: 50));
 
@@ -35,13 +35,10 @@ void main() {
 
       final received = <InternalEventParams>[];
 
-      dispatcher
-          .controllerFor(Event.guildButtonClick)
-          .stream
-          .listen(received.add);
+      dispatcher.controllerFor(.guildButtonClick).stream.listen(received.add);
 
       dispatcher.dispatch(
-        event: Event.guildButtonClick,
+        event: .guildButtonClick,
         payload: 'ctx',
         constraint: myConstraint,
       );
@@ -58,22 +55,22 @@ void main() {
       final events = <Event>[];
 
       dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => events.add(e.event));
       dispatcher
-          .controllerFor(Event.guildMessageCreate)
+          .controllerFor(.guildMessageCreate)
           .stream
           .listen((e) => events.add(e.event));
       dispatcher
-          .controllerFor(Event.guildMemberAdd)
+          .controllerFor(.guildMemberAdd)
           .stream
           .listen((e) => events.add(e.event));
 
       dispatcher
-        ..dispatch(event: Event.ready, payload: 'bot')
-        ..dispatch(event: Event.guildMessageCreate, payload: 'msg')
-        ..dispatch(event: Event.guildMemberAdd, payload: 'member');
+        ..dispatch(event: .ready, payload: 'bot')
+        ..dispatch(event: .guildMessageCreate, payload: 'msg')
+        ..dispatch(event: .guildMemberAdd, payload: 'member');
 
       await Future.delayed(Duration(milliseconds: 50));
 
@@ -84,7 +81,7 @@ void main() {
     });
 
     test('dispose closes all streams', () {
-      final controller = dispatcher.controllerFor(Event.ready);
+      final controller = dispatcher.controllerFor(.ready);
       dispatcher.dispose();
       expect(controller.isClosed, isTrue);
     });
@@ -92,9 +89,9 @@ void main() {
     test('dispatch with typed record payload', () async {
       final received = <InternalEventParams>[];
 
-      dispatcher.controllerFor(Event.ready).stream.listen(received.add);
+      dispatcher.controllerFor(.ready).stream.listen(received.add);
 
-      dispatcher.dispatch(event: Event.ready, payload: (label: 'bot'));
+      dispatcher.dispatch(event: .ready, payload: (label: 'bot'));
 
       await Future.delayed(Duration(milliseconds: 50));
 

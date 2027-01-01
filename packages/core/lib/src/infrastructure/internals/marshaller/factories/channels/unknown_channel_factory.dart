@@ -6,7 +6,7 @@ import 'package:mineral/src/infrastructure/internals/marshaller/types/channel_fa
 final class UnknownChannelFactory
     implements ChannelFactoryContract<UnknownChannel> {
   @override
-  ChannelType get type => ChannelType.unknown;
+  ChannelType get type => .unknown;
 
   @override
   Future<Map<String, dynamic>> normalize(

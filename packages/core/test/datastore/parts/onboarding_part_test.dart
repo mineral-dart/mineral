@@ -368,10 +368,7 @@ void main() {
         ]);
         final (p, restore) = _buildPart(client);
 
-        final onboarding = await p.update(
-          _guildId,
-          mode: OnboardingMode.advanced,
-        );
+        final onboarding = await p.update(_guildId, mode: .advanced);
         restore();
 
         expect(onboarding.mode, equals(OnboardingMode.advanced));

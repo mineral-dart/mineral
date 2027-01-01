@@ -93,8 +93,8 @@ final class WebsocketOrchestrator(
     _logger.trace('Sending message to all shards ${message.toJson()}');
 
     return switch (message.type) {
-      MessageTransfertType.send => _sendToShards(message),
-      MessageTransfertType.request => _requestMessage(message),
+      .send => _sendToShards(message),
+      .request => _requestMessage(message),
       _ => _logger.warn('Unknown message transfert type ${message.type}'),
     };
   }

@@ -27,7 +27,7 @@ final class _UserPart implements UserPartContract {
       verified: true,
       email: null,
       flags: 0,
-      premiumType: PremiumTier.none,
+      premiumType: .none,
       publicFlags: 0,
       assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
       createdAt: DateTime.now(),

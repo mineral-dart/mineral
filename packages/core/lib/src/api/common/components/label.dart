@@ -6,7 +6,7 @@ final class Label({
   required final Component component,
   final String? description,
 }) implements ModalComponent {
-  ComponentType get type => ComponentType.label;
+  ComponentType get type => .label;
 
   @override
   Map<String, dynamic> toJson() {

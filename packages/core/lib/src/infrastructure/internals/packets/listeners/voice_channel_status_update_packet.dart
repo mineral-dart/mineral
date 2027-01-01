@@ -11,10 +11,10 @@ final class VoiceChannelStatusUpdatePacket({
   required final LoggerContract _logger,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.voiceChannelStatusUpdate;
+  PacketType get packetType => .voiceChannelStatusUpdate;
 
   @override
-  Set<Event> get events => const {Event.voiceChannelStatusUpdate};
+  Set<Event> get events => const {.voiceChannelStatusUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -48,7 +48,7 @@ final class VoiceChannelStatusUpdatePacket({
     }
 
     dispatch<VoiceChannelStatusUpdateArgs>(
-      event: Event.voiceChannelStatusUpdate,
+      event: .voiceChannelStatusUpdate,
       payload: (
         guild: guild,
         channel: channel,

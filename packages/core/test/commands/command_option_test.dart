@@ -104,7 +104,7 @@ void main() {
         final option = Option.channel(
           name: 'channel',
           description: 'A text channel',
-          channels: [ChannelType.guildText],
+          channels: [.guildText],
         );
         expect(option.channelTypes, hasLength(1));
         expect(option.channelTypes!.first, ChannelType.guildText);
@@ -114,7 +114,7 @@ void main() {
         final option = Option.channel(
           name: 'ch',
           description: 'd',
-          channels: [ChannelType.guildText, ChannelType.guildVoice],
+          channels: [.guildText, .guildVoice],
         );
         final json = option.toJson();
 

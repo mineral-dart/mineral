@@ -94,19 +94,19 @@ final class ShardNetworkError(final Shard shard)
       logger.warn('WebSocket closed with code ${error.code}: ${error.message}');
 
       switch (error.action) {
-        case DisconnectAction.resume:
+        case .resume:
           logger.trace('Attempting to resume session');
           unawaited(
             Future.sync(() => shard.authentication.resume())
                 .catchError(onReconnectError),
           );
-        case DisconnectAction.reconnect:
+        case .reconnect:
           logger.trace('Attempting full reconnect');
           unawaited(
             Future.sync(() => shard.authentication.reconnect())
                 .catchError(onReconnectError),
           );
-        case DisconnectAction.fatal:
+        case .fatal:
           _handleFatal(FatalGatewayException(error.message, error.code));
       }
       return;

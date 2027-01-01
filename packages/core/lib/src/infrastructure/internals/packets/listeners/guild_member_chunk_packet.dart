@@ -13,7 +13,7 @@ final class GuildMemberChunkPacket({
   required final WebsocketOrchestratorContract _wss,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.guildMemberChunk;
+  PacketType get packetType => .guildMemberChunk;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -74,7 +74,7 @@ final class GuildMemberChunkPacket({
     }
 
     dispatch<GuildMemberChunkArgs>(
-      event: Event.guildMemberChunk,
+      event: .guildMemberChunk,
       payload: (guild: guild, members: members),
     );
   }

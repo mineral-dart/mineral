@@ -6,7 +6,6 @@ import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/commands/command_builder.dart' as cb;
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -136,7 +135,7 @@ ShardMessage<dynamic> _buildMessage([
   Map<String, dynamic> changes = const {},
 ]) => ShardMessage(
   type: 'GUILD_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: {..._guildPayload(), ...changes},
 );
@@ -248,7 +247,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildCreate) {
+        if (event == .guildCreate) {
           capturedArgs = payload as GuildCreateArgs;
         }
       }

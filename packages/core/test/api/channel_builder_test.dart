@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 void main() {
   group('ChannelBuilder thread', () {
     test('setAutoArchiveDuration emits auto_archive_duration', () {
-      final builder = ChannelBuilder.thread(ChannelType.guildPublicThread)
+      final builder = ChannelBuilder.thread(.guildPublicThread)
         ..setName('t')
         ..setAutoArchiveDuration(const Duration(minutes: 1440));
 
@@ -15,7 +15,7 @@ void main() {
     });
 
     test('setDefaultAutoArchiveDuration maps to auto_archive_duration', () {
-      final builder = ChannelBuilder.thread(ChannelType.guildPrivateThread)
+      final builder = ChannelBuilder.thread(.guildPrivateThread)
         ..setDefaultAutoArchiveDuration(const Duration(minutes: 60));
 
       final json = builder.build();

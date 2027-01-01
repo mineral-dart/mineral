@@ -162,7 +162,7 @@ void main() {
   group('Duration.zero semantics (M24)', () {
     test('Duration.zero on put means no expiry (matches Redis semantics)', () async {
       final provider = MemoryProvider(env);
-      provider.put('k', {'v': 1}, ttl: Duration.zero);
+      provider.put('k', {'v': 1}, ttl: .zero);
 
       await Future<void>.delayed(const Duration(milliseconds: 30));
 
@@ -178,7 +178,7 @@ void main() {
       provider.putMany({
         'k1': {'a': 1},
         'k2': {'b': 2},
-      }, ttl: Duration.zero);
+      }, ttl: .zero);
 
       await Future<void>.delayed(const Duration(milliseconds: 30));
 

@@ -17,7 +17,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.get(_req);
@@ -31,7 +31,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.post(_req);
@@ -48,7 +48,7 @@ void main() {
           final client = ResilientHttpClient(
             inner,
             maxRetries: 3,
-            initialBackoff: Duration.zero,
+            initialBackoff: .zero,
           );
 
           final response = await client.get(_req);
@@ -63,7 +63,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.get(_req);
@@ -77,7 +77,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 2,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.get(_req);
@@ -96,7 +96,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.get(_req);
@@ -113,7 +113,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 1,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         await expectLater(client.get(_req), throwsA(isA<SocketException>()));
@@ -128,7 +128,7 @@ void main() {
           final client = ResilientHttpClient(
             inner,
             maxRetries: 3,
-            initialBackoff: Duration.zero,
+            initialBackoff: .zero,
           );
 
           final response = await client.get(_req);
@@ -145,7 +145,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.post(_req);
@@ -159,7 +159,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         await expectLater(client.patch(_req), throwsA(isA<SocketException>()));
@@ -171,7 +171,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.send(
@@ -187,7 +187,7 @@ void main() {
         final client = ResilientHttpClient(
           inner,
           maxRetries: 3,
-          initialBackoff: Duration.zero,
+          initialBackoff: .zero,
         );
 
         final response = await client.send(_req);
@@ -200,10 +200,7 @@ void main() {
     group('retries idempotent verbs', () {
       test('PUT 502 is retried', () async {
         final inner = FakeHttpClient([502, 200]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         final response = await client.put(_req);
 
@@ -213,10 +210,7 @@ void main() {
 
       test('DELETE SocketException is retried', () async {
         final inner = FakeHttpClient([SocketException('reset'), 200]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         final response = await client.delete(_req);
 
@@ -226,10 +220,7 @@ void main() {
 
       test('send() with lowercase get is retried', () async {
         final inner = FakeHttpClient([502, 200]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         final response = await client.send(
           Request.json(endpoint: '/test', method: 'get'),
@@ -243,10 +234,7 @@ void main() {
     group('delegates to inner client', () {
       test('delegates post()', () async {
         final inner = FakeHttpClient([201]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         await client.post(_req);
         expect(inner.calls.length, 1);
@@ -254,10 +242,7 @@ void main() {
 
       test('delegates put()', () async {
         final inner = FakeHttpClient([200]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         await client.put(_req);
         expect(inner.calls.length, 1);
@@ -265,10 +250,7 @@ void main() {
 
       test('delegates patch()', () async {
         final inner = FakeHttpClient([200]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         await client.patch(_req);
         expect(inner.calls.length, 1);
@@ -276,10 +258,7 @@ void main() {
 
       test('delegates delete()', () async {
         final inner = FakeHttpClient([200]);
-        final client = ResilientHttpClient(
-          inner,
-          initialBackoff: Duration.zero,
-        );
+        final client = ResilientHttpClient(inner, initialBackoff: .zero);
 
         await client.delete(_req);
         expect(inner.calls.length, 1);

@@ -4,7 +4,6 @@ library;
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/presence_update_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/typing_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -25,12 +24,7 @@ const _userId = '111222333444555666';
 const _channelId = '777888999000111222';
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Fake member part ──────────────────────────────────────────────────────────
 
@@ -140,7 +134,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.typing) {
+        if (event == .typing) {
           args = payload as TypingArgs;
         }
       }
@@ -177,7 +171,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.typing) {
+        if (event == .typing) {
           args = payload as TypingArgs;
         }
       }
@@ -250,7 +244,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildPresenceUpdate) {
+          if (event == .guildPresenceUpdate) {
             args = payload as GuildPresenceUpdateArgs;
           }
         }

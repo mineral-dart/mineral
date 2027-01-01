@@ -4,7 +4,6 @@ library;
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_audit_log_entry_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -35,7 +34,7 @@ Map<String, dynamic> _auditLogPayload(int actionType) => {
 
 ShardMessage<dynamic> _msg(Map<String, dynamic> payload) => ShardMessage(
   type: 'GUILD_AUDIT_LOG_ENTRY_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: payload,
 );

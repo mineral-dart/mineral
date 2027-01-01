@@ -118,14 +118,8 @@ void main() {
     });
 
     test('can be shared by a channel or a guild', () {
-      final perChannel = Cooldown(
-        const Duration(hours: 1),
-        per: CooldownScope.channel,
-      );
-      final perGuild = Cooldown(
-        const Duration(hours: 1),
-        per: CooldownScope.guild,
-      );
+      final perChannel = Cooldown(const Duration(hours: 1), per: .channel);
+      final perGuild = Cooldown(const Duration(hours: 1), per: .guild);
       final other = _payload(user: '4', channel: '99');
 
       expect(perChannel.check(_interaction()), isNull);
@@ -152,10 +146,7 @@ void main() {
   });
 
   group('RequirePermissions', () {
-    final guard = RequirePermissions([
-      Permission.banMembers,
-      Permission.kickMembers,
-    ]);
+    final guard = RequirePermissions([.banMembers, .kickMembers]);
 
     test('needs every permission', () {
       expect(guard.check(_interaction(_payload(permissions: '6'))), isNull);

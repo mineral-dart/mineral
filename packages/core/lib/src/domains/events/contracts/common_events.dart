@@ -8,7 +8,7 @@ typedef UserUpdateArgs = ({User? before, User after});
 
 abstract class UserUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.userUpdate;
+  Event get event => .userUpdate;
 
   @override
   Function get handler =>
@@ -21,7 +21,7 @@ typedef InviteCreateArgs = ({Invite invite});
 
 abstract class InviteCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.inviteCreate;
+  Event get event => .inviteCreate;
 
   @override
   Function get handler =>
@@ -33,7 +33,7 @@ typedef InviteDeleteArgs = ({String code, Channel? channel});
 
 abstract class InviteDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.inviteDelete;
+  Event get event => .inviteDelete;
 
   @override
   Function get handler =>
@@ -46,7 +46,7 @@ typedef ReadyArgs = ({Bot bot});
 
 abstract class ReadyEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.ready;
+  Event get event => .ready;
 
   @override
   Function get handler =>
@@ -59,7 +59,7 @@ typedef TypingArgs = ({Typing typing});
 
 abstract class TypingEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.typing;
+  Event get event => .typing;
 
   @override
   Function get handler =>
@@ -72,7 +72,7 @@ typedef VoiceConnectArgs = ({VoiceState state});
 
 abstract class VoiceConnectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceConnect;
+  Event get event => .voiceConnect;
 
   @override
   Function get handler =>
@@ -85,7 +85,7 @@ typedef VoiceDisconnectArgs = ({VoiceState state});
 
 abstract class VoiceDisconnectEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceDisconnect;
+  Event get event => .voiceDisconnect;
 
   @override
   Function get handler =>
@@ -98,7 +98,7 @@ typedef VoiceJoinArgs = ({VoiceState state});
 
 abstract class VoiceJoinEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceJoin;
+  Event get event => .voiceJoin;
 
   @override
   Function get handler =>
@@ -111,7 +111,7 @@ typedef VoiceLeaveArgs = ({VoiceState state});
 
 abstract class VoiceLeaveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceLeave;
+  Event get event => .voiceLeave;
 
   @override
   Function get handler =>
@@ -124,7 +124,7 @@ typedef VoiceMoveArgs = ({VoiceState? before, VoiceState after});
 
 abstract class VoiceMoveEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceMove;
+  Event get event => .voiceMove;
 
   @override
   Function get handler =>
@@ -137,7 +137,7 @@ typedef VoiceStateUpdateArgs = ({VoiceState state});
 
 abstract class VoiceStateUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.voiceStateUpdate;
+  Event get event => .voiceStateUpdate;
 
   @override
   Function get handler =>
@@ -150,7 +150,7 @@ typedef EntitlementCreateArgs = ({Entitlement entitlement});
 
 abstract class EntitlementCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.entitlementCreate;
+  Event get event => .entitlementCreate;
 
   @override
   Function get handler =>
@@ -163,7 +163,7 @@ typedef EntitlementUpdateArgs = ({Entitlement entitlement});
 
 abstract class EntitlementUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.entitlementUpdate;
+  Event get event => .entitlementUpdate;
 
   @override
   Function get handler =>
@@ -176,7 +176,7 @@ typedef EntitlementDeleteArgs = ({Entitlement entitlement});
 
 abstract class EntitlementDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.entitlementDelete;
+  Event get event => .entitlementDelete;
 
   @override
   Function get handler =>
@@ -189,7 +189,7 @@ typedef SubscriptionCreateArgs = ({Subscription subscription});
 
 abstract class SubscriptionCreateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.subscriptionCreate;
+  Event get event => .subscriptionCreate;
 
   @override
   Function get handler =>
@@ -202,7 +202,7 @@ typedef SubscriptionUpdateArgs = ({Subscription subscription});
 
 abstract class SubscriptionUpdateEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.subscriptionUpdate;
+  Event get event => .subscriptionUpdate;
 
   @override
   Function get handler =>
@@ -215,7 +215,7 @@ typedef SubscriptionDeleteArgs = ({Subscription subscription});
 
 abstract class SubscriptionDeleteEvent extends BaseListenableEvent {
   @override
-  Event get event => Event.subscriptionDelete;
+  Event get event => .subscriptionDelete;
 
   @override
   Function get handler =>

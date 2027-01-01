@@ -12,7 +12,7 @@ void main() {
     });
 
     test('omits PX when ttl is zero', () {
-      expect(buildSetCommand('k', 'v', Duration.zero), ['SET', 'k', 'v']);
+      expect(buildSetCommand('k', 'v', .zero), ['SET', 'k', 'v']);
     });
 
     test('omits PX when ttl is negative', () {

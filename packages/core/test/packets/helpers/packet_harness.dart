@@ -6,7 +6,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -93,7 +92,7 @@ final class PacketHarness._(
     packets.dispatcher.dispatch(
       ShardMessage<Map<String, dynamic>>(
         type: type.name,
-        opCode: OpCode.dispatch,
+        opCode: .dispatch,
         sequence: 1,
         payload: payload,
       ),

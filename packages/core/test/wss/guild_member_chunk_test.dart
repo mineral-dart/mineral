@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_member_chunk_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:mocktail/mocktail.dart';
@@ -17,7 +16,7 @@ const _guildId = '123456789012345678';
 
 ShardMessage<dynamic> _msg(Map<String, dynamic> payload) => ShardMessage(
   type: 'GUILD_MEMBERS_CHUNK',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: payload,
 );

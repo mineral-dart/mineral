@@ -8,7 +8,7 @@ final class ThreadCreateAuditLog({
   required final String threadName,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.threadCreate, guildId, userId);
+  this : super(.threadCreate, guildId, userId);
 }
 
 final class ThreadUpdateAuditLog({
@@ -18,7 +18,7 @@ final class ThreadUpdateAuditLog({
   required final Snowflake threadId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.threadUpdate, guildId, userId);
+  this : super(.threadUpdate, guildId, userId);
 }
 
 final class ThreadDeleteAuditLog({
@@ -29,5 +29,5 @@ final class ThreadDeleteAuditLog({
   required final String threadName,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.threadDelete, guildId, userId);
+  this : super(.threadDelete, guildId, userId);
 }

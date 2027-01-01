@@ -5,7 +5,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/answer_waits.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
@@ -136,7 +135,7 @@ Map<String, dynamic> _payload({
 
 ShardMessage<dynamic> _msg(Map<String, dynamic> payload) => ShardMessage(
   type: 'INTERACTION_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: payload,
 );
@@ -186,7 +185,7 @@ void main() {
       await packet.listen(
         _msg(
           _payload(
-            type: ComponentType.mentionableSelectMenu,
+            type: .mentionableSelectMenu,
             guild: false,
             values: ['1100000000000000009', '1100000000000000010'],
             resolved: {
@@ -213,7 +212,7 @@ void main() {
       await packet.listen(
         _msg(
           _payload(
-            type: ComponentType.mentionableSelectMenu,
+            type: .mentionableSelectMenu,
             guild: true,
             values: ['1100000000000000010'],
             resolved: {
@@ -236,7 +235,7 @@ void main() {
       await packet.listen(
         _msg(
           _payload(
-            type: ComponentType.channelSelectMenu,
+            type: .channelSelectMenu,
             guild: false,
             resolved: {
               'channels': {'1100000000000000020': {}},
@@ -257,7 +256,7 @@ void main() {
       await packet.listen(
         _msg(
           _payload(
-            type: ComponentType.channelSelectMenu,
+            type: .channelSelectMenu,
             guild: true,
             resolved: {
               'channels': {'1100000000000000020': {}},
@@ -283,13 +282,7 @@ void main() {
       );
 
       await packet.listen(
-        _msg(
-          _payload(
-            type: ComponentType.textSelectMenu,
-            guild: true,
-            values: ['a'],
-          ),
-        ),
+        _msg(_payload(type: .textSelectMenu, guild: true, values: ['a'])),
         dispatch,
       );
 
@@ -312,7 +305,7 @@ void main() {
       await packet.listen(
         _msg(
           _payload(
-            type: ComponentType.mentionableSelectMenu,
+            type: .mentionableSelectMenu,
             guild: true,
             values: ['1100000000000000010'],
             resolved: {

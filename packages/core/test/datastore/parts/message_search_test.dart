@@ -36,8 +36,8 @@ void main() {
         mentionEveryone: true,
         pinned: false,
         includeNsfw: true,
-        sortBy: MessageSearchSortBy.relevance,
-        sortOrder: MessageSearchSortOrder.asc,
+        sortBy: .relevance,
+        sortOrder: .asc,
       ).toQuery();
 
       expect(query, {
@@ -57,9 +57,9 @@ void main() {
 
     test('serializes typed enums with their wire values', () {
       final query = const MessageSearchQuery(
-        has: [MessageSearchHas.image, MessageSearchHas.snapshot],
-        authorType: [MessageSearchAuthorType.bot],
-        embedType: [MessageSearchEmbedType.gif],
+        has: [.image, .snapshot],
+        authorType: [.bot],
+        embedType: [.gif],
         channelIds: ['5'],
         authorIds: ['6'],
       ).toQuery();
@@ -73,8 +73,8 @@ void main() {
 
     test('negates types with a dash prefix', () {
       final query = const MessageSearchQuery(
-        notHas: [MessageSearchHas.link],
-        notAuthorType: [MessageSearchAuthorType.webhook],
+        notHas: [.link],
+        notAuthorType: [.webhook],
       ).toQuery();
 
       expect(query['has'], equals(['-link']));

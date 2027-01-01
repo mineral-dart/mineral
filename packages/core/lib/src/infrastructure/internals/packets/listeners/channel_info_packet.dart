@@ -11,10 +11,10 @@ final class ChannelInfoPacket({
   required final LoggerContract _logger,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.channelInfo;
+  PacketType get packetType => .channelInfo;
 
   @override
-  Set<Event> get events => const {Event.guildChannelInfo};
+  Set<Event> get events => const {.guildChannelInfo};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -50,7 +50,7 @@ final class ChannelInfoPacket({
     }
 
     dispatch<GuildChannelInfoArgs>(
-      event: Event.guildChannelInfo,
+      event: .guildChannelInfo,
       payload: (guild: guild, channels: channels),
     );
   }

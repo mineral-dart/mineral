@@ -10,10 +10,10 @@ final class ThreadListSyncPacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<List<Map<String, dynamic>>> {
   @override
-  PacketType get packetType => PacketType.threadListSync;
+  PacketType get packetType => .threadListSync;
 
   @override
-  Set<Event> get events => const {Event.guildThreadListSync};
+  Set<Event> get events => const {.guildThreadListSync};
 
   @override
   Future<void> listen(
@@ -32,7 +32,7 @@ final class ThreadListSyncPacket({
     }).wait;
 
     dispatch<GuildThreadListSyncArgs>(
-      event: Event.guildThreadListSync,
+      event: .guildThreadListSync,
       payload: (
         threads: threads.whereType<ThreadChannel>().toList(),
         guild: guild,

@@ -6,10 +6,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 final class SubscriptionDeletePacket implements EventPacket {
   @override
-  PacketType get packetType => PacketType.subscriptionDelete;
+  PacketType get packetType => .subscriptionDelete;
 
   @override
-  Set<Event> get events => const {Event.subscriptionDelete};
+  Set<Event> get events => const {.subscriptionDelete};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -18,7 +18,7 @@ final class SubscriptionDeletePacket implements EventPacket {
     );
 
     dispatch<SubscriptionDeleteArgs>(
-      event: Event.subscriptionDelete,
+      event: .subscriptionDelete,
       payload: (subscription: subscription),
     );
   }

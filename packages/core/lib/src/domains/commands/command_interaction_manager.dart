@@ -5,7 +5,6 @@ import 'package:collection/collection.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/bot/bot.dart';
 import 'package:mineral/src/api/common/commands/command_context_type.dart';
-import 'package:mineral/src/api/common/commands/command_kind.dart';
 import 'package:mineral/src/api/common/commands/command_option.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/guild.dart';
@@ -149,7 +148,7 @@ final class CommandInteractionManager._()
     final registration = commandsHandler.match({
       ...data,
       'name': path,
-    }, CommandKind.chatInput);
+    }, .chatInput);
     final handler = registration?.declaredOptions
         .whereType<Option>()
         .firstWhereOrNull((option) => option.name == optionName)
@@ -227,9 +226,7 @@ final class CommandInteractionManager._()
 
   @override
   Future<void> registerGlobal(Bot bot) async {
-    final List<CommandBuilder> globalCommands = _getContext(
-      CommandContextType.global,
-    );
+    final List<CommandBuilder> globalCommands = _getContext(.global);
     final payload = _serializeCommand(globalCommands);
 
     final req = Request.json(
@@ -253,9 +250,7 @@ final class CommandInteractionManager._()
 
   /// Registers the guild commands in a guild that is only known by its id.
   Future<void> registerGuild(Snowflake applicationId, Snowflake guildId) async {
-    final List<CommandBuilder> guildCommands = _getContext(
-      CommandContextType.guild,
-    );
+    final List<CommandBuilder> guildCommands = _getContext(.guild);
 
     if (guildCommands.isEmpty) {
       return;

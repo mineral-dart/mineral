@@ -15,7 +15,7 @@ final class GuildCreatePacket({
   required final RuntimeState _runtimeState,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.guildCreate;
+  PacketType get packetType => .guildCreate;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -43,10 +43,7 @@ final class GuildCreatePacket({
           'GUILD_CREATE received before READY; bot identity not set.',
         ));
 
-    dispatch<GuildCreateArgs>(
-      event: Event.guildCreate,
-      payload: (guild: guild),
-    );
+    dispatch<GuildCreateArgs>(event: .guildCreate, payload: (guild: guild));
 
     // Not awaited: with many guilds the registration can wait a long time for
     // the rate limit, and the next packets of the guild wait for this one.

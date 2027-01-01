@@ -9,12 +9,10 @@ final class ApplicationCommandPermissionsUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.applicationCommandPermissionsUpdate;
+  PacketType get packetType => .applicationCommandPermissionsUpdate;
 
   @override
-  Set<Event> get events => const {
-    Event.guildApplicationCommandPermissionsUpdate,
-  };
+  Set<Event> get events => const {.guildApplicationCommandPermissionsUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -28,7 +26,7 @@ final class ApplicationCommandPermissionsUpdatePacket({
     );
 
     dispatch<GuildApplicationCommandPermissionsUpdateArgs>(
-      event: Event.guildApplicationCommandPermissionsUpdate,
+      event: .guildApplicationCommandPermissionsUpdate,
       payload: (guild: guild, permissions: permissions),
     );
   }

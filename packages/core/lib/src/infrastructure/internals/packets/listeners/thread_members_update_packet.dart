@@ -10,12 +10,12 @@ final class ThreadMembersUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.threadMembersUpdate;
+  PacketType get packetType => .threadMembersUpdate;
 
   @override
   Set<Event> get events => const {
-    Event.guildThreadMemberAdd,
-    Event.guildThreadMemberRemove,
+    .guildThreadMemberAdd,
+    .guildThreadMemberRemove,
   };
 
   @override
@@ -50,14 +50,14 @@ final class ThreadMembersUpdatePacket({
 
     for (final member in addedMembers.nonNulls) {
       dispatch<GuildThreadMemberArgs>(
-        event: Event.guildThreadMemberAdd,
+        event: .guildThreadMemberAdd,
         payload: (thread: thread, guild: guild, member: member),
       );
     }
 
     for (final member in removedMembers.nonNulls) {
       dispatch<GuildThreadMemberArgs>(
-        event: Event.guildThreadMemberRemove,
+        event: .guildThreadMemberRemove,
         payload: (thread: thread, guild: guild, member: member),
       );
     }

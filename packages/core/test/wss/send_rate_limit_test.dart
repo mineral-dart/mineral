@@ -18,7 +18,7 @@ void main() {
     late SendRateLimiter limiter;
 
     setUp(() {
-      now = Duration.zero;
+      now = .zero;
       limiter = SendRateLimiter(elapsed: () => now);
     });
 

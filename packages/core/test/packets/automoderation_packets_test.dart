@@ -3,7 +3,6 @@ library;
 
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_delete_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/automoderation_rule_update_cache_listener.dart';
@@ -53,12 +52,7 @@ Map<String, dynamic> _rulePayload({String name = 'test-rule'}) => {
 };
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -123,7 +117,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRuleCreate) {
+        if (event == .guildRuleCreate) {
           args = payload as GuildRuleCreateArgs;
         }
       }
@@ -186,7 +180,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRuleUpdate) {
+        if (event == .guildRuleUpdate) {
           args = payload as GuildRuleUpdateArgs;
         }
       }
@@ -220,7 +214,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRuleUpdate) {
+        if (event == .guildRuleUpdate) {
           args = payload as GuildRuleUpdateArgs;
         }
       }
@@ -284,7 +278,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRuleDelete) {
+        if (event == .guildRuleDelete) {
           args = payload as GuildRuleDeleteArgs;
         }
       }

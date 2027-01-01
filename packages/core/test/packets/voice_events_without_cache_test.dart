@@ -1,5 +1,4 @@
 import 'package:mineral/events.dart';
-import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_cache_provider.dart';
@@ -35,11 +34,11 @@ void main() {
   void listen(Event event) => bot.on(event, (Object _) => events.add(event));
 
   Future<void> send(Map<String, dynamic> state) =>
-      bot.send(PacketType.voiceStateUpdate, state);
+      bot.send(.voiceStateUpdate, state);
 
   test('a member connects once and disconnects once', () async {
-    listen(Event.voiceConnect);
-    listen(Event.voiceDisconnect);
+    listen(.voiceConnect);
+    listen(.voiceDisconnect);
 
     await send(_state(_channel));
     await send(_state(_channel, selfMute: true));
@@ -51,8 +50,8 @@ void main() {
 
   test('a state received before any handler is known', () async {
     await send(_state(_channel));
-    listen(Event.voiceConnect);
-    listen(Event.voiceDisconnect);
+    listen(.voiceConnect);
+    listen(.voiceDisconnect);
     await send(_state(null));
 
     expect(events, [Event.voiceDisconnect]);
@@ -60,7 +59,7 @@ void main() {
 
   test('a guild the bot left is forgotten', () async {
     await send(_state(_channel));
-    await bot.send(PacketType.guildDelete, {'id': _guild});
+    await bot.send(.guildDelete, {'id': _guild});
 
     expect(bot.marshaller.serializers.voiceStates.of(_guild, _user), isNull);
   });

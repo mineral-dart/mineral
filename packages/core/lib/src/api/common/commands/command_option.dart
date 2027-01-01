@@ -81,7 +81,7 @@ final class const Option._(
     return Option._(
       name,
       description,
-      CommandOptionType.string,
+      .string,
       null,
       required,
       autocomplete: autocomplete,
@@ -108,7 +108,7 @@ final class const Option._(
     return Option._(
       name,
       description,
-      CommandOptionType.integer,
+      .integer,
       null,
       required,
       autocomplete: autocomplete,
@@ -135,7 +135,7 @@ final class const Option._(
     return Option._(
       name,
       description,
-      CommandOptionType.double,
+      .double,
       null,
       required,
       autocomplete: autocomplete,
@@ -154,7 +154,7 @@ final class const Option._(
   }) => Option._(
     name,
     description,
-    CommandOptionType.boolean,
+    .boolean,
     null,
     required,
     nameLocalizations: nameLocalizations,
@@ -170,7 +170,7 @@ final class const Option._(
   }) => Option._(
     name,
     description,
-    CommandOptionType.user,
+    .user,
     null,
     required,
     nameLocalizations: nameLocalizations,
@@ -187,7 +187,7 @@ final class const Option._(
   }) => Option._(
     name,
     description,
-    CommandOptionType.channel,
+    .channel,
     channels,
     required,
     nameLocalizations: nameLocalizations,
@@ -203,7 +203,7 @@ final class const Option._(
   }) => Option._(
     name,
     description,
-    CommandOptionType.role,
+    .role,
     null,
     required,
     nameLocalizations: nameLocalizations,
@@ -219,7 +219,7 @@ final class const Option._(
   }) => Option._(
     name,
     description,
-    CommandOptionType.mentionable,
+    .mentionable,
     null,
     required,
     nameLocalizations: nameLocalizations,
@@ -258,7 +258,7 @@ final class const Option._(
     return Option._(
       name,
       description,
-      CommandOptionType.attachment,
+      .attachment,
       null,
       required,
       fileTypes: fileTypes == null ? null : List.unmodifiable(fileTypes),

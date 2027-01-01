@@ -46,8 +46,8 @@ void main() {
         '10',
         ChannelPermissionOverwrite.member(
           Snowflake('42'),
-          allow: [Permission.viewChannel, Permission.sendMessages],
-          deny: [Permission.addReactions],
+          allow: [.viewChannel, .sendMessages],
+          deny: [.addReactions],
         ),
         reason: 'ticket',
       );
@@ -68,10 +68,7 @@ void main() {
     test('puts the overwrite of a role', () async {
       await part.setPermissionOverwrite(
         '10',
-        ChannelPermissionOverwrite.role(
-          Snowflake('7'),
-          deny: [Permission.viewChannel],
-        ),
+        ChannelPermissionOverwrite.role(Snowflake('7'), deny: [.viewChannel]),
       );
 
       expect(http.requests.single.body, {
@@ -85,10 +82,7 @@ void main() {
       await expectLater(
         part.setPermissionOverwrite(
           '10',
-          ChannelPermissionOverwrite(
-            id: '7',
-            type: ChannelPermissionOverwriteType.unknown,
-          ),
+          ChannelPermissionOverwrite(id: '7', type: .unknown),
         ),
         throwsArgumentError,
       );

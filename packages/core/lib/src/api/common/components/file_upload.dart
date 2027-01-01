@@ -11,7 +11,7 @@ final class FileUpload(
   final bool? isRequired,
   final List<String>? fileTypes,
 }) implements ModalComponent {
-  ComponentType get type => ComponentType.fileUpload;
+  ComponentType get type => .fileUpload;
 
   /// Creates a file upload.
   ///

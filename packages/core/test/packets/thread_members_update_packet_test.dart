@@ -1,5 +1,4 @@
 import 'package:mineral/events.dart';
-import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/http_status_exception.dart';
 import 'package:test/test.dart';
 
@@ -94,12 +93,12 @@ void main() {
     added = [];
     removed = [];
     bot
-      ..on(Event.guildThreadMemberAdd, (GuildThreadMemberArgs args) {
+      ..on(.guildThreadMemberAdd, (GuildThreadMemberArgs args) {
         expect(args.thread.id.value, _thread);
         expect(args.guild.id.value, _guild);
         added.add(args.member.id.value);
       })
-      ..on(Event.guildThreadMemberRemove, (GuildThreadMemberArgs args) {
+      ..on(.guildThreadMemberRemove, (GuildThreadMemberArgs args) {
         expect(args.thread.id.value, _thread);
         expect(args.guild.id.value, _guild);
         removed.add(args.member.id.value);
@@ -107,10 +106,7 @@ void main() {
   });
 
   test('emits a removal for each removed member id', () async {
-    await bot.send(
-      PacketType.threadMembersUpdate,
-      _payload(removed: [_alice, _bob]),
-    );
+    await bot.send(.threadMembersUpdate, _payload(removed: [_alice, _bob]));
 
     expect(removed, unorderedEquals([_alice, _bob]));
     expect(added, isEmpty);
@@ -118,7 +114,7 @@ void main() {
   });
 
   test('emits an addition when nobody was removed', () async {
-    await bot.send(PacketType.threadMembersUpdate, _payload(added: [_alice]));
+    await bot.send(.threadMembersUpdate, _payload(added: [_alice]));
 
     expect(added, [_alice]);
     expect(removed, isEmpty);
@@ -127,7 +123,7 @@ void main() {
 
   test('emits additions and removals of the same packet', () async {
     await bot.send(
-      PacketType.threadMembersUpdate,
+      .threadMembersUpdate,
       _payload(added: [_alice], removed: [_bob]),
     );
 
@@ -137,10 +133,7 @@ void main() {
   });
 
   test('skips a member Discord does not return, keeps the others', () async {
-    await bot.send(
-      PacketType.threadMembersUpdate,
-      _payload(removed: [_unknown, _bob]),
-    );
+    await bot.send(.threadMembersUpdate, _payload(removed: [_unknown, _bob]));
 
     expect(removed, [_bob]);
     expect(bot.logger.warnings.single, contains(_unknown));

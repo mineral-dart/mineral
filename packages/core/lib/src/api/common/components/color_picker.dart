@@ -9,7 +9,7 @@ final class ColorPicker(
   final Color? defaultColor,
   final bool? isRequired,
 }) implements ModalComponent {
-  ComponentType get type => ComponentType.colorPicker;
+  ComponentType get type => .colorPicker;
 
   /// Throws an [ArgumentError] when [customId] is not 1-100 characters.
   this {

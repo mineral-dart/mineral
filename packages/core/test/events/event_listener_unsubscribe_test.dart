@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_dispatcher.dart';
 import 'package:test/test.dart';
 
@@ -23,17 +22,17 @@ void main() {
       final received = <String>[];
 
       final sub = dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => received.add('received'));
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot1');
+      dispatcher.dispatch(event: .ready, payload: 'bot1');
       await Future.delayed(const Duration(milliseconds: 50));
       expect(received, hasLength(1));
 
       await sub.cancel();
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot2');
+      dispatcher.dispatch(event: .ready, payload: 'bot2');
       await Future.delayed(const Duration(milliseconds: 50));
       expect(received, hasLength(1));
     });
@@ -43,30 +42,30 @@ void main() {
       final listener2 = <String>[];
 
       final sub1 = dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => listener1.add('l1'));
 
       dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => listener2.add('l2'));
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot');
+      dispatcher.dispatch(event: .ready, payload: 'bot');
       await Future.delayed(const Duration(milliseconds: 50));
       expect(listener1, hasLength(1));
       expect(listener2, hasLength(1));
 
       await sub1.cancel();
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot');
+      dispatcher.dispatch(event: .ready, payload: 'bot');
       await Future.delayed(const Duration(milliseconds: 50));
       expect(listener1, hasLength(1));
       expect(listener2, hasLength(2));
     });
 
     test('dispose closes all controllers', () {
-      final controller = dispatcher.controllerFor(Event.ready);
+      final controller = dispatcher.controllerFor(.ready);
       expect(controller.isClosed, isFalse);
 
       dispatcher.dispose();

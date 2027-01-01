@@ -5,7 +5,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/interaction_part.dart';
 import 'package:mineral/src/infrastructure/internals/interactions/interaction.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart';
@@ -260,7 +259,7 @@ void main() {
       ).listen(
         ShardMessage(
           type: 'INTERACTION_CREATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: _click(
             _buttons(_sent(http, 0)).first['custom_id'] as String,

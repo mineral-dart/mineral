@@ -7,10 +7,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class GuildBanAddPacket({required final DataStoreContract _dataStore})
     implements ChangePacket<void> {
   @override
-  PacketType get packetType => PacketType.guildBanAdd;
+  PacketType get packetType => .guildBanAdd;
 
   @override
-  Set<Event> get events => const {Event.guildBanAdd};
+  Set<Event> get events => const {.guildBanAdd};
 
   @override
   Future<void> listen(
@@ -29,7 +29,7 @@ final class GuildBanAddPacket({required final DataStoreContract _dataStore})
 
     if (user != null) {
       dispatch<GuildBanAddArgs>(
-        event: Event.guildBanAdd,
+        event: .guildBanAdd,
         payload: (user: user, guild: guild),
       );
     }

@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/message_update_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/message_update_packet.dart';
@@ -44,7 +43,7 @@ void main() {
     ShardMessage<dynamic> buildMessage(Map<String, dynamic> payload) =>
         ShardMessage(
           type: 'MESSAGE_UPDATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: payload,
         );
@@ -98,7 +97,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildMessageUpdate) {
+        if (event == .guildMessageUpdate) {
           capturedArgs = payload as GuildMessageUpdateArgs;
         }
       }
@@ -134,7 +133,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildMessageUpdate) {
+        if (event == .guildMessageUpdate) {
           capturedArgs = payload as GuildMessageUpdateArgs;
         }
       }
@@ -180,7 +179,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.privateMessageUpdate) {
+        if (event == .privateMessageUpdate) {
           capturedArgs = payload as PrivateMessageUpdateArgs;
         }
       }
@@ -217,7 +216,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.privateMessageUpdate) {
+          if (event == .privateMessageUpdate) {
             capturedArgs = payload as PrivateMessageUpdateArgs;
           }
         }

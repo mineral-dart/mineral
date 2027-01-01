@@ -10,7 +10,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_delete_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/thread_list_sync_cache_listener.dart';
@@ -106,7 +105,7 @@ Member _buildMember(EntityContext ctx) {
     timeout: MemberTimeout(duration: null),
     mfaEnabled: false,
     locale: null,
-    premiumType: PremiumTier.none,
+    premiumType: .none,
     joinedAt: null,
     permissions: Permissions.fromInt(0),
     accentColor: null,
@@ -125,12 +124,7 @@ final class _FakeMemberPart(final Member? _member)
 }
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -202,7 +196,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildThreadCreate) {
+        if (event == .guildThreadCreate) {
           args = payload as GuildThreadCreateArgs;
         }
       }
@@ -272,7 +266,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildThreadUpdate) {
+        if (event == .guildThreadUpdate) {
           args = payload as GuildThreadUpdateArgs;
         }
       }
@@ -302,7 +296,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildThreadUpdate) {
+        if (event == .guildThreadUpdate) {
           args = payload as GuildThreadUpdateArgs;
         }
       }
@@ -376,7 +370,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildThreadDelete) {
+        if (event == .guildThreadDelete) {
           args = payload as GuildThreadDeleteArgs;
         }
       }
@@ -673,7 +667,7 @@ void main() {
 
         GuildThreadListSyncArgs? received;
         composition.kernel.eventListener.listen(
-          event: Event.guildThreadListSync,
+          event: .guildThreadListSync,
           handle: (GuildThreadListSyncArgs p) => received = p,
           customId: null,
         );

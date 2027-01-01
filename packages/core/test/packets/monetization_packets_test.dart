@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/entitlement_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/entitlement_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/entitlement_update_packet.dart';
@@ -48,22 +47,12 @@ Map<String, dynamic> _subscriptionPayload({
 ShardMessage<dynamic> _entitlementMessage(
   String type,
   Map<String, dynamic> payload,
-) => ShardMessage(
-  type: type,
-  opCode: OpCode.dispatch,
-  sequence: 1,
-  payload: payload,
-);
+) => ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 ShardMessage<dynamic> _subscriptionMessage(
   String type,
   Map<String, dynamic> payload,
-) => ShardMessage(
-  type: type,
-  opCode: OpCode.dispatch,
-  sequence: 1,
-  payload: payload,
-);
+) => ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -140,7 +129,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.entitlementCreate) {
+        if (event == .entitlementCreate) {
           args = payload as EntitlementCreateArgs;
         }
       }
@@ -199,7 +188,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.entitlementUpdate) {
+        if (event == .entitlementUpdate) {
           args = payload as EntitlementUpdateArgs;
         }
       }
@@ -249,7 +238,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.entitlementDelete) {
+        if (event == .entitlementDelete) {
           args = payload as EntitlementDeleteArgs;
         }
       }
@@ -302,7 +291,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.subscriptionCreate) {
+        if (event == .subscriptionCreate) {
           args = payload as SubscriptionCreateArgs;
         }
       }
@@ -359,7 +348,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.subscriptionUpdate) {
+          if (event == .subscriptionUpdate) {
             args = payload as SubscriptionUpdateArgs;
           }
         }
@@ -412,7 +401,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.subscriptionDelete) {
+          if (event == .subscriptionDelete) {
             args = payload as SubscriptionDeleteArgs;
           }
         }

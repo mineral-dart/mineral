@@ -10,7 +10,7 @@ final class InteractionSignature(String publicKey) {
   final SimplePublicKey _publicKey = SimplePublicKey(
     _bytesOf(publicKey, 32) ??
         (throw FormatException('Invalid application key', publicKey)),
-    type: KeyPairType.ed25519,
+    type: .ed25519,
   );
 
   /// [publicKey] is the key of the application, in hexadecimal.

@@ -28,16 +28,16 @@ final class VoiceStateUpdatePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.voiceStateUpdate;
+  PacketType get packetType => .voiceStateUpdate;
 
   @override
   Set<Event> get events => const {
-    Event.voiceDisconnect,
-    Event.voiceLeave,
-    Event.voiceStateUpdate,
-    Event.voiceConnect,
-    Event.voiceJoin,
-    Event.voiceMove,
+    .voiceDisconnect,
+    .voiceLeave,
+    .voiceStateUpdate,
+    .voiceConnect,
+    .voiceJoin,
+    .voiceMove,
   };
 
   @override
@@ -58,19 +58,19 @@ final class VoiceStateUpdatePacket({
     if (channelId == null) {
       if (before != null) {
         dispatch<VoiceDisconnectArgs>(
-          event: Event.voiceDisconnect,
+          event: .voiceDisconnect,
           payload: (state: before),
         );
         if (before.channelId != null) {
           dispatch<VoiceLeaveArgs>(
-            event: Event.voiceLeave,
+            event: .voiceLeave,
             payload: (state: before),
           );
         }
       }
 
       dispatch<VoiceStateUpdateArgs>(
-        event: Event.voiceStateUpdate,
+        event: .voiceStateUpdate,
         payload: (state: after),
       );
       return;
@@ -81,33 +81,27 @@ final class VoiceStateUpdatePacket({
         rawBefore == null || rawBefore['channel_id'] != channelId;
 
     if (before == null) {
-      dispatch<VoiceConnectArgs>(
-        event: Event.voiceConnect,
-        payload: (state: after),
-      );
+      dispatch<VoiceConnectArgs>(event: .voiceConnect, payload: (state: after));
     }
 
     if (changedChannel) {
-      dispatch<VoiceJoinArgs>(event: Event.voiceJoin, payload: (state: after));
+      dispatch<VoiceJoinArgs>(event: .voiceJoin, payload: (state: after));
     }
 
     if (hadChannel) {
       dispatch<VoiceMoveArgs>(
-        event: Event.voiceMove,
+        event: .voiceMove,
         payload: (before: before, after: after),
       );
     }
 
     dispatch<VoiceStateUpdateArgs>(
-      event: Event.voiceStateUpdate,
+      event: .voiceStateUpdate,
       payload: (state: after),
     );
 
     if (hadChannel && changedChannel) {
-      dispatch<VoiceLeaveArgs>(
-        event: Event.voiceLeave,
-        payload: (state: before),
-      );
+      dispatch<VoiceLeaveArgs>(event: .voiceLeave, payload: (state: before));
     }
   }
 }

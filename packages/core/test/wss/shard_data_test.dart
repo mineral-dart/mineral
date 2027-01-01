@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/domains/services/wss/running_strategy.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/dispatchers/shard_data.dart';
@@ -66,7 +65,7 @@ void main() {
           _msg(
             ShardMessage(
               type: 'GUILD_CREATE',
-              opCode: OpCode.dispatch,
+              opCode: .dispatch,
               sequence: 99,
               payload: {},
             ),
@@ -83,7 +82,7 @@ void main() {
           _msg(
             ShardMessage(
               type: null,
-              opCode: OpCode.heartbeatAck,
+              opCode: .heartbeatAck,
               sequence: null,
               payload: null,
             ),
@@ -99,7 +98,7 @@ void main() {
             _msg(
               ShardMessage(
                 type: 'MSG',
-                opCode: OpCode.dispatch,
+                opCode: .dispatch,
                 sequence: 10,
                 payload: {},
               ),
@@ -109,7 +108,7 @@ void main() {
             _msg(
               ShardMessage(
                 type: 'MSG',
-                opCode: OpCode.dispatch,
+                opCode: .dispatch,
                 sequence: 20,
                 payload: {},
               ),
@@ -126,7 +125,7 @@ void main() {
           _msg(
             ShardMessage(
               type: PacketType.ready.name,
-              opCode: OpCode.dispatch,
+              opCode: .dispatch,
               sequence: 1,
               payload: {
                 'session_id': 'session-abc',
@@ -148,7 +147,7 @@ void main() {
           _msg(
             ShardMessage(
               type: 'GUILD_CREATE',
-              opCode: OpCode.dispatch,
+              opCode: .dispatch,
               sequence: 2,
               payload: {},
             ),
@@ -169,7 +168,7 @@ void main() {
           _msg(
             ShardMessage(
               type: PacketType.resumed.name,
-              opCode: OpCode.dispatch,
+              opCode: .dispatch,
               sequence: 3,
               payload: null,
             ),
@@ -190,7 +189,7 @@ void main() {
             _msg(
               ShardMessage(
                 type: 'MESSAGE_CREATE',
-                opCode: OpCode.dispatch,
+                opCode: .dispatch,
                 sequence: 4,
                 payload: {},
               ),
@@ -206,7 +205,7 @@ void main() {
         final msg = _msg(
           ShardMessage(
             type: 'MESSAGE_CREATE',
-            opCode: OpCode.dispatch,
+            opCode: .dispatch,
             sequence: 10,
             payload: {},
           ),
@@ -223,7 +222,7 @@ void main() {
           _msg(
             ShardMessage(
               type: null,
-              opCode: OpCode.heartbeatAck,
+              opCode: .heartbeatAck,
               sequence: null,
               payload: null,
             ),
@@ -239,7 +238,7 @@ void main() {
             _msg(
               ShardMessage(
                 type: 'EVENT_$i',
-                opCode: OpCode.dispatch,
+                opCode: .dispatch,
                 sequence: i,
                 payload: {},
               ),

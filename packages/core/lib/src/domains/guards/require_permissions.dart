@@ -23,8 +23,7 @@ final class RequirePermissions(
   MessageBuilder? check(GuardedInteraction interaction) {
     final granted = interaction.permissions;
     if (granted != null &&
-        (granted.has(Permission.administrator) ||
-            permissions.every(granted.has))) {
+        (granted.has(.administrator) || permissions.every(granted.has))) {
       return null;
     }
 

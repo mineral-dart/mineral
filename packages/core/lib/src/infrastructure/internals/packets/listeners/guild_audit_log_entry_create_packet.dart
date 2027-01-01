@@ -30,10 +30,10 @@ final class GuildAuditLogEntryCreatePacket({
   required final EntityContext _ctx,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.guildAuditLogEntryCreate;
+  PacketType get packetType => .guildAuditLogEntryCreate;
 
   @override
-  Set<Event> get events => const {Event.guildAuditLog};
+  Set<Event> get events => const {.guildAuditLog};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -46,165 +46,149 @@ final class GuildAuditLogEntryCreatePacket({
 
     final auditLog = await switch (auditLogType) {
       // Emoji
-      AuditLogType.emojiCreate => emojiCreateAuditLogHandler(payload, ctx),
-      AuditLogType.emojiUpdate => emojiUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.emojiDelete => emojiDeleteAuditLogHandler(payload, ctx),
+      .emojiCreate => emojiCreateAuditLogHandler(payload, ctx),
+      .emojiUpdate => emojiUpdateAuditLogHandler(payload, ctx),
+      .emojiDelete => emojiDeleteAuditLogHandler(payload, ctx),
 
       // Role
-      AuditLogType.roleCreate => roleCreateAuditLogHandler(payload, ctx),
-      AuditLogType.roleUpdate => roleUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.roleDelete => roleDeleteAuditLogHandler(payload, ctx),
+      .roleCreate => roleCreateAuditLogHandler(payload, ctx),
+      .roleUpdate => roleUpdateAuditLogHandler(payload, ctx),
+      .roleDelete => roleDeleteAuditLogHandler(payload, ctx),
 
       // Guild
-      AuditLogType.guildUpdate => guildUpdateAuditLogHandler(payload, ctx),
+      .guildUpdate => guildUpdateAuditLogHandler(payload, ctx),
 
       // Channel
-      AuditLogType.channelCreate => channelCreateAuditLogHandler(payload, ctx),
-      AuditLogType.channelUpdate => channelUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.channelDelete => channelDeleteAuditLogHandler(payload, ctx),
+      .channelCreate => channelCreateAuditLogHandler(payload, ctx),
+      .channelUpdate => channelUpdateAuditLogHandler(payload, ctx),
+      .channelDelete => channelDeleteAuditLogHandler(payload, ctx),
 
       // Channel Overwrite
-      AuditLogType.channelOverwriteCreate =>
-        channelOverwriteCreateAuditLogHandler(payload, ctx),
-      AuditLogType.channelOverwriteUpdate =>
-        channelOverwriteUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.channelOverwriteDelete =>
-        channelOverwriteDeleteAuditLogHandler(payload, ctx),
+      .channelOverwriteCreate => channelOverwriteCreateAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .channelOverwriteUpdate => channelOverwriteUpdateAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .channelOverwriteDelete => channelOverwriteDeleteAuditLogHandler(
+        payload,
+        ctx,
+      ),
 
       // Member
-      AuditLogType.memberKick => memberKickAuditLogHandler(payload, ctx),
-      AuditLogType.memberPrune => memberPruneAuditLogHandler(payload, ctx),
-      AuditLogType.memberBanAdd => memberBanAddAuditLogHandler(payload, ctx),
-      AuditLogType.memberBanRemove => memberBanRemoveAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.memberUpdate => memberUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.memberRoleUpdate => memberRoleUpdateAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.memberMove => memberMoveAuditLogHandler(payload, ctx),
-      AuditLogType.memberDisconnect => memberDisconnectAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.botAdd => botAddAuditLogHandler(payload, ctx),
+      .memberKick => memberKickAuditLogHandler(payload, ctx),
+      .memberPrune => memberPruneAuditLogHandler(payload, ctx),
+      .memberBanAdd => memberBanAddAuditLogHandler(payload, ctx),
+      .memberBanRemove => memberBanRemoveAuditLogHandler(payload, ctx),
+      .memberUpdate => memberUpdateAuditLogHandler(payload, ctx),
+      .memberRoleUpdate => memberRoleUpdateAuditLogHandler(payload, ctx),
+      .memberMove => memberMoveAuditLogHandler(payload, ctx),
+      .memberDisconnect => memberDisconnectAuditLogHandler(payload, ctx),
+      .botAdd => botAddAuditLogHandler(payload, ctx),
 
       // Invite
-      AuditLogType.inviteCreate => inviteCreateAuditLogHandler(payload, ctx),
-      AuditLogType.inviteUpdate => inviteUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.inviteDelete => inviteDeleteAuditLogHandler(payload, ctx),
+      .inviteCreate => inviteCreateAuditLogHandler(payload, ctx),
+      .inviteUpdate => inviteUpdateAuditLogHandler(payload, ctx),
+      .inviteDelete => inviteDeleteAuditLogHandler(payload, ctx),
 
       // Webhook
-      AuditLogType.webhookCreate => webhookCreateAuditLogHandler(payload, ctx),
-      AuditLogType.webhookUpdate => webhookUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.webhookDelete => webhookDeleteAuditLogHandler(payload, ctx),
+      .webhookCreate => webhookCreateAuditLogHandler(payload, ctx),
+      .webhookUpdate => webhookUpdateAuditLogHandler(payload, ctx),
+      .webhookDelete => webhookDeleteAuditLogHandler(payload, ctx),
 
       // Message
-      AuditLogType.messageDelete => messageDeleteAuditLogHandler(payload, ctx),
-      AuditLogType.messageBulkDelete => messageBulkDeleteAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.messagePin => messagePinAuditLogHandler(payload, ctx),
-      AuditLogType.messageUnpin => messageUnpinAuditLogHandler(payload, ctx),
+      .messageDelete => messageDeleteAuditLogHandler(payload, ctx),
+      .messageBulkDelete => messageBulkDeleteAuditLogHandler(payload, ctx),
+      .messagePin => messagePinAuditLogHandler(payload, ctx),
+      .messageUnpin => messageUnpinAuditLogHandler(payload, ctx),
 
       // Integration
-      AuditLogType.integrationCreate => integrationCreateAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.integrationUpdate => integrationUpdateAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.integrationDelete => integrationDeleteAuditLogHandler(
-        payload,
-        ctx,
-      ),
+      .integrationCreate => integrationCreateAuditLogHandler(payload, ctx),
+      .integrationUpdate => integrationUpdateAuditLogHandler(payload, ctx),
+      .integrationDelete => integrationDeleteAuditLogHandler(payload, ctx),
 
       // Stage Instance
-      AuditLogType.stageInstanceCreate => stageInstanceCreateAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.stageInstanceUpdate => stageInstanceUpdateAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.stageInstanceDelete => stageInstanceDeleteAuditLogHandler(
-        payload,
-        ctx,
-      ),
+      .stageInstanceCreate => stageInstanceCreateAuditLogHandler(payload, ctx),
+      .stageInstanceUpdate => stageInstanceUpdateAuditLogHandler(payload, ctx),
+      .stageInstanceDelete => stageInstanceDeleteAuditLogHandler(payload, ctx),
 
       // Sticker
-      AuditLogType.stickerCreate => stickerCreateAuditLogHandler(payload, ctx),
-      AuditLogType.stickerUpdate => stickerUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.stickerDelete => stickerDeleteAuditLogHandler(payload, ctx),
+      .stickerCreate => stickerCreateAuditLogHandler(payload, ctx),
+      .stickerUpdate => stickerUpdateAuditLogHandler(payload, ctx),
+      .stickerDelete => stickerDeleteAuditLogHandler(payload, ctx),
 
       // Guild Scheduled Event
-      AuditLogType.guildScheduledEventCreate =>
-        guildScheduledEventCreateAuditLogHandler(payload, ctx),
-      AuditLogType.guildScheduledEventUpdate =>
-        guildScheduledEventUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.guildScheduledEventDelete =>
-        guildScheduledEventDeleteAuditLogHandler(payload, ctx),
+      .guildScheduledEventCreate => guildScheduledEventCreateAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .guildScheduledEventUpdate => guildScheduledEventUpdateAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .guildScheduledEventDelete => guildScheduledEventDeleteAuditLogHandler(
+        payload,
+        ctx,
+      ),
 
       // Thread
-      AuditLogType.threadCreate => threadCreateAuditLogHandler(payload, ctx),
-      AuditLogType.threadUpdate => threadUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.threadDelete => threadDeleteAuditLogHandler(payload, ctx),
+      .threadCreate => threadCreateAuditLogHandler(payload, ctx),
+      .threadUpdate => threadUpdateAuditLogHandler(payload, ctx),
+      .threadDelete => threadDeleteAuditLogHandler(payload, ctx),
 
       // Application Command Permission
-      AuditLogType.applicationCommandPermissionUpdate =>
+      .applicationCommandPermissionUpdate =>
         applicationCommandPermissionUpdateAuditLogHandler(payload, ctx),
 
       // Auto Moderation
-      AuditLogType.autoModerationRuleCreate =>
-        autoModerationRuleCreateAuditLogHandler(payload, ctx),
-      AuditLogType.autoModerationRuleUpdate =>
-        autoModerationRuleUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.autoModerationRuleDelete =>
-        autoModerationRuleDeleteAuditLogHandler(payload, ctx),
-      AuditLogType.autoModerationBlockMessage =>
-        autoModerationBlockMessageAuditLogHandler(payload, ctx),
-      AuditLogType.autoModerationFlagToChannel =>
+      .autoModerationRuleCreate => autoModerationRuleCreateAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .autoModerationRuleUpdate => autoModerationRuleUpdateAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .autoModerationRuleDelete => autoModerationRuleDeleteAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .autoModerationBlockMessage => autoModerationBlockMessageAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .autoModerationFlagToChannel =>
         autoModerationFlagToChannelAuditLogHandler(payload, ctx),
-      AuditLogType.autoModerationUserCommunicationDisabled =>
+      .autoModerationUserCommunicationDisabled =>
         autoModerationUserCommunicationDisabledAuditLogHandler(payload, ctx),
 
       // Creator Monetization
-      AuditLogType.creatorMonetizationRequestCreated =>
+      .creatorMonetizationRequestCreated =>
         creatorMonetizationRequestCreatedAuditLogHandler(payload, ctx),
-      AuditLogType.creatorMonetizationTermsAccepted =>
+      .creatorMonetizationTermsAccepted =>
         creatorMonetizationTermsAcceptedAuditLogHandler(payload, ctx),
 
       // Onboarding
-      AuditLogType.onboardingPromptCreate =>
-        onboardingPromptCreateAuditLogHandler(payload, ctx),
-      AuditLogType.onboardingPromptUpdate =>
-        onboardingPromptUpdateAuditLogHandler(payload, ctx),
-      AuditLogType.onboardingPromptDelete =>
-        onboardingPromptDeleteAuditLogHandler(payload, ctx),
-      AuditLogType.onboardingCreate => onboardingCreateAuditLogHandler(
+      .onboardingPromptCreate => onboardingPromptCreateAuditLogHandler(
         payload,
         ctx,
       ),
-      AuditLogType.onboardingUpdate => onboardingUpdateAuditLogHandler(
+      .onboardingPromptUpdate => onboardingPromptUpdateAuditLogHandler(
         payload,
         ctx,
       ),
+      .onboardingPromptDelete => onboardingPromptDeleteAuditLogHandler(
+        payload,
+        ctx,
+      ),
+      .onboardingCreate => onboardingCreateAuditLogHandler(payload, ctx),
+      .onboardingUpdate => onboardingUpdateAuditLogHandler(payload, ctx),
 
       // Home Settings
-      AuditLogType.homeSettingsCreate => homeSettingsCreateAuditLogHandler(
-        payload,
-        ctx,
-      ),
-      AuditLogType.homeSettingsUpdate => homeSettingsUpdateAuditLogHandler(
-        payload,
-        ctx,
-      ),
+      .homeSettingsCreate => homeSettingsCreateAuditLogHandler(payload, ctx),
+      .homeSettingsUpdate => homeSettingsUpdateAuditLogHandler(payload, ctx),
       _ => unknownAuditLogHandler(payload, ctx, type: auditLogType),
     };
 
@@ -213,7 +197,7 @@ final class GuildAuditLogEntryCreatePacket({
     }
 
     dispatch<GuildAuditLogArgs>(
-      event: Event.guildAuditLog,
+      event: .guildAuditLog,
       payload: (audit: auditLog),
     );
   }

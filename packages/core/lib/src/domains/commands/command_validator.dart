@@ -30,7 +30,7 @@ void validateCommand(CommandBuilder command) {
     );
   }
 
-  if (commandKind(json) != CommandKind.chatInput) {
+  if (commandKind(json) != .chatInput) {
     _checkLength('Command "$name"', 'name', name, _maxNameLength);
     return;
   }

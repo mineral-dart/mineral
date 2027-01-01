@@ -29,7 +29,7 @@ final class RoleCreateAuditLog({
       changes.firstWhere((element) => element.key == 'mentionable').after
           as bool;
 
-  this : super(AuditLogType.roleCreate, guildId, userId);
+  this : super(.roleCreate, guildId, userId);
 
   Future<Role> resolveRole({bool force = false}) async {
     final role = await _datastore.role.get(guildId.value, roleId.value, force);
@@ -91,7 +91,7 @@ final class RoleUpdateAuditLog({
     return role!;
   }
 
-  this : super(AuditLogType.roleCreate, guildId, userId);
+  this : super(.roleCreate, guildId, userId);
 }
 
 final class RoleDeleteAuditLog({
@@ -101,5 +101,5 @@ final class RoleDeleteAuditLog({
   required final Snowflake roleId,
   required final String roleName,
 }) extends AuditLog {
-  this : super(AuditLogType.emojiDelete, guildId, userId);
+  this : super(.emojiDelete, guildId, userId);
 }

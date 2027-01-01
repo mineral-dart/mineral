@@ -9,7 +9,7 @@ import 'package:mineral/src/infrastructure/internals/marshaller/types/channel_fa
 final class GuildPublicThreadChannelFactory
     implements ChannelFactoryContract<PublicThreadChannel> {
   @override
-  ChannelType get type => ChannelType.guildPublicThread;
+  ChannelType get type => .guildPublicThread;
 
   @override
   Future<Map<String, dynamic>> normalize(

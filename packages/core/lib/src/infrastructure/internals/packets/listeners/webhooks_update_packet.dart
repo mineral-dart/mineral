@@ -8,10 +8,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class WebhooksUpdatePacket({required final DataStoreContract _dataStore})
     implements EventPacket {
   @override
-  PacketType get packetType => PacketType.webhooksUpdate;
+  PacketType get packetType => .webhooksUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildWebhooksUpdate};
+  Set<Event> get events => const {.guildWebhooksUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -25,7 +25,7 @@ final class WebhooksUpdatePacket({required final DataStoreContract _dataStore})
     );
 
     dispatch<GuildWebhooksUpdateArgs>(
-      event: Event.guildWebhooksUpdate,
+      event: .guildWebhooksUpdate,
       payload: (guild: guild, channel: channel),
     );
   }

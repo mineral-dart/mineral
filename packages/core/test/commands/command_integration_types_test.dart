@@ -15,15 +15,8 @@ void main() {
             ..setName('test')
             ..setDescription('A test command')
             ..setHandle((ctx, options) {})
-            ..setIntegrationTypes([
-              ApplicationIntegrationType.guildInstall,
-              ApplicationIntegrationType.userInstall,
-            ])
-            ..setInteractionContexts([
-              InteractionContextType.guild,
-              InteractionContextType.botDm,
-              InteractionContextType.privateChannel,
-            ]);
+            ..setIntegrationTypes([.guildInstall, .userInstall])
+            ..setInteractionContexts([.guild, .botDm, .privateChannel]);
 
           final json = builder.toJson();
 
@@ -48,7 +41,7 @@ void main() {
             ..setName('test')
             ..setDescription('A test command')
             ..setHandle((ctx, options) {})
-            ..setIntegrationTypes([ApplicationIntegrationType.userInstall]);
+            ..setIntegrationTypes([.userInstall]);
 
           final json = builder.toJson();
 
@@ -58,17 +51,13 @@ void main() {
 
         test('setIntegrationTypes returns self for chaining', () {
           final builder = CommandDeclarationBuilder();
-          final result = builder.setIntegrationTypes([
-            ApplicationIntegrationType.guildInstall,
-          ]);
+          final result = builder.setIntegrationTypes([.guildInstall]);
           expect(result, same(builder));
         });
 
         test('setInteractionContexts returns self for chaining', () {
           final builder = CommandDeclarationBuilder();
-          final result = builder.setInteractionContexts([
-            InteractionContextType.guild,
-          ]);
+          final result = builder.setInteractionContexts([.guild]);
           expect(result, same(builder));
         });
       });
@@ -77,15 +66,8 @@ void main() {
         test('emits integration_types and contexts when set', () {
           final builder = UserCommandBuilder()
             ..setName('Get user info')
-            ..setIntegrationTypes([
-              ApplicationIntegrationType.guildInstall,
-              ApplicationIntegrationType.userInstall,
-            ])
-            ..setInteractionContexts([
-              InteractionContextType.guild,
-              InteractionContextType.botDm,
-              InteractionContextType.privateChannel,
-            ]);
+            ..setIntegrationTypes([.guildInstall, .userInstall])
+            ..setInteractionContexts([.guild, .botDm, .privateChannel]);
 
           final json = builder.toJson();
 
@@ -104,17 +86,13 @@ void main() {
 
         test('setIntegrationTypes returns self for chaining', () {
           final builder = UserCommandBuilder();
-          final result = builder.setIntegrationTypes([
-            ApplicationIntegrationType.guildInstall,
-          ]);
+          final result = builder.setIntegrationTypes([.guildInstall]);
           expect(result, same(builder));
         });
 
         test('setInteractionContexts returns self for chaining', () {
           final builder = UserCommandBuilder();
-          final result = builder.setInteractionContexts([
-            InteractionContextType.guild,
-          ]);
+          final result = builder.setInteractionContexts([.guild]);
           expect(result, same(builder));
         });
       });
@@ -123,15 +101,8 @@ void main() {
         test('emits integration_types and contexts when set', () {
           final builder = MessageCommandBuilder()
             ..setName('Report message')
-            ..setIntegrationTypes([
-              ApplicationIntegrationType.guildInstall,
-              ApplicationIntegrationType.userInstall,
-            ])
-            ..setInteractionContexts([
-              InteractionContextType.guild,
-              InteractionContextType.botDm,
-              InteractionContextType.privateChannel,
-            ]);
+            ..setIntegrationTypes([.guildInstall, .userInstall])
+            ..setInteractionContexts([.guild, .botDm, .privateChannel]);
 
           final json = builder.toJson();
 

@@ -2,7 +2,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/message_reaction_remove_emoji_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -54,7 +53,7 @@ GuildTextChannel _buildServerTextChannel(EntityContext ctx) => GuildTextChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.guildText,
+    type: .guildText,
     name: 'general',
     description: null,
     guildId: Snowflake.parse(_guildId),
@@ -95,7 +94,7 @@ PrivateChannel _buildPrivateChannel(EntityContext ctx) => PrivateChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.dm,
+    type: .dm,
     name: 'dm',
     description: null,
     guildId: null,
@@ -133,7 +132,7 @@ PrivateChannel _buildPrivateChannel(EntityContext ctx) => PrivateChannel(
 ShardMessage<dynamic> _guildShardMessage(Map<String, dynamic> emojiPayload) =>
     ShardMessage(
       type: 'MESSAGE_REACTION_REMOVE_EMOJI',
-      opCode: OpCode.dispatch,
+      opCode: .dispatch,
       sequence: 1,
       payload: {
         'channel_id': _channelId,
@@ -146,7 +145,7 @@ ShardMessage<dynamic> _guildShardMessage(Map<String, dynamic> emojiPayload) =>
 ShardMessage<dynamic> _privateShardMessage(Map<String, dynamic> emojiPayload) =>
     ShardMessage(
       type: 'MESSAGE_REACTION_REMOVE_EMOJI',
-      opCode: OpCode.dispatch,
+      opCode: .dispatch,
       sequence: 1,
       payload: {
         'channel_id': _channelId,
@@ -217,7 +216,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildMessageReactionRemoveEmoji) {
+          if (event == .guildMessageReactionRemoveEmoji) {
             args = payload as GuildMessageReactionRemoveEmojiArgs;
           }
         }
@@ -242,7 +241,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildMessageReactionRemoveEmoji) {
+          if (event == .guildMessageReactionRemoveEmoji) {
             args = payload as GuildMessageReactionRemoveEmojiArgs;
           }
         }
@@ -310,7 +309,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.privateMessageReactionRemoveEmoji) {
+          if (event == .privateMessageReactionRemoveEmoji) {
             args = payload as PrivateMessageReactionRemoveEmojiArgs;
           }
         }

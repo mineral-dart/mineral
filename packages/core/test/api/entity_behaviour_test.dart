@@ -84,7 +84,7 @@ Member _buildMember(EntityContext ctx) => Member(
   timeout: MemberTimeout(duration: null),
   mfaEnabled: false,
   locale: 'en-US',
-  premiumType: PremiumTier.none,
+  premiumType: .none,
   joinedAt: DateTime.parse('2024-01-15T10:30:00.000Z'),
   permissions: Permissions.fromInt(0),
   accentColor: null,
@@ -111,7 +111,7 @@ ChannelProperties _buildTextProps(EntityContext ctx, {Snowflake? categoryId}) =>
     ChannelProperties(
       ctx: ctx,
       id: Snowflake('555000555000555000'),
-      type: ChannelType.guildText,
+      type: .guildText,
       name: 'general',
       description: null,
       guildId: Snowflake('222000222000222000'),
@@ -150,7 +150,7 @@ ChannelProperties _buildTextProps(EntityContext ctx, {Snowflake? categoryId}) =>
 ChannelProperties _buildVoiceProps(EntityContext ctx) => ChannelProperties(
   ctx: ctx,
   id: Snowflake('666000666000666000'),
-  type: ChannelType.guildVoice,
+  type: .guildVoice,
   name: 'voice-chat',
   description: null,
   guildId: Snowflake('222000222000222000'),
@@ -656,9 +656,7 @@ void main() {
         ),
       ).thenAnswer((_) async => null);
 
-      await role.update(
-        permissions: [Permission.sendMessages, Permission.moderateMembers],
-      );
+      await role.update(permissions: [.sendMessages, .moderateMembers]);
 
       final captured = verify(
         () => mockRole.update(

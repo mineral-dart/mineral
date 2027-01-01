@@ -193,7 +193,7 @@ final class ChannelBuilder(final ChannelType? _type)
   ///   ..setTopic('General discussion channel')
   ///   ..setRateLimitPerUser(Duration(seconds: 5));
   ///  ```
-  static TextChannelBuilder text() => ChannelBuilder(ChannelType.guildText);
+  static TextChannelBuilder text() => ChannelBuilder(.guildText);
 
   /// Build announcement channel.
   /// ```dart
@@ -202,7 +202,7 @@ final class ChannelBuilder(final ChannelType? _type)
   ///   ..setTopic('Announcement channel');
   /// ```
   static AnnouncementChannelBuilder announcement() =>
-      ChannelBuilder(ChannelType.guildAnnouncement);
+      ChannelBuilder(.guildAnnouncement);
 
   /// Build voice channel.
   /// ```dart
@@ -211,7 +211,7 @@ final class ChannelBuilder(final ChannelType? _type)
   ///   ..setBitrate(64000)
   ///   ..setUserLimit(10);
   /// ```
-  static VoiceChannelBuilder voice() => ChannelBuilder(ChannelType.guildVoice);
+  static VoiceChannelBuilder voice() => ChannelBuilder(.guildVoice);
 
   /// Build forum channel.
   /// ```dart
@@ -220,15 +220,14 @@ final class ChannelBuilder(final ChannelType? _type)
   ///   ..setTopic('Forum channel')
   ///   ..setDefaultAutoArchiveDuration(Duration(minutes: 60));
   ///  ```
-  static ForumChannelBuilder forum() => ChannelBuilder(ChannelType.guildForum);
+  static ForumChannelBuilder forum() => ChannelBuilder(.guildForum);
 
   /// Build category channel.
   /// ```dart
   /// final builder = ChannelBuilder.category()
   ///   ..setName('category');
   ///  ```
-  static CategoryChannelBuilder category() =>
-      ChannelBuilder(ChannelType.guildCategory);
+  static CategoryChannelBuilder category() => ChannelBuilder(.guildCategory);
 
   /// Build category channel.
   /// ```dart
@@ -238,9 +237,9 @@ final class ChannelBuilder(final ChannelType? _type)
   static ThreadChannelBuilder thread(ChannelType type) => ChannelBuilder(type);
 
   bool get _isThread =>
-      _type == ChannelType.announcementThread ||
-      _type == ChannelType.guildPublicThread ||
-      _type == ChannelType.guildPrivateThread;
+      _type == .announcementThread ||
+      _type == .guildPublicThread ||
+      _type == .guildPrivateThread;
 
   @override
   Map<String, dynamic> build() {

@@ -7,10 +7,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class GuildDeletePacket({required final MarshallerContract _marshaller})
     implements ChangePacket<Map<String, dynamic>?> {
   @override
-  PacketType get packetType => PacketType.guildDelete;
+  PacketType get packetType => .guildDelete;
 
   @override
-  Set<Event> get events => const {Event.guildDelete};
+  Set<Event> get events => const {.guildDelete};
 
   @override
   Future<void> listen(
@@ -26,9 +26,6 @@ final class GuildDeletePacket({required final MarshallerContract _marshaller})
         ? await _marshaller.serializers.guild.serialize(rawServer)
         : null;
 
-    dispatch<GuildDeleteArgs>(
-      event: Event.guildDelete,
-      payload: (guild: guild),
-    );
+    dispatch<GuildDeleteArgs>(event: .guildDelete, payload: (guild: guild));
   }
 }

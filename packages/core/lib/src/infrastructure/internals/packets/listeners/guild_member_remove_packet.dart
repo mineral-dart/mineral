@@ -8,10 +8,10 @@ final class GuildMemberRemovePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<void> {
   @override
-  PacketType get packetType => PacketType.guildMemberRemove;
+  PacketType get packetType => .guildMemberRemove;
 
   @override
-  Set<Event> get events => const {Event.guildMemberRemove};
+  Set<Event> get events => const {.guildMemberRemove};
 
   @override
   Future<void> listen(
@@ -28,7 +28,7 @@ final class GuildMemberRemovePacket({
     final user = await _dataStore.user.get(userId, false);
 
     dispatch<GuildMemberRemoveArgs>(
-      event: Event.guildMemberRemove,
+      event: .guildMemberRemove,
       payload: (user: user, guild: guild),
     );
   }

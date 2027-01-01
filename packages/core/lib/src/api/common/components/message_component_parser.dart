@@ -27,24 +27,22 @@ final class const MessageComponentParser._() {
     );
 
     final component = switch (type) {
-      ComponentType.actionRow => ActionRow(
-        components: parseAll(json['components']),
-      ),
-      ComponentType.button => _button(json),
-      ComponentType.textSelectMenu ||
-      ComponentType.userSelectMenu ||
-      ComponentType.roleSelectMenu ||
-      ComponentType.mentionableSelectMenu ||
-      ComponentType.channelSelectMenu => _selectMenu(type, json),
-      ComponentType.section => _section(json),
-      ComponentType.textDisplay => _textDisplay(json),
-      ComponentType.thumbnail => _thumbnail(json),
-      ComponentType.mediaGallery => _mediaGallery(json),
-      ComponentType.file => _file(json),
-      ComponentType.separator => _separator(json),
-      ComponentType.container => _container(json),
-      ComponentType.collapsible => _collapsible(json),
-      ComponentType.overflowMenu => _overflowMenu(json),
+      .actionRow => ActionRow(components: parseAll(json['components'])),
+      .button => _button(json),
+      .textSelectMenu ||
+      .userSelectMenu ||
+      .roleSelectMenu ||
+      .mentionableSelectMenu ||
+      .channelSelectMenu => _selectMenu(type, json),
+      .section => _section(json),
+      .textDisplay => _textDisplay(json),
+      .thumbnail => _thumbnail(json),
+      .mediaGallery => _mediaGallery(json),
+      .file => _file(json),
+      .separator => _separator(json),
+      .container => _container(json),
+      .collapsible => _collapsible(json),
+      .overflowMenu => _overflowMenu(json),
       _ => null,
     };
 
@@ -57,7 +55,7 @@ final class const MessageComponentParser._() {
       _int(json['style']),
       orElse: ButtonType.unknown,
     );
-    if (style != ButtonType.unknown) {
+    if (style != .unknown) {
       return Button(
         type: style,
         customId: _string(json['custom_id']),
@@ -95,7 +93,7 @@ final class const MessageComponentParser._() {
         return null;
       }
 
-      if (type == ComponentType.mentionableSelectMenu) {
+      if (type == .mentionableSelectMenu) {
         return SelectMenu.mentionable(
           customId,
           placeholder: placeholder,

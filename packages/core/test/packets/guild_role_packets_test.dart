@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_delete_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_role_update_cache_listener.dart';
@@ -40,12 +39,7 @@ Map<String, dynamic> _rolePayload() => {
 };
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -123,7 +117,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRoleCreate) {
+        if (event == .guildRoleCreate) {
           args = payload as GuildRoleCreateArgs;
         }
       }
@@ -193,7 +187,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRoleUpdate) {
+        if (event == .guildRoleUpdate) {
           args = payload as GuildRoleUpdateArgs;
         }
       }
@@ -229,7 +223,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRoleUpdate) {
+        if (event == .guildRoleUpdate) {
           args = payload as GuildRoleUpdateArgs;
         }
       }
@@ -323,7 +317,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRoleDelete) {
+        if (event == .guildRoleDelete) {
           args = payload as GuildRoleDeleteArgs;
         }
       }
@@ -350,7 +344,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildRoleDelete) {
+        if (event == .guildRoleDelete) {
           args = payload as GuildRoleDeleteArgs;
         }
       }

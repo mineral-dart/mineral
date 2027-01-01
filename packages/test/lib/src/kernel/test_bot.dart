@@ -224,7 +224,7 @@ final class TestBot._(
       if (turn == 100) {
         throw StateError('No handler waits for a confirmation.');
       }
-      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(.zero);
     }
 
     final id = confirmations.waiting.first;

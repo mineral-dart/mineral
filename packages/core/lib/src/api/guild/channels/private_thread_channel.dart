@@ -27,7 +27,7 @@ class PrivateThreadChannel({
   late final MessageManager<GuildMessage> messages;
 
   @override
-  ChannelType get type => ChannelType.guildPrivateThread;
+  ChannelType get type => .guildPrivateThread;
 
   @override
   Snowflake get id => _id;

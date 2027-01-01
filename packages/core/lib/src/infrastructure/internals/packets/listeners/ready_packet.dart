@@ -17,7 +17,7 @@ final class ReadyPacket({
   final bool _registersGlobalCommands = true,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.ready;
+  PacketType get packetType => .ready;
 
   /// Memoizes the one-time cache clear and global command registration.
   ///
@@ -53,7 +53,7 @@ final class ReadyPacket({
       _registration = null;
     }
 
-    dispatch<ReadyArgs>(event: Event.ready, payload: (bot: bot));
+    dispatch<ReadyArgs>(event: .ready, payload: (bot: bot));
   }
 
   Future<bool> _registerCommands(Bot bot) async {

@@ -9,7 +9,7 @@ final class ChannelOverwriteCreateAuditLog({
   required final String overwriteType,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.channelOverwriteCreate, guildId, userId);
+  this : super(.channelOverwriteCreate, guildId, userId);
 }
 
 final class ChannelOverwriteUpdateAuditLog({
@@ -21,7 +21,7 @@ final class ChannelOverwriteUpdateAuditLog({
   required final String overwriteType,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.channelOverwriteUpdate, guildId, userId);
+  this : super(.channelOverwriteUpdate, guildId, userId);
 }
 
 final class ChannelOverwriteDeleteAuditLog({
@@ -32,5 +32,5 @@ final class ChannelOverwriteDeleteAuditLog({
   required final Snowflake overwriteId,
   required final String overwriteType,
 }) extends AuditLog {
-  this : super(AuditLogType.channelOverwriteDelete, guildId, userId);
+  this : super(.channelOverwriteDelete, guildId, userId);
 }

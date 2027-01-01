@@ -9,10 +9,10 @@ final class GuildSoundboardSoundsUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.guildSoundboardSoundsUpdate;
+  PacketType get packetType => .guildSoundboardSoundsUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildSoundboardSoundsUpdate};
+  Set<Event> get events => const {.guildSoundboardSoundsUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -27,7 +27,7 @@ final class GuildSoundboardSoundsUpdatePacket({
     final sounds = rawSounds.map(SoundboardSound.fromJson).toList();
 
     dispatch<GuildSoundboardSoundsUpdateArgs>(
-      event: Event.guildSoundboardSoundsUpdate,
+      event: .guildSoundboardSoundsUpdate,
       payload: (guild: guild, sounds: sounds),
     );
   }

@@ -5,7 +5,7 @@ import 'package:mineral/src/domains/common/entity_context.dart';
 Future<AuditLog> unknownAuditLogHandler(
   Map<String, dynamic> json,
   EntityContext ctx, {
-  AuditLogType type = AuditLogType.unknown,
+  AuditLogType type = .unknown,
 }) async {
   return UnknownAuditLogAction(
     type: type,

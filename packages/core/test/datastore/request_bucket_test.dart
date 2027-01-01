@@ -194,7 +194,7 @@ void main() {
           bucket.get<Map<String, dynamic>>(Request.json(endpoint: '/foo')),
           throwsA(isA<TimeoutException>()),
         );
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
 
         expect(bucket.queue, isEmpty);
       });
@@ -217,7 +217,7 @@ void main() {
               ),
             ),
           );
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
         },
       );
     });
@@ -589,8 +589,8 @@ void main() {
         // without advancing real time — at this point none of them
         // should still be deciding, only (at most) one dispatching and
         // the rest asleep on the bucket.
-        await Future<void>.delayed(Duration.zero);
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
+        await Future<void>.delayed(.zero);
 
         expect(
           http.calls,
@@ -629,7 +629,7 @@ void main() {
               bucket.get<Map<String, dynamic>>(Request.json(endpoint: path)),
           ];
 
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
           expect(
             http.calls,
             isEmpty,

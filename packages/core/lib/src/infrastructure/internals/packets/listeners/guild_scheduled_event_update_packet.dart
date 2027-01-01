@@ -11,10 +11,10 @@ final class GuildScheduledEventUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.guildScheduledEventUpdate;
+  PacketType get packetType => .guildScheduledEventUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildScheduledEventUpdate};
+  Set<Event> get events => const {.guildScheduledEventUpdate};
 
   @override
   Future<void> listen(
@@ -37,7 +37,7 @@ final class GuildScheduledEventUpdatePacket({
     );
 
     dispatch<GuildScheduledEventUpdateArgs>(
-      event: Event.guildScheduledEventUpdate,
+      event: .guildScheduledEventUpdate,
       payload: (guild: guild, before: before, after: after),
     );
   }

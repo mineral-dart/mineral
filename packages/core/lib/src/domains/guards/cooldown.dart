@@ -27,7 +27,7 @@ enum CooldownScope {
 /// ```
 final class Cooldown(
   final Duration duration, {
-  final CooldownScope per = CooldownScope.user,
+  final CooldownScope per = .user,
   MessageBuilder Function(GuardedInteraction interaction, DateTime availableAt)?
   refusal,
 }) implements Guard {
@@ -54,9 +54,9 @@ final class Cooldown(
     _sweep(now);
 
     final key = switch (per) {
-      CooldownScope.user => interaction.userId.value,
-      CooldownScope.channel => '${interaction.channelId}',
-      CooldownScope.guild => '${interaction.guildId ?? interaction.channelId}',
+      .user => interaction.userId.value,
+      .channel => '${interaction.channelId}',
+      .guild => '${interaction.guildId ?? interaction.channelId}',
     };
 
     final end = _ends[key];

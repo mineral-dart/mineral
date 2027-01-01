@@ -9,12 +9,12 @@ final class MessageReactionRemoveEmojiPacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.messageReactionRemoveEmoji;
+  PacketType get packetType => .messageReactionRemoveEmoji;
 
   @override
   Set<Event> get events => const {
-    Event.guildMessageReactionRemoveEmoji,
-    Event.privateMessageReactionRemoveEmoji,
+    .guildMessageReactionRemoveEmoji,
+    .privateMessageReactionRemoveEmoji,
   };
 
   @override
@@ -51,7 +51,7 @@ final class MessageReactionRemoveEmojiPacket({
     final guild = await _dataStore.guild.get(guildId.value, false);
 
     dispatch<GuildMessageReactionRemoveEmojiArgs>(
-      event: Event.guildMessageReactionRemoveEmoji,
+      event: .guildMessageReactionRemoveEmoji,
       payload: (
         guild: guild,
         channel: channel!,
@@ -74,7 +74,7 @@ final class MessageReactionRemoveEmojiPacket({
     final message = await channel?.messages.getOrFail(messageId);
 
     dispatch<PrivateMessageReactionRemoveEmojiArgs>(
-      event: Event.privateMessageReactionRemoveEmoji,
+      event: .privateMessageReactionRemoveEmoji,
       payload: (channel: channel!, message: message! as Message, emoji: emoji),
     );
   }

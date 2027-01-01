@@ -9,10 +9,10 @@ final class IntegrationCreatePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.integrationCreate;
+  PacketType get packetType => .integrationCreate;
 
   @override
-  Set<Event> get events => const {Event.guildIntegrationCreate};
+  Set<Event> get events => const {.guildIntegrationCreate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -26,7 +26,7 @@ final class IntegrationCreatePacket({
     );
 
     dispatch<GuildIntegrationCreateArgs>(
-      event: Event.guildIntegrationCreate,
+      event: .guildIntegrationCreate,
       payload: (guild: guild, integration: integration),
     );
   }

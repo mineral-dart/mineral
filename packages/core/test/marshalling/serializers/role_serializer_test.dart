@@ -1,4 +1,3 @@
-import 'package:mineral/src/api/common/permission.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/role.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/cache_key.dart';
@@ -96,7 +95,7 @@ void main() {
         final role = await serializer.serialize(payload);
 
         expect(role.permissions.raw, equals(8));
-        expect(role.permissions.has(Permission.administrator), isTrue);
+        expect(role.permissions.has(.administrator), isTrue);
       });
 
       test('parses permissions from int', () async {
@@ -104,7 +103,7 @@ void main() {
         final role = await serializer.serialize(payload);
 
         expect(role.permissions.raw, equals(8));
-        expect(role.permissions.has(Permission.administrator), isTrue);
+        expect(role.permissions.has(.administrator), isTrue);
       });
 
       test('defaults permissions to 0 when null', () async {

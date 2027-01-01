@@ -6,7 +6,7 @@ final class AutoModerationRuleCreateAuditLog({
   required super.ctx,
   required final Snowflake ruleId,
 }) extends AuditLog {
-  this : super(AuditLogType.autoModerationRuleCreate, guildId, userId);
+  this : super(.autoModerationRuleCreate, guildId, userId);
 }
 
 final class AutoModerationRuleUpdateAuditLog({
@@ -16,7 +16,7 @@ final class AutoModerationRuleUpdateAuditLog({
   required final Snowflake ruleId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.autoModerationRuleUpdate, guildId, userId);
+  this : super(.autoModerationRuleUpdate, guildId, userId);
 }
 
 final class AutoModerationRuleDeleteAuditLog({
@@ -25,7 +25,7 @@ final class AutoModerationRuleDeleteAuditLog({
   required super.ctx,
   required final Snowflake ruleId,
 }) extends AuditLog {
-  this : super(AuditLogType.autoModerationRuleDelete, guildId, userId);
+  this : super(.autoModerationRuleDelete, guildId, userId);
 }
 
 final class AutoModerationBlockMessageAuditLog({
@@ -35,7 +35,7 @@ final class AutoModerationBlockMessageAuditLog({
   required final Snowflake messageId,
   required final String ruleTriggerType,
 }) extends AuditLog {
-  this : super(AuditLogType.autoModerationBlockMessage, guildId, userId);
+  this : super(.autoModerationBlockMessage, guildId, userId);
 }
 
 final class AutoModerationFlagToChannelAuditLog({
@@ -45,7 +45,7 @@ final class AutoModerationFlagToChannelAuditLog({
   required final Snowflake messageId,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.autoModerationFlagToChannel, guildId, userId);
+  this : super(.autoModerationFlagToChannel, guildId, userId);
 }
 
 final class AutoModerationUserCommunicationDisabledAuditLog({
@@ -55,10 +55,5 @@ final class AutoModerationUserCommunicationDisabledAuditLog({
   required final int duration,
   required Snowflake userId,
 }) extends AuditLog {
-  this
-    : super(
-        AuditLogType.autoModerationUserCommunicationDisabled,
-        guildId,
-        moderatorId,
-      );
+  this : super(.autoModerationUserCommunicationDisabled, guildId, moderatorId);
 }

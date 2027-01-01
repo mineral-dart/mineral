@@ -8,10 +8,10 @@ final class AutomoderationRuleCreatePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.autoModerationRuleCreate;
+  PacketType get packetType => .autoModerationRuleCreate;
 
   @override
-  Set<Event> get events => const {Event.guildRuleCreate};
+  Set<Event> get events => const {.guildRuleCreate};
 
   @override
   Future<void> listen(
@@ -22,7 +22,7 @@ final class AutomoderationRuleCreatePacket({
     final rule = await _marshaller.serializers.rules.serialize(rawRule);
 
     dispatch<GuildRuleCreateArgs>(
-      event: Event.guildRuleCreate,
+      event: .guildRuleCreate,
       payload: (rule: rule),
     );
   }

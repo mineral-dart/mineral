@@ -259,6 +259,6 @@ void main() {
     final media = MediaItem.fromNetwork('https://example.com/a.png');
 
     expect(Thumbnail(media).toJson(), isNot(contains('size')));
-    expect(Thumbnail(media, size: ThumbnailSize.small).toJson()['size'], 4);
+    expect(Thumbnail(media, size: .small).toJson()['size'], 4);
   });
 }

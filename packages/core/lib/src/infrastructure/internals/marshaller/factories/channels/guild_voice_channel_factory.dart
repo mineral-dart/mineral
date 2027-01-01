@@ -6,7 +6,7 @@ import 'package:mineral/src/infrastructure/internals/marshaller/types/channel_fa
 final class GuildVoiceChannelFactory
     implements ChannelFactoryContract<GuildVoiceChannel> {
   @override
-  ChannelType get type => ChannelType.guildVoice;
+  ChannelType get type => .guildVoice;
 
   @override
   Future<Map<String, dynamic>> normalize(

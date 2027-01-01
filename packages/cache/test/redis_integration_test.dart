@@ -54,7 +54,7 @@ void main() {
         await raw.send(['SET', 'users/9', 'y']);
         await provider.putMany({
           for (var i = 0; i < 1500; i++) 'k/$i': {'i': i},
-        }, ttl: Duration.zero);
+        }, ttl: .zero);
 
         expect(await raw.send(['DBSIZE']), 1502);
         expect(await provider.length(), 1500);

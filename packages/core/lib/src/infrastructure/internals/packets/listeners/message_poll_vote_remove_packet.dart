@@ -9,13 +9,10 @@ final class MessagePollVoteRemovePacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.messagePollVoteRemove;
+  PacketType get packetType => .messagePollVoteRemove;
 
   @override
-  Set<Event> get events => const {
-    Event.guildPollVoteRemove,
-    Event.privatePollVoteRemove,
-  };
+  Set<Event> get events => const {.guildPollVoteRemove, .privatePollVoteRemove};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -52,7 +49,7 @@ final class MessagePollVoteRemovePacket({
     );
 
     dispatch<GuildPollVoteRemoveArgs>(
-      event: Event.guildPollVoteRemove,
+      event: .guildPollVoteRemove,
       payload: (answer: answer, user: user),
     );
   }
@@ -75,7 +72,7 @@ final class MessagePollVoteRemovePacket({
     );
 
     dispatch<PrivatePollVoteRemoveArgs>(
-      event: Event.privatePollVoteRemove,
+      event: .privatePollVoteRemove,
       payload: (answer: answer, user: user),
     );
   }

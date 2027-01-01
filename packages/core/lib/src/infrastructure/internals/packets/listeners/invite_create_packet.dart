@@ -7,10 +7,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class InviteCreatePacket({required final MarshallerContract _marshaller})
     implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.inviteCreate;
+  PacketType get packetType => .inviteCreate;
 
   @override
-  Set<Event> get events => const {Event.inviteCreate};
+  Set<Event> get events => const {.inviteCreate};
 
   @override
   Future<void> listen(
@@ -20,9 +20,6 @@ final class InviteCreatePacket({required final MarshallerContract _marshaller})
   ) async {
     final invite = await _marshaller.serializers.invite.serialize(normalized);
 
-    dispatch<InviteCreateArgs>(
-      event: Event.inviteCreate,
-      payload: (invite: invite),
-    );
+    dispatch<InviteCreateArgs>(event: .inviteCreate, payload: (invite: invite));
   }
 }

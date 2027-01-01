@@ -5,7 +5,7 @@ import 'package:mineral/api.dart';
 /// Discord sends no interaction when an item opens or closes.
 final class Collapsible(List<CollapsibleItem> items)
     implements MessageComponent {
-  ComponentType get type => ComponentType.collapsible;
+  ComponentType get type => .collapsible;
 
   final List<CollapsibleItem> items = List.unmodifiable(items);
 

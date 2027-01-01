@@ -9,10 +9,10 @@ final class GuildScheduledEventUserAddPacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.guildScheduledEventUserAdd;
+  PacketType get packetType => .guildScheduledEventUserAdd;
 
   @override
-  Set<Event> get events => const {Event.guildScheduledEventUserAdd};
+  Set<Event> get events => const {.guildScheduledEventUserAdd};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -32,7 +32,7 @@ final class GuildScheduledEventUserAddPacket({
 
     if (user case User()) {
       dispatch<GuildScheduledEventUserAddArgs>(
-        event: Event.guildScheduledEventUserAdd,
+        event: .guildScheduledEventUserAdd,
         payload: (guild: guild, eventId: eventId, user: user),
       );
     }

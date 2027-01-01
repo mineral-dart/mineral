@@ -2,7 +2,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/voice_channel_effect_send_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -27,7 +26,7 @@ GuildVoiceChannel _buildVoiceChannel(EntityContext ctx) => GuildVoiceChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.guildVoice,
+    type: .guildVoice,
     name: 'general-voice',
     description: null,
     guildId: Snowflake.parse(_guildId),
@@ -84,7 +83,7 @@ Member _buildMember(EntityContext ctx) {
     timeout: MemberTimeout(duration: null),
     mfaEnabled: false,
     locale: null,
-    premiumType: PremiumTier.none,
+    premiumType: .none,
     joinedAt: null,
     permissions: Permissions.fromInt(0),
     accentColor: null,
@@ -120,7 +119,7 @@ class _FakeMemberPart(final Member _member)
 ShardMessage<dynamic> _shardMessage(Map<String, dynamic> payload) =>
     ShardMessage(
       type: 'VOICE_CHANNEL_EFFECT_SEND',
-      opCode: OpCode.dispatch,
+      opCode: .dispatch,
       sequence: 1,
       payload: {
         'channel_id': _channelId,
@@ -188,7 +187,7 @@ void main() {
             required T payload,
             bool Function(String?)? constraint,
           }) {
-            if (event == Event.guildVoiceChannelEffectSend) {
+            if (event == .guildVoiceChannelEffectSend) {
               args = payload as GuildVoiceChannelEffectSendArgs;
             }
           }
@@ -225,7 +224,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildVoiceChannelEffectSend) {
+          if (event == .guildVoiceChannelEffectSend) {
             args = payload as GuildVoiceChannelEffectSendArgs;
           }
         }
@@ -256,7 +255,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildVoiceChannelEffectSend) {
+          if (event == .guildVoiceChannelEffectSend) {
             args = payload as GuildVoiceChannelEffectSendArgs;
           }
         }
@@ -295,7 +294,7 @@ void main() {
             required T payload,
             bool Function(String?)? constraint,
           }) {
-            if (event == Event.guildVoiceChannelEffectSend) {
+            if (event == .guildVoiceChannelEffectSend) {
               args = payload as GuildVoiceChannelEffectSendArgs;
             }
           }
@@ -332,7 +331,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildVoiceChannelEffectSend) {
+          if (event == .guildVoiceChannelEffectSend) {
             args = payload as GuildVoiceChannelEffectSendArgs;
           }
         }

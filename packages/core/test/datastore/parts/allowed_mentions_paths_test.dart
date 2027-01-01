@@ -50,7 +50,7 @@ void main() {
     MessageBuilder withMentions() =>
         MessageBuilder.text('<@140245257416736768>')
           ..allowedMentions = AllowedMentions(
-            parse: {AllowedMentionType.everyone},
+            parse: {.everyone},
             users: [Snowflake('140245257416736768')],
             repliedUser: true,
           );

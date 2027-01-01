@@ -162,7 +162,7 @@ final class const _Case(
 final _cases = [
   _Case(
     'stores the created rule',
-    PacketType.autoModerationRuleCreate,
+    .autoModerationRuleCreate,
     _ruleJson(_newRule, 'new'),
     written: {
       'guild/$_guild/rules/$_newRule': {'name': 'new'},
@@ -170,7 +170,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated rule',
-    PacketType.autoModerationRuleUpdate,
+    .autoModerationRuleUpdate,
     _ruleJson(_rule, 'new'),
     written: {
       'guild/$_guild/rules/$_rule': {'name': 'new'},
@@ -178,13 +178,13 @@ final _cases = [
   ),
   _Case(
     'removes the deleted rule',
-    PacketType.autoModerationRuleDelete,
+    .autoModerationRuleDelete,
     _ruleJson(_rule, 'old'),
     removed: {'guild/$_guild/rules/$_rule'},
   ),
   _Case(
     'stores the created channel',
-    PacketType.channelCreate,
+    .channelCreate,
     _channelJson(_newChannel, 'new'),
     written: {
       'channels/$_newChannel': {'name': 'new'},
@@ -192,7 +192,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated channel',
-    PacketType.channelUpdate,
+    .channelUpdate,
     _channelJson(_channel, 'new'),
     written: {
       'channels/$_channel': {'name': 'new'},
@@ -200,25 +200,25 @@ final _cases = [
   ),
   _Case(
     'removes the deleted channel',
-    PacketType.channelDelete,
+    .channelDelete,
     _channelJson(_channel, 'old'),
     removed: {'channels/$_channel'},
   ),
   _Case(
     'removes the banned member',
-    PacketType.guildBanAdd,
+    .guildBanAdd,
     {'guild_id': _guild, 'user': _userJson(_user, 'alice')},
     removed: {'guild/$_guild/members/$_user'},
   ),
   _Case(
     'removes the member of an unbanned user',
-    PacketType.guildBanRemove,
+    .guildBanRemove,
     {'guild_id': _guild, 'user': _userJson(_user, 'alice')},
     removed: {'guild/$_guild/members/$_user'},
   ),
   _Case(
     'stores the updated guild',
-    PacketType.guildUpdate,
+    .guildUpdate,
     _guildJson('new'),
     written: {
       'guild/$_guild': {'name': 'new'},
@@ -226,13 +226,13 @@ final _cases = [
   ),
   _Case(
     'removes the deleted guild',
-    PacketType.guildDelete,
+    .guildDelete,
     {'id': _guild, 'unavailable': false},
     removed: {'guild/$_guild'},
   ),
   _Case(
     'replaces the guild emojis',
-    PacketType.guildEmojisUpdate,
+    .guildEmojisUpdate,
     {
       'guild_id': _guild,
       'emojis': [_emojiJson(_newEmoji, 'new')],
@@ -246,7 +246,7 @@ final _cases = [
   ),
   _Case(
     'replaces the guild stickers',
-    PacketType.guildStickersUpdate,
+    .guildStickersUpdate,
     {
       'guild_id': _guild,
       'stickers': [_stickerJson(_newSticker, 'new')],
@@ -260,7 +260,7 @@ final _cases = [
   ),
   _Case(
     'stores the new member',
-    PacketType.guildMemberAdd,
+    .guildMemberAdd,
     _memberJson(_newUser, 'new'),
     written: {
       'guild/$_guild/members/$_newUser': {'nickname': 'new'},
@@ -268,7 +268,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated member',
-    PacketType.guildMemberUpdate,
+    .guildMemberUpdate,
     _memberJson(_user, 'new'),
     written: {
       'guild/$_guild/members/$_user': {'nickname': 'new'},
@@ -276,13 +276,13 @@ final _cases = [
   ),
   _Case(
     'removes the member who left',
-    PacketType.guildMemberRemove,
+    .guildMemberRemove,
     {'guild_id': _guild, 'user': _userJson(_user, 'alice')},
     removed: {'guild/$_guild/members/$_user'},
   ),
   _Case(
     'stores the created role',
-    PacketType.guildRoleCreate,
+    .guildRoleCreate,
     {'guild_id': _guild, 'role': _roleJson(_newRole, 'new')},
     written: {
       'guild/$_guild/roles/$_newRole': {'name': 'new', 'guild_id': _guild},
@@ -290,7 +290,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated role',
-    PacketType.guildRoleUpdate,
+    .guildRoleUpdate,
     {'guild_id': _guild, 'role': _roleJson(_role, 'new')},
     written: {
       'guild/$_guild/roles/$_role': {'name': 'new', 'guild_id': _guild},
@@ -298,13 +298,13 @@ final _cases = [
   ),
   _Case(
     'removes the deleted role',
-    PacketType.guildRoleDelete,
+    .guildRoleDelete,
     {'guild_id': _guild, 'role_id': _role},
     removed: {'guild/$_guild/roles/$_role'},
   ),
   _Case(
     'stores the created scheduled event',
-    PacketType.guildScheduledEventCreate,
+    .guildScheduledEventCreate,
     _eventJson(_newEvent, 'new'),
     written: {
       'guild/$_guild/scheduled-events/$_newEvent': {'name': 'new'},
@@ -312,7 +312,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated scheduled event',
-    PacketType.guildScheduledEventUpdate,
+    .guildScheduledEventUpdate,
     _eventJson(_event, 'new'),
     written: {
       'guild/$_guild/scheduled-events/$_event': {'name': 'new'},
@@ -320,13 +320,13 @@ final _cases = [
   ),
   _Case(
     'removes the deleted scheduled event',
-    PacketType.guildScheduledEventDelete,
+    .guildScheduledEventDelete,
     _eventJson(_event, 'old'),
     removed: {'guild/$_guild/scheduled-events/$_event'},
   ),
   _Case(
     'stores the created invite',
-    PacketType.inviteCreate,
+    .inviteCreate,
     {
       'code': 'abc',
       'guild_id': _guild,
@@ -342,7 +342,7 @@ final _cases = [
   ),
   _Case(
     'stores the created message',
-    PacketType.messageCreate,
+    .messageCreate,
     _messageJson(_newMessage, 'new'),
     written: {
       'channels/$_channel/messages/$_newMessage': {'content': 'new'},
@@ -350,12 +350,12 @@ final _cases = [
   ),
   _Case(
     'ignores a system message',
-    PacketType.messageCreate,
+    .messageCreate,
     _messageJson(_newMessage, 'new', type: 7),
   ),
   _Case(
     'stores the updated message',
-    PacketType.messageUpdate,
+    .messageUpdate,
     _messageJson(_message, 'new'),
     written: {
       'channels/$_channel/messages/$_message': {'content': 'new'},
@@ -363,13 +363,13 @@ final _cases = [
   ),
   _Case(
     'removes the deleted message',
-    PacketType.messageDelete,
+    .messageDelete,
     {'id': _message, 'channel_id': _channel, 'guild_id': _guild},
     removed: {'channels/$_channel/messages/$_message'},
   ),
   _Case(
     'removes every deleted message',
-    PacketType.messageDeleteBulk,
+    .messageDeleteBulk,
     {
       'ids': [_message, _otherMessage],
       'channel_id': _channel,
@@ -382,7 +382,7 @@ final _cases = [
   ),
   _Case(
     'stores the created thread',
-    PacketType.threadCreate,
+    .threadCreate,
     _threadJson('new'),
     written: {
       'channels/$_thread': {'name': 'new'},
@@ -390,7 +390,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated thread',
-    PacketType.threadUpdate,
+    .threadUpdate,
     _threadJson('new'),
     written: {
       'channels/$_thread': {'name': 'new'},
@@ -398,13 +398,13 @@ final _cases = [
   ),
   _Case(
     'removes the deleted thread',
-    PacketType.threadDelete,
+    .threadDelete,
     {'id': _thread, 'guild_id': _guild, 'parent_id': _channel, 'type': 11},
     removed: {'channels/$_thread'},
   ),
   _Case(
     'stores the synced threads',
-    PacketType.threadListSync,
+    .threadListSync,
     {
       'guild_id': _guild,
       'threads': [_threadJson('new')],
@@ -416,7 +416,7 @@ final _cases = [
   ),
   _Case(
     'stores the updated user',
-    PacketType.userUpdate,
+    .userUpdate,
     _userJson(_user, 'new'),
     written: {
       'users/$_user': {'username': 'new'},
@@ -546,11 +546,11 @@ void main() {
     expect((await emoji.get(_guild, _emoji, false))?.name, 'old');
     expect((await sticker.get(_guild, _sticker, false))?.name, 'old');
 
-    await bot.send(PacketType.guildEmojisUpdate, {
+    await bot.send(.guildEmojisUpdate, {
       'guild_id': _guild,
       'emojis': [_emojiJson(_newEmoji, 'new')],
     });
-    await bot.send(PacketType.guildStickersUpdate, {
+    await bot.send(.guildStickersUpdate, {
       'guild_id': _guild,
       'stickers': [_stickerJson(_newSticker, 'new')],
     });
@@ -575,11 +575,11 @@ void main() {
       await _seed(bot);
       GuildMemberUpdateArgs? args;
       bot.on(
-        Event.guildMemberUpdate,
+        .guildMemberUpdate,
         (GuildMemberUpdateArgs payload) => args = payload,
       );
 
-      await bot.send(PacketType.guildMemberUpdate, _memberJson(_user, 'new'));
+      await bot.send(.guildMemberUpdate, _memberJson(_user, 'new'));
 
       expect(args!.before!.nickname, 'old');
       expect(args!.after.nickname, 'new');
@@ -592,14 +592,11 @@ void main() {
       bot.http.respond = (_) => _memberJson(_user, 'new');
       GuildMemberUpdateArgs? args;
       bot.on(
-        Event.guildMemberUpdate,
+        .guildMemberUpdate,
         (GuildMemberUpdateArgs payload) => args = payload,
       );
 
-      await bot.send(
-        PacketType.guildMemberUpdate,
-        _memberJson(_newUser, 'new'),
-      );
+      await bot.send(.guildMemberUpdate, _memberJson(_newUser, 'new'));
 
       expect(args!.before, isNull);
       expect(args!.after.nickname, 'new');
@@ -611,9 +608,9 @@ void main() {
       await _seed(bot);
       final nicknames = <String?>[];
       final event = _MemberUpdate(nicknames);
-      bot.on(Event.guildMemberUpdate, event.handler);
+      bot.on(.guildMemberUpdate, event.handler);
 
-      await bot.send(PacketType.guildMemberUpdate, _memberJson(_user, 'new'));
+      await bot.send(.guildMemberUpdate, _memberJson(_user, 'new'));
 
       expect(nicknames, ['old', 'new']);
     });
@@ -624,11 +621,11 @@ void main() {
       await _seed(bot);
       GuildChannelUpdateArgs? args;
       bot.on(
-        Event.guildChannelUpdate,
+        .guildChannelUpdate,
         (GuildChannelUpdateArgs payload) => args = payload,
       );
 
-      await bot.send(PacketType.channelUpdate, _channelJson(_channel, 'new'));
+      await bot.send(.channelUpdate, _channelJson(_channel, 'new'));
 
       expect(args!.before?.name, 'old');
       expect(args!.after.name, 'new');
@@ -640,11 +637,11 @@ void main() {
       await _seed(bot);
       GuildThreadUpdateArgs? args;
       bot.on(
-        Event.guildThreadUpdate,
+        .guildThreadUpdate,
         (GuildThreadUpdateArgs payload) => args = payload,
       );
 
-      await bot.send(PacketType.threadUpdate, _threadJson('new'));
+      await bot.send(.threadUpdate, _threadJson('new'));
 
       expect((args!.before as PublicThreadChannel?)?.name, 'old');
       expect((args!.after as PublicThreadChannel).name, 'new');
@@ -656,11 +653,11 @@ void main() {
       await _seed(bot);
       GuildThreadDeleteArgs? args;
       bot.on(
-        Event.guildThreadDelete,
+        .guildThreadDelete,
         (GuildThreadDeleteArgs payload) => args = payload,
       );
 
-      await bot.send(PacketType.threadDelete, {
+      await bot.send(.threadDelete, {
         'id': _thread,
         'guild_id': _guild,
         'parent_id': _channel,
@@ -677,11 +674,11 @@ void main() {
       cache.store.remove('channels/$_thread');
       GuildThreadUpdateArgs? args;
       bot.on(
-        Event.guildThreadUpdate,
+        .guildThreadUpdate,
         (GuildThreadUpdateArgs payload) => args = payload,
       );
 
-      await bot.send(PacketType.threadUpdate, _threadJson('new'));
+      await bot.send(.threadUpdate, _threadJson('new'));
 
       expect(args!.before, isNull);
       expect(args!.after.id.value, _thread);

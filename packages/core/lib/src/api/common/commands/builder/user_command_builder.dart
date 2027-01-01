@@ -23,7 +23,7 @@ final class UserCommandBuilder implements CommandBuilder {
   String? name;
   Map<String, String>? _nameLocalizations;
   @override
-  CommandContextType context = CommandContextType.guild;
+  CommandContextType context = .guild;
   List<ApplicationIntegrationType>? integrationTypes;
   List<InteractionContextType>? interactionContexts;
   List<Permission>? defaultPermissions;

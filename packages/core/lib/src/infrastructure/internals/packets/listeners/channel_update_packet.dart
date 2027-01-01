@@ -11,13 +11,10 @@ final class ChannelUpdatePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.channelUpdate;
+  PacketType get packetType => .channelUpdate;
 
   @override
-  Set<Event> get events => const {
-    Event.guildChannelUpdate,
-    Event.privateChannelUpdate,
-  };
+  Set<Event> get events => const {.guildChannelUpdate, .privateChannelUpdate};
 
   @override
   Future<void> listen(
@@ -36,11 +33,11 @@ final class ChannelUpdatePacket({
 
     return switch (channel) {
       GuildChannel() => dispatch<GuildChannelUpdateArgs>(
-        event: Event.guildChannelUpdate,
+        event: .guildChannelUpdate,
         payload: (before: before as GuildChannel?, after: channel),
       ),
       PrivateChannel() => dispatch<PrivateChannelUpdateArgs>(
-        event: Event.privateChannelUpdate,
+        event: .privateChannelUpdate,
         payload: (before: before as PrivateChannel?, after: channel),
       ),
       _ => _logger.warn(

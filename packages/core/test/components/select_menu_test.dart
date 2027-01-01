@@ -2,7 +2,6 @@ import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/components/select_menu.dart';
 import 'package:mineral/src/api/common/partial_emoji.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
-import 'package:mineral/src/api/common/types/channel_type.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_component_exception.dart';
 import 'package:test/test.dart';
 
@@ -246,7 +245,7 @@ void main() {
       test('generates valid Discord API JSON with channel types', () {
         final menu = SelectMenu.channel(
           'channel_select',
-          channelTypes: [ChannelType.guildText, ChannelType.guildVoice],
+          channelTypes: [.guildText, .guildVoice],
         );
 
         expect(

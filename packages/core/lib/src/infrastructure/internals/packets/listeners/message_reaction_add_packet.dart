@@ -9,12 +9,12 @@ final class MessageReactionAddPacket({
   required final MarshallerContract _marshaller,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.messageReactionAdd;
+  PacketType get packetType => .messageReactionAdd;
 
   @override
   Set<Event> get events => const {
-    Event.guildMessageReactionAdd,
-    Event.privateMessageReactionAdd,
+    .guildMessageReactionAdd,
+    .privateMessageReactionAdd,
   };
 
   @override
@@ -28,12 +28,12 @@ final class MessageReactionAddPacket({
     switch (guildId) {
       case String():
         dispatch<GuildMessageReactionAddArgs>(
-          event: Event.guildMessageReactionAdd,
+          event: .guildMessageReactionAdd,
           payload: (reaction: reaction),
         );
       default:
         dispatch<PrivateMessageReactionAddArgs>(
-          event: Event.privateMessageReactionAdd,
+          event: .privateMessageReactionAdd,
           payload: (reaction: reaction),
         );
     }

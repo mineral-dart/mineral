@@ -6,8 +6,6 @@ import 'package:mineral/src/domains/events/intent_check.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
 // ignore: implementation_imports
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
-// ignore: implementation_imports
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 
 import 'gateway_events.dart';
@@ -38,7 +36,7 @@ final class PacketPipeline(
     _dispatcher.dispatch(
       ShardMessage<Map<String, dynamic>>(
         type: type,
-        opCode: OpCode.dispatch,
+        opCode: .dispatch,
         sequence: ++_sequence,
         payload: payload,
       ),

@@ -317,7 +317,7 @@ void main() {
         InteractiveComponent? capturedComponent;
 
         final button = _ScriptedButton('btn-async', (_) async {
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
           throw Exception('asynchronous button failure');
         });
         manager
@@ -344,7 +344,7 @@ void main() {
         Object? escapedToZone;
 
         final button = _ScriptedButton('btn-zone', (_) async {
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
           throw Exception('this must stay inside dispatch()');
         });
         manager.register(button);
@@ -401,7 +401,7 @@ void main() {
         Object? capturedError;
 
         final modal = _ScriptedModal('modal-async', (_, _) async {
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
           throw Exception('asynchronous modal failure');
         });
         manager
@@ -460,7 +460,7 @@ void main() {
         Object? capturedError;
 
         final select = _ScriptedSelectMenu('select-async', (_, _) async {
-          await Future<void>.delayed(Duration.zero);
+          await Future<void>.delayed(.zero);
           throw Exception('asynchronous select failure');
         });
         manager

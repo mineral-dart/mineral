@@ -9,7 +9,7 @@ final class Ready extends ReadyEvent with Logger {
 
     bot.setPresence(
       activities: [BotActivity.playing('with Mineral')],
-      status: StatusType.online,
+      status: .online,
     );
   }
 }

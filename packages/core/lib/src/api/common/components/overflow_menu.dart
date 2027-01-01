@@ -6,7 +6,7 @@ import 'package:mineral/api.dart';
 /// an item is received like a click on a button with the same custom id.
 final class OverflowMenu.groups(List<OverflowMenuGroup> groups)
     implements MessageComponent {
-  ComponentType get type => ComponentType.overflowMenu;
+  ComponentType get type => .overflowMenu;
 
   final List<OverflowMenuGroup> groups = List.unmodifiable(groups);
 
@@ -80,7 +80,7 @@ final class MenuActionItem._(
   final PartialEmoji? emoji,
   final bool isDisabled = false,
 }) implements Component {
-  ComponentType get type => ComponentType.menuActionItem;
+  ComponentType get type => .menuActionItem;
 
   this {
     if (label.isEmpty || label.length > 80) {
@@ -109,7 +109,7 @@ final class MenuActionItem._(
     PartialEmoji? emoji,
     bool isDisabled = false,
   }) => MenuActionItem._(
-    MenuActionStyle.normal,
+    .normal,
     customId: customId,
     label: label,
     description: description,
@@ -125,7 +125,7 @@ final class MenuActionItem._(
     PartialEmoji? emoji,
     bool isDisabled = false,
   }) => MenuActionItem._(
-    MenuActionStyle.danger,
+    .danger,
     customId: customId,
     label: label,
     description: description,
@@ -141,7 +141,7 @@ final class MenuActionItem._(
     PartialEmoji? emoji,
     bool isDisabled = false,
   }) => MenuActionItem._(
-    MenuActionStyle.link,
+    .link,
     url: url,
     label: label,
     description: description,

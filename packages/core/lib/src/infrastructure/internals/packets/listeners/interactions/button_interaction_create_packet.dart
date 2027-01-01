@@ -17,7 +17,7 @@ final class ButtonInteractionCreatePacket({
   required final EntityContext _ctx,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.interactionCreate;
+  PacketType get packetType => .interactionCreate;
 
   final InteractiveComponentManagerContract _interactiveComponentManager =
       interactiveComponent;
@@ -33,9 +33,8 @@ final class ButtonInteractionCreatePacket({
     );
 
     final payload = message.payload as Map<String, dynamic>;
-    if (type == InteractionType.messageComponent &&
-        (componentType == ComponentType.button ||
-            componentType == ComponentType.menuActionItem)) {
+    if (type == .messageComponent &&
+        (componentType == .button || componentType == .menuActionItem)) {
       if (_ctx.runtimeState.confirmations.resolve(payload)) {
         return;
       }
@@ -82,7 +81,7 @@ final class ButtonInteractionCreatePacket({
 
     await _dispatchButtonClick(
       ctx: ctx,
-      event: Event.guildButtonClick,
+      event: .guildButtonClick,
       dispatch: dispatch,
     );
   }
@@ -111,7 +110,7 @@ final class ButtonInteractionCreatePacket({
 
     await _dispatchButtonClick(
       ctx: ctx,
-      event: Event.privateButtonClick,
+      event: .privateButtonClick,
       dispatch: dispatch,
     );
   }

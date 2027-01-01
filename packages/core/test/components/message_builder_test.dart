@@ -3,7 +3,6 @@ import 'package:mineral/src/api/common/components/builder/message_builder.dart';
 import 'package:mineral/src/api/common/components/button.dart';
 import 'package:mineral/src/api/common/components/component.dart';
 import 'package:mineral/src/api/common/components/select_menu.dart';
-import 'package:mineral/src/api/common/components/separator.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -165,7 +164,7 @@ void main() {
       });
 
       test('generates valid Discord API JSON with custom values', () {
-        builder.addSeparator(show: false, spacing: SeparatorSize.large);
+        builder.addSeparator(show: false, spacing: .large);
 
         expect(
           builder.build(),

@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_delete_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_scheduled_event_update_cache_listener.dart';
@@ -75,28 +74,28 @@ Map<String, dynamic> _scheduledEventPayload() => {
 
 ShardMessage<dynamic> _buildCreateMessage() => ShardMessage(
   type: 'GUILD_SCHEDULED_EVENT_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: _scheduledEventPayload(),
 );
 
 ShardMessage<dynamic> _buildUpdateMessage() => ShardMessage(
   type: 'GUILD_SCHEDULED_EVENT_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 2,
   payload: _scheduledEventPayload(),
 );
 
 ShardMessage<dynamic> _buildDeleteMessage() => ShardMessage(
   type: 'GUILD_SCHEDULED_EVENT_DELETE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 3,
   payload: _scheduledEventPayload(),
 );
 
 ShardMessage<dynamic> _buildUserAddMessage() => ShardMessage(
   type: 'GUILD_SCHEDULED_EVENT_USER_ADD',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 4,
   payload: {
     'guild_id': _guildId,
@@ -107,7 +106,7 @@ ShardMessage<dynamic> _buildUserAddMessage() => ShardMessage(
 
 ShardMessage<dynamic> _buildUserRemoveMessage() => ShardMessage(
   type: 'GUILD_SCHEDULED_EVENT_USER_REMOVE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 5,
   payload: {
     'guild_id': _guildId,
@@ -230,7 +229,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildScheduledEventCreate) {
+          if (event == .guildScheduledEventCreate) {
             args = payload as GuildScheduledEventCreateArgs;
           }
         }
@@ -309,7 +308,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildScheduledEventUpdate) {
+        if (event == .guildScheduledEventUpdate) {
           args = payload as GuildScheduledEventUpdateArgs;
         }
       }
@@ -338,7 +337,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildScheduledEventUpdate) {
+        if (event == .guildScheduledEventUpdate) {
           args = payload as GuildScheduledEventUpdateArgs;
         }
       }
@@ -410,7 +409,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildScheduledEventDelete) {
+          if (event == .guildScheduledEventDelete) {
             args = payload as GuildScheduledEventDeleteArgs;
           }
         }
@@ -465,7 +464,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildScheduledEventUserAdd) {
+        if (event == .guildScheduledEventUserAdd) {
           args = payload as GuildScheduledEventUserAddArgs;
         }
       }
@@ -520,7 +519,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildScheduledEventUserRemove) {
+        if (event == .guildScheduledEventUserRemove) {
           args = payload as GuildScheduledEventUserRemoveArgs;
         }
       }

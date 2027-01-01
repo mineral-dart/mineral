@@ -191,7 +191,7 @@ void main() {
 
     test('the route mapping stays bounded across many distinct interaction '
         'tokens and expired token states are evicted (memory assertion)', () {
-      final registry = RateLimitRegistry(staleGrace: Duration.zero);
+      final registry = RateLimitRegistry(staleGrace: .zero);
       for (var i = 0; i < 500; i++) {
         final route = RouteKey(
           'POST',
@@ -229,7 +229,7 @@ void main() {
     });
 
     test('trackedRouteCount stays 1 across 500 webhook tokens', () {
-      final registry = RateLimitRegistry(staleGrace: Duration.zero);
+      final registry = RateLimitRegistry(staleGrace: .zero);
       for (var i = 0; i < 500; i++) {
         final route = RouteKey(
           'PATCH',
@@ -369,7 +369,7 @@ void main() {
   group('RateLimitRegistry — bounded via eviction (A21)', () {
     test('a bucket whose resetAt is long past the grace period is evicted '
         'on the next mutation, freeing both the bucket and route entries', () {
-      final registry = RateLimitRegistry(staleGrace: Duration.zero);
+      final registry = RateLimitRegistry(staleGrace: .zero);
       final staleRoute = RouteKey(
         'GET',
         '/channels/111111111111111111/messages',

@@ -9,10 +9,10 @@ final class GuildRoleDeletePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<Map<String, dynamic>?> {
   @override
-  PacketType get packetType => PacketType.guildRoleDelete;
+  PacketType get packetType => .guildRoleDelete;
 
   @override
-  Set<Event> get events => const {Event.guildRoleDelete};
+  Set<Event> get events => const {.guildRoleDelete};
 
   @override
   Future<void> listen(
@@ -30,7 +30,7 @@ final class GuildRoleDeletePacket({
         : null;
 
     dispatch<GuildRoleDeleteArgs>(
-      event: Event.guildRoleDelete,
+      event: .guildRoleDelete,
       payload: (guild: guild, role: role),
     );
   }

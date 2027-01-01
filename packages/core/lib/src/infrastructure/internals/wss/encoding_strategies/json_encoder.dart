@@ -10,7 +10,7 @@ import 'package:mineral/src/infrastructure/services/wss/websocket_requested_mess
 final class JsonEncoderStrategy({required final LoggerContract _logger})
     implements EncodingStrategy {
   @override
-  WsEncoder get encoder => WsEncoder.json;
+  WsEncoder get encoder => .json;
 
   @override
   WebsocketMessage decode(WebsocketMessage message) {

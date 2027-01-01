@@ -258,7 +258,7 @@ void main() {
         logger: logger,
         providers: ProviderManager(logger: logger),
         // The fake config has the guilds and guildMessages intents.
-        listened: {Event.guildMemberAdd, Event.guildMessageCreate},
+        listened: {.guildMemberAdd, .guildMessageCreate},
       );
 
       await kernel.init();

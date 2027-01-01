@@ -22,8 +22,7 @@ final class Typing({
 }) {
   DataStoreContract get _datastore => _ctx.datastore;
 
-  TypingType get type =>
-      guildId == null ? TypingType.private : TypingType.guild;
+  TypingType get type => guildId == null ? .private : .guild;
 
   /// Represents a typing indicator in a channel.
   ///

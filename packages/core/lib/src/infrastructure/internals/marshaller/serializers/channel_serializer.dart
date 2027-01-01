@@ -53,9 +53,8 @@ final class ChannelSerializer<T extends Channel?>(
   Future<T> serialize(Map<String, dynamic> json) {
     final channelFactory = _factories.firstWhere(
       (element) => element.type.value == json['type'],
-      orElse: () => _factories.firstWhere(
-        (element) => element.type == ChannelType.unknown,
-      ),
+      orElse: () =>
+          _factories.firstWhere((element) => element.type == .unknown),
     );
 
     if (channelFactory case UnknownChannelFactory()) {

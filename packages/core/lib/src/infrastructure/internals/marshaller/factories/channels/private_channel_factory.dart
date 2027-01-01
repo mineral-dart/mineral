@@ -8,7 +8,7 @@ import 'package:mineral/src/infrastructure/internals/marshaller/types/channel_fa
 final class PrivateChannelFactory
     implements ChannelFactoryContract<PrivateChannel> {
   @override
-  ChannelType get type => ChannelType.dm;
+  ChannelType get type => .dm;
 
   @override
   Future<PrivateChannel> serialize(

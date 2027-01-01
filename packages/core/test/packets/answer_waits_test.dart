@@ -4,7 +4,6 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
-import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_http_client.dart';
@@ -132,7 +131,7 @@ _Json _component(
   String by = _user,
   _Json data = const {},
 }) => {
-  ..._interaction(InteractionType.messageComponent, {
+  ..._interaction(.messageComponent, {
     'component_type': type.value,
     'custom_id': customId,
     ...data,
@@ -141,7 +140,7 @@ _Json _component(
 };
 
 _Json _click(String customId, {String by = _user}) =>
-    _component(ComponentType.button, customId, by: by);
+    _component(.button, customId, by: by);
 
 final class _Button implements InteractiveButton {
   int clicks = 0;
@@ -171,15 +170,15 @@ void main() {
       ..add(
         CommandRegistration(
           name: 'setup',
-          kind: CommandKind.chatInput,
+          kind: .chatInput,
           handler: (CommandContext ctx, CommandOptions _) async =>
               answers.add(await ask(ctx)),
           declaredOptions: [],
         ),
       );
     await harness.send(
-      PacketType.interactionCreate,
-      _interaction(InteractionType.applicationCommand, {
+      .interactionCreate,
+      _interaction(.applicationCommand, {
         'id': '771825006014889984',
         'name': 'setup',
         'type': 1,
@@ -188,11 +187,10 @@ void main() {
     );
   }
 
-  Future<void> receive(_Json message) =>
-      harness.send(PacketType.messageCreate, message);
+  Future<void> receive(_Json message) => harness.send(.messageCreate, message);
 
   Future<void> interact(_Json payload) =>
-      harness.send(PacketType.interactionCreate, payload);
+      harness.send(.interactionCreate, payload);
 
   group('waitForMessage', () {
     test('gives the next message of the user in the channel', () async {
@@ -253,7 +251,7 @@ void main() {
     test('leaves the message to the handlers of the event', () async {
       final received = <String>[];
       harness.on(
-        Event.guildMessageCreate,
+        .guildMessageCreate,
         (GuildMessageCreateArgs p) => received.add(p.message.content),
       );
 
@@ -294,7 +292,7 @@ void main() {
       final button = _Button();
       harness.components.register(button);
       final events = <Object>[];
-      harness.on(Event.guildButtonClick, events.add);
+      harness.on(.guildButtonClick, events.add);
 
       await run((ctx) => ctx.waitForButton('setup:{choice}'));
       await interact(_click('other:yes'));
@@ -344,12 +342,12 @@ void main() {
   group('waitForSelect', () {
     test('gives the choices of a text menu', () async {
       final events = <Object>[];
-      harness.on(Event.guildTextSelect, events.add);
+      harness.on(.guildTextSelect, events.add);
 
       await run((ctx) => ctx.waitForSelect<String>('size'));
       await interact(
         _component(
-          ComponentType.textSelectMenu,
+          .textSelectMenu,
           'size',
           data: {
             'values': ['s', 'm'],
@@ -367,7 +365,7 @@ void main() {
       await run((ctx) => ctx.waitForSelect<Role>('role'));
       await interact(
         _component(
-          ComponentType.roleSelectMenu,
+          .roleSelectMenu,
           'role',
           data: {
             'values': [_role],
@@ -390,7 +388,7 @@ void main() {
       await run((ctx) => ctx.waitForSelect<Role>('size'));
       await interact(
         _component(
-          ComponentType.textSelectMenu,
+          .textSelectMenu,
           'size',
           data: {
             'values': ['s'],
@@ -411,7 +409,7 @@ void main() {
     expect(
       harness.kernel.runtimeState.waits.open<Object>(
         (_) => true,
-        timeout: Duration.zero,
+        timeout: .zero,
       ),
       throwsStateError,
     );

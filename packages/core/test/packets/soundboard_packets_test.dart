@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_soundboard_sound_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_soundboard_sound_delete_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/guild_soundboard_sound_update_packet.dart';
@@ -38,28 +37,28 @@ Map<String, dynamic> _soundPayload({
 
 ShardMessage<dynamic> _buildCreateMessage() => ShardMessage(
   type: 'GUILD_SOUNDBOARD_SOUND_CREATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 1,
   payload: _soundPayload(name: 'Created Sound'),
 );
 
 ShardMessage<dynamic> _buildUpdateMessage() => ShardMessage(
   type: 'GUILD_SOUNDBOARD_SOUND_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 2,
   payload: _soundPayload(name: 'Updated Sound'),
 );
 
 ShardMessage<dynamic> _buildDeleteMessage() => ShardMessage(
   type: 'GUILD_SOUNDBOARD_SOUND_DELETE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 3,
   payload: {'sound_id': _soundId, 'guild_id': _guildId},
 );
 
 ShardMessage<dynamic> _buildSoundsUpdateMessage() => ShardMessage(
   type: 'GUILD_SOUNDBOARD_SOUNDS_UPDATE',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 4,
   payload: {
     'guild_id': _guildId,
@@ -72,7 +71,7 @@ ShardMessage<dynamic> _buildSoundsUpdateMessage() => ShardMessage(
 
 ShardMessage<dynamic> _buildSoundboardSoundsMessage() => ShardMessage(
   type: 'SOUNDBOARD_SOUNDS',
-  opCode: OpCode.dispatch,
+  opCode: .dispatch,
   sequence: 5,
   payload: {
     'guild_id': _guildId,
@@ -160,7 +159,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildSoundboardSoundCreate) {
+          if (event == .guildSoundboardSoundCreate) {
             args = payload as GuildSoundboardSoundCreateArgs;
           }
         }
@@ -219,7 +218,7 @@ void main() {
           required T payload,
           bool Function(String?)? constraint,
         }) {
-          if (event == Event.guildSoundboardSoundUpdate) {
+          if (event == .guildSoundboardSoundUpdate) {
             args = payload as GuildSoundboardSoundUpdateArgs;
           }
         }
@@ -274,7 +273,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildSoundboardSoundDelete) {
+        if (event == .guildSoundboardSoundDelete) {
           args = payload as GuildSoundboardSoundDeleteArgs;
         }
       }
@@ -326,7 +325,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildSoundboardSoundsUpdate) {
+        if (event == .guildSoundboardSoundsUpdate) {
           args = payload as GuildSoundboardSoundsUpdateArgs;
         }
       }
@@ -380,7 +379,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildSoundboardSounds) {
+        if (event == .guildSoundboardSounds) {
           args = payload as GuildSoundboardSoundsArgs;
         }
       }

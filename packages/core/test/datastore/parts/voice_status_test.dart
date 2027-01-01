@@ -35,7 +35,7 @@ GuildVoiceChannel _voiceChannel(ChannelPartContract part) {
     ChannelProperties(
       ctx: ctx,
       id: Snowflake.parse(_channelId),
-      type: ChannelType.guildVoice,
+      type: .guildVoice,
       name: 'general-voice',
       description: null,
       guildId: Snowflake.parse(_guildId),

@@ -9,10 +9,10 @@ final class GuildRoleUpdatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<CacheChange> {
   @override
-  PacketType get packetType => PacketType.guildRoleUpdate;
+  PacketType get packetType => .guildRoleUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildRoleUpdate};
+  Set<Event> get events => const {.guildRoleUpdate};
 
   @override
   Future<void> listen(
@@ -32,7 +32,7 @@ final class GuildRoleUpdatePacket({
     final role = await _marshaller.serializers.role.serialize(rawRole);
 
     dispatch<GuildRoleUpdateArgs>(
-      event: Event.guildRoleUpdate,
+      event: .guildRoleUpdate,
       payload: (guild: guild, before: before, after: role),
     );
   }

@@ -8,10 +8,10 @@ final class AutomoderationRuleDeletePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.autoModerationRuleDelete;
+  PacketType get packetType => .autoModerationRuleDelete;
 
   @override
-  Set<Event> get events => const {Event.guildRuleDelete};
+  Set<Event> get events => const {.guildRuleDelete};
 
   @override
   Future<void> listen(
@@ -22,7 +22,7 @@ final class AutomoderationRuleDeletePacket({
     final rule = await _marshaller.serializers.rules.serialize(rawRule);
 
     dispatch<GuildRuleDeleteArgs>(
-      event: Event.guildRuleDelete,
+      event: .guildRuleDelete,
       payload: (rule: rule),
     );
   }

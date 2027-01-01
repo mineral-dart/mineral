@@ -264,7 +264,7 @@ void main() {
           messageId: id,
           emoji: PartialEmoji(null, 'a', false),
           isBurst: false,
-          type: MessageReactionType.normal,
+          type: .normal,
         ).resolveMessage<GuildMessage>();
       },
       'a cached message without its guild': () async {
@@ -359,7 +359,7 @@ void main() {
         messageId: Snowflake.parse(_message),
         emoji: PartialEmoji(null, 'a', false),
         isBurst: false,
-        type: MessageReactionType.normal,
+        type: .normal,
       );
 
       final channel = await reaction.resolveChannel<GuildTextChannel>();
@@ -405,7 +405,7 @@ void main() {
       (
         'sync sends the given flags',
         started,
-        (Member m) => m.flags.sync([MemberFlag.bypassedVerification]),
+        (Member m) => m.flags.sync([.bypassedVerification]),
         bypass,
       ),
     ]) {
@@ -469,7 +469,7 @@ void main() {
     for (final (name, act) in [
       (
         'edit removes the exclusion',
-        (Member m) => m.edit(MemberBuilder(exclude: Exclusion.remove)),
+        (Member m) => m.edit(MemberBuilder(exclude: .remove)),
       ),
       ('unExclude removes the exclusion', (Member m) => m.unExclude()),
     ]) {

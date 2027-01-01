@@ -23,21 +23,21 @@ void main() {
 
   test('makeUrl with extension and size', () {
     expect(
-      asset.makeUrl(extension: ImageExtension.avif, size: 256),
+      asset.makeUrl(extension: .avif, size: 256),
       'https://cdn.discordapp.com/icons/123/abc.avif?size=256',
     );
   });
 
   test('makeUrl animated only', () {
     expect(
-      asset.makeUrl(extension: ImageExtension.webp, animated: true),
+      asset.makeUrl(extension: .webp, animated: true),
       'https://cdn.discordapp.com/icons/123/abc.webp?animated=true',
     );
   });
 
   test('makeUrl animated and size', () {
     expect(
-      asset.makeUrl(extension: ImageExtension.gif, size: 64, animated: true),
+      asset.makeUrl(extension: .gif, size: 64, animated: true),
       'https://cdn.discordapp.com/icons/123/abc.gif?size=64&animated=true',
     );
   });

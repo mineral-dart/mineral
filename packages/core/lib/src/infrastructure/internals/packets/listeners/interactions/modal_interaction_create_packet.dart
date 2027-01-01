@@ -25,7 +25,7 @@ final class ModalInteractionCreatePacket({
   required final EntityContext _entityContext,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.interactionCreate;
+  PacketType get packetType => .interactionCreate;
 
   final InteractiveComponentManagerContract _interactiveComponentManager =
       interactiveComponent;
@@ -37,7 +37,7 @@ final class ModalInteractionCreatePacket({
     );
 
     final payload = message.payload as Map<String, dynamic>;
-    if (type == InteractionType.modal) {
+    if (type == .modal) {
       final interactionContext = InteractionContextType.values.firstWhereOrNull(
         (element) => element.value == payload['context'],
       );
@@ -49,9 +49,8 @@ final class ModalInteractionCreatePacket({
       );
 
       final inGuild = switch (interactionContext) {
-        InteractionContextType.guild => true,
-        InteractionContextType.botDm ||
-        InteractionContextType.privateChannel => false,
+        .guild => true,
+        .botDm || .privateChannel => false,
         _ => payload['guild_id'] != null,
       };
 
@@ -156,18 +155,16 @@ final class ModalInteractionCreatePacket({
       return null;
     }
     if (component['type'] != null) {
-      return ComponentType.textSelectMenu;
+      return .textSelectMenu;
     }
 
     final customId = component['custom_id'] as String;
     return switch (customId) {
-      _ when customId.contains('user_select') => ComponentType.userSelectMenu,
-      _ when customId.contains('role_select') => ComponentType.roleSelectMenu,
-      _ when customId.contains('mentionable_select') =>
-        ComponentType.mentionableSelectMenu,
-      _ when customId.contains('channel_select') =>
-        ComponentType.channelSelectMenu,
-      _ => ComponentType.textSelectMenu,
+      _ when customId.contains('user_select') => .userSelectMenu,
+      _ when customId.contains('role_select') => .roleSelectMenu,
+      _ when customId.contains('mentionable_select') => .mentionableSelectMenu,
+      _ when customId.contains('channel_select') => .channelSelectMenu,
+      _ => .textSelectMenu,
     };
   }
 
@@ -179,19 +176,19 @@ final class ModalInteractionCreatePacket({
   ) {
     final guildId = interaction.guildId;
     return switch (type) {
-      ComponentType.userSelectMenu => _users(values, guildId, interaction),
-      ComponentType.roleSelectMenu => Future.wait(
+      .userSelectMenu => _users(values, guildId, interaction),
+      .roleSelectMenu => Future.wait(
         guildId == null
             ? const <Future<Role?>>[]
             : values.map((id) => interaction.resolveRole(guildId, id)),
       ),
-      ComponentType.mentionableSelectMenu => _mentionables(
+      .mentionableSelectMenu => _mentionables(
         values,
         resolved,
         guildId,
         interaction,
       ),
-      ComponentType.channelSelectMenu => Future.wait(
+      .channelSelectMenu => Future.wait(
         values.map((id) => _dataStore.channel.get(id, false)),
       ),
       _ => Future.value(values),

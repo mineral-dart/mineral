@@ -9,10 +9,10 @@ final class VoiceChannelEffectSendPacket({
   required final DataStoreContract _dataStore,
 }) implements EventPacket {
   @override
-  PacketType get packetType => PacketType.voiceChannelEffectSend;
+  PacketType get packetType => .voiceChannelEffectSend;
 
   @override
-  Set<Event> get events => const {Event.guildVoiceChannelEffectSend};
+  Set<Event> get events => const {.guildVoiceChannelEffectSend};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -61,7 +61,7 @@ final class VoiceChannelEffectSendPacket({
     final soundVolume = payload['sound_volume'] as double?;
 
     dispatch<GuildVoiceChannelEffectSendArgs>(
-      event: Event.guildVoiceChannelEffectSend,
+      event: .guildVoiceChannelEffectSend,
       payload: (
         guild: guild,
         channel: channel,

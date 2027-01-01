@@ -9,10 +9,10 @@ final class GuildScheduledEventCreatePacket({
   required final DataStoreContract _dataStore,
 }) implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.guildScheduledEventCreate;
+  PacketType get packetType => .guildScheduledEventCreate;
 
   @override
-  Set<Event> get events => const {Event.guildScheduledEventCreate};
+  Set<Event> get events => const {.guildScheduledEventCreate};
 
   @override
   Future<void> listen(
@@ -28,7 +28,7 @@ final class GuildScheduledEventCreatePacket({
     final event = await _marshaller.serializers.scheduledEvent.serialize(raw);
 
     dispatch<GuildScheduledEventCreateArgs>(
-      event: Event.guildScheduledEventCreate,
+      event: .guildScheduledEventCreate,
       payload: (guild: guild, event: event),
     );
   }

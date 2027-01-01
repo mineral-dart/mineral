@@ -7,7 +7,7 @@ enum SeparatorSize(final int value) {
 
 final class Separator(final bool _show, final SeparatorSize _spacing)
     implements MessageComponent {
-  ComponentType get type => ComponentType.separator;
+  ComponentType get type => .separator;
 
   /// Whether a visual divider is displayed.
   bool get divider => _show;

@@ -18,5 +18,5 @@ final class FakeShardingConfig({@override final int intent = Intent.all})
   @override
   int get maxReconnectAttempts => 0;
   @override
-  Duration get maxReconnectDelay => Duration.zero;
+  Duration get maxReconnectDelay => .zero;
 }

@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_ban_add_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/guild_ban_remove_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
@@ -38,12 +37,7 @@ Map<String, dynamic> _banPayload() => {
 };
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -127,7 +121,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildBanAdd) {
+        if (event == .guildBanAdd) {
           args = payload as GuildBanAddArgs;
         }
       }
@@ -205,7 +199,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.guildBanRemove) {
+        if (event == .guildBanRemove) {
           args = payload as GuildBanRemoveArgs;
         }
       }

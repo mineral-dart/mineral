@@ -4,7 +4,6 @@ library;
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/cache_listeners/invite_create_cache_listener.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/invite_create_packet.dart';
@@ -53,12 +52,7 @@ Map<String, dynamic> _deletePayload() => {
 };
 
 ShardMessage<dynamic> _msg(String type, Map<String, dynamic> payload) =>
-    ShardMessage(
-      type: type,
-      opCode: OpCode.dispatch,
-      sequence: 1,
-      payload: payload,
-    );
+    ShardMessage(type: type, opCode: .dispatch, sequence: 1, payload: payload);
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -128,7 +122,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.inviteCreate) {
+        if (event == .inviteCreate) {
           args = payload as InviteCreateArgs;
         }
       }
@@ -176,7 +170,7 @@ void main() {
         required T payload,
         bool Function(String?)? constraint,
       }) {
-        if (event == Event.inviteDelete) {
+        if (event == .inviteDelete) {
           args = payload as InviteDeleteArgs;
         }
       }
@@ -196,7 +190,7 @@ GuildTextChannel _buildGuildTextChannel(EntityContext ctx) => GuildTextChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
-    type: ChannelType.guildText,
+    type: .guildText,
     name: 'general',
     description: null,
     guildId: Snowflake.parse(_guildId),

@@ -18,7 +18,7 @@ final class Request<T>({
     Map<String, String>? queryParameters,
   }) {
     return Request<Map<String, dynamic>>(
-      type: RequestType.json,
+      type: .json,
       method: method,
       url: Uri.parse(endpoint),
       headers: {...headers ?? {}, Header.contentType('application/json')},
@@ -36,7 +36,7 @@ final class Request<T>({
     List<MultipartFile>? files,
   }) {
     return Request<Map<String, dynamic>>(
-      type: RequestType.formData,
+      type: .formData,
       method: method,
       url: Uri.parse(endpoint),
       headers: {...headers ?? {}, Header.contentType('multipart/form-data')},

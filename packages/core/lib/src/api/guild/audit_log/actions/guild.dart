@@ -7,5 +7,5 @@ final class GuildUpdateAuditLogAction({
   required final Guild guild,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.guildUpdate, guildId, userId);
+  this : super(.guildUpdate, guildId, userId);
 }

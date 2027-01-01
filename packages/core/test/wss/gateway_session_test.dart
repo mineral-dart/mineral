@@ -33,10 +33,10 @@ void main() {
         intent: 0,
         version: 10,
         encoding: JsonEncoderStrategy(logger: logger),
-        maxReconnectDelay: Duration.zero,
+        maxReconnectDelay: .zero,
       ),
       logger: logger,
-      identifyLimiter: LocalIdentifyLimiter(window: Duration.zero),
+      identifyLimiter: LocalIdentifyLimiter(window: .zero),
       httpClient: FakeHttpClient(
         const [],
         (_) => <String, dynamic>{'url': gateway.url, 'shards': 1},
@@ -113,9 +113,7 @@ void main() {
         sequence: 3,
         data: <String, dynamic>{},
       );
-      await until(
-        () => shard.authentication.health.state == ShardState.connected,
-      );
+      await until(() => shard.authentication.health.state == .connected);
 
       shard.authentication.shutdown();
       expect(shard.authentication.health.state, ShardState.stopped);

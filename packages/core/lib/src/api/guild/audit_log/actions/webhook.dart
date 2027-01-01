@@ -8,7 +8,7 @@ final class WebhookCreateAuditLog({
   required final String webhookName,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.webhookCreate, guildId, userId);
+  this : super(.webhookCreate, guildId, userId);
 }
 
 final class WebhookUpdateAuditLog({
@@ -18,7 +18,7 @@ final class WebhookUpdateAuditLog({
   required final Snowflake webhookId,
   required final List<Change> changes,
 }) extends AuditLog {
-  this : super(AuditLogType.webhookUpdate, guildId, userId);
+  this : super(.webhookUpdate, guildId, userId);
 }
 
 final class WebhookDeleteAuditLog({
@@ -29,5 +29,5 @@ final class WebhookDeleteAuditLog({
   required final String webhookName,
   final Snowflake? channelId,
 }) extends AuditLog {
-  this : super(AuditLogType.webhookDelete, guildId, userId);
+  this : super(.webhookDelete, guildId, userId);
 }

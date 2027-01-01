@@ -12,7 +12,7 @@ void main() {
 
     test('serializes ids as strings and omits empty lists', () {
       final mentions = AllowedMentions(
-        parse: {AllowedMentionType.everyone},
+        parse: {.everyone},
         users: [Snowflake('140245257416736768')],
         repliedUser: true,
       );
@@ -29,7 +29,7 @@ void main() {
 
     test('serializes roles', () {
       final mentions = AllowedMentions(
-        parse: {AllowedMentionType.users},
+        parse: {.users},
         roles: [Snowflake('165511591545143296')],
       );
 
@@ -45,20 +45,14 @@ void main() {
 
     test('rejects parsing users along with a users list', () {
       expect(
-        () => AllowedMentions(
-          parse: {AllowedMentionType.users},
-          users: [Snowflake('1')],
-        ),
+        () => AllowedMentions(parse: {.users}, users: [Snowflake('1')]),
         throwsArgumentError,
       );
     });
 
     test('rejects parsing roles along with a roles list', () {
       expect(
-        () => AllowedMentions(
-          parse: {AllowedMentionType.roles},
-          roles: [Snowflake('1')],
-        ),
+        () => AllowedMentions(parse: {.roles}, roles: [Snowflake('1')]),
         throwsArgumentError,
       );
     });
@@ -95,7 +89,7 @@ void main() {
       final other = MessageBuilder.text('b')
         ..allowedMentions = const AllowedMentions.none();
       final own = MessageBuilder.text('c')
-        ..allowedMentions = AllowedMentions(parse: {AllowedMentionType.users});
+        ..allowedMentions = AllowedMentions(parse: {.users});
 
       expect(base.copyWith(other).allowedMentions, same(other.allowedMentions));
       expect(own.copyWith(other).allowedMentions, same(own.allowedMentions));

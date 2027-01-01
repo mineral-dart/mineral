@@ -48,7 +48,7 @@ final class const ChoiceOption._(
   }) => ChoiceOption._(
     name,
     description,
-    CommandOptionType.string,
+    .string,
     required,
     null,
     choices,
@@ -66,7 +66,7 @@ final class const ChoiceOption._(
   }) => ChoiceOption._(
     name,
     description,
-    CommandOptionType.integer,
+    .integer,
     required,
     null,
     choices,
@@ -84,7 +84,7 @@ final class const ChoiceOption._(
   }) => ChoiceOption._(
     name,
     description,
-    CommandOptionType.double,
+    .double,
     required,
     null,
     choices,

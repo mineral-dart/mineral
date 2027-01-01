@@ -8,10 +8,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class PresenceUpdatePacket({required final DataStoreContract _dataStore})
     implements EventPacket {
   @override
-  PacketType get packetType => PacketType.presenceUpdate;
+  PacketType get packetType => .presenceUpdate;
 
   @override
-  Set<Event> get events => const {Event.guildPresenceUpdate};
+  Set<Event> get events => const {.guildPresenceUpdate};
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -24,7 +24,7 @@ final class PresenceUpdatePacket({required final DataStoreContract _dataStore})
     final presence = Presence.fromJson(payload);
 
     dispatch<GuildPresenceUpdateArgs>(
-      event: Event.guildPresenceUpdate,
+      event: .guildPresenceUpdate,
       payload: (member: member!, presence: presence),
     );
   }

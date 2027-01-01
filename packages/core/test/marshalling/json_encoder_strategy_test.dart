@@ -48,7 +48,7 @@ void main() {
           originalContent: jsonString,
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),
@@ -76,7 +76,7 @@ void main() {
           originalContent: jsonString,
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),
@@ -95,7 +95,7 @@ void main() {
           originalContent: 'not-valid-json{{{',
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),
@@ -115,7 +115,7 @@ void main() {
             originalContent: <int>[1, 2, 3],
             content: ShardMessage(
               type: null,
-              opCode: OpCode.unknown,
+              opCode: .unknown,
               sequence: null,
               payload: null,
             ),
@@ -134,7 +134,7 @@ void main() {
           originalContent: '[1, 2, 3]',
           content: ShardMessage(
             type: null,
-            opCode: OpCode.unknown,
+            opCode: .unknown,
             sequence: null,
             payload: null,
           ),

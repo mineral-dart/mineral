@@ -9,7 +9,7 @@ final class CommandInteractionCreatePacket({
   required final CommandInteractionManagerContract _commandManager,
 }) implements ListenablePacket {
   @override
-  PacketType get packetType => PacketType.interactionCreate;
+  PacketType get packetType => .interactionCreate;
 
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
@@ -17,11 +17,11 @@ final class CommandInteractionCreatePacket({
       (e) => e.value == message.payload['type'],
     );
 
-    if (type == InteractionType.applicationCommand) {
+    if (type == .applicationCommand) {
       await _commandManager.dispatcher.dispatch(
         message.payload as Map<String, dynamic>,
       );
-    } else if (type == InteractionType.applicationCommandAutocomplete) {
+    } else if (type == .applicationCommandAutocomplete) {
       await _commandManager.handleAutocomplete(
         message.payload as Map<String, dynamic>,
       );

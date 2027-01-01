@@ -11,7 +11,6 @@ import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';
-import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_dispatcher.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -215,7 +214,7 @@ void main() {
 
           final fakeMessage = ShardMessage(
             type: 'MESSAGE_CREATE',
-            opCode: OpCode.dispatch,
+            opCode: .dispatch,
             sequence: 1,
             payload: <String, dynamic>{},
           );
@@ -245,7 +244,7 @@ void main() {
 
         final fakeMessage = ShardMessage(
           type: 'MESSAGE_CREATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: <String, dynamic>{'content': 'hello'},
         );
@@ -272,7 +271,7 @@ void main() {
 
         final wrongMessage = ShardMessage(
           type: 'GUILD_CREATE',
-          opCode: OpCode.dispatch,
+          opCode: .dispatch,
           sequence: 1,
           payload: <String, dynamic>{},
         );

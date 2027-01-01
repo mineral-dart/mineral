@@ -9,5 +9,5 @@ final class Poll({
   required final Duration? expireAt,
   required final bool isAllowMultiple,
   final Snowflake? messageId,
-  final PollLayout layout = PollLayout.initial,
+  final PollLayout layout = .initial,
 });

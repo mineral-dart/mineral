@@ -24,31 +24,31 @@ void main() {
       final received = <Event>[];
 
       dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => received.add(e.event));
 
       dispatcher
-        ..dispatch(event: Event.ready, payload: 'bot')
-        ..dispatch(event: Event.guildMessageCreate, payload: 'msg')
-        ..dispatch(event: Event.ready, payload: 'bot2');
+        ..dispatch(event: .ready, payload: 'bot')
+        ..dispatch(event: .guildMessageCreate, payload: 'msg')
+        ..dispatch(event: .ready, payload: 'bot2');
 
       await Future.delayed(Duration(milliseconds: 50));
 
       expect(received, hasLength(2));
-      expect(received.every((e) => e == Event.ready), isTrue);
+      expect(received.every((e) => e == .ready), isTrue);
     });
 
     test('dispatches payload to handler', () async {
       final receivedPayloads = <Object>[];
 
       dispatcher
-          .controllerFor(Event.guildMemberAdd)
+          .controllerFor(.guildMemberAdd)
           .stream
           .listen((e) => receivedPayloads.add(e.payload));
 
       dispatcher.dispatch(
-        event: Event.guildMemberAdd,
+        event: .guildMemberAdd,
         payload: (guild: 'guild1', member: 'member1'),
       );
 
@@ -64,7 +64,7 @@ void main() {
       final received = <InternalEventParams>[];
 
       dispatcher
-          .controllerFor(Event.guildButtonClick)
+          .controllerFor(.guildButtonClick)
           .stream
           .where((e) {
             return switch (e.constraint) {
@@ -77,18 +77,18 @@ void main() {
       // This one matches the constraint
       dispatcher
         ..dispatch(
-          event: Event.guildButtonClick,
+          event: .guildButtonClick,
           payload: 'ctx1',
           constraint: (id) => id == 'btn-save',
         )
         // This one does NOT match
         ..dispatch(
-          event: Event.guildButtonClick,
+          event: .guildButtonClick,
           payload: 'ctx2',
           constraint: (id) => id == 'btn-delete',
         )
         // This one has no constraint (should pass)
-        ..dispatch(event: Event.guildButtonClick, payload: 'ctx3');
+        ..dispatch(event: .guildButtonClick, payload: 'ctx3');
 
       await Future.delayed(Duration(milliseconds: 50));
 
@@ -101,28 +101,28 @@ void main() {
       final received = <Event>[];
 
       final sub = dispatcher
-          .controllerFor(Event.ready)
+          .controllerFor(.ready)
           .stream
           .listen((e) => received.add(e.event));
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot');
+      dispatcher.dispatch(event: .ready, payload: 'bot');
       await Future.delayed(Duration(milliseconds: 50));
 
       await sub.cancel();
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot2');
+      dispatcher.dispatch(event: .ready, payload: 'bot2');
       await Future.delayed(Duration(milliseconds: 50));
 
       expect(received, hasLength(1));
     });
 
     test('multiple listeners receive same event', () async {
-      final controller = dispatcher.controllerFor(Event.ready);
+      final controller = dispatcher.controllerFor(.ready);
 
       final future1 = controller.stream.first;
       final future2 = controller.stream.first;
 
-      dispatcher.dispatch(event: Event.ready, payload: 'bot');
+      dispatcher.dispatch(event: .ready, payload: 'bot');
 
       final results = await Future.wait([future1, future2]);
       expect(results[0].event, Event.ready);
@@ -133,26 +133,26 @@ void main() {
       'different listeners on different events receive only their events',
       () async {
         final readyFuture = dispatcher
-            .controllerFor(Event.ready)
+            .controllerFor(.ready)
             .stream
             .take(2)
             .toList();
 
         final messageFuture = dispatcher
-            .controllerFor(Event.guildMessageCreate)
+            .controllerFor(.guildMessageCreate)
             .stream
             .first;
 
         dispatcher
-          ..dispatch(event: Event.ready, payload: 'bot')
-          ..dispatch(event: Event.guildMessageCreate, payload: 'msg')
-          ..dispatch(event: Event.ready, payload: 'bot');
+          ..dispatch(event: .ready, payload: 'bot')
+          ..dispatch(event: .guildMessageCreate, payload: 'msg')
+          ..dispatch(event: .ready, payload: 'bot');
 
         final readyEvents = await readyFuture;
         final messageEvent = await messageFuture;
 
         expect(readyEvents, hasLength(2));
-        expect(readyEvents.every((e) => e.event == Event.ready), isTrue);
+        expect(readyEvents.every((e) => e.event == .ready), isTrue);
         expect(messageEvent.event, Event.guildMessageCreate);
       },
     );

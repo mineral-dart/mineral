@@ -8,13 +8,10 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 final class ChannelDeletePacket({required final MarshallerContract _marshaller})
     implements ChangePacket<Map<String, dynamic>> {
   @override
-  PacketType get packetType => PacketType.channelDelete;
+  PacketType get packetType => .channelDelete;
 
   @override
-  Set<Event> get events => const {
-    Event.guildChannelDelete,
-    Event.privateChannelDelete,
-  };
+  Set<Event> get events => const {.guildChannelDelete, .privateChannelDelete};
 
   @override
   Future<void> listen(
@@ -29,12 +26,12 @@ final class ChannelDeletePacket({required final MarshallerContract _marshaller})
     switch (channel) {
       case GuildChannel():
         dispatch<GuildChannelDeleteArgs>(
-          event: Event.guildChannelDelete,
+          event: .guildChannelDelete,
           payload: (channel: channel),
         );
       case PrivateChannel():
         dispatch<PrivateChannelDeleteArgs>(
-          event: Event.privateChannelDelete,
+          event: .privateChannelDelete,
           payload: (channel: channel),
         );
       default:

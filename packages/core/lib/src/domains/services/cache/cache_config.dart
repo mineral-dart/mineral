@@ -29,7 +29,7 @@ final class const CacheConfig({
     ttlPolicy: CacheTtlPolicy.disabled(),
     clearOnReady: false,
     invalidationEnabled: false,
-    sweeperInterval: Duration.zero,
+    sweeperInterval: .zero,
     staggerClearMs: 0,
   );
 

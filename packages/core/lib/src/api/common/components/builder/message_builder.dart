@@ -461,10 +461,7 @@ final class MessageBuilder() {
   /// Parameters:
   /// - [show]: Whether to display the separator line (default: true)
   /// - [spacing]: The amount of vertical space (default: [SeparatorSize.small])
-  void addSeparator({
-    bool show = true,
-    SeparatorSize spacing = SeparatorSize.small,
-  }) {
+  void addSeparator({bool show = true, SeparatorSize spacing = .small}) {
     _components.add(Separator(show, spacing));
   }
 
