@@ -146,10 +146,7 @@ final class WebsocketOrchestrator implements WebsocketOrchestratorContract {
             ? activities.map((element) => element.toJson()).toList()
             : [],
       )
-      ..append(
-        'status',
-        status != null ? status.toString() : StatusType.online.toString(),
-      )
+      ..append('status', (status ?? StatusType.online).value)
       ..append('afk', afk ?? false);
 
     send(WebsocketIsolateMessageTransfert.send(message.toJson()));
