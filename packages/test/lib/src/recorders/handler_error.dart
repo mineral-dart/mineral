@@ -32,3 +32,28 @@ final class HandlerError {
     return 'HandlerError(source: $source, error: $error)';
   }
 }
+
+/// Thrown by `TestBot.dispose` when handler errors were never read.
+final class UnreadHandlerErrors implements Exception {
+  /// The errors no test read through `TestBot.errors`.
+  final List<HandlerError> errors;
+
+  const UnreadHandlerErrors(this.errors);
+
+  @override
+  String toString() {
+    final buffer = StringBuffer(
+      '${errors.length} handler error(s) were never read. '
+      'Assert them with `bot.errors`.',
+    );
+    for (final error in errors) {
+      final source =
+          error.commandName ?? error.customId ?? error.eventName ?? '<unknown>';
+      buffer
+        ..writeln()
+        ..writeln('- $source: ${error.error}')
+        ..write(error.stackTrace);
+    }
+    return buffer.toString();
+  }
+}
