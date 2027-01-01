@@ -161,6 +161,22 @@ void main() {
         );
       });
 
+      test('the provider connects again when Redis closes the '
+          'connection', () async {
+        final provider = await connect(db: 2);
+        await provider.clear();
+        await provider.put('a', {'v': 1});
+
+        await raw.send(['CLIENT', 'KILL', 'TYPE', 'normal']);
+        await raw.send(['FLUSHALL']);
+        final answers = await [provider.get('a'), provider.get('a')].wait;
+        await provider.put('a', {'v': 2});
+
+        expect(answers, [null, null]);
+        expect(await provider.get('a'), {'v': 2});
+        expect(await provider.getHealth(), isTrue);
+      });
+
       test('two processes take an identify key one after the other', () async {
         const window = Duration(milliseconds: 300);
         final clock = Stopwatch()..start();

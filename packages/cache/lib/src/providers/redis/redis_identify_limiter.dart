@@ -78,7 +78,14 @@ final class RedisIdentifyLimiter implements IdentifyLimiterContract {
     final window = _window.inMilliseconds;
 
     while (!_isDisposed) {
-      final taken = await _session.send(['SET', name, 1, 'NX', 'PX', window]);
+      final taken = await _session.send([
+        'SET',
+        name,
+        1,
+        'NX',
+        'PX',
+        window,
+      ], replayable: true);
       if (taken != null) {
         return;
       }
