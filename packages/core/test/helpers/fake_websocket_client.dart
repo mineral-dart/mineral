@@ -52,7 +52,7 @@ final class FakeWebsocketClient implements WebsocketClient {
   }
 
   @override
-  Future<void> send(String message) async {
+  Future<void> send(String message, {bool isUrgent = false}) async {
     sentMessages.add(message);
   }
 

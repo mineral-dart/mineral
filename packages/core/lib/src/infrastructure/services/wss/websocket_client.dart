@@ -5,6 +5,7 @@ import 'dart:io' as io;
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/serialization_exception.dart';
 import 'package:mineral/src/infrastructure/services/wss/interceptor.dart';
+import 'package:mineral/src/infrastructure/services/wss/send_rate_limiter.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_message.dart';
 import 'package:mineral/src/infrastructure/services/wss/websocket_requested_message.dart';
 
@@ -21,7 +22,8 @@ abstract interface class WebsocketClient {
 
   Future<void> disconnect({int? code, String? reason});
 
-  Future<void> send(String message);
+  /// An [isUrgent] message goes before those the rate limit holds back.
+  Future<void> send(String message, {bool isUrgent = false});
 
   Future<void> listen(void Function(WebsocketMessage) callback);
 }
@@ -38,11 +40,9 @@ final class WebsocketClientImpl implements WebsocketClient {
 
   final Duration _timeout;
 
-  // Rate limiter: Discord allows 120 gateway commands per 60 seconds.
-  static const int _rateLimitMax = 120;
-  int _tokens = _rateLimitMax;
-  final Queue<String> _sendQueue = Queue<String>();
-  Timer? _refillTimer;
+  final SendRateLimiter _rateLimiter;
+  final Queue<Object> _sendQueue = Queue<Object>();
+  Timer? _drainTimer;
 
   @override
   final Interceptor interceptor = InterceptorImpl();
@@ -64,7 +64,9 @@ final class WebsocketClientImpl implements WebsocketClient {
     void Function(int? exitCode)? onClose,
     void Function(WebsocketMessage)? onOpen,
     Duration timeout = const Duration(seconds: 30),
+    SendRateLimiter? rateLimiter,
   }) : _logger = logger,
+       _rateLimiter = rateLimiter ?? SendRateLimiter(),
        _timeout = timeout,
        _onError = onError,
        _onClose = onClose,
@@ -76,14 +78,7 @@ final class WebsocketClientImpl implements WebsocketClient {
       _channel = await _open();
       stream = _channel!.asBroadcastStream();
 
-      _tokens = _rateLimitMax;
-      _refillTimer?.cancel();
-      _refillTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-        if (_tokens < _rateLimitMax) {
-          _tokens++;
-          _drainQueue();
-        }
-      });
+      _rateLimiter.reset();
 
       _channelListener = stream!.listen(
         (dynamic message) => _handleMessage(_onMessage, message),
@@ -137,7 +132,7 @@ final class WebsocketClientImpl implements WebsocketClient {
   }
 
   Future<void> _abandon() async {
-    _refillTimer?.cancel();
+    _stopDraining();
     final listener = _channelListener;
     _channelListener = null;
     await listener?.cancel();
@@ -146,8 +141,7 @@ final class WebsocketClientImpl implements WebsocketClient {
 
   @override
   Future<void> disconnect({int? code = 1000, String? reason}) async {
-    _refillTimer?.cancel();
-    _sendQueue.clear();
+    _stopDraining();
     await _channelListener?.cancel();
     await _channel?.close(code, reason);
   }
@@ -181,29 +175,41 @@ final class WebsocketClientImpl implements WebsocketClient {
   }
 
   @override
-  Future<void> send(String message) async {
+  Future<void> send(String message, {bool isUrgent = false}) async {
     final interceptedMessage = await _handleRequestedMessageInterceptors(
       WebsocketRequestedMessageImpl(channelName: name, content: message),
     );
 
     switch (_channel?.readyState) {
       case io.WebSocket.open:
-        if (_tokens > 0) {
-          _tokens--;
-          _channel?.add(interceptedMessage.content);
-        } else {
-          _sendQueue.add(interceptedMessage.content as String);
+        final content = interceptedMessage.content as Object;
+        if (isUrgent && _rateLimiter.acquire(isUrgent: true) == null) {
+          _channel?.add(content);
+          return;
         }
+        _sendQueue.add(content);
+        _drainQueue();
       case io.WebSocket.closed:
         _logger.warn('$name: dropping outbound message, socket closed');
     }
   }
 
+  void _stopDraining() {
+    _drainTimer?.cancel();
+    _drainTimer = null;
+    _sendQueue.clear();
+  }
+
   void _drainQueue() {
-    while (_sendQueue.isNotEmpty &&
-        _tokens > 0 &&
-        _channel?.readyState == io.WebSocket.open) {
-      _tokens--;
+    while (_sendQueue.isNotEmpty && _channel?.readyState == io.WebSocket.open) {
+      final wait = _rateLimiter.acquire();
+      if (wait != null) {
+        _drainTimer ??= Timer(wait, () {
+          _drainTimer = null;
+          _drainQueue();
+        });
+        return;
+      }
       _channel?.add(_sendQueue.removeFirst());
     }
   }

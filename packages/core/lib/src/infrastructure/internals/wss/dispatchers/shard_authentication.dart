@@ -94,7 +94,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
         ..append('session_id', sessionId)
         ..append('seq', sequence);
 
-      shard.client.send(message.build());
+      shard.client.send(message.build(), isUrgent: true);
       return;
     }
 
@@ -118,7 +118,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
         'device': 'mineral',
       });
 
-    shard.client.send(message.build());
+    shard.client.send(message.build(), isUrgent: true);
   }
 
   void createHeartbeatTimer(int interval) {
@@ -161,7 +161,7 @@ final class ShardAuthentication implements ShardAuthenticationContract {
       attempts++;
     }
     _pendingHeartbeat = Stopwatch()..start();
-    await shard.client.send(message.build());
+    await shard.client.send(message.build(), isUrgent: true);
   }
 
   @override

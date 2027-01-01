@@ -56,6 +56,8 @@ final class Kernel {
 
   Future<void>? _disposal;
 
+  bool get _isDisposing => _disposal != null;
+
   bool _isStarted = false;
 
   /// Whether every shard was asked to connect.
@@ -90,7 +92,12 @@ final class Kernel {
     );
   }
 
+  /// Stops at the first step that ends after [dispose] was called.
   Future<void> init() async {
+    if (_isDisposing) {
+      return;
+    }
+
     try {
       await storage.init();
     } on Exception catch (e) {
@@ -98,11 +105,19 @@ final class Kernel {
       rethrow;
     }
 
+    if (_isDisposing) {
+      return;
+    }
+
     try {
       await providerManager.ready();
     } on Exception catch (e) {
       logger.error('Failed to initialize providers: $e');
       rethrow;
+    }
+
+    if (_isDisposing) {
+      return;
     }
 
     _checkIntents();
@@ -124,6 +139,10 @@ final class Kernel {
         );
       }
       rethrow;
+    }
+
+    if (_isDisposing) {
+      return;
     }
 
     _isStarted = true;

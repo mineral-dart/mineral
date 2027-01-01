@@ -8,6 +8,22 @@ import '../../helpers/fake_logger.dart';
 import '../../helpers/fake_websocket_orchestrator.dart';
 
 final class _Printer extends Provider {
+  _Printer(this.flags);
+
+  final Set<String> flags;
+
+  @override
+  Future<void> ready() async {
+    stdout.writeln('initializing');
+    await stdout.flush();
+    if (flags.contains('slow')) {
+      await Future<void>.delayed(const Duration(seconds: 3));
+    }
+    if (flags.contains('failing')) {
+      throw StateError('init failed');
+    }
+  }
+
   @override
   Future<void> dispose() async {
     await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -51,17 +67,26 @@ Client offlineClient(Directory root, {Provider? provider}) {
 }
 
 Future<void> main(List<String> args) async {
-  final client = offlineClient(Directory(args.first), provider: _Printer());
-  final run = client.run();
+  final flags = args.skip(1).toSet();
+  final client = offlineClient(
+    Directory(args.first),
+    provider: _Printer(flags),
+  );
+  final run = client.run()..ignore();
   await Future<void>.delayed(const Duration(milliseconds: 200));
   stdout.writeln('running');
-  if (args.length > 1) {
-    exitCode = int.parse(args[1]);
+  for (final flag in flags.where((flag) => flag.startsWith('exit='))) {
+    exitCode = int.parse(flag.substring(5));
   }
-  if (args.length > 2) {
+  if (flags.contains('fatal')) {
     client.wss.onFatalError?.call(FatalGatewayException('Invalid token', 4004));
     await client.dispose();
   }
-  await run;
+  try {
+    await run;
+  } on Object {
+    stdout.writeln('failed');
+    return;
+  }
   stdout.writeln('stopped');
 }

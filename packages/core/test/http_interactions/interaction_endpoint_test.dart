@@ -286,6 +286,18 @@ void main() {
     );
   });
 
+  test('opens no port when it is closed during the start', () async {
+    final endpoint = app.wss as InteractionEndpoint;
+    final first = discord;
+    discord = (request) {
+      unawaited(endpoint.close());
+      return first(request);
+    };
+    await client.init();
+
+    expect(() => endpoint.port, throwsA(isA<TypeError>()));
+  });
+
   test('what needs the gateway says so', () async {
     Bot? ready;
     client.events.ready((bot) => ready = bot);
