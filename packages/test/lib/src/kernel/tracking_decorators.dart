@@ -5,8 +5,6 @@ import 'package:mineral/contracts.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/common/kernel.dart';
 // ignore: implementation_imports
-import 'package:mineral/src/domains/components/component_failure.dart';
-// ignore: implementation_imports
 import 'package:mineral/src/domains/events/event.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/events/event_dispatcher.dart';

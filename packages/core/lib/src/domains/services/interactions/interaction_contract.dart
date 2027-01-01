@@ -7,7 +7,9 @@ abstract class InteractionContract {
   /// Usage:
   ///
   /// ```dart
-  /// final interaction = await interaction.reply(content: 'Hello Mineral');
+  /// final interaction = await interaction.reply(
+  ///   builder: MessageBuilder.text('Hello Mineral'),
+  /// );
   /// ```
   Future<InteractionContract> reply({
     required MessageBuilder builder,
@@ -53,7 +55,10 @@ abstract class InteractionContract {
   /// Usage:
   ///
   /// ```dart
-  /// final interaction = await interaction.editReply(content: 'New Hello Mineral');
+  /// final interaction = await interaction.editReply(
+  ///   builder: MessageBuilder.text('New Hello Mineral'),
+  /// );
+  /// ```
   Future<InteractionContract> editReply({
     required MessageBuilder builder,
     bool ephemeral = false,
@@ -79,7 +84,9 @@ abstract class InteractionContract {
   /// Usage:
   ///
   /// ```dart
-  /// final interaction = await interaction.followUp(content: 'Hello Mineral');
+  /// final interaction = await interaction.followup(
+  ///   builder: MessageBuilder.text('Hello Mineral'),
+  /// );
   /// ```
   Future<InteractionContract> followup({
     required MessageBuilder builder,
@@ -90,7 +97,9 @@ abstract class InteractionContract {
   /// Usage:
   ///
   /// ```dart
-  /// final interaction = await interaction.editFollowUp(content: 'New Hello Mineral');
+  /// final interaction = await interaction.editFollowup(
+  ///   builder: MessageBuilder.text('New Hello Mineral'),
+  /// );
   /// ```
   Future<InteractionContract> editFollowup({
     required MessageBuilder builder,
@@ -101,7 +110,7 @@ abstract class InteractionContract {
   /// Usage:
   ///
   /// ```dart
-  /// await interaction.deleteFollowUp();
+  /// await interaction.deleteFollowup();
   /// ```
   Future<void> deleteFollowup();
 
@@ -124,10 +133,7 @@ abstract class InteractionContract {
   /// ```dart
   /// final modal = ModalBuilder('unique_custom_id')
   ///   ..setTitle('Hello')
-  ///   ..text('hello', (input) => input
-  ///     ..setLabel('Hello')
-  ///     ..setPlaceholder('World');
-  ///   );
+  ///   ..addTextInput(customId: 'hello', label: 'Hello', placeholder: 'World');
   ///
   /// await interaction.modal(modal);
   /// ```

@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/common/components/label.dart';
 import 'package:test/test.dart';
 
 List<RadioGroupOption> _radio(int count) => [

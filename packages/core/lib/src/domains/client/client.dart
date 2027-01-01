@@ -7,7 +7,6 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/commands/command_declaration_bucket.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/utils/listenable.dart';
-import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 import 'package:mineral/src/domains/events/types/listenable_event.dart';

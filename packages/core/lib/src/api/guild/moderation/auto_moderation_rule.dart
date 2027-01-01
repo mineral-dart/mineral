@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/moderation/trigger_metadata.dart';
 
 final class AutoModerationRule {
   final Snowflake id;

@@ -1,6 +1,5 @@
 import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
-import 'package:mineral/src/api/guild/audit_log/actions/invite.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 Future<AuditLog> inviteCreateAuditLogHandler(

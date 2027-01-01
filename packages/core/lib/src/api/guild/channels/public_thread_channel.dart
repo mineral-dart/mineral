@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/guild/threads/thread_metadata.dart';
 
 class PublicThreadChannel extends GuildChannel
     implements ThreadChannel, MessageChannel {
