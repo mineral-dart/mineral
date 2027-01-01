@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/src/api/guild/audit_log/actions/invite.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
@@ -41,15 +42,15 @@ Future<AuditLog> inviteDeleteAuditLogHandler(
 ) async {
   final options = json['options'] as Map<String, dynamic>?;
   final code =
-      List.from(json['changes'] as Iterable<dynamic>).firstWhere(
+      List.from(json['changes'] as Iterable<dynamic>).firstWhereOrNull(
             (change) => (change as Map<String, dynamic>)['key'] == 'code',
           )
-          as Map<String, dynamic>;
+          as Map<String, dynamic>?;
 
   return InviteDeleteAuditLog(
     guildId: Snowflake.parse(json['guild_id']),
     userId: Snowflake.parse(json['user_id']),
-    inviteCode: code['old_value'] as String? ?? 'Unknown',
+    inviteCode: code?['old_value'] as String? ?? 'Unknown',
     channelId: Snowflake.nullable(options?['channel_id'] as String?),
     ctx: ctx,
   );
