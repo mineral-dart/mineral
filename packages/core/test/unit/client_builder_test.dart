@@ -183,7 +183,7 @@ void main() {
         final composition = composeApp(env: _isolatedEnv(), cache: cache);
 
         expect(composition.appState.cache, same(cache));
-        cache.put('a', {'n': 1});
+        await cache.put('a', {'n': 1});
         expect(await composition.marshaller.cache!.get('a'), {'n': 1});
       },
     );
