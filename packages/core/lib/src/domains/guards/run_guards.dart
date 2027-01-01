@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/components/builder/message_builder.dart';
 import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/domains/guards/guarded_interaction.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
@@ -9,12 +10,23 @@ Future<bool> runGuards(
   GuardedInteraction interaction,
   InteractionContract reply,
 ) async {
+  final refusal = await refusalOf(guards, interaction);
+  if (refusal == null) {
+    return true;
+  }
+  await reply.reply(builder: refusal, ephemeral: true);
+  return false;
+}
+
+Future<MessageBuilder?> refusalOf(
+  List<Guard> guards,
+  GuardedInteraction interaction,
+) async {
   for (final guard in guards) {
     final refusal = await guard.check(interaction);
     if (refusal != null) {
-      await reply.reply(builder: refusal, ephemeral: true);
-      return false;
+      return refusal;
     }
   }
-  return true;
+  return null;
 }

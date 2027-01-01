@@ -52,6 +52,10 @@ final class Cooldown implements Guard {
 
   @override
   MessageBuilder? check(GuardedInteraction interaction) {
+    if (interaction.isAutocomplete) {
+      return null;
+    }
+
     final now = DateTime.now();
     _sweep(now);
 

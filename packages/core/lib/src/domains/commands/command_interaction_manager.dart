@@ -17,7 +17,10 @@ import 'package:mineral/src/domains/commands/command_result.dart';
 import 'package:mineral/src/domains/commands/command_validator.dart';
 import 'package:mineral/src/domains/commands/contexts/autocomplete_context.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:mineral/src/domains/common/utils/concurrency_limiter.dart';
+import 'package:mineral/src/domains/guards/guarded_interaction.dart';
+import 'package:mineral/src/domains/guards/run_guards.dart';
 import 'package:mineral/src/infrastructure/io/exceptions/invalid_command_exception.dart';
 import 'package:mineral/src/infrastructure/services/http/request.dart';
 import 'package:mineral/src/infrastructure/services/http/response.dart';
@@ -145,13 +148,15 @@ final class CommandInteractionManager
           option['name'] as String: option['value'],
     };
 
-    final handler = commandsHandler
-        .match({...data, 'name': path}, CommandKind.chatInput)
-        ?.declaredOptions
+    final registration = commandsHandler.match({
+      ...data,
+      'name': path,
+    }, CommandKind.chatInput);
+    final handler = registration?.declaredOptions
         .whereType<Option>()
         .firstWhereOrNull((option) => option.name == optionName)
         ?.onAutocomplete;
-    if (handler == null) {
+    if (registration == null || handler == null) {
       _marshaller.logger.warn(
         'No autocomplete handler for command "$path" option "$optionName"',
       );
@@ -159,6 +164,22 @@ final class CommandInteractionManager
     }
 
     try {
+      final id = Snowflake.parse(payload['id'] as String);
+      final token = payload['token'] as String;
+
+      final refusal = await refusalOf(
+        registration.guards,
+        GuardedInteraction(
+          registration.name,
+          InteractionDetails(payload),
+          isAutocomplete: true,
+        ),
+      );
+      if (refusal != null) {
+        await _dataStore.interaction.sendAutocompleteResult(id, token, []);
+        return;
+      }
+
       final ctx = await AutocompleteContext.fromMap(
         _marshaller,
         _dataStore,
@@ -171,9 +192,6 @@ final class CommandInteractionManager
       final choices = await handler(ctx);
       // Discord allows max 25 choices.
       final capped = choices.length > 25 ? choices.take(25).toList() : choices;
-
-      final id = Snowflake.parse(payload['id'] as String);
-      final token = payload['token'] as String;
 
       await _dataStore.interaction.sendAutocompleteResult(id, token, capped);
     } on Object catch (e, stackTrace) {
