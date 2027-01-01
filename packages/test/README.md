@@ -15,7 +15,7 @@ dev_dependencies:
   test: ^1.28.0
 ```
 
-`mineral_test` uses the internals of `mineral`, so each of its releases accepts one minor version of `mineral`: `0.1.0` works with `mineral` 5.4.
+`mineral_test` uses the internals of `mineral`, so each of its releases accepts one minor version of `mineral`: `0.1.0` works with `mineral` 5.5.
 
 ---
 
@@ -69,6 +69,10 @@ That's the whole loop: **register → simulate → assert**.
 `TestBot.create()` boots the real Mineral object graph on a fresh IoC scope: event listener, command and component managers, packet listener, marshaller, datastore and kernel are the production classes. Only the HTTP client and the gateway are replaced. Every side-effect a handler produces (sending messages, banning members, assigning roles) flows through a recording HTTP client and shows up under `bot.actions`.
 
 Always call `bot.dispose()` in `tearDown` — it restores the previous global IoC container.
+
+When a handler throws, the error goes to `bot.errors`. Read it in the tests that expect one: `bot.dispose()` throws `UnreadHandlerErrors` for the errors nobody read.
+
+`TestBot.create(intents: Intent.guildMessages)` gives the bot the intents it has in production. Simulating an event whose intent is missing throws a `StateError`. Every intent is on by default.
 
 ### Registering your bot
 
