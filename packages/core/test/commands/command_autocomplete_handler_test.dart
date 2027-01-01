@@ -10,7 +10,6 @@ import '../helpers/fake_marshaller.dart';
 import '../helpers/fake_websocket_orchestrator.dart';
 import '../helpers/ioc_test_helper.dart';
 import '../helpers/mocks.dart';
-import '../packets/helpers/packet_test_helpers.dart';
 
 // ── Fake interaction part that captures sendAutocompleteResult calls ──────────
 
