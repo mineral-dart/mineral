@@ -221,6 +221,12 @@ _Json _component(ComponentType type, _Json data, {bool dm = false}) =>
       },
     );
 
+final _modalSelectTypes = {
+  'user_select': ComponentType.userSelectMenu.value,
+  'role_select': ComponentType.roleSelectMenu.value,
+  'mentionable_select': ComponentType.mentionableSelectMenu.value,
+};
+
 _Json _modal(Map<String, List<String>> selects, {bool dm = false}) =>
     _interaction(InteractionType.modal, {
       'custom_id': 'it',
@@ -229,7 +235,11 @@ _Json _modal(Map<String, List<String>> selects, {bool dm = false}) =>
         for (final MapEntry(:key, :value) in selects.entries)
           {
             'type': 18,
-            'component': {'type': 5, 'custom_id': key, 'values': value},
+            'component': {
+              'type': _modalSelectTypes[key],
+              'custom_id': key,
+              'values': value,
+            },
           },
         {
           'type': 18,

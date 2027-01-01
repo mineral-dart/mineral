@@ -1,6 +1,11 @@
+import 'dart:async';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/domains/common/answer_waits.dart';
+import 'package:mineral/src/domains/common/runtime_state.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/select_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -23,6 +28,9 @@ final class _Recorder implements InteractiveComponentManagerContract {
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   @override
   void register(InteractiveComponent component) {}
@@ -142,6 +150,7 @@ void main() {
   late _DataStore dataStore;
   late SelectInteractionCreatePacket packet;
   late List<Event> events;
+  late RuntimeState runtimeState;
   late List<Object> payloads;
 
   void dispatch<T extends Object>({
@@ -160,7 +169,11 @@ void main() {
     payloads = [];
     components = _Recorder(log);
     dataStore = _DataStore();
-    final ctx = fakeEntityContext(dataStore: dataStore);
+    runtimeState = RuntimeState();
+    final ctx = fakeEntityContext(
+      dataStore: dataStore,
+      runtimeState: runtimeState,
+    );
     packet = SelectInteractionCreatePacket(
       logger: FakeLogger(),
       marshaller: FakeMarshaller(),
@@ -172,7 +185,7 @@ void main() {
 
   group('mentionable select', () {
     test('in a DM resolves users only, never touches roles, and dispatches '
-        'the private event after the component', () async {
+        'the private event before the component', () async {
       await packet.listen(
         _msg(
           _payload(
@@ -190,7 +203,7 @@ void main() {
 
       expect(dataStore.user.requested, ['1100000000000000009']);
       expect(dataStore.role.calls, 0);
-      expect(log, ['component', 'event']);
+      expect(log, ['event', 'component']);
       expect(events, [Event.privateMentionableSelect]);
       expect(
         (payloads.single as PrivateMentionableSelectArgs).ctx,
@@ -198,7 +211,7 @@ void main() {
       );
     });
 
-    test('in a guild resolves roles and dispatches the guild event after '
+    test('in a guild resolves roles and dispatches the guild event before '
         'the component', () async {
       await packet.listen(
         _msg(
@@ -215,7 +228,7 @@ void main() {
       );
 
       expect(dataStore.role.calls, 1);
-      expect(log, ['component', 'event']);
+      expect(log, ['event', 'component']);
       expect(events, [Event.guildMentionableSelect]);
     });
   });
@@ -243,7 +256,7 @@ void main() {
     });
 
     test(
-      'in a guild gets the picked channel and dispatches the guild event after '
+      'in a guild gets the picked channel and dispatches the guild event before '
       'the component',
       () async {
         await packet.listen(
@@ -261,10 +274,34 @@ void main() {
 
         expect(dataStore.channel.gets, ['1100000000000000020']);
         expect(dataStore.channel.fetches, 0);
-        expect(log, ['component', 'event']);
+        expect(log, ['event', 'component']);
         expect(events, [Event.guildChannelSelect]);
       },
     );
+  });
+
+  group('wait', () {
+    test('a handler that waits for the choice gets neither the event nor '
+        'the component', () async {
+      final answer = runtimeState.waits.open<ReceivedSelect>(
+        (_) => true,
+        timeout: const Duration(seconds: 5),
+      );
+
+      await packet.listen(
+        _msg(
+          _payload(
+            type: ComponentType.textSelectMenu,
+            guild: true,
+            values: ['a'],
+          ),
+        ),
+        dispatch,
+      );
+
+      expect(log, isEmpty);
+      expect((await answer)?.values, ['a']);
+    });
   });
 
   group('constraint', () {

@@ -5,6 +5,8 @@ import 'package:mineral/contracts.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/common/kernel.dart';
 // ignore: implementation_imports
+import 'package:mineral/src/domains/components/component_failure.dart';
+// ignore: implementation_imports
 import 'package:mineral/src/domains/events/event.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/events/event_dispatcher.dart';
@@ -56,6 +58,17 @@ final class TrackingComponentManager
     handler,
   ) {
     _inner.onComponentError = handler;
+  }
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? get onComponentFailure =>
+      _inner.onComponentFailure;
+
+  @override
+  set onComponentFailure(
+    FutureOr<void> Function(ComponentFailure failure)? handler,
+  ) {
+    _inner.onComponentFailure = handler;
   }
 
   @override

@@ -4,6 +4,7 @@ import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_dispatcher.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
@@ -122,6 +123,9 @@ final class _FakeInteractiveComponentManager
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   @override
   void register(InteractiveComponent component) {}

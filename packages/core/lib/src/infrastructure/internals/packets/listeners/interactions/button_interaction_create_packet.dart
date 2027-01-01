@@ -48,7 +48,8 @@ final class ButtonInteractionCreatePacket implements ListenablePacket {
       }
 
       final guildId = Snowflake.nullable(
-        (payload['guild'] as Map<String, dynamic>?)?['id'] as String?,
+        (payload['guild'] as Map<String, dynamic>?)?['id'] as String? ??
+            payload['guild_id'] as String?,
       );
 
       return switch (guildId) {

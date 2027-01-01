@@ -85,17 +85,25 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
     }
   }
 
-  /// Gives the choice to the handler that waits for it, or to the registered
-  /// menu. Returns whether a handler waited for it.
-  Future<bool> _isTaken(SelectContext ctx, List<dynamic> values) async {
+  bool Function(String?) _constraint(SelectContext ctx) =>
+      (String? customId) =>
+          customId == null || CustomIdPattern(customId).matches(ctx.customId);
+
+  /// Gives the choice to the handler that waits for it, else publishes the
+  /// event with [emit], then calls the registered menu.
+  Future<void> _deliver(
+    SelectContext ctx,
+    List<dynamic> values,
+    void Function()? emit,
+  ) async {
     final waits = _entityContext.runtimeState.waits;
     if (ctx is SelectContextBase &&
         waits.resolve<ReceivedSelect>((ctx: ctx, values: values))) {
-      return true;
+      return;
     }
 
+    emit?.call();
     await _interactiveComponentManager.dispatch(ctx.customId, [ctx, values]);
-    return false;
   }
 
   Future<void> _dispatchChannelSelectMenu(
@@ -113,23 +121,22 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
             (resolved['channels'] as Map<String, dynamic>).keys,
           );
 
-    if (await _isTaken(ctx, channels)) {
-      return;
-    }
-
-    return switch (ctx) {
-      GuildSelectContext() => dispatch<GuildChannelSelectArgs>(
-        event: Event.guildChannelSelect,
-        payload: (ctx: ctx, channels: channels),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      PrivateSelectContext() => _logger.trace(
-        'Channel select ${ctx.customId} in a DM: no private channel select '
-        'event exists, skipping dispatch',
-      ),
-      _ => _logger.warn('Select context $ctx not found'),
-    };
+    await _deliver(
+      ctx,
+      channels,
+      () => switch (ctx) {
+        GuildSelectContext() => dispatch<GuildChannelSelectArgs>(
+          event: Event.guildChannelSelect,
+          payload: (ctx: ctx, channels: channels),
+          constraint: _constraint(ctx),
+        ),
+        PrivateSelectContext() => _logger.trace(
+          'Channel select ${ctx.customId} in a DM: no private channel select '
+          'event exists, skipping dispatch',
+        ),
+        _ => _logger.warn('Select context $ctx not found'),
+      },
+    );
   }
 
   Future<List<GuildChannel>> _pickedChannels(
@@ -170,18 +177,17 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       roleIds.map((id) => interaction.resolveRole(guildId, id)),
     );
 
-    if (await _isTaken(ctx, resolvedRoles)) {
-      return;
-    }
-
-    dispatch<GuildRoleSelectArgs>(
-      event: Event.guildRoleSelect,
-      payload: (
-        ctx: ctx as GuildSelectContext,
-        roles: resolvedRoles.whereType<Role>().toList(),
+    await _deliver(
+      ctx,
+      resolvedRoles,
+      () => dispatch<GuildRoleSelectArgs>(
+        event: Event.guildRoleSelect,
+        payload: (
+          ctx: ctx as GuildSelectContext,
+          roles: resolvedRoles.whereType<Role>().toList(),
+        ),
+        constraint: _constraint(ctx),
       ),
-      constraint: (String? customId) =>
-          customId == null || CustomIdPattern(customId).matches(ctx.customId),
     );
   }
 
@@ -218,28 +224,29 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       _ => Future.value([]),
     };
 
-    if (await _isTaken(ctx, resolvedResource)) {
-      return;
-    }
-
-    return switch (ctx) {
-      GuildSelectContext() => dispatch(
-        event: event,
-        payload: (
-          ctx: ctx,
-          members: resolvedResource.whereType<Member>().toList(),
+    await _deliver(
+      ctx,
+      resolvedResource,
+      () => switch (ctx) {
+        GuildSelectContext() => dispatch(
+          event: event,
+          payload: (
+            ctx: ctx,
+            members: resolvedResource.whereType<Member>().toList(),
+          ),
+          constraint: _constraint(ctx),
         ),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      PrivateSelectContext() => dispatch(
-        event: event,
-        payload: (ctx: ctx, users: resolvedResource.whereType<User>().toList()),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      _ => null,
-    };
+        PrivateSelectContext() => dispatch(
+          event: event,
+          payload: (
+            ctx: ctx,
+            users: resolvedResource.whereType<User>().toList(),
+          ),
+          constraint: _constraint(ctx),
+        ),
+        _ => null,
+      },
+    );
   }
 
   Future<void> _dispatchMentionableSelectMenu(
@@ -272,25 +279,23 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       }
     }
 
-    if (await _isTaken(ctx, mentionables)) {
-      return;
-    }
-
-    return switch (ctx) {
-      GuildSelectContext() => dispatch<GuildMentionableSelectArgs>(
-        event: Event.guildMentionableSelect,
-        payload: (ctx: ctx, mentionables: mentionables),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      PrivateSelectContext() => dispatch<PrivateMentionableSelectArgs>(
-        event: Event.privateMentionableSelect,
-        payload: (ctx: ctx, mentionables: mentionables),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      _ => _logger.warn('Select context $ctx not found'),
-    };
+    await _deliver(
+      ctx,
+      mentionables,
+      () => switch (ctx) {
+        GuildSelectContext() => dispatch<GuildMentionableSelectArgs>(
+          event: Event.guildMentionableSelect,
+          payload: (ctx: ctx, mentionables: mentionables),
+          constraint: _constraint(ctx),
+        ),
+        PrivateSelectContext() => dispatch<PrivateMentionableSelectArgs>(
+          event: Event.privateMentionableSelect,
+          payload: (ctx: ctx, mentionables: mentionables),
+          constraint: _constraint(ctx),
+        ),
+        _ => _logger.warn('Select context $ctx not found'),
+      },
+    );
   }
 
   Future<void> _dispatchTextSelectMenu(
@@ -302,24 +307,22 @@ final class SelectInteractionCreatePacket implements ListenablePacket {
       (payload['data'] as Map<String, dynamic>)['values'] as Iterable<dynamic>,
     );
 
-    if (await _isTaken(ctx, resolvedText)) {
-      return;
-    }
-
-    return switch (ctx) {
-      GuildSelectContext() => dispatch<GuildTextSelectArgs>(
-        event: Event.guildTextSelect,
-        payload: (ctx: ctx, values: resolvedText),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      PrivateSelectContext() => dispatch<PrivateTextSelectArgs>(
-        event: Event.privateTextSelect,
-        payload: (ctx: ctx, values: resolvedText),
-        constraint: (String? customId) =>
-            customId == null || CustomIdPattern(customId).matches(ctx.customId),
-      ),
-      _ => _logger.warn('Select context $ctx not found'),
-    };
+    await _deliver(
+      ctx,
+      resolvedText,
+      () => switch (ctx) {
+        GuildSelectContext() => dispatch<GuildTextSelectArgs>(
+          event: Event.guildTextSelect,
+          payload: (ctx: ctx, values: resolvedText),
+          constraint: _constraint(ctx),
+        ),
+        PrivateSelectContext() => dispatch<PrivateTextSelectArgs>(
+          event: Event.privateTextSelect,
+          payload: (ctx: ctx, values: resolvedText),
+          constraint: _constraint(ctx),
+        ),
+        _ => _logger.warn('Select context $ctx not found'),
+      },
+    );
   }
 }

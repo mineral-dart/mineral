@@ -4,6 +4,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/client/client_builder.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_logger.dart';
@@ -21,6 +22,21 @@ final class _FailingButton implements InteractiveButton {
 }
 
 final class _ButtonContext implements ButtonContext {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+final class _Interaction implements InteractionContract {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
+final class _AnswerableButtonContext implements ButtonContext {
+  @override
+  final InteractionContract interaction = _Interaction();
+
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('${invocation.memberName}');
@@ -65,6 +81,19 @@ void main() {
     await pumpEventQueue();
 
     expect(errors.single.$1, Event.ready);
+  });
+
+  test('onComponentFailure gives the interaction to answer', () async {
+    final failures = <ComponentFailure>[];
+    client
+      ..onComponentFailure = failures.add
+      ..register<_FailingButton>(_FailingButton.new);
+    final ctx = _AnswerableButtonContext();
+
+    await app.kernel.interactiveComponent.dispatch('fail', [ctx]);
+
+    expect(failures.single.component.customId, 'fail');
+    expect(failures.single.interaction, same(ctx.interaction));
   });
 
   test('onComponentError receives the error of a component', () async {

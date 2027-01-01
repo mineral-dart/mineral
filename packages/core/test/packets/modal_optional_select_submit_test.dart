@@ -6,6 +6,7 @@ import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 import 'package:mineral/src/domains/providers/provider_manager.dart';
@@ -49,6 +50,9 @@ final class _RecordingComponents
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   @override
   void register(InteractiveComponent component) {}
@@ -192,4 +196,37 @@ void main() {
       expect(data[entry.value.id], isEmpty);
     });
   }
+
+  test('the type of the select wins over its custom id', () async {
+    final data = await received([
+      select(3, 'user_select', values: ['a']),
+    ]);
+
+    expect(errors, isEmpty);
+    expect(data!['user_select'], ['a']);
+  });
+
+  test('a role select outside a guild resolves to no role', () async {
+    final data = await received([
+      select(6, 'pick', values: ['1']),
+    ]);
+
+    expect(errors, isEmpty);
+    expect(data!['pick'], isEmpty);
+  });
+
+  test('a role select found by its custom id outside a guild resolves to '
+      'no role', () async {
+    final data = await received([
+      {
+        'component': {
+          'custom_id': 'role_select',
+          'values': ['1'],
+        },
+      },
+    ]);
+
+    expect(errors, isEmpty);
+    expect(data!['role_select'], isEmpty);
+  });
 }

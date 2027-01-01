@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/services/wss/constants/op_code.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listeners/interactions/button_interaction_create_packet.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -20,6 +23,9 @@ final class _NoopInteractiveComponent
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   @override
   void register(InteractiveComponent component) {}
@@ -43,6 +49,9 @@ final class _RecordingInteractiveComponent
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   @override
   void register(InteractiveComponent component) {}
@@ -360,6 +369,32 @@ void main() {
         );
       },
     );
+
+    test('a click with a guild_id but no guild object reaches '
+        'guildButtonClick', () async {
+      final packet = ButtonInteractionCreatePacket(
+        marshaller: FakeMarshaller(),
+        dataStore: _memberDataStore(),
+        interactiveComponent: _RecordingInteractiveComponent(),
+        ctx: fakeEntityContext(),
+      );
+      final events = <Event>[];
+
+      void dispatch<T extends Object>({
+        required Event event,
+        required T payload,
+        bool Function(String?)? constraint,
+      }) {
+        events.add(event);
+      }
+
+      await packet.listen(
+        _dmMsg(guildButtonPayload()..remove('guild')),
+        dispatch,
+      );
+
+      expect(events, [Event.guildButtonClick]);
+    });
 
     for (final (name, type, components) in [
       (

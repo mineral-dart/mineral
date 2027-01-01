@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/domains/guards/run_guards.dart';
 
 abstract interface class InteractiveComponentService {
@@ -16,6 +19,10 @@ abstract interface class InteractiveComponentManagerContract
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  /// Called when the handler of an interactive component throws, after
+  /// [onComponentError]. [ComponentFailure.interaction] answers the member.
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   void register(InteractiveComponent component);
 
@@ -36,6 +43,9 @@ final class InteractiveComponentManager
     StackTrace stackTrace,
   )?
   onComponentError;
+
+  @override
+  FutureOr<void> Function(ComponentFailure failure)? onComponentFailure;
 
   final LoggerContract _logger;
 
@@ -69,6 +79,7 @@ final class InteractiveComponentManager
   Future<void> dispatch(String customId, List params) async {
     final component = _find(customId);
     if (component == null) {
+      _logger.trace('No component is registered for "$customId"');
       return;
     }
 
@@ -87,17 +98,46 @@ final class InteractiveComponentManager
         default:
           return;
       }
-    } on Exception catch (e, stackTrace) {
+    } on Object catch (e, stackTrace) {
       _logger
         ..error('Failed to dispatch component "$customId": $e')
         ..trace('$stackTrace');
-      onComponentError?.call(component, e, stackTrace);
-      // ignore: avoid_catching_errors, crash-safety boundary for component handlers
-    } on Error catch (e, stackTrace) {
+      await _report(component, params, e, stackTrace);
+    }
+  }
+
+  Future<void> _report(
+    InteractiveComponent component,
+    List params,
+    Object error,
+    StackTrace stackTrace,
+  ) async {
+    try {
+      onComponentError?.call(component, error, stackTrace);
+    } on Object catch (e, trace) {
       _logger
-        ..error('Failed to dispatch component "$customId": $e')
-        ..trace('$stackTrace');
-      onComponentError?.call(component, e, stackTrace);
+        ..error('onComponentError failed for "${component.customId}": $e')
+        ..trace('$trace');
+    }
+
+    final hook = onComponentFailure;
+    if (hook == null || params.isEmpty || params.first is! ComponentContext) {
+      return;
+    }
+
+    try {
+      await hook(
+        ComponentFailure(
+          component: component,
+          error: error,
+          stackTrace: stackTrace,
+          interaction: (params.first as ComponentContext).interaction,
+        ),
+      );
+    } on Object catch (e, trace) {
+      _logger
+        ..error('onComponentFailure failed for "${component.customId}": $e')
+        ..trace('$trace');
     }
   }
 

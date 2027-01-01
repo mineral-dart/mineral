@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/components/component_failure.dart';
 import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 
@@ -10,10 +11,19 @@ import 'package:test/test.dart';
 // `dispatch()` only casts and forwards these; none of their members are
 // read, so every getter beyond `customId` can safely be a stub.
 
+final class _FakeInteraction implements InteractionContract {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
+}
+
 final class _FakeButtonContext implements ButtonContext {
   @override
   final String customId;
   _FakeButtonContext(this.customId);
+
+  @override
+  final InteractionContract interaction = _FakeInteraction();
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -121,6 +131,13 @@ void main() {
       );
     });
 
+    test('unknown customId is traced with its id, never warned', () async {
+      await manager.dispatch('missing', [_FakeButtonContext('missing')]);
+
+      expect(logger.traces, contains(contains('"missing"')));
+      expect(logger.warnings, isEmpty);
+    });
+
     group('with a custom id pattern', () {
       test('calls the component whose pattern matches', () async {
         final close = _ScriptedButton('ticket:close:{ticketId}', (_) {});
@@ -216,6 +233,91 @@ void main() {
           logger.errors,
           contains(contains('Failed to dispatch component "btn-sync"')),
         );
+      });
+    });
+
+    group('onComponentFailure', () {
+      _ScriptedButton failing(String id) =>
+          _ScriptedButton(id, (_) => throw StateError('boom'));
+
+      test('receives the component, the error and the interaction', () async {
+        final button = failing('btn-failure');
+        final ctx = _FakeButtonContext('btn-failure');
+        ComponentFailure? failure;
+        manager
+          ..onComponentFailure = (f) {
+            failure = f;
+          }
+          ..register(button);
+
+        await manager.dispatch('btn-failure', [ctx]);
+
+        expect(failure?.component, same(button));
+        expect(failure?.error, isA<StateError>());
+        expect(failure?.interaction, same(ctx.interaction));
+      });
+
+      test('is awaited before dispatch completes', () async {
+        var finished = false;
+        manager
+          ..onComponentFailure = (_) async {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+            finished = true;
+          }
+          ..register(failing('btn-wait'));
+
+        await manager.dispatch('btn-wait', [_FakeButtonContext('btn-wait')]);
+
+        expect(finished, isTrue);
+      });
+
+      test(
+        'runs after onComponentError, which a throw does not break',
+        () async {
+          final calls = <String>[];
+          manager
+            ..onComponentError = (_, _, _) {
+              calls.add('error');
+              throw StateError('hook');
+            }
+            ..onComponentFailure = (_) {
+              calls.add('failure');
+            }
+            ..register(failing('btn-both'));
+
+          await manager.dispatch('btn-both', [_FakeButtonContext('btn-both')]);
+
+          expect(calls, ['error', 'failure']);
+          expect(logger.errors, contains(contains('onComponentError failed')));
+        },
+      );
+
+      test('a throw is logged and goes no further', () async {
+        manager
+          ..onComponentFailure = (_) async {
+            throw StateError('refused');
+          }
+          ..register(failing('btn-refused'));
+
+        await expectLater(
+          manager.dispatch('btn-refused', [_FakeButtonContext('btn-refused')]),
+          completes,
+        );
+
+        expect(logger.errors, contains(contains('onComponentFailure failed')));
+      });
+
+      test('is not called when the handler succeeds', () async {
+        var called = false;
+        manager
+          ..onComponentFailure = (_) {
+            called = true;
+          }
+          ..register(_ScriptedButton('btn-fine', (_) {}));
+
+        await manager.dispatch('btn-fine', [_FakeButtonContext('btn-fine')]);
+
+        expect(called, isFalse);
       });
     });
 
