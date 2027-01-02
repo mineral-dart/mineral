@@ -18,7 +18,10 @@ final class Bot._({
   required final List<String> guildIds,
   required final PartialApplication application,
   final EntityContext? _ctx,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   /// Manager for application-owned emojis (usable across all guilds).
   /// ```dart
   /// final emojis = await bot.emojis.fetch();

@@ -137,7 +137,10 @@ final class Message(
   /// The user who triggered this message when it is not the author, e.g. the
   /// user who added the bot for a bot join message.
   @override final Snowflake? actorId,
-}) implements GuildMessage, PrivateMessage, BaseMessage {
+}) with EntityEquality implements GuildMessage, PrivateMessage, BaseMessage {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _datastore => _ctx.datastore;
   @override
   final ReactionManager reactions = ReactionManager(

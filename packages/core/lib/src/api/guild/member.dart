@@ -36,7 +36,10 @@ final class Member({
   required final Permissions permissions,
   required final int? accentColor,
   required final Snowflake guildId,
-}) implements UserClient {
+}) with EntityEquality implements UserClient {
+  @override
+  Object get identity => (id, guildId);
+
   DataStoreContract get _datastore => _ctx.datastore;
   WebsocketOrchestratorContract get _wss => _ctx.wss;
 

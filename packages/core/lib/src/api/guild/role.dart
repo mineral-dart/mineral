@@ -1,5 +1,6 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/color.dart';
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/permission.dart';
 import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
@@ -23,7 +24,10 @@ final class Role({
   required final String? unicodeEmoji,
   required final Snowflake guildId,
   RoleColors? colors,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   final RoleColors colors = colors ?? RoleColors(primary: color);

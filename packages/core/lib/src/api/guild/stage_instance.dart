@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/enums/stage_privacy_level.dart';
 
@@ -20,7 +21,10 @@ final class const StageInstance({
 
   /// The id of the scheduled event for this stage instance, if any.
   final Snowflake? guildScheduledEventId,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   factory fromJson(Map<String, dynamic> json) {
     final rawPrivacyLevel = json['privacy_level'] as int;
     final privacyLevel = StagePrivacyLevel.values.firstWhere(

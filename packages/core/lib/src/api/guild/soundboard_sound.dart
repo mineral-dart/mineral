@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
 /// Represents a Discord soundboard sound (either a default sound or a
@@ -26,7 +27,10 @@ final class const SoundboardSound({
 
   /// The id of the user who created this sound, if present in the payload.
   final Snowflake? userId,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => soundId;
+
   factory fromJson(Map<String, dynamic> json) {
     final user = json['user'] as Map<String, dynamic>?;
 

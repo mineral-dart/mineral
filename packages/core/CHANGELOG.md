@@ -151,6 +151,11 @@ The API changes:
   message, a channel and a thread. A setter gives the type of its channel, and
   `channel.update` a `GuildChannel`, because it can change the type. The methods
   that Discord answers with a 204 stay `Future<void>`.
+- Two objects of the same entity are equal when they have the same type and the same
+  id, whatever their other fields (#869): a `Member` is compared by its id and its
+  guild, an `Invite` and a `GuildTemplate` by their code. The `before` and `after`
+  of an update event are now equal: compare their fields (`before.name != after.name`),
+  not the objects.
 
 ## Added
 

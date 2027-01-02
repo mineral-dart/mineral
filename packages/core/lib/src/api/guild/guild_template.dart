@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
 /// A guild template that can be used to create a new guild.
@@ -31,7 +32,10 @@ final class const GuildTemplate({
 
   /// Whether the template has unsynced changes.
   final bool? isDirty,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => code;
+
   factory fromJson(Map<String, dynamic> json) {
     return GuildTemplate(
       code: json['code'] as String,

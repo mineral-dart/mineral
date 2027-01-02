@@ -27,6 +27,12 @@ The same verb behaves the same way on every entity, manager and context. Issue
 - When Discord answers an edit with the entity, the method returns the updated
   entity and the object in hand is not modified. A 204 answer stays `Future<void>`.
 
+## Equality
+
+- Two objects of the same entity are equal when they have the same type and the
+  same id, whatever their other fields. A `Member` also compares its guild.
+  Compare the fields of `before` and `after`, not the objects.
+
 ## Contexts
 
 - Building a context sends no request for the guild nor the channel. They are

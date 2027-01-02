@@ -86,6 +86,7 @@ export 'package:mineral/src/api/common/embed/message_embed_image.dart';
 export 'package:mineral/src/api/common/embed/message_embed_provider.dart';
 export 'package:mineral/src/api/common/embed/message_embed_type.dart';
 export 'package:mineral/src/api/common/emoji.dart';
+export 'package:mineral/src/api/common/entity_equality.dart';
 export 'package:mineral/src/api/common/image_asset.dart';
 export 'package:mineral/src/api/common/intent.dart';
 export 'package:mineral/src/api/common/lang.dart';

@@ -16,7 +16,10 @@ final class Guild({
   required final String? applicationId,
   required final GuildAsset assets,
   required final GuildThreadManager threads,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   DateTime get createdAt => id.createdAt;
