@@ -19,13 +19,15 @@ final class User({
   required final PremiumTier? premiumType,
   required final int? publicFlags,
   required final UserAssets assets,
-  required final DateTime? createdAt,
   required var Presence? presence,
 
   /// The guild whose guild tag the user displays, if any.
   final PrimaryGuild? primaryGuild,
 }) implements UserClient {
   DataStoreContract get _datastore => _ctx.datastore;
+
+  /// The moment the user created their Discord account.
+  DateTime get createdAt => id.createdAt;
 
   /// Resolve the user as [Member] from [Guild] id.
   /// ```dart

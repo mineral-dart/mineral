@@ -81,6 +81,18 @@ void main() {
         expect(user.email, equals('test@example.com'));
       });
 
+      test('createdAt comes from the id', () async {
+        final user = await serializer.serialize(normalizedPayload());
+
+        expect(user.createdAt, user.id.createdAt);
+      });
+
+      test('deserialize does not write created_at', () async {
+        final user = await serializer.serialize(normalizedPayload());
+
+        expect(serializer.deserialize(user), isNot(contains('created_at')));
+      });
+
       test('defaults premiumType to none when null', () async {
         final user = await serializer.serialize(normalizedPayload());
 

@@ -47,7 +47,6 @@ User _buildUser(MockDataStore ds) {
     premiumType: null,
     publicFlags: null,
     assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
-    createdAt: null,
     presence: null,
   );
 }

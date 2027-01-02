@@ -131,7 +131,6 @@ User _user(EntityContext ctx) => User(
   premiumType: null,
   publicFlags: null,
   assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
-  createdAt: null,
   presence: null,
 );
 
