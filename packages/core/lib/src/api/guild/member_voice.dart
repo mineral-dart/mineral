@@ -14,8 +14,8 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.move(channelId, reason: 'Testing');
   /// ```
-  Future<void> move(Object channelId, {String? reason}) async {
-    await _memberMethods.update(
+  Future<Member> move(Object channelId, {String? reason}) async {
+    return _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
       payload: {'channel_id': Snowflake.parse(channelId)},
@@ -28,8 +28,8 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.disconnect(reason: 'Testing');
   /// ```
-  Future<void> disconnect({String? reason}) async {
-    await _memberMethods.update(
+  Future<Member> disconnect({String? reason}) async {
+    return _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
       payload: {'channel_id': null},
@@ -42,8 +42,8 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.mute(reason: 'Testing');
   /// ```
-  Future<void> mute({String? reason}) async {
-    await _memberMethods.update(
+  Future<Member> mute({String? reason}) async {
+    return _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
       payload: {'mute': true},
@@ -56,8 +56,8 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.unMute(reason: 'Testing');
   /// ```
-  Future<void> unMute({String? reason}) async {
-    await _memberMethods.update(
+  Future<Member> unMute({String? reason}) async {
+    return _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
       payload: {'mute': false},
@@ -70,8 +70,8 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.deafen(reason: 'Testing');
   /// ```
-  Future<void> deafen({String? reason}) async {
-    await _memberMethods.update(
+  Future<Member> deafen({String? reason}) async {
+    return _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
       payload: {'deaf': true},
@@ -84,8 +84,8 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.unDeafen(reason: 'Testing');
   /// ```
-  Future<void> unDeafen({String? reason}) async {
-    await _memberMethods.update(
+  Future<Member> unDeafen({String? reason}) async {
+    return _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
       payload: {'deaf': false},

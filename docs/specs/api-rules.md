@@ -22,6 +22,11 @@ The same verb behaves the same way on every entity, manager and context. Issue
 - Another HTTP error is thrown as an `HttpStatusException`.
 - A mistake in the code of the bot, such as a missing intent, is a Dart `Error`.
 
+## Edits
+
+- When Discord answers an edit with the entity, the method returns the updated
+  entity and the object in hand is not modified. A 204 answer stays `Future<void>`.
+
 ## Contexts
 
 - Building a context sends no request for the guild nor the channel. They are

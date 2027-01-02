@@ -21,7 +21,7 @@ final class MemberFlagsManager(
   /// ```dart
   /// await member.flags.allowBypassVerification(reason: 'Testing');
   /// ```
-  Future<void> allowBypassVerification({String? reason}) =>
+  Future<Member> allowBypassVerification({String? reason}) =>
       _memberMethods.update(
         guildId: member.guildId.value,
         memberId: member.id.value,
@@ -34,7 +34,7 @@ final class MemberFlagsManager(
   /// ```dart
   /// await member.flags.disallowBypassVerification(reason: 'Testing');
   /// ```
-  Future<void> disallowBypassVerification({String? reason}) =>
+  Future<Member> disallowBypassVerification({String? reason}) =>
       _memberMethods.update(
         guildId: member.guildId.value,
         memberId: member.id.value,
@@ -47,7 +47,7 @@ final class MemberFlagsManager(
   /// ```dart
   /// await member.flags.sync([MemberFlag.bypassedVerification], reason: 'Testing');
   /// ```
-  Future<void> sync(List<MemberFlag> flags, {String? reason}) {
+  Future<Member> sync(List<MemberFlag> flags, {String? reason}) {
     final currentFlags = flags.fold(0, (acc, element) => acc + element.value);
 
     return _memberMethods.update(

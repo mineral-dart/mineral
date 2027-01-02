@@ -145,6 +145,12 @@ The API changes:
   `userSelect` and `textSelect` (#867).
 - The mentionables of `guildMentionableSelect` are a `List<Object>`, and those of
   `privateMentionableSelect` a `List<User>`, in place of a `List<dynamic>` (#867).
+- Every edit that Discord answers with the entity returns the updated one, and the
+  object in hand is not modified (#868): `final renamed = await guild.setName('x')`
+  gives the renamed `Guild`, and the same for a role, an emoji, a member, a
+  message, a channel and a thread. A setter gives the type of its channel, and
+  `channel.update` a `GuildChannel`, because it can change the type. The methods
+  that Discord answers with a 204 stay `Future<void>`.
 
 ## Added
 

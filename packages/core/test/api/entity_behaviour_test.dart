@@ -809,18 +809,18 @@ void main() {
 
     test('setName calls channel.update', () async {
       when(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildTextChannel>(
           any(),
           any(),
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => _FakeChannel());
+      ).thenAnswer((_) async => channel);
 
       await channel.setName('announcements');
 
       verify(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildTextChannel>(
           '555000555000555000',
           any(),
           guildId: '222000222000222000',
@@ -881,18 +881,18 @@ void main() {
 
     test('setBitrate calls channel.update', () async {
       when(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildVoiceChannel>(
           any(),
           any(),
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => _FakeChannel());
+      ).thenAnswer((_) async => voiceChannel);
 
       await voiceChannel.setBitrate(96000);
 
       verify(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildVoiceChannel>(
           '666000666000666000',
           any(),
           guildId: '222000222000222000',
@@ -903,18 +903,18 @@ void main() {
 
     test('setUserLimit calls channel.update', () async {
       when(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildVoiceChannel>(
           any(),
           any(),
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => _FakeChannel());
+      ).thenAnswer((_) async => voiceChannel);
 
       await voiceChannel.setUserLimit(10);
 
       verify(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildVoiceChannel>(
           '666000666000666000',
           any(),
           guildId: '222000222000222000',
@@ -925,18 +925,18 @@ void main() {
 
     test('setName calls channel.update', () async {
       when(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildVoiceChannel>(
           any(),
           any(),
           guildId: any(named: 'guildId'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => _FakeChannel());
+      ).thenAnswer((_) async => voiceChannel);
 
       await voiceChannel.setName('stage');
 
       verify(
-        () => mockChannel.update(
+        () => mockChannel.update<GuildVoiceChannel>(
           '666000666000666000',
           any(),
           guildId: '222000222000222000',

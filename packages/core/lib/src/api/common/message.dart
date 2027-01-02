@@ -69,14 +69,15 @@ abstract interface class BaseMessage {
   /// ```
   Future<T> reply<T extends Message>(MessageBuilder builder);
 
-  /// Edit the message with a new message.
+  /// Edit the message with a new message. This object is not modified, the
+  /// returned [Message] is.
   ///
   /// ```dart
   /// {@macro message_component_builder}
   ///
   /// await message.edit(builder);
   /// ```
-  Future<void> edit(MessageBuilder builder);
+  Future<Message> edit(MessageBuilder builder);
 
   /// Forward this message to another channel.
   ///
@@ -192,8 +193,8 @@ final class Message(
   bool get isForwarded => referenceType == .forward;
 
   @override
-  Future<void> edit(MessageBuilder builder) async {
-    await _datastore.message.update(
+  Future<Message> edit(MessageBuilder builder) {
+    return _datastore.message.update<Message>(
       id: id.value,
       channelId: channelId.value,
       builder: builder,

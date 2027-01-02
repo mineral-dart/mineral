@@ -50,20 +50,23 @@ abstract class GuildChannel implements Channel {
     return channel is GuildCategoryChannel ? channel : null;
   }
 
-  /// Updates the channel.
-  Future<void> update(ChannelBuilderContract builder, {String? reason}) =>
-      _dataStore.channel.update(
-        id.value,
-        builder,
-        guildId: guildId.value,
-        reason: reason,
-      );
+  /// Updates the channel and returns the updated one, which has another class
+  /// when the builder changes the type. This object is not modified.
+  Future<GuildChannel> update(
+    ChannelBuilderContract builder, {
+    String? reason,
+  }) => _dataStore.channel.update<GuildChannel>(
+    id.value,
+    builder,
+    guildId: guildId.value,
+    reason: reason,
+  );
 
-  Future<void> setName(String name, {String? reason}) =>
-      methods.setName(name, reason: reason);
+  Future<GuildChannel> setName(String name, {String? reason}) =>
+      methods.setName<GuildChannel>(name, reason: reason);
 
-  Future<void> setPosition(int position, {String? reason}) =>
-      methods.setPosition(position, reason: reason);
+  Future<GuildChannel> setPosition(int position, {String? reason}) =>
+      methods.setPosition<GuildChannel>(position, reason: reason);
 
   Future<void> delete({String? reason}) => methods.delete(reason: reason);
 
@@ -95,4 +98,15 @@ abstract class GuildChannel implements Channel {
 
   @override
   T cast<T extends Channel>() => this as T;
+}
+
+/// Makes [setName] and [setPosition] return the concrete channel.
+mixin GuildChannelEdits<T extends GuildChannel> on GuildChannel {
+  @override
+  Future<T> setName(String name, {String? reason}) =>
+      methods.setName<T>(name, reason: reason);
+
+  @override
+  Future<T> setPosition(int position, {String? reason}) =>
+      methods.setPosition<T>(position, reason: reason);
 }

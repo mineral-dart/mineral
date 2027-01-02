@@ -68,25 +68,27 @@ abstract class ThreadChannel(
   /// ```dart
   /// await thread.setArchived(true, reason: 'Incident resolved');
   /// ```
-  Future<void> setArchived(bool archived, {String? reason}) =>
-      methods.setArchived(archived, reason: reason);
+  Future<ThreadChannel> setArchived(bool archived, {String? reason}) =>
+      methods.setArchived<ThreadChannel>(archived, reason: reason);
 
   /// Locks or unlocks the thread.
   /// ```dart
   /// await thread.setLocked(true, reason: 'Incident resolved');
   /// ```
-  Future<void> setLocked(bool locked, {String? reason}) =>
-      methods.setLocked(locked, reason: reason);
+  Future<ThreadChannel> setLocked(bool locked, {String? reason}) =>
+      methods.setLocked<ThreadChannel>(locked, reason: reason);
 
   /// Sets the time of inactivity after which the thread archives itself.
   /// ```dart
   /// await thread.setAutoArchiveDuration(Duration(hours: 24));
   /// ```
-  Future<void> setAutoArchiveDuration(Duration value, {String? reason}) =>
-      methods.setAutoArchiveDuration(value, reason: reason);
+  Future<ThreadChannel> setAutoArchiveDuration(
+    Duration value, {
+    String? reason,
+  }) => methods.setAutoArchiveDuration<ThreadChannel>(value, reason: reason);
 
-  Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason: reason);
+  Future<ThreadChannel> setRateLimitPerUser(Duration value, {String? reason}) =>
+      methods.setRateLimitPerUser<ThreadChannel>(value, reason: reason);
 
   /// Adds a user to the thread, which must not be archived.
   /// ```dart
@@ -108,4 +110,22 @@ abstract class ThreadChannel(
   @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>
       methods.send(guildId: guildId, builder: builder);
+}
+
+mixin ThreadEdits<T extends ThreadChannel> on ThreadChannel {
+  @override
+  Future<T> setArchived(bool archived, {String? reason}) =>
+      methods.setArchived<T>(archived, reason: reason);
+
+  @override
+  Future<T> setLocked(bool locked, {String? reason}) =>
+      methods.setLocked<T>(locked, reason: reason);
+
+  @override
+  Future<T> setAutoArchiveDuration(Duration value, {String? reason}) =>
+      methods.setAutoArchiveDuration<T>(value, reason: reason);
+
+  @override
+  Future<T> setRateLimitPerUser(Duration value, {String? reason}) =>
+      methods.setRateLimitPerUser<T>(value, reason: reason);
 }

@@ -11,6 +11,7 @@ import '../helpers/fake_websocket_orchestrator.dart';
 final class _FakeChannel extends Fake implements Channel;
 
 final class _FakeChannelPart implements ChannelPartContract {
+  Channel? answer;
   Object? id;
   Object? guildId;
   String? reason;
@@ -27,7 +28,7 @@ final class _FakeChannelPart implements ChannelPartContract {
     this.guildId = guildId;
     this.reason = reason;
     body = builder.build();
-    return _FakeChannel() as T;
+    return (answer ?? _FakeChannel()) as T;
   }
 
   @override
@@ -116,6 +117,11 @@ void main() {
     late _FakeChannelPart channelPart;
     late EntityContext ctx;
 
+    T answering<T extends Channel>(T channel) {
+      channelPart.answer = channel;
+      return channel;
+    }
+
     setUp(() {
       channelPart = _FakeChannelPart();
       ctx = EntityContext(
@@ -127,7 +133,11 @@ void main() {
     });
 
     test('PublicThreadChannel.setArchived patches archived only', () async {
-      await _publicThread(ctx).setArchived(true, reason: 'resolved');
+      final thread = _publicThread(ctx);
+      final updated = await answering(thread)
+          .setArchived(true, reason: 'resolved');
+
+      expect(updated, same(thread));
 
       expect(channelPart.id, equals('777'));
       expect(channelPart.guildId, equals('111'));
@@ -136,7 +146,7 @@ void main() {
     });
 
     test('PublicThreadChannel.setLocked patches locked only', () async {
-      await _publicThread(ctx).setLocked(true);
+      await answering(_publicThread(ctx)).setLocked(true);
 
       expect(channelPart.id, equals('777'));
       expect(channelPart.reason, isNull);
@@ -144,7 +154,8 @@ void main() {
     });
 
     test('PrivateThreadChannel.setArchived patches archived only', () async {
-      await _privateThread(ctx).setArchived(false, reason: 'reopened');
+      await answering(_privateThread(ctx))
+          .setArchived(false, reason: 'reopened');
 
       expect(channelPart.id, equals('888'));
       expect(channelPart.reason, equals('reopened'));
@@ -152,7 +163,7 @@ void main() {
     });
 
     test('PrivateThreadChannel.setLocked patches locked only', () async {
-      await _privateThread(ctx).setLocked(false);
+      await answering(_privateThread(ctx)).setLocked(false);
 
       expect(channelPart.id, equals('888'));
       expect(channelPart.body, equals({'locked': false}));
@@ -161,14 +172,14 @@ void main() {
     test(
       'setAutoArchiveDuration patches the minutes on both classes',
       () async {
-        await _publicThread(ctx)
+        await answering(_publicThread(ctx))
             .setAutoArchiveDuration(const Duration(hours: 24), reason: 'quiet');
 
         expect(channelPart.id, equals('777'));
         expect(channelPart.reason, equals('quiet'));
         expect(channelPart.body, equals({'auto_archive_duration': 1440}));
 
-        await _privateThread(ctx)
+        await answering(_privateThread(ctx))
             .setAutoArchiveDuration(const Duration(hours: 1));
 
         expect(channelPart.id, equals('888'));
@@ -177,7 +188,7 @@ void main() {
     );
 
     test('a private thread patches with the guild of the thread', () async {
-      await _privateThread(ctx).setArchived(true);
+      await answering(_privateThread(ctx)).setArchived(true);
 
       expect(channelPart.guildId, equals('111'));
     });

@@ -20,8 +20,8 @@ final class Emoji(
   /// ```dart
   /// await emoji.setImage(Image.fromFile('path/to/file.png'));
   /// ```
-  Future<void> setImage(Image image, {String? reason}) async {
-    await _datastore.emoji.update(
+  Future<Emoji> setImage(Image image, {String? reason}) async {
+    return _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,
@@ -33,8 +33,8 @@ final class Emoji(
   /// ```dart
   /// await emoji.setName('New Emoji Name');
   /// ```
-  Future<void> setName(String name, {String? reason}) async {
-    await _datastore.emoji.update(
+  Future<Emoji> setName(String name, {String? reason}) async {
+    return _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,
@@ -46,8 +46,8 @@ final class Emoji(
   /// ```dart
   /// await emoji.setRole(['1091121140090535956']);
   /// ```
-  Future<void> setRoles(List<Snowflake> roles, {String? reason}) async {
-    await _datastore.emoji.update(
+  Future<Emoji> setRoles(List<Snowflake> roles, {String? reason}) async {
+    return _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,
@@ -59,8 +59,8 @@ final class Emoji(
   /// ```dart
   /// await emoji.addRole('1091121140090535956');
   /// ```
-  Future<void> addRole(Object role, {String? reason}) async {
-    await _datastore.emoji.update(
+  Future<Emoji> addRole(Object role, {String? reason}) async {
+    return _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,
@@ -77,8 +77,8 @@ final class Emoji(
   /// ```dart
   /// await emoji.removeRole('1091121140090535956');
   /// ```
-  Future<void> removeRole(Object role, {String? reason}) async {
-    await _datastore.emoji.update(
+  Future<Emoji> removeRole(Object role, {String? reason}) async {
+    return _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,
@@ -91,17 +91,17 @@ final class Emoji(
     );
   }
 
-  /// Update an emoji.
+  /// Updates the emoji. This object is not modified, the returned [Emoji] is.
   /// ```dart
   /// await emoji.update(name: 'New Emoji Name');
   /// ```
-  Future<void> update({
+  Future<Emoji> update({
     String? name,
     Image? image,
     List<Snowflake> roles = const [],
     String? reason,
   }) async {
-    await _datastore.emoji.update(
+    return _datastore.emoji.update(
       id: id!.value,
       guildId: guildId.value,
       reason: reason,

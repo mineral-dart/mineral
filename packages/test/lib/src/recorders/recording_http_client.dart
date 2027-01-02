@@ -5,6 +5,7 @@ import '../kernel/pending_tracker.dart';
 import '../simulators/interaction_payloads.dart';
 import 'bot_actions.dart';
 import 'channel_routes.dart';
+import 'guild_routes.dart';
 import 'moderation_routes.dart';
 import 'recorded_action.dart';
 import 'rest_answer.dart';
@@ -31,6 +32,7 @@ final class RecordingHttpClient(
   final Map<String, ({String id, bool ephemeral})> _callbacks = {};
   final ModerationRoutes _moderation = ModerationRoutes(_actions, _data);
   final ChannelRoutes _channels = ChannelRoutes(_actions, _data);
+  final GuildRoutes _guilds = GuildRoutes(_actions, _data);
   int _autoId = 1000;
 
   @override
@@ -106,7 +108,8 @@ final class RecordingHttpClient(
   ) {
     final map = body is Map<String, dynamic> ? body : const <String, dynamic>{};
     return _moderation.answer(method, segments, map, reason) ??
-        _channels.answer(method, segments, map, reason);
+        _channels.answer(method, segments, map, reason) ??
+        _guilds.answer(method, segments, map, reason);
   }
 
   RestAnswer _editMember(

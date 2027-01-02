@@ -8,163 +8,86 @@ final class ChannelMethods(
   required final EntityContext _ctx,
 }) {
   DataStoreContract get _datastore => _ctx.datastore;
-  Future<void> setName(String name, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setName(name);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> _update<T extends Channel>(
+    ChannelBuilder builder, {
+    String? reason,
+  }) => _datastore.channel.update<T>(
+    id.value,
+    builder,
+    guildId: _guildId?.value,
+    reason: reason,
+  );
 
-  Future<void> setDescription(String value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setTopic(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setName<T extends Channel>(String name, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setName(name), reason: reason);
 
-  Future<void> setCategory(Object value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setParentId(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setDescription<T extends Channel>(String value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setTopic(value), reason: reason);
 
-  Future<void> setPosition(int value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setPosition(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setCategory<T extends Channel>(Object value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setParentId(value), reason: reason);
 
-  Future<void> setNsfw(bool value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setNsfw(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setPosition<T extends Channel>(int value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setPosition(value), reason: reason);
 
-  Future<void> setArchived(bool value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setArchived(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setNsfw<T extends Channel>(bool value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setNsfw(value), reason: reason);
 
-  Future<void> setLocked(bool value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setLocked(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setArchived<T extends Channel>(bool value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setArchived(value), reason: reason);
 
-  Future<void> setRateLimitPerUser(Duration value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setRateLimitPerUser(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setLocked<T extends Channel>(bool value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setLocked(value), reason: reason);
+
+  Future<T> setRateLimitPerUser<T extends Channel>(
+    Duration value, {
+    String? reason,
+  }) => _update<T>(
+    ChannelBuilder(null)..setRateLimitPerUser(value),
+    reason: reason,
+  );
 
   /// Sets the time of inactivity after which a thread archives itself.
-  Future<void> setAutoArchiveDuration(Duration value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setAutoArchiveDuration(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
-
-  Future<void> setDefaultAutoArchiveDuration(
+  Future<T> setAutoArchiveDuration<T extends Channel>(
     Duration value, {
     String? reason,
-  }) async {
-    final builder = ChannelBuilder(null)..setDefaultAutoArchiveDuration(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  }) => _update<T>(
+    ChannelBuilder(null)..setAutoArchiveDuration(value),
+    reason: reason,
+  );
 
-  Future<void> setDefaultThreadRateLimitPerUser(
+  Future<T> setDefaultAutoArchiveDuration<T extends Channel>(
     Duration value, {
     String? reason,
-  }) async {
-    final builder = ChannelBuilder(null)
-      ..setDefaultThreadRateLimitPerUser(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  }) => _update<T>(
+    ChannelBuilder(null)..setDefaultAutoArchiveDuration(value),
+    reason: reason,
+  );
 
-  Future<void> setBitrate(int value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setBitrate(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setDefaultThreadRateLimitPerUser<T extends Channel>(
+    Duration value, {
+    String? reason,
+  }) => _update<T>(
+    ChannelBuilder(null)..setDefaultThreadRateLimitPerUser(value),
+    reason: reason,
+  );
 
-  Future<void> setUserLimit(int value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setUserLimit(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setBitrate<T extends Channel>(int value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setBitrate(value), reason: reason);
 
-  Future<void> setRtcRegion(String value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setRtcRegion(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setUserLimit<T extends Channel>(int value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setUserLimit(value), reason: reason);
 
-  Future<void> setVideoQuality(VideoQuality value, {String? reason}) async {
-    final builder = ChannelBuilder(null)..setVideoQualityMode(value);
-    await _datastore.channel.update(
-      id.value,
-      builder,
-      guildId: _guildId?.value,
-      reason: reason,
-    );
-  }
+  Future<T> setRtcRegion<T extends Channel>(String value, {String? reason}) =>
+      _update<T>(ChannelBuilder(null)..setRtcRegion(value), reason: reason);
+
+  Future<T> setVideoQuality<T extends Channel>(
+    VideoQuality value, {
+    String? reason,
+  }) => _update<T>(
+    ChannelBuilder(null)..setVideoQualityMode(value),
+    reason: reason,
+  );
 
   Future<T> send<T extends Message>({
     required MessageBuilder builder,

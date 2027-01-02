@@ -198,7 +198,7 @@ final class Member({
   /// ```dart
   /// await member.setNickname('new-nickname', reason: 'Testing');
   /// ```
-  Future<void> setNickname(String value, {String? reason}) =>
+  Future<Member> setNickname(String value, {String? reason}) =>
       _datastore.member.update(
         guildId: guildId.value,
         memberId: id.value,
@@ -236,7 +236,7 @@ final class Member({
   /// ```dart
   /// await member.exclude(duration: Duration(days: 7), reason: 'Testing');
   /// ```
-  Future<void> exclude({Duration? duration, String? reason}) => edit(
+  Future<Member> exclude({Duration? duration, String? reason}) => edit(
     MemberBuilder(
       exclude: Exclusion.set(duration: duration ?? _longestExclusion),
     ),
@@ -248,7 +248,7 @@ final class Member({
   /// ```dart
   /// await member.unExclude(reason: 'Testing');
   /// ```
-  Future<void> unExclude({String? reason}) =>
+  Future<Member> unExclude({String? reason}) =>
       edit(MemberBuilder(exclude: .remove), reason: reason);
 
   /// Edit the member. Only the values set on the builder are sent.
@@ -259,7 +259,7 @@ final class Member({
   ///   reason: 'Testing',
   /// );
   /// ```
-  Future<void> edit(MemberBuilder builder, {String? reason}) =>
+  Future<Member> edit(MemberBuilder builder, {String? reason}) =>
       _datastore.member.update(
         guildId: guildId.value,
         memberId: id.value,

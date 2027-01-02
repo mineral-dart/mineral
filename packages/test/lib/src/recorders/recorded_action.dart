@@ -69,6 +69,32 @@ final class const MemberEdited({
   String toString() => 'MemberEdited(member: $memberId, changes: $changes)';
 }
 
+/// A guild update produced by `guild.setName(...)` and the other setters.
+final class const GuildEdited({
+  required final String guildId,
+
+  /// The values sent to Discord, under their Discord names.
+  required final Map<String, dynamic> changes,
+  required final String? reason,
+}) extends RecordedAction {
+  @override
+  String toString() => 'GuildEdited(guild: $guildId, changes: $changes)';
+}
+
+/// A role update produced by `role.setName(...)`, `role.update(...)` and the
+/// other setters.
+final class const RoleEdited({
+  required final String guildId,
+  required final String roleId,
+
+  /// The values sent to Discord, under their Discord names.
+  required final Map<String, dynamic> changes,
+  required final String? reason,
+}) extends RecordedAction {
+  @override
+  String toString() => 'RoleEdited(role: $roleId, changes: $changes)';
+}
+
 /// A role assignment produced by `member.roles.add(...)`.
 final class const RoleAssigned({
   required final String guildId,
