@@ -106,7 +106,7 @@ final class _DataStore implements DataStoreContract {
 Map<String, dynamic> _payload({
   required ComponentType type,
   required bool guild,
-  Map<String, dynamic> resolved = const {},
+  Map<String, dynamic>? resolved = const {},
   List<String> values = const [],
 }) {
   return {
@@ -117,7 +117,7 @@ Map<String, dynamic> _payload({
       'component_type': type.value,
       'custom_id': 'menu',
       'values': values,
-      'resolved': resolved,
+      'resolved': ?resolved,
     },
     'channel_id': '1100000000000000003',
     'token': 'interaction-token',
@@ -258,6 +258,7 @@ void main() {
           _payload(
             type: .channelSelectMenu,
             guild: true,
+            values: ['1100000000000000020'],
             resolved: {
               'channels': {'1100000000000000020': {}},
             },
@@ -271,6 +272,31 @@ void main() {
       expect(log, ['event', 'component']);
       expect(events, [Event.guildChannelSelect]);
     });
+  });
+
+  group('a cleared menu', () {
+    for (final (type, guild, event) in <(ComponentType, bool, Event?)>[
+      (.userSelectMenu, true, .guildMemberSelect),
+      (.userSelectMenu, false, .privateUserSelect),
+      (.roleSelectMenu, true, .guildRoleSelect),
+      (.channelSelectMenu, true, .guildChannelSelect),
+      (.channelSelectMenu, false, null),
+      (.mentionableSelectMenu, true, .guildMentionableSelect),
+      (.mentionableSelectMenu, false, .privateMentionableSelect),
+      (.textSelectMenu, true, .guildTextSelect),
+    ]) {
+      for (final resolved in [null, const <String, dynamic>{}]) {
+        test('${type.name}, guild: $guild, resolved: $resolved', () async {
+          await packet.listen(
+            _msg(_payload(type: type, guild: guild, resolved: resolved)),
+            dispatch,
+          );
+
+          expect(events, [?event]);
+          expect(components.params.single[1], isEmpty);
+        });
+      }
+    }
   });
 
   group('wait', () {

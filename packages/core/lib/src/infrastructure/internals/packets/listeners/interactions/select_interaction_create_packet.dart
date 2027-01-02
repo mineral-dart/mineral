@@ -79,6 +79,11 @@ final class SelectInteractionCreatePacket({
       (String? customId) =>
           customId == null || CustomIdPattern(customId).matches(ctx.customId);
 
+  List<String> _pickedValues(Map<String, dynamic> payload) => List.from(
+    (payload['data'] as Map<String, dynamic>)['values'] as Iterable<dynamic>? ??
+        const [],
+  );
+
   /// Gives the choice to the handler that waits for it, else publishes the
   /// event with [emit], then calls the registered menu.
   Future<void> _deliver(
@@ -102,14 +107,9 @@ final class SelectInteractionCreatePacket({
     DispatchEvent dispatch,
   ) async {
     final guildId = payload['guild_id'] as String?;
-    final data = payload['data'] as Map<String, dynamic>;
-    final resolved = data['resolved'] as Map<String, dynamic>;
     final channels = guildId == null
         ? const <GuildChannel>[]
-        : await _pickedChannels(
-            guildId,
-            (resolved['channels'] as Map<String, dynamic>).keys,
-          );
+        : await _pickedChannels(guildId, _pickedValues(payload));
 
     await _deliver(
       ctx,
@@ -159,12 +159,9 @@ final class SelectInteractionCreatePacket({
   ) async {
     final interaction = InteractionPayload(_marshaller, _dataStore, payload);
     final guildId = payload['guild_id'] as String;
-    final data = payload['data'] as Map<String, dynamic>;
-    final resolvedData = data['resolved'] as Map<String, dynamic>;
-    final roleIds = (resolvedData['roles'] as Map<String, dynamic>).keys;
 
     final resolvedRoles = await Future.wait(
-      roleIds.map((id) => interaction.resolveRole(guildId, id)),
+      _pickedValues(payload).map((id) => interaction.resolveRole(guildId, id)),
     );
 
     await _deliver(
@@ -186,9 +183,7 @@ final class SelectInteractionCreatePacket({
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {
-    final data = payload['data'] as Map<String, dynamic>;
-    final resolvedData = data['resolved'] as Map<String, dynamic>;
-    final userIds = (resolvedData['users'] as Map<String, dynamic>).keys;
+    final userIds = _pickedValues(payload);
     final interaction = InteractionPayload(_marshaller, _dataStore, payload);
 
     final event = switch (ctx) {
@@ -245,17 +240,14 @@ final class SelectInteractionCreatePacket({
     DispatchEvent dispatch,
   ) async {
     final data = payload['data'] as Map<String, dynamic>;
-    final resolvedData = data['resolved'] as Map<String, dynamic>;
-    final values = List<String>.from(
-      data['values'] as Iterable<dynamic>? ?? [],
-    );
+    final resolved = data['resolved'] as Map<String, dynamic>?;
+    final users = resolved?['users'] as Map<String, dynamic>?;
+    final roles = resolved?['roles'] as Map<String, dynamic>?;
     final guildId = payload['guild_id'] as String?;
     final interaction = InteractionPayload(_marshaller, _dataStore, payload);
 
     final List<dynamic> mentionables = [];
-    for (final id in values) {
-      final users = resolvedData['users'] as Map<String, dynamic>?;
-      final roles = resolvedData['roles'] as Map<String, dynamic>?;
+    for (final id in _pickedValues(payload)) {
       if (users != null && users[id] != null) {
         final user = await interaction.resolveUser(id);
         if (user != null) {
@@ -293,9 +285,7 @@ final class SelectInteractionCreatePacket({
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {
-    final List<String> resolvedText = List.from(
-      (payload['data'] as Map<String, dynamic>)['values'] as Iterable<dynamic>,
-    );
+    final resolvedText = _pickedValues(payload);
 
     await _deliver(
       ctx,

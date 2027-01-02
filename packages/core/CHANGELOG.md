@@ -47,6 +47,11 @@ in `docs/specs/api-rules.md` of the repository.
   `ArgumentError` for any other class that is not a component and implements
   `Guarded` (#830).
 
+## Fixed
+
+- A member can clear a user, role, channel or mentionable menu: the handler gets an
+  empty list. The interaction used to fail (#831).
+
 # 5.5.0
 
 Minor release on top of 5.4.0. A bot can receive its interactions over HTTP, run
