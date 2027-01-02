@@ -64,6 +64,8 @@ in `docs/specs/api-rules.md` of the repository.
 
 - A member can clear a user, role, channel or mentionable menu: the handler gets an
   empty list. The interaction used to fail (#831).
+- The audit logs of a bulk delete and of a member prune reach `guildAuditLog`. They
+  were lost, because Discord sends their numbers as texts (#834).
 
 # 5.5.0
 

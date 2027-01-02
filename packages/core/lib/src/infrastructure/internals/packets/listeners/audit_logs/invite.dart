@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/audit_logs/audit_number.dart';
 
 Future<AuditLog> inviteCreateAuditLogHandler(
   Map<String, dynamic> json,
@@ -12,8 +13,8 @@ Future<AuditLog> inviteCreateAuditLogHandler(
     guildId: Snowflake.parse(json['guild_id']),
     userId: Snowflake.parse(json['user_id']),
     inviteCode: (changes[0] as Map<String, dynamic>)['new_value'] as String,
-    maxAge: options?['max_age'] as int? ?? 0,
-    maxUses: options?['max_uses'] as int? ?? 0,
+    maxAge: auditNumber(options?['max_age']),
+    maxUses: auditNumber(options?['max_uses']),
     temporary: options?['temporary'] as bool? ?? false,
     channelId: Snowflake.nullable(options?['channel_id'] as String?),
     ctx: ctx,
