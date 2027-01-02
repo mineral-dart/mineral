@@ -30,7 +30,7 @@ final class GuildSelectContext({
       return null;
     }
 
-    return _datastore.member.get(guildId.value, memberId!.value, force);
+    return _datastore.member.get(guildId.value, memberId!.value, force: force);
   }
 
   @override
@@ -42,7 +42,7 @@ final class GuildSelectContext({
     return _datastore.message.get<GuildMessage>(
       channelId!.value,
       messageId!.value,
-      force,
+      force: force,
       guildId: guildId.value,
     );
   }
@@ -52,11 +52,11 @@ final class GuildSelectContext({
       return null;
     }
 
-    return _datastore.channel.get<T>(channelId!.value, force);
+    return _datastore.channel.get<T>(channelId!.value, force: force);
   }
 
   Future<Guild?> resolveServer({bool force = false}) =>
-      _datastore.guild.get(guildId.value, force);
+      _datastore.guild.get(guildId.value, force: force);
 
   static Future<GuildSelectContext> fromMap(
     DataStoreContract datastore,

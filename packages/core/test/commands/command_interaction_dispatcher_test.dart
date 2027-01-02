@@ -21,7 +21,7 @@ MockDataStore _buildFakeDataStore() {
 
   // channel part: always returns null (no active DM / guild channel lookup)
   final channelPart = MockChannelPart();
-  when(() => channelPart.get<Channel>(any(), any()))
+  when(() => channelPart.get<Channel>(any(), force: any(named: 'force')))
       .thenAnswer((_) async => null);
   when(() => ds.channel).thenReturn(channelPart);
 
@@ -36,7 +36,7 @@ MockDataStore _buildFakeDataStore() {
 final class _FakeUserPart(final EntityContext _ctx)
     implements UserPartContract {
   @override
-  Future<User?> get(Object id, bool force) async {
+  Future<User?> get(Object id, {bool force = false}) async {
     return User(
       ctx: _ctx,
       id: Snowflake.parse(id.toString()),
@@ -68,7 +68,7 @@ final class _RecordingMemberPart(final Member _member)
   final List<String> calls = [];
 
   @override
-  Future<Member?> get(Object guildId, Object id, bool force) async {
+  Future<Member?> get(Object guildId, Object id, {bool force = false}) async {
     calls.add('$guildId/$id');
     return _member;
   }
@@ -79,9 +79,9 @@ final class _RecordingUserPart(final UserPartContract _inner)
   final List<String> calls = [];
 
   @override
-  Future<User?> get(Object id, bool force) {
+  Future<User?> get(Object id, {bool force = false}) {
     calls.add(id.toString());
-    return _inner.get(id, force);
+    return _inner.get(id, force: force);
   }
 }
 
@@ -445,7 +445,8 @@ void main() {
         final thrown = HttpStatusException(404, '');
         final ds = MockDataStore();
         final channelPart = MockChannelPart();
-        when(() => channelPart.get<Channel>(any(), any())).thenThrow(thrown);
+        when(() => channelPart.get<Channel>(any(), force: any(named: 'force')))
+            .thenThrow(thrown);
         when(() => ds.channel).thenReturn(channelPart);
         final failing = CommandInteractionDispatcher(
           manager,
@@ -692,7 +693,7 @@ void main() {
         final ds = MockDataStore();
         final ctx = buildCtx(dataStore: ds);
         final channelPart = MockChannelPart();
-        when(() => channelPart.get<Channel>(any(), any()))
+        when(() => channelPart.get<Channel>(any(), force: any(named: 'force')))
             .thenAnswer((_) async => null);
         memberPart = _RecordingMemberPart(_buildMember(ctx));
         userPart = _RecordingUserPart(_FakeUserPart(ctx));

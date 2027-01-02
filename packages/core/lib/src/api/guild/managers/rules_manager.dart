@@ -16,14 +16,14 @@ final class RulesManager(
   Future<Map<Snowflake, AutoModerationRule>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
-  }) => _datastore.rules.fetch(_guildId.value, force);
+  }) => _datastore.rules.fetch(_guildId.value, force: force);
 
   /// Get an auto moderation rule by its id, or `null` when it does not exist.
   /// ```dart
   /// final rule = await guild.settings.rulesManager.get('1091121140090535956');
   /// ```
-  Future<AutoModerationRule?> get(String id, {bool force = false}) =>
-      _datastore.rules.get(_guildId.value, id, force).nullIfNotFound();
+  Future<AutoModerationRule?> get(Object id, {bool force = false}) =>
+      _datastore.rules.get(_guildId.value, id, force: force).nullIfNotFound();
 
   /// Create an auto moderation rule.
   /// ```dart

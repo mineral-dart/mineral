@@ -28,7 +28,6 @@ final class PollAnswerVoteSerializer(
     final message = await _datastore.message.get<Message>(
       json['channel_id'] as Object,
       json['message_id'] as Object,
-      false,
       guildId: json['guild_id'],
     );
     Guild? guild;
@@ -41,7 +40,7 @@ final class PollAnswerVoteSerializer(
     }
 
     if (json['guild_id'] != null) {
-      guild = await _datastore.guild.get(json['guild_id'] as Object, false);
+      guild = await _datastore.guild.get(json['guild_id'] as Object);
     }
 
     return PollAnswerVote(

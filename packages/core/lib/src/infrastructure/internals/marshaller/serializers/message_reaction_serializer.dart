@@ -50,7 +50,7 @@ final class MessageReactionSerializer<T extends Message>(
       'author_id': object.channelId.value,
       'content': object.userId.value,
       'embeds': object.messageId.value,
-      'channel_id': object.channelId?.value,
+      'channel_id': object.channelId.value,
       'guild_id': object.emoji.id,
       'emoji': {
         'id': object.emoji.id,

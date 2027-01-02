@@ -20,14 +20,10 @@ final class AutomoderationActionExecutionPacket({
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
-    final guild = await _dataStore.guild.get(
-      payload['guild_id'] as String,
-      false,
-    );
+    final guild = await _dataStore.guild.get(payload['guild_id'] as String);
     final member = await _dataStore.member.get(
       payload['guild_id'] as String,
       payload['user_id'] as String,
-      false,
     );
 
     final triggerType = findInEnum(

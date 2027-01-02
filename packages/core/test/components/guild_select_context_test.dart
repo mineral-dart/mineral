@@ -10,8 +10,8 @@ final class _MessagePart implements MessagePartContract {
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     Object? guildId,
   }) async {
     requests.add((channelId: channelId, id: id));

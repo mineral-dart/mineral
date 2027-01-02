@@ -10,7 +10,10 @@ final class EmojiPart(super.marshaller, super.dataStore)
     extends BasePart
     implements EmojiPartContract {
   @override
-  Future<Map<Snowflake, Emoji>> fetch(Object guildId, bool force) async {
+  Future<Map<Snowflake, Emoji>> fetch(
+    Object guildId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/emojis',
@@ -30,7 +33,11 @@ final class EmojiPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Emoji?> get(Object guildId, Object emojiId, bool force) async {
+  Future<Emoji?> get(
+    Object guildId,
+    Object emojiId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final String key = marshaller.cacheKey.guildEmoji(
       parsedGuildId.value,
@@ -75,7 +82,7 @@ final class EmojiPart(super.marshaller, super.dataStore)
       body: {
         'name': name.replaceAll(' ', '_'),
         'image': image.base64,
-        'roles': roles.isNotEmpty ? roles : null,
+        'roles': roles.isNotEmpty ? [...roles.map(Snowflake.parse)] : null,
       },
       headers: {DiscordHeader.auditLogReason(reason)},
     );

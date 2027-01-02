@@ -81,7 +81,6 @@ void main() {
         final result = await part.get(
           '222222222222222222',
           '111111111111111111',
-          false,
         );
 
         expect(http.calls, hasLength(1));

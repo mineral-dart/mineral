@@ -1,3 +1,25 @@
+# 6.0.0
+
+Major release. The same verb now behaves the same way everywhere. The rules are
+in `docs/specs/api-rules.md` of the repository.
+
+## Before you upgrade
+
+- `reason` is always named. `ChannelMethods` and the `delete` and `update` of the
+  data store took it by position (#793):
+  `methods.setName('general', null)` becomes `methods.setName('general')`.
+- `channel.resolveServer()` reads the cache first, like every other `resolve`.
+  Pass `force: true` to ask Discord (#793).
+- `force` is a named parameter of `client.rest`, `false` by default (#793):
+  `client.rest.user.get(id, false)` becomes `client.rest.user.get(id)`.
+- A method takes an id as an `Object`: `String`, `Snowflake` or `int`. Your calls
+  do not change, `id.value` is no longer needed. A class that implements a part
+  of the data store, a test fake for instance, must accept `Object` (#793).
+- `Snowflake.nullable` throws an `ArgumentError` for a value that is not an id. It
+  used to return `null` (#793).
+- The analyzer reports a `!` or a `?.` on a `Snowflake` that cannot be `null`:
+  remove it (#793).
+
 # 5.5.0
 
 Minor release on top of 5.4.0. A bot can receive its interactions over HTTP, run

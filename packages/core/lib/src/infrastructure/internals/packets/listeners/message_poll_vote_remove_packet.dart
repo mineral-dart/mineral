@@ -17,7 +17,7 @@ final class MessagePollVoteRemovePacket({
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
-    final user = await _dataStore.user.get(payload['user_id'] as String, false);
+    final user = await _dataStore.user.get(payload['user_id'] as String);
 
     if (payload['guild_id'] != null) {
       await _guild(payload, user!, dispatch);
@@ -31,14 +31,10 @@ final class MessagePollVoteRemovePacket({
     User user,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(
-      payload['guild_id'] as String,
-      false,
-    );
+    final guild = await _dataStore.guild.get(payload['guild_id'] as String);
     final message = await _dataStore.message.get<GuildMessage>(
       payload['channel_id'] as String,
       payload['message_id'] as String,
-      false,
       guildId: guild.id.value,
     );
     final answer = await _dataStore.message.getPollVotes(
@@ -62,7 +58,6 @@ final class MessagePollVoteRemovePacket({
     final message = await _dataStore.message.get(
       payload['channel_id'] as String,
       payload['message_id'] as String,
-      false,
     );
     final answer = await _dataStore.message.getPollVotes(
       null,

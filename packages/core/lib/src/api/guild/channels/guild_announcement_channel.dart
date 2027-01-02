@@ -35,13 +35,13 @@ final class GuildAnnouncementChannel(
   }
 
   Future<void> setDescription(String description, {String? reason}) =>
-      methods.setDescription(description, reason);
+      methods.setDescription(description, reason: reason);
 
-  Future<void> setCategory(String categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason);
+  Future<void> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory(categoryId, reason: reason);
 
   Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason);
+      methods.setNsfw(nsfw, reason: reason);
 
   @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>

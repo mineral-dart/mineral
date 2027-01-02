@@ -68,10 +68,10 @@ final class MessageCommandContext({
 
     final channelId = payload['channel_id'] as String?;
     final guild = guildId != null
-        ? datastore.guild.get(guildId, false)
+        ? datastore.guild.get(guildId)
         : Future<Guild?>.value();
     final channel = channelId != null
-        ? datastore.channel.get(channelId, false)
+        ? datastore.channel.get(channelId)
         : Future<Channel?>.value();
     await Future.wait([guild, channel]);
 

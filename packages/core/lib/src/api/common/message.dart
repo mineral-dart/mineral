@@ -82,7 +82,7 @@ abstract interface class BaseMessage {
   /// ```dart
   /// final forwarded = await message.forward<Message>(targetChannelId);
   /// ```
-  Future<T> forward<T extends Message>(Snowflake targetChannelId);
+  Future<T> forward<T extends Message>(Object targetChannelId);
 
   /// Pins the message in its channel.
   Future<void> pin();
@@ -203,28 +203,28 @@ final class Message(
   @override
   Future<Member> resolveMember({bool force = false}) async {
     final member = await _datastore.member.get(
-      guildId!.value,
+      guildId.value,
       authorId!.value,
-      force,
+      force: force,
     );
     return member!;
   }
 
   @override
   Future<User> resolveUser({bool force = false}) async {
-    final user = await _datastore.user.get(authorId!.value, force);
+    final user = await _datastore.user.get(authorId!.value, force: force);
     return user!;
   }
 
   @override
   Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(channelId.value, false);
+    final channel = await _datastore.channel.get<T>(channelId.value);
     return channel!;
   }
 
   @override
   Future<Guild> resolveServer({bool force = false}) =>
-      _datastore.guild.get(guildId!.value, force);
+      _datastore.guild.get(guildId.value, force: force);
 
   @override
   Future<T> reply<T extends Message>(MessageBuilder builder) async {
@@ -237,7 +237,7 @@ final class Message(
   }
 
   @override
-  Future<T> forward<T extends Message>(Snowflake targetChannelId) async {
+  Future<T> forward<T extends Message>(Object targetChannelId) async {
     return _datastore.message.forward<T>(
       targetChannelId,
       messageId: id,
@@ -325,7 +325,7 @@ final class Message(
   ) => _datastore.thread.createFromMessage<T>(
     guildId.value,
     channelId.value,
-    id?.value,
+    id.value,
     builder,
   );
 }

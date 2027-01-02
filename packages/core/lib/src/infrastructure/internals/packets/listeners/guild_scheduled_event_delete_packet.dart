@@ -22,7 +22,6 @@ final class GuildScheduledEventDeletePacket({
   ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final event = await _marshaller.serializers.scheduledEvent.serialize(raw);

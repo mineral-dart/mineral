@@ -179,7 +179,7 @@ final class CommandInteractionDispatcher(
               !interaction.isResolvedOutsideGuild(value! as String) =>
         await interaction.resolveMember(guildId, value as String),
       .user => await interaction.resolveUser(value! as String),
-      .channel => await _dataStore.channel.get(value! as String, false),
+      .channel => await _dataStore.channel.get(value! as String),
       .role when guildId != null => await interaction.resolveRole(
         guildId,
         value! as String,

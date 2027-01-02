@@ -32,8 +32,8 @@ abstract class GuildChannel implements Channel {
   bool get isObfuscated => properties.isObfuscated;
 
   /// Resolves the [Guild] the channel belongs to.
-  Future<Guild> resolveServer({bool force = true}) =>
-      _dataStore.guild.get(guildId.value, force);
+  Future<Guild> resolveServer({bool force = false}) =>
+      _dataStore.guild.get(guildId.value, force: force);
 
   /// Resolves the parent [GuildCategoryChannel], or `null` when the channel
   /// has no category.
@@ -43,7 +43,10 @@ abstract class GuildChannel implements Channel {
       return null;
     }
 
-    final channel = await _dataStore.channel.get<Channel>(id.value, force);
+    final channel = await _dataStore.channel.get<Channel>(
+      id.value,
+      force: force,
+    );
     return channel is GuildCategoryChannel ? channel : null;
   }
 
@@ -57,12 +60,12 @@ abstract class GuildChannel implements Channel {
       );
 
   Future<void> setName(String name, {String? reason}) =>
-      methods.setName(name, reason);
+      methods.setName(name, reason: reason);
 
   Future<void> setPosition(int position, {String? reason}) =>
-      methods.setPosition(position, reason);
+      methods.setPosition(position, reason: reason);
 
-  Future<void> delete({String? reason}) => methods.delete(reason);
+  Future<void> delete({String? reason}) => methods.delete(reason: reason);
 
   /// Creates the permission overwrite of a role or a member, or replaces the
   /// one it already has in this channel. The other overwrites are kept.
@@ -81,14 +84,14 @@ abstract class GuildChannel implements Channel {
   Future<void> setPermissionOverwrite(
     ChannelPermissionOverwrite overwrite, {
     String? reason,
-  }) => methods.setPermissionOverwrite(overwrite, reason);
+  }) => methods.setPermissionOverwrite(overwrite, reason: reason);
 
   /// Removes the permission overwrite of the role or member [id].
   /// ```dart
   /// await channel.removePermissionOverwrite(member.id);
   /// ```
-  Future<void> removePermissionOverwrite(Snowflake id, {String? reason}) =>
-      methods.removePermissionOverwrite(id, reason);
+  Future<void> removePermissionOverwrite(Object id, {String? reason}) =>
+      methods.removePermissionOverwrite(id, reason: reason);
 
   @override
   T cast<T extends Channel>() => this as T;

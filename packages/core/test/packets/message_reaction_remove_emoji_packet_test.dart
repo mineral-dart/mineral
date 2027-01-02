@@ -26,8 +26,8 @@ class _FakeMessagePart(final Message _message)
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object messageId,
-    bool force, {
+    Object messageId, {
+    bool force = false,
     Object? guildId,
   }) async => _message as T?;
 }

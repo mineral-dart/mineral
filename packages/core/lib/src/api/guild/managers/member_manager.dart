@@ -21,7 +21,7 @@ final class MemberManager(
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
   }) async {
-    final members = await _datastore.member.fetch(_guildId.value, force);
+    final members = await _datastore.member.fetch(_guildId.value, force: force);
     return MemberRecord(members);
   }
 
@@ -29,8 +29,8 @@ final class MemberManager(
   /// ```dart
   /// final member = await guild.members.get('1091121140090535956');
   /// ```
-  Future<Member?> get(String id, {bool force = false}) =>
-      _datastore.member.get(_guildId.value, id, force).nullIfNotFound();
+  Future<Member?> get(Object id, {bool force = false}) =>
+      _datastore.member.get(_guildId.value, id, force: force).nullIfNotFound();
 
   /// Update the current member of the guild.
   /// ```dart

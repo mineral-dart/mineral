@@ -110,7 +110,7 @@ void main() {
           FakeResponse<Map<String, dynamic>>(200, webhookResponse()),
         ]);
 
-        final result = await webhook.get('111111111111111111', false);
+        final result = await webhook.get('111111111111111111');
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('GET'));

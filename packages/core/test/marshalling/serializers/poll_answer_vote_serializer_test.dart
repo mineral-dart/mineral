@@ -19,8 +19,8 @@ final class _MessagePart(final Future<Message> Function() _build)
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     Object? guildId,
   }) async {
     requested.add((channelId, id));
@@ -37,7 +37,7 @@ final class _GuildPart(final Guild Function() _build)
   final List<Object> requested = [];
 
   @override
-  Future<Guild> get(Object id, bool force) async {
+  Future<Guild> get(Object id, {bool force = false}) async {
     requested.add(id);
     return _build();
   }

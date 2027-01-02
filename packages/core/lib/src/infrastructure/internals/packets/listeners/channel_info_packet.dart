@@ -30,7 +30,7 @@ final class ChannelInfoPacket({
     final Guild guild;
     final List<ChannelInfo> channels;
     try {
-      guild = await _dataStore.guild.get(guildId, false);
+      guild = await _dataStore.guild.get(guildId);
       channels = rawChannels.cast<Map<String, dynamic>>().map((raw) {
         final seconds = raw['voice_start_time'] as int?;
         return ChannelInfo(

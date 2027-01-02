@@ -46,7 +46,7 @@ final class WebhookPart(
   }
 
   @override
-  Future<Webhook?> get(Object id, bool force) async {
+  Future<Webhook?> get(Object id, {bool force = false}) async {
     final cacheKey = marshaller.cacheKey.webhook(id);
 
     final cached = await marshaller.cache?.get(cacheKey);

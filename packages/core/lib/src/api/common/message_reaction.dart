@@ -53,7 +53,7 @@ final class MessageReaction({
   /// ```
   @override
   Future<User> resolveUser() async {
-    final user = await _datastore.user.get(userId.value, true);
+    final user = await _datastore.user.get(userId.value, force: true);
     return user!;
   }
 
@@ -63,7 +63,7 @@ final class MessageReaction({
   /// ```
   @override
   Future<Member?> resolveMember() =>
-      _datastore.member.get(guildId!.value, userId.value, true);
+      _datastore.member.get(guildId!.value, userId.value, force: true);
 
   /// Get related [GuildVoiceChannel]
   /// ```dart
@@ -71,7 +71,10 @@ final class MessageReaction({
   /// ```
   @override
   Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(channelId.value, true);
+    final channel = await _datastore.channel.get<T>(
+      channelId.value,
+      force: true,
+    );
     return channel!;
   }
 
@@ -84,7 +87,7 @@ final class MessageReaction({
     final message = await _datastore.message.get<T>(
       channelId.value,
       messageId.value,
-      force,
+      force: force,
       guildId: guildId?.value,
     );
     return message!;

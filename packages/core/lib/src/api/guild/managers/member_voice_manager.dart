@@ -200,14 +200,18 @@ final class MemberVoiceManager(
   Future<void> update({
     bool? mute,
     bool? deafen,
-    String? channelId,
+    Object? channelId,
     String? reason,
   }) async {
     await _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
-      payload: {'mute': ?mute, 'deaf': ?deafen, 'channel_id': ?channelId},
+      payload: {
+        'mute': ?mute,
+        'deaf': ?deafen,
+        'channel_id': ?Snowflake.nullable(channelId),
+      },
     );
   }
 
@@ -216,7 +220,7 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.move('1163041637497307176', reason: 'Testing');
   /// ```
-  Future<void> move(String channelId, {String? reason}) async {
+  Future<void> move(Object channelId, {String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
       return;
@@ -226,7 +230,7 @@ final class MemberVoiceManager(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
-      payload: {'channel_id': channelId},
+      payload: {'channel_id': Snowflake.parse(channelId)},
     );
   }
 

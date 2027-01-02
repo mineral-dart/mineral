@@ -37,10 +37,7 @@ final class GlobalCommandContext({
       version: payload['version'] as int,
       details: InteractionDetails(payload),
       user: user,
-      channel: await datastore.channel.get(
-        payload['channel_id'] as String,
-        false,
-      ),
+      channel: await datastore.channel.get(payload['channel_id'] as String),
     );
   }
 }

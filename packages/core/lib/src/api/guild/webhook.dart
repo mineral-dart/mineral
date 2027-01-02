@@ -31,14 +31,14 @@ final class Webhook({
     if (channelId == null) {
       return null;
     }
-    return _datastore.channel.get<T>(channelId!.value, false);
+    return _datastore.channel.get<T>(channelId!.value);
   }
 
   Future<User?> resolveOwner() async {
     if (userId == null) {
       return null;
     }
-    return _datastore.user.get(userId!.value, false);
+    return _datastore.user.get(userId!.value);
   }
 
   Future<Webhook?> update({

@@ -9,7 +9,7 @@ final class UserPart(super.marshaller, super.dataStore)
     extends BasePart
     implements UserPartContract {
   @override
-  Future<User?> get(Object id, bool force) async {
+  Future<User?> get(Object id, {bool force = false}) async {
     final userId = Snowflake.parse(id);
     final String key = marshaller.cacheKey.user(userId.value);
 

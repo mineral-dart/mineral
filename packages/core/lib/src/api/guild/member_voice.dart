@@ -14,11 +14,11 @@ final class MemberVoice(
   /// ```dart
   /// await member.voice.move(channelId, reason: 'Testing');
   /// ```
-  Future<void> move(Snowflake channelId, {String? reason}) async {
+  Future<void> move(Object channelId, {String? reason}) async {
     await _memberMethods.update(
       guildId: _member.guildId.value,
       memberId: _member.id.value,
-      payload: {'channel_id': channelId},
+      payload: {'channel_id': Snowflake.parse(channelId)},
       reason: reason,
     );
   }

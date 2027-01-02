@@ -26,7 +26,7 @@ void main() {
 
     group('delete', () {
       test('sends DELETE to /invites/:code', () async {
-        await invite.delete('abc123', null);
+        await invite.delete('abc123', reason: null);
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('DELETE'));

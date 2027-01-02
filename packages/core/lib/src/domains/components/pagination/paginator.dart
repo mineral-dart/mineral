@@ -84,8 +84,10 @@ abstract class Paginator implements InteractiveButton {
   /// Only [ownerId] can change the page, or everyone without it. [argument] is
   /// given back to [load] for every page. It cannot contain `:`, `{` or `}`, and
   /// is limited by the 100 characters of a custom id.
-  Future<MessageBuilder> open({Snowflake? ownerId, String? argument}) =>
-      _render(ownerId?.value, PageRequest(0, argument: argument));
+  Future<MessageBuilder> open({Object? ownerId, String? argument}) => _render(
+    Snowflake.nullable(ownerId)?.value,
+    PageRequest(0, argument: argument),
+  );
 
   /// A button that replaces its message with the first page, for everyone.
   @override

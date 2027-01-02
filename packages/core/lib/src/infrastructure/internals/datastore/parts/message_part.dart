@@ -38,12 +38,9 @@ final class MessagePart(
     return message;
   }
 
-  Future<Snowflake?> _guildOf(Snowflake channelId) async {
+  Future<Snowflake?> _guildOf(Object channelId) async {
     try {
-      final channel = await dataStore.channel.get<Channel>(
-        channelId.value,
-        false,
-      );
+      final channel = await dataStore.channel.get<Channel>(channelId);
       return channel is GuildChannel ? channel.guildId : null;
     } on HttpStatusException {
       return null;
@@ -53,16 +50,16 @@ final class MessagePart(
   @override
   Future<Map<Snowflake, T>> fetch<T extends BaseMessage>(
     Object channelId, {
-    Snowflake? around,
-    Snowflake? before,
-    Snowflake? after,
+    Object? around,
+    Object? before,
+    Object? after,
     int? limit,
     Object? guildId,
   }) async {
     final query = {
-      if (around != null) 'around': around.value,
-      if (before != null) 'before': before.value,
-      if (after != null) 'after': after.value,
+      if (around != null) 'around': '$around',
+      if (before != null) 'before': '$before',
+      if (after != null) 'after': '$after',
       if (limit != null) 'limit': '$limit',
     };
 
@@ -84,8 +81,8 @@ final class MessagePart(
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object id,
-    bool force, {
+    Object id, {
+    bool force = false,
     Object? guildId,
   }) async {
     final messageId = Snowflake.parse(id);
@@ -179,7 +176,7 @@ final class MessagePart(
   }
 
   @override
-  Future<void> pin(Snowflake channelId, Snowflake id) async {
+  Future<void> pin(Object channelId, Object id) async {
     final req = Request.json(
       endpoint:
           '/channels/${idSegment(channelId)}/messages/pins/${idSegment(id)}',
@@ -188,7 +185,7 @@ final class MessagePart(
   }
 
   @override
-  Future<void> unpin(Snowflake channelId, Snowflake id) async {
+  Future<void> unpin(Object channelId, Object id) async {
     final req = Request.json(
       endpoint:
           '/channels/${idSegment(channelId)}/messages/pins/${idSegment(id)}',
@@ -197,7 +194,7 @@ final class MessagePart(
   }
 
   @override
-  Future<void> crosspost(Snowflake channelId, Snowflake id) async {
+  Future<void> crosspost(Object channelId, Object id) async {
     final req = Request.json(
       endpoint:
           '/channels/${idSegment(channelId)}/messages/${idSegment(id)}/crosspost',
@@ -206,11 +203,7 @@ final class MessagePart(
   }
 
   @override
-  Future<void> delete(
-    Snowflake channelId,
-    Snowflake id, {
-    String? reason,
-  }) async {
+  Future<void> delete(Object channelId, Object id, {String? reason}) async {
     final req = Request.json(
       endpoint: '/channels/${idSegment(channelId)}/messages/${idSegment(id)}',
       headers: {DiscordHeader.auditLogReason(reason)},
@@ -220,8 +213,8 @@ final class MessagePart(
 
   @override
   Future<void> bulkDelete(
-    Snowflake channelId,
-    List<Snowflake> ids, {
+    Object channelId,
+    List<Object> ids, {
     String? reason,
   }) async {
     final req = Request.json(
@@ -254,8 +247,8 @@ final class MessagePart(
 
   @override
   Future<T> send<T extends Message>(
-    String? guildId,
-    String channelId,
+    Object? guildId,
+    Object channelId,
     MessageBuilder builder,
   ) async {
     final (components, files) = makeAttachmentFromBuilder(builder);
@@ -285,8 +278,8 @@ final class MessagePart(
 
   @override
   Future<R> reply<T extends Channel, R extends Message>(
-    Snowflake id,
-    Snowflake channelId,
+    Object id,
+    Object channelId,
     MessageBuilder builder, {
     Object? guildId,
   }) async {
@@ -296,7 +289,10 @@ final class MessagePart(
     final payload = {
       'flags': MessageFlagType.isComponentV2.value,
       'components': components,
-      'message_reference': {'message_id': id, 'channel_id': channelId},
+      'message_reference': {
+        'message_id': Snowflake.parse(id),
+        'channel_id': Snowflake.parse(channelId),
+      },
       if (mentions != null) 'allowed_mentions': mentions.toJson(),
     };
 
@@ -315,20 +311,20 @@ final class MessagePart(
 
   @override
   Future<T> forward<T extends Message>(
-    Snowflake targetChannelId, {
-    required Snowflake messageId,
-    required Snowflake sourceChannelId,
-    Snowflake? guildId,
+    Object targetChannelId, {
+    required Object messageId,
+    required Object sourceChannelId,
+    Object? guildId,
   }) async {
     final ref = <String, dynamic>{
       'type': 1,
-      'message_id': messageId.value,
-      'channel_id': sourceChannelId.value,
-      if (guildId != null) 'guild_id': guildId.value,
+      'message_id': Snowflake.parse(messageId),
+      'channel_id': Snowflake.parse(sourceChannelId),
+      if (guildId != null) 'guild_id': Snowflake.parse(guildId),
     };
 
     final req = Request.json(
-      endpoint: '/channels/${idSegment(targetChannelId.value)}/messages',
+      endpoint: '/channels/${idSegment(targetChannelId)}/messages',
       body: {'message_reference': ref},
     );
 
@@ -342,7 +338,7 @@ final class MessagePart(
 
   @override
   Future<T> sendPoll<T extends Message>(
-    String channelId,
+    Object channelId,
     Poll poll, {
     Object? guildId,
   }) async {
@@ -357,21 +353,21 @@ final class MessagePart(
 
   @override
   Future<PollAnswerVote> getPollVotes(
-    Snowflake? guildId,
-    Snowflake channelId,
-    Snowflake messageId,
+    Object? guildId,
+    Object channelId,
+    Object messageId,
     int answerId,
   ) async {
     final req = Request.json(
       endpoint:
-          '/channels/${idSegment(channelId.value)}/polls/${idSegment(messageId.value)}/answers/${idSegment(answerId)}',
+          '/channels/${idSegment(channelId)}/polls/${idSegment(messageId)}/answers/${idSegment(answerId)}',
     );
     final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
 
     body['id'] = answerId;
-    body['message_id'] = messageId.value;
-    body['channel_id'] = channelId.value;
-    body['guild_id'] = guildId?.value;
+    body['message_id'] = Snowflake.parse(messageId).value;
+    body['channel_id'] = Snowflake.parse(channelId).value;
+    body['guild_id'] = Snowflake.nullable(guildId)?.value;
 
     final answerPayload = await marshaller.serializers.pollAnswerVote.normalize(
       body,

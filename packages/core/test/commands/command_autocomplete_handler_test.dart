@@ -517,7 +517,7 @@ void main() {
 
       test('still calls the handler when a lookup throws', () async {
         final guildPart = _MockGuildPart();
-        when(() => guildPart.get(any(), any()))
+        when(() => guildPart.get(any(), force: any(named: 'force')))
             .thenAnswer((_) async => throw Exception('rate limited'));
         when(() => fakeDataStore.guild).thenReturn(guildPart);
 

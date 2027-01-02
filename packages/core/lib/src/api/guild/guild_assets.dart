@@ -27,7 +27,7 @@ final class GuildAsset(
   Future<void> setIcon(File icon, {String? reason}) async {
     await _datastore.guild.update(guildId.value, {
       'icon': Image.file(icon).base64,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the guild's banner.
@@ -38,7 +38,7 @@ final class GuildAsset(
   Future<void> setBanner(File banner, {String? reason}) async {
     await _datastore.guild.update(guildId.value, {
       'banner': Image.file(banner).base64,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the guild's splash.
@@ -49,7 +49,7 @@ final class GuildAsset(
   Future<void> setSplash(File splash, {String? reason}) async {
     await _datastore.guild.update(guildId.value, {
       'splash': Image.file(splash).base64,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the guild's discovery splash.
@@ -63,6 +63,6 @@ final class GuildAsset(
   }) async {
     await _datastore.guild.update(guildId.value, {
       'discovery_splash': Image.file(discoverySplash).base64,
-    }, reason);
+    }, reason: reason);
   }
 }

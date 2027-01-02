@@ -23,10 +23,7 @@ final class ThreadCreatePacket({
   ) async {
     final payload = message.payload as Map<String, dynamic>;
 
-    final guild = await _dataStore.guild.get(
-      payload['guild_id'] as Object,
-      false,
-    );
+    final guild = await _dataStore.guild.get(payload['guild_id'] as Object);
     final thread = await _marshaller.serializers.channels.serialize(threadRaw);
 
     dispatch<GuildThreadCreateArgs>(

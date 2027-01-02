@@ -73,7 +73,7 @@ final class const AutocompleteContext({
       guildId == null ? interaction.user : Future<User?>.value(),
       guildId != null
           ? _lookup(
-              () => datastore.guild.get(guildId, false),
+              () => datastore.guild.get(guildId),
               logger,
               'guild $guildId',
             )

@@ -20,7 +20,7 @@ final class ApplicationEmojiManager(
   /// ```dart
   /// final emoji = await bot.emojis.get('1234567890');
   /// ```
-  Future<Emoji?> get(String id) => _datastore.applicationEmoji
+  Future<Emoji?> get(Object id) => _datastore.applicationEmoji
       .get(_applicationId.value, id)
       .nullIfNotFound();
 
@@ -35,13 +35,13 @@ final class ApplicationEmojiManager(
   /// ```dart
   /// await bot.emojis.update('1234567890', name: 'new_name');
   /// ```
-  Future<Emoji?> update(String id, {required String name}) =>
+  Future<Emoji?> update(Object id, {required String name}) =>
       _datastore.applicationEmoji.update(_applicationId.value, id, name);
 
   /// Delete an application emoji.
   /// ```dart
   /// await bot.emojis.delete('1234567890');
   /// ```
-  Future<void> delete(String id) =>
+  Future<void> delete(Object id) =>
       _datastore.applicationEmoji.delete(_applicationId.value, id);
 }

@@ -32,7 +32,11 @@ final class RoleCreateAuditLog({
   this : super(.roleCreate, guildId, userId);
 
   Future<Role> resolveRole({bool force = false}) async {
-    final role = await _datastore.role.get(guildId.value, roleId.value, force);
+    final role = await _datastore.role.get(
+      guildId.value,
+      roleId.value,
+      force: force,
+    );
     return role!;
   }
 }
@@ -87,7 +91,11 @@ final class RoleUpdateAuditLog({
   }
 
   Future<Role> resolveRole({bool force = false}) async {
-    final role = await _datastore.role.get(guildId.value, roleId.value, force);
+    final role = await _datastore.role.get(
+      guildId.value,
+      roleId.value,
+      force: force,
+    );
     return role!;
   }
 

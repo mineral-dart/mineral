@@ -111,7 +111,8 @@ class _FakeMemberPart(final Member _member)
     extends Mock
     implements MemberPartContract {
   @override
-  Future<Member?> get(Object guildId, Object id, bool force) async => _member;
+  Future<Member?> get(Object guildId, Object id, {bool force = false}) async =>
+      _member;
 }
 
 // ── Shard message factories ───────────────────────────────────────────────────

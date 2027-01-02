@@ -30,7 +30,7 @@ void main() {
 
     group('delete', () {
       test('sends DELETE to /guilds/:id', () async {
-        await guild.delete('222', null);
+        await guild.delete('222', reason: null);
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('DELETE'));
@@ -41,7 +41,7 @@ void main() {
         http = FakeHttpClient([403]);
         guild = GuildPart(FakeMarshaller(), FakeDataStore(http));
 
-        await expectLater(guild.delete('222', null), _throwsForbidden);
+        await expectLater(guild.delete('222', reason: null), _throwsForbidden);
       });
     });
 
@@ -51,7 +51,7 @@ void main() {
         guild = GuildPart(FakeMarshaller(), FakeDataStore(http));
 
         await expectLater(
-          guild.update('222', {'name': 'renamed'}, null),
+          guild.update('222', {'name': 'renamed'}, reason: null),
           _throwsForbidden,
         );
       });

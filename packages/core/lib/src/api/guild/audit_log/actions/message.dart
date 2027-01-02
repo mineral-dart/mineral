@@ -36,7 +36,7 @@ final class MessagePinAuditLog({
     final message = await _datastore.message.get<GuildMessage>(
       channelId!.value,
       messageId.value,
-      force,
+      force: force,
       guildId: guildId.value,
     );
     return message!;
@@ -58,7 +58,7 @@ final class MessageUnpinAuditLog({
     final message = await _datastore.message.get<GuildMessage>(
       channelId!.value,
       messageId.value,
-      force,
+      force: force,
       guildId: guildId.value,
     );
     return message!;

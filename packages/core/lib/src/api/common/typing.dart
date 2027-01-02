@@ -38,7 +38,7 @@ final class Typing({
   /// Parameters:
   /// - [force] Whether to force fetch the user from the API instead of cache. Defaults to false.
   Future<User?> resolveUser({bool force = false}) {
-    return _datastore.user.get(userId.value, force);
+    return _datastore.user.get(userId.value, force: force);
   }
 
   /// Resolves the member who is typing.
@@ -55,7 +55,7 @@ final class Typing({
   /// Parameters:
   /// - [force] Whether to force fetch the member from the API instead of cache. Defaults to false.
   Future<Member?> resolveMember({bool force = false}) {
-    return _datastore.member.get(guildId!.value, userId.value, force);
+    return _datastore.member.get(guildId!.value, userId.value, force: force);
   }
 
   /// Resolves the guild where the typing occurred.
@@ -71,7 +71,7 @@ final class Typing({
   /// Parameters:
   /// - [force] Whether to force fetch the guild from the API instead of cache. Defaults to false.
   Future<Guild?> resolveServer({bool force = false}) {
-    return _datastore.guild.get(guildId!.value, force);
+    return _datastore.guild.get(guildId!.value, force: force);
   }
 
   /// Resolves the channel where the typing occurred.
@@ -88,7 +88,10 @@ final class Typing({
   /// - [force] Whether to force fetch the channel from the API instead of cache. Defaults to false.
   /// - [T] The type of channel to resolve. Must extend [Channel].
   Future<T> resolveChannel<T extends Channel>({bool force = false}) async {
-    final channel = await _datastore.channel.get<T>(channelId.value, force);
+    final channel = await _datastore.channel.get<T>(
+      channelId.value,
+      force: force,
+    );
     return channel!;
   }
 }

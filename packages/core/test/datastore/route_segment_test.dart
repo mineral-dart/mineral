@@ -52,7 +52,7 @@ void main() {
       final part = ChannelPart(FakeMarshaller(), dataStore);
 
       await expectLater(
-        part.delete('1/../../guilds/2', null),
+        part.delete('1/../../guilds/2', reason: null),
         throwsArgumentError,
       );
       expect(http.calls, isEmpty);
@@ -61,7 +61,7 @@ void main() {
     test('an invite code with a slash stays in its segment', () async {
       final part = InvitePart(FakeMarshaller(), dataStore);
 
-      await part.delete('abc/target-users', null);
+      await part.delete('abc/target-users', reason: null);
 
       expect(http.calls.single.path, '/invites/abc%2Ftarget-users');
     });

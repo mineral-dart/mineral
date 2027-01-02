@@ -15,7 +15,7 @@ dev_dependencies:
   test: ^1.28.0
 ```
 
-`mineral_test` uses the internals of `mineral`, so each of its releases accepts one minor version of `mineral`: `0.1.0` works with `mineral` 5.5.
+`mineral_test` uses the internals of `mineral`, so each of its releases accepts one minor version of `mineral`: `0.2.0` works with `mineral` 6.0.
 
 ---
 

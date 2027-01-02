@@ -22,7 +22,6 @@ final class GuildRoleCreatePacket({
   ) async {
     final guild = await _dataStore.guild.get(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final role = await _marshaller.serializers.role.serialize(rawRole);

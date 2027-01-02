@@ -23,7 +23,6 @@ final class ChannelPinsUpdatePacket({
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final channel = await _dataStore.channel.get(
       message.payload['channel_id'] as Object,
-      false,
     );
 
     return switch (channel) {
@@ -39,7 +38,7 @@ final class ChannelPinsUpdatePacket({
     GuildChannel channel,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(channel.guildId.value, false);
+    final guild = await _dataStore.guild.get(channel.guildId.value);
 
     dispatch<GuildChannelPinsUpdateArgs>(
       event: .guildChannelPinsUpdate,

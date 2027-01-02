@@ -19,7 +19,6 @@ final class PresenceUpdatePacket({required final DataStoreContract _dataStore})
     final member = await _dataStore.member.get(
       payload['guild_id'] as Object,
       (payload['user'] as Map<String, dynamic>)['id'] as Object,
-      false,
     );
     final presence = Presence.fromJson(payload);
 
