@@ -79,7 +79,7 @@ final class Simulator(
     await _pipeline.send('GUILD_MEMBER_ADD', member.toRawJson());
 
     for (final listener in _registry.memberJoinListeners()) {
-      await _runEvent('guildMemberAdd', () => listener.handle(member, guild));
+      await _runEvent('guildMemberAdd', () => listener.handle(guild, member));
     }
   }
 

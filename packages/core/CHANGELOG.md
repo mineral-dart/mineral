@@ -127,6 +127,24 @@ The API changes:
 - `GuildSelectContext.fromMap` and `PrivateSelectContext.fromMap` take a
   `MarshallerContract` first, and `resolveChannel` of a button no longer throws
   for a missing channel (#866).
+- The guild is the first argument of every event that gives one (#867):
+  `guildMemberAdd`, `guildMemberRemove`, `guildBanAdd`, `guildBanRemove`,
+  `guildEmojisUpdate`, `guildThreadDelete`, `guildThreadListSync` and the three
+  `guildThreadMember` events. `handle(Member member, Guild guild)` becomes
+  `handle(Guild guild, Member member)`, and the same for the `client.events.guild`
+  methods.
+- `guildThreadMemberUpdate`, `Add` and `Remove` give `guild`, `thread`, then
+  `member`, and `guildThreadCreate` names its second argument `thread`, not
+  `channel` (#867).
+- `GuildRolesCreateEvent`, `GuildRolesUpdateEvent` and `GuildRolesDeleteEvent`
+  become `GuildRoleCreateEvent`, `GuildRoleUpdateEvent` and `GuildRoleDeleteEvent`
+  (#867).
+- `client.events.guild.selectChannel`, `selectRole`, `selectMember` and
+  `selectText` become `channelSelect`, `roleSelect`, `memberSelect` and
+  `textSelect`, and `client.events.private.selectUser` and `selectText` become
+  `userSelect` and `textSelect` (#867).
+- The mentionables of `guildMentionableSelect` are a `List<Object>`, and those of
+  `privateMentionableSelect` a `List<User>`, in place of a `List<dynamic>` (#867).
 
 ## Added
 
@@ -135,6 +153,8 @@ The API changes:
 - `ClientBuilder.setShards` to run the shards in several processes (#768).
 - `waitForMessage`, `waitForButton` and `waitForSelect` in the command and
   component contexts (#766).
+- `client.events.guild.mentionableSelect` and `client.events.private.mentionableSelect`
+  (#867).
 - `addCollapsible` and `addOverflowMenu` on `MessageBuilder`, `addColorPicker` on
   `ModalBuilder`, and a `size` for `Thumbnail` (#765).
 - `client.health` gives the state and the latency of each shard (#764), and

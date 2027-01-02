@@ -23,7 +23,7 @@ abstract class OnMemberJoinListener implements TestBotListener {
   @override
   String get name => 'guildMemberAdd';
 
-  FutureOr<void> handle(TestMember member, TestGuild guild);
+  FutureOr<void> handle(TestGuild guild, TestMember member);
 }
 
 /// Listener invoked when a slash command (or sub-command path) is dispatched.

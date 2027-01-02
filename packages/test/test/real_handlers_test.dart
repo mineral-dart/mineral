@@ -111,7 +111,7 @@ final class _Welcome(final String roleId) extends GuildMemberAddEvent {
   String? guildName;
 
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     username = member.username;
     guildName = guild.name;
     await member.roles.add(roleId);
@@ -120,7 +120,7 @@ final class _Welcome(final String roleId) extends GuildMemberAddEvent {
 
 final class _ExplodingWelcome extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     throw StateError('welcome exploded');
   }
 }
@@ -129,7 +129,7 @@ final class _RecordingWelcome extends GuildMemberAddEvent {
   final List<String> seen = [];
 
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     seen.add('${member.username}@${guild.name}');
   }
 }
@@ -265,14 +265,14 @@ final class _LightJoin extends OnMemberJoinListener {
   final List<String> seen = [];
 
   @override
-  Future<void> handle(TestMember member, TestGuild guild) async {
+  Future<void> handle(TestGuild guild, TestMember member) async {
     seen.add('${member.user.username}@${guild.name}');
   }
 }
 
 final class _LightJoinBoom extends OnMemberJoinListener {
   @override
-  Future<void> handle(TestMember member, TestGuild guild) async {
+  Future<void> handle(TestGuild guild, TestMember member) async {
     throw StateError('light join exploded');
   }
 }
@@ -396,7 +396,7 @@ void main() {
 
   test('6. member join through the events bucket fires', () async {
     final seen = <String>[];
-    bot.client.events.guild.memberAdd((member, guild) async {
+    bot.client.events.guild.memberAdd((guild, member) async {
       await Future<void>.delayed(const Duration(milliseconds: 20));
       seen.add('${member.username}@${guild.name}');
     });

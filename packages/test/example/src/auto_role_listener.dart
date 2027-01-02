@@ -7,7 +7,7 @@ final class AutoRoleListener extends OnMemberJoinListener {
   static const defaultRoleName = 'Member';
 
   @override
-  Future<void> handle(TestMember member, TestGuild guild) async {
+  Future<void> handle(TestGuild guild, TestMember member) async {
     final logger = ioc.resolve<LoggerContract>();
     final dataStore = ioc.resolve<DataStoreContract>();
 

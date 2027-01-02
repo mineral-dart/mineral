@@ -3,7 +3,7 @@ import 'package:mineral/events.dart';
 
 final class MemberJoin extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     final systemChannel = await guild.channels.resolveSystemChannel();
     if (systemChannel == null) {
       return;

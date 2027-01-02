@@ -36,13 +36,13 @@ final class _Boom implements CommandDeclaration {
 
 final class _AutoRole(final String roleId) extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) =>
+  Future<void> handle(Guild guild, Member member) =>
       member.roles.add(roleId, reason: 'auto-role');
 }
 
 final class _BanOnJoin extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) => member.ban(reason: 'raid');
+  Future<void> handle(Guild guild, Member member) => member.ban(reason: 'raid');
 }
 
 Future<int> _status(String endpoint) async {

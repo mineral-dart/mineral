@@ -84,20 +84,20 @@ enum Event(
     ['PrivateChannel', 'channel'],
   ]),
   guildMemberAdd(GuildMemberAddEvent, [
-    ['Member', 'member'],
     ['Guild', 'guild'],
+    ['Member', 'member'],
   ]),
   guildMemberRemove(GuildMemberRemoveEvent, [
-    ['User?', 'user'],
     ['Guild', 'guild'],
+    ['User?', 'user'],
   ]),
   guildBanAdd(GuildBanAddEvent, [
-    ['User', 'user'],
     ['Guild', 'guild'],
+    ['User', 'user'],
   ]),
   guildBanRemove(GuildBanRemoveEvent, [
-    ['User', 'user'],
     ['Guild', 'guild'],
+    ['User', 'user'],
   ]),
   guildMemberUpdate(GuildMemberUpdateEvent, [
     ['Guild', 'guild'],
@@ -109,23 +109,23 @@ enum Event(
     ['Presence', 'presence'],
   ]),
   guildEmojisUpdate(GuildEmojisUpdateEvent, [
-    ['Map<Snowflake, Emoji>', 'emojis'],
     ['Guild', 'guild'],
+    ['Map<Snowflake, Emoji>', 'emojis'],
   ]),
   guildStickersUpdate(GuildStickersUpdateEvent, [
     ['Guild', 'guild'],
     ['Map<Snowflake, Sticker>', 'stickers'],
   ]),
-  guildRoleCreate(GuildRolesCreateEvent, [
+  guildRoleCreate(GuildRoleCreateEvent, [
     ['Guild', 'guild'],
     ['Role', 'role'],
   ]),
-  guildRoleUpdate(GuildRolesUpdateEvent, [
+  guildRoleUpdate(GuildRoleUpdateEvent, [
     ['Guild', 'guild'],
     ['Role?', 'before'],
     ['Role', 'after'],
   ]),
-  guildRoleDelete(GuildRolesDeleteEvent, [
+  guildRoleDelete(GuildRoleDeleteEvent, [
     ['Guild', 'guild'],
     ['Role?', 'role'],
   ]),
@@ -150,7 +150,7 @@ enum Event(
   ]),
   guildMentionableSelect(GuildMentionableSelectEvent, [
     ['GuildSelectContext', 'ctx'],
-    ['List<dynamic>', 'mentionables'],
+    ['List<Object>', 'mentionables'],
   ]),
   guildTextSelect(GuildTextSelectEvent, [
     ['GuildSelectContext', 'ctx'],
@@ -158,7 +158,7 @@ enum Event(
   ]),
   guildThreadCreate(GuildThreadCreateEvent, [
     ['Guild', 'guild'],
-    ['ThreadChannel', 'channel'],
+    ['ThreadChannel', 'thread'],
   ]),
   guildThreadUpdate(GuildThreadUpdateEvent, [
     ['Guild', 'guild'],
@@ -166,27 +166,27 @@ enum Event(
     ['ThreadChannel', 'after'],
   ]),
   guildThreadDelete(GuildThreadDeleteEvent, [
-    ['ThreadChannel?', 'thread'],
     ['Guild', 'guild'],
+    ['ThreadChannel?', 'thread'],
   ]),
   guildThreadMemberUpdate(GuildThreadMemberUpdateEvent, [
-    ['ThreadChannel', 'thread'],
     ['Guild', 'guild'],
+    ['ThreadChannel', 'thread'],
     ['Member', 'member'],
   ]),
   guildThreadMemberAdd(GuildThreadMemberAddEvent, [
-    ['ThreadChannel', 'thread'],
     ['Guild', 'guild'],
+    ['ThreadChannel', 'thread'],
     ['Member', 'member'],
   ]),
   guildThreadMemberRemove(GuildThreadMemberRemoveEvent, [
-    ['ThreadChannel', 'thread'],
     ['Guild', 'guild'],
+    ['ThreadChannel', 'thread'],
     ['Member', 'member'],
   ]),
   guildThreadListSync(GuildThreadListSyncEvent, [
-    ['List<ThreadChannel>', 'threads'],
     ['Guild', 'guild'],
+    ['List<ThreadChannel>', 'threads'],
   ]),
   guildMemberChunk(GuildMemberChunkEvent, [
     ['Guild', 'guild'],
@@ -275,7 +275,7 @@ enum Event(
   ]),
   privateMentionableSelect(PrivateMentionableSelectEvent, [
     ['PrivateSelectContext', 'ctx'],
-    ['List<dynamic>', 'mentionables'],
+    ['List<User>', 'mentionables'],
   ]),
   privateTextSelect(PrivateTextSelectEvent, [
     ['PrivateSelectContext', 'ctx'],

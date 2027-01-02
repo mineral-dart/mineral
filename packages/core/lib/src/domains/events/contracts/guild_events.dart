@@ -17,7 +17,7 @@ abstract class GuildAuditLogEvent extends BaseListenableEvent {
   FutureOr<void> handle(AuditLog audit);
 }
 
-typedef GuildBanAddArgs = ({User user, Guild guild});
+typedef GuildBanAddArgs = ({Guild guild, User user});
 
 abstract class GuildBanAddEvent extends BaseListenableEvent {
   @override
@@ -25,12 +25,12 @@ abstract class GuildBanAddEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildBanAddArgs p) => handle(p.user, p.guild);
+      (GuildBanAddArgs p) => handle(p.guild, p.user);
 
-  FutureOr<void> handle(User user, Guild guild);
+  FutureOr<void> handle(Guild guild, User user);
 }
 
-typedef GuildBanRemoveArgs = ({User user, Guild guild});
+typedef GuildBanRemoveArgs = ({Guild guild, User user});
 
 abstract class GuildBanRemoveEvent extends BaseListenableEvent {
   @override
@@ -38,9 +38,9 @@ abstract class GuildBanRemoveEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildBanRemoveArgs p) => handle(p.user, p.guild);
+      (GuildBanRemoveArgs p) => handle(p.guild, p.user);
 
-  FutureOr<void> handle(User user, Guild guild);
+  FutureOr<void> handle(Guild guild, User user);
 }
 
 typedef GuildButtonClickArgs = ({GuildButtonContext ctx});
@@ -147,7 +147,7 @@ abstract class GuildUpdateEvent extends BaseListenableEvent {
   FutureOr<void> handle(Guild? before, Guild after);
 }
 
-typedef GuildEmojisUpdateArgs = ({Map<Snowflake, Emoji> emojis, Guild guild});
+typedef GuildEmojisUpdateArgs = ({Guild guild, Map<Snowflake, Emoji> emojis});
 
 abstract class GuildEmojisUpdateEvent extends BaseListenableEvent {
   @override
@@ -155,9 +155,9 @@ abstract class GuildEmojisUpdateEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildEmojisUpdateArgs p) => handle(p.emojis, p.guild);
+      (GuildEmojisUpdateArgs p) => handle(p.guild, p.emojis);
 
-  FutureOr<void> handle(Map<Snowflake, Emoji> emojis, Guild guild);
+  FutureOr<void> handle(Guild guild, Map<Snowflake, Emoji> emojis);
 }
 
 typedef GuildStickersUpdateArgs = ({
@@ -176,7 +176,7 @@ abstract class GuildStickersUpdateEvent extends BaseListenableEvent {
   FutureOr<void> handle(Guild guild, Map<Snowflake, Sticker> stickers);
 }
 
-typedef GuildMemberAddArgs = ({Member member, Guild guild});
+typedef GuildMemberAddArgs = ({Guild guild, Member member});
 
 abstract class GuildMemberAddEvent extends BaseListenableEvent {
   @override
@@ -184,9 +184,9 @@ abstract class GuildMemberAddEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildMemberAddArgs p) => handle(p.member, p.guild);
+      (GuildMemberAddArgs p) => handle(p.guild, p.member);
 
-  FutureOr<void> handle(Member member, Guild guild);
+  FutureOr<void> handle(Guild guild, Member member);
 }
 
 typedef GuildMemberChunkArgs = ({Guild guild, List<Member> members});
@@ -202,7 +202,7 @@ abstract class GuildMemberChunkEvent extends BaseListenableEvent {
   FutureOr<void> handle(Guild guild, List<Member> members);
 }
 
-typedef GuildMemberRemoveArgs = ({User? user, Guild guild});
+typedef GuildMemberRemoveArgs = ({Guild guild, User? user});
 
 abstract class GuildMemberRemoveEvent extends BaseListenableEvent {
   @override
@@ -210,9 +210,9 @@ abstract class GuildMemberRemoveEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildMemberRemoveArgs p) => handle(p.user, p.guild);
+      (GuildMemberRemoveArgs p) => handle(p.guild, p.user);
 
-  FutureOr<void> handle(User? user, Guild guild);
+  FutureOr<void> handle(Guild guild, User? user);
 }
 
 typedef GuildMemberUpdateArgs = ({Guild guild, Member? before, Member after});
@@ -427,7 +427,7 @@ abstract class GuildPresenceUpdateEvent extends BaseListenableEvent {
 
 typedef GuildRoleCreateArgs = ({Guild guild, Role role});
 
-abstract class GuildRolesCreateEvent extends BaseListenableEvent {
+abstract class GuildRoleCreateEvent extends BaseListenableEvent {
   @override
   Event get event => .guildRoleCreate;
 
@@ -440,7 +440,7 @@ abstract class GuildRolesCreateEvent extends BaseListenableEvent {
 
 typedef GuildRoleDeleteArgs = ({Guild guild, Role? role});
 
-abstract class GuildRolesDeleteEvent extends BaseListenableEvent {
+abstract class GuildRoleDeleteEvent extends BaseListenableEvent {
   @override
   Event get event => .guildRoleDelete;
 
@@ -453,7 +453,7 @@ abstract class GuildRolesDeleteEvent extends BaseListenableEvent {
 
 typedef GuildRoleUpdateArgs = ({Guild guild, Role? before, Role after});
 
-abstract class GuildRolesUpdateEvent extends BaseListenableEvent {
+abstract class GuildRoleUpdateEvent extends BaseListenableEvent {
   @override
   Event get event => .guildRoleUpdate;
 
@@ -553,7 +553,7 @@ abstract class GuildMemberSelectEvent extends BaseListenableEvent {
 
 typedef GuildMentionableSelectArgs = ({
   GuildSelectContext ctx,
-  List<dynamic> mentionables,
+  List<Object> mentionables,
 });
 
 abstract class GuildMentionableSelectEvent extends BaseListenableEvent {
@@ -564,7 +564,7 @@ abstract class GuildMentionableSelectEvent extends BaseListenableEvent {
   Function get handler =>
       (GuildMentionableSelectArgs p) => handle(p.ctx, p.mentionables);
 
-  FutureOr<void> handle(GuildSelectContext ctx, List<dynamic> mentionables);
+  FutureOr<void> handle(GuildSelectContext ctx, List<Object> mentionables);
 }
 
 typedef GuildRoleSelectArgs = ({GuildSelectContext ctx, List<Role> roles});
@@ -593,7 +593,7 @@ abstract class GuildTextSelectEvent extends BaseListenableEvent {
   FutureOr<void> handle(GuildSelectContext ctx, List<String> values);
 }
 
-typedef GuildThreadCreateArgs = ({Guild guild, ThreadChannel channel});
+typedef GuildThreadCreateArgs = ({Guild guild, ThreadChannel thread});
 
 abstract class GuildThreadCreateEvent extends BaseListenableEvent {
   @override
@@ -601,12 +601,12 @@ abstract class GuildThreadCreateEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildThreadCreateArgs p) => handle(p.guild, p.channel);
+      (GuildThreadCreateArgs p) => handle(p.guild, p.thread);
 
-  FutureOr<void> handle(Guild guild, ThreadChannel channel);
+  FutureOr<void> handle(Guild guild, ThreadChannel thread);
 }
 
-typedef GuildThreadDeleteArgs = ({ThreadChannel? thread, Guild guild});
+typedef GuildThreadDeleteArgs = ({Guild guild, ThreadChannel? thread});
 
 abstract class GuildThreadDeleteEvent extends BaseListenableEvent {
   @override
@@ -614,12 +614,12 @@ abstract class GuildThreadDeleteEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildThreadDeleteArgs p) => handle(p.thread, p.guild);
+      (GuildThreadDeleteArgs p) => handle(p.guild, p.thread);
 
-  FutureOr<void> handle(ThreadChannel? thread, Guild guild);
+  FutureOr<void> handle(Guild guild, ThreadChannel? thread);
 }
 
-typedef GuildThreadListSyncArgs = ({List<ThreadChannel> threads, Guild guild});
+typedef GuildThreadListSyncArgs = ({Guild guild, List<ThreadChannel> threads});
 
 abstract class GuildThreadListSyncEvent extends BaseListenableEvent {
   @override
@@ -627,14 +627,14 @@ abstract class GuildThreadListSyncEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildThreadListSyncArgs p) => handle(p.threads, p.guild);
+      (GuildThreadListSyncArgs p) => handle(p.guild, p.threads);
 
-  FutureOr<void> handle(List<ThreadChannel> threads, Guild guild);
+  FutureOr<void> handle(Guild guild, List<ThreadChannel> threads);
 }
 
 typedef GuildThreadMemberArgs = ({
-  ThreadChannel thread,
   Guild guild,
+  ThreadChannel thread,
   Member member,
 });
 
@@ -644,9 +644,9 @@ abstract class GuildThreadMemberAddEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildThreadMemberArgs p) => handle(p.thread, p.guild, p.member);
+      (GuildThreadMemberArgs p) => handle(p.guild, p.thread, p.member);
 
-  FutureOr<void> handle(ThreadChannel thread, Guild guild, Member member);
+  FutureOr<void> handle(Guild guild, ThreadChannel thread, Member member);
 }
 
 abstract class GuildThreadMemberRemoveEvent extends BaseListenableEvent {
@@ -655,9 +655,9 @@ abstract class GuildThreadMemberRemoveEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildThreadMemberArgs p) => handle(p.thread, p.guild, p.member);
+      (GuildThreadMemberArgs p) => handle(p.guild, p.thread, p.member);
 
-  FutureOr<void> handle(ThreadChannel thread, Guild guild, Member member);
+  FutureOr<void> handle(Guild guild, ThreadChannel thread, Member member);
 }
 
 abstract class GuildThreadMemberUpdateEvent extends BaseListenableEvent {
@@ -666,9 +666,9 @@ abstract class GuildThreadMemberUpdateEvent extends BaseListenableEvent {
 
   @override
   Function get handler =>
-      (GuildThreadMemberArgs p) => handle(p.thread, p.guild, p.member);
+      (GuildThreadMemberArgs p) => handle(p.guild, p.thread, p.member);
 
-  FutureOr<void> handle(ThreadChannel thread, Guild guild, Member member);
+  FutureOr<void> handle(Guild guild, ThreadChannel thread, Member member);
 }
 
 typedef GuildWebhooksUpdateArgs = ({Guild guild, GuildChannel? channel});
