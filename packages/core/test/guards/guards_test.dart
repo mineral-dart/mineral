@@ -11,6 +11,7 @@ import '../helpers/fake_entity_context.dart';
 import '../helpers/fake_http_client.dart';
 import '../helpers/fake_logger.dart';
 import '../helpers/fake_marshaller.dart';
+import '../helpers/fake_user.dart';
 import '../helpers/mocks.dart';
 import '../helpers/raw_payloads.dart';
 
@@ -304,6 +305,8 @@ void main() {
     late FakeHttpClient http;
     late InteractiveComponentManager manager;
 
+    late User user;
+
     ButtonContext click() => PrivateButtonContext(
       ctx: fakeEntityContext(dataStore: _dataStore(http)),
       id: Snowflake('10'),
@@ -311,13 +314,14 @@ void main() {
       token: 'tok',
       version: 1,
       customId: 'claim:2',
-      authorId: Snowflake('3'),
+      user: user,
       channelId: Snowflake('12'),
       messageId: Snowflake('13'),
       details: InteractionDetails(_payload(guild: null)),
     );
 
-    setUp(() {
+    setUp(() async {
+      user = await fakeUser();
       http = FakeHttpClient();
       manager = InteractiveComponentManager(logger: FakeLogger());
     });

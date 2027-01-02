@@ -112,6 +112,21 @@ The API changes:
   nor `setDefaultThreadRateLimitPerUser`, which Discord ignores for a thread:
   write `parentId` instead of `channelId`, and `setAutoArchiveDuration` instead
   of `setDefaultAutoArchiveDuration` (#865).
+- `PrivateButtonContext.authorId` and `resolveAuthor` are gone: use `ctx.userId`
+  and `ctx.user` (#866).
+- `PrivateSelectContext.resolveUser` and `SelectContext.memberId` and
+  `resolveMember` are gone: use `ctx.user`, `ctx.member` and `ctx.userId` (#866).
+- Every button, select and modal context has `userId`, `guildId`, `channelId`,
+  `resolveGuild()` and `resolveChannel()`, and a guild context has `member` where
+  a private context has `user`. The interfaces give both as nullable (#866).
+- `resolveMessage()` of a button works in a direct message and returns `null`
+  when the message is missing, as a select does (#866).
+- `GuildSelectContext` takes a `member` in place of `guildId` and `memberId`,
+  `PrivateSelectContext` takes a `user` in place of `userId`, and
+  `PrivateButtonContext` takes a `user` in place of `authorId` (#866).
+- `GuildSelectContext.fromMap` and `PrivateSelectContext.fromMap` take a
+  `MarshallerContract` first, and `resolveChannel` of a button no longer throws
+  for a missing channel (#866).
 
 ## Added
 

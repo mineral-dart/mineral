@@ -98,11 +98,12 @@ void main() {
         ctx,
         _payload({'custom_id': 'c'}),
       ),
-      'guild select': () => GuildSelectContext.fromMap(dataStore, ctx, {
-        ..._payload({'custom_id': 'c'}),
-        'guild_id': '20',
-        'member': member,
-      }),
+      'guild select': () =>
+          GuildSelectContext.fromMap(marshaller, dataStore, ctx, {
+            ..._payload({'custom_id': 'c'}),
+            'guild_id': '20',
+            'member': member,
+          }),
       'private modal': () => PrivateModalContext.fromMap(
         marshaller,
         ctx,

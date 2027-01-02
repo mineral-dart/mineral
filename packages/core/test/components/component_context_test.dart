@@ -1,8 +1,10 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/interaction_details.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_entity_context.dart';
+import '../helpers/fake_member.dart';
+import '../helpers/fake_user.dart';
 import '../helpers/mocks.dart';
 
 final _id = Snowflake('1');
@@ -12,32 +14,19 @@ final _user = Snowflake('42');
 final _channel = Snowflake('600');
 final _message = Snowflake('500');
 
-Member _member(EntityContext ctx) => Member(
-  ctx: ctx,
-  id: _user,
-  username: 'bob',
-  nickname: null,
-  globalName: null,
-  discriminator: '0',
-  assets: MemberAssets(avatar: null, avatarDecoration: null, banner: null),
-  flags: MemberFlagsManager([], ctx: ctx),
-  premiumSince: null,
-  publicFlags: 0,
-  roles: MemberRoleManager([], _guild, _user, ctx: ctx),
-  isBot: false,
-  isPending: false,
-  excludedUntil: null,
-  mfaEnabled: false,
-  locale: null,
-  premiumType: .none,
-  joinedAt: null,
-  permissions: Permissions.fromInt(0),
-  accentColor: null,
-  guildId: _guild,
-);
-
 void main() {
   final ctx = fakeEntityContext(dataStore: MockDataStore());
+  final details = InteractionDetails({
+    'member': {
+      'user': {'id': '42'},
+    },
+    'guild_id': '7',
+    'channel_id': '600',
+  });
+  final privateDetails = InteractionDetails({
+    'user': {'id': '42'},
+    'channel_id': '600',
+  });
 
   group('ButtonContext', () {
     test('gives the member and the ids in a guild', () {
@@ -50,30 +39,38 @@ void main() {
         channelId: _channel,
         messageId: _message,
         ctx: ctx,
-        member: _member(ctx),
+        member: fakeMember(ctx),
+        details: details,
       );
 
+      expect(context.userId, _user);
       expect(context.guildId, _guild);
       expect(context.member?.id, _user);
+      expect(context.user, isNull);
       expect(context.channelId, _channel);
       expect(context.messageId, _message);
     });
 
-    test('has no guild nor member in a private channel', () {
+    test('gives the user and no guild in a private channel', () async {
+      final user = await fakeUser('42');
       final ButtonContext context = PrivateButtonContext(
         id: _id,
         applicationId: _application,
         token: 'token',
         version: 1,
         customId: 'button',
-        authorId: _user,
         channelId: _channel,
         messageId: _message,
         ctx: ctx,
+        user: user,
+        details: privateDetails,
       );
 
+      expect(context.userId, _user);
       expect(context.guildId, isNull);
       expect(context.member, isNull);
+      expect(context.user, user);
+      expect(await context.resolveGuild(), isNull);
     });
   });
 
@@ -85,11 +82,15 @@ void main() {
       version: 1,
       customId: 'modal',
       ctx: ctx,
-      member: _member(ctx),
+      member: fakeMember(ctx),
+      details: details,
     );
 
+    expect(context.userId, _user);
     expect(context.guildId, _guild);
+    expect(context.channelId, _channel);
     expect(context.member?.id, _user);
+    expect(context.user, isNull);
   });
 
   group('SelectContext', () {
@@ -100,20 +101,23 @@ void main() {
         token: 'token',
         version: 1,
         customId: 'menu',
-        guildId: _guild,
         messageId: _message,
-        memberId: _user,
+        member: fakeMember(ctx),
         channelId: _channel,
         ctx: ctx,
+        details: details,
       );
 
+      expect(context.userId, _user);
       expect(context.guildId, _guild);
-      expect(context.memberId, _user);
+      expect(context.member?.id, _user);
+      expect(context.user, isNull);
       expect(context.channelId, _channel);
       expect(context.messageId, _message);
     });
 
-    test('has no guild nor member in a private channel', () async {
+    test('gives the user and no guild in a private channel', () async {
+      final user = await fakeUser('42');
       final SelectContext context = PrivateSelectContext(
         id: _id,
         applicationId: _application,
@@ -121,14 +125,17 @@ void main() {
         version: 1,
         customId: 'menu',
         messageId: _message,
-        userId: _user,
+        user: user,
         channelId: _channel,
         ctx: ctx,
+        details: privateDetails,
       );
 
+      expect(context.userId, _user);
       expect(context.guildId, isNull);
-      expect(context.memberId, isNull);
-      expect(await context.resolveMember(), isNull);
+      expect(context.member, isNull);
+      expect(context.user, user);
+      expect(await context.resolveGuild(), isNull);
     });
   });
 }

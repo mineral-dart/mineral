@@ -1,6 +1,5 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
-import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
@@ -14,15 +13,9 @@ final class PrivateModalContext({
   required super.version,
   required super.customId,
   required super.ctx,
-  required final User user,
+  @override required final User user,
   super.details,
 }) extends ComponentContextBase implements ModalContext {
-  @override
-  Snowflake? get guildId => null;
-
-  @override
-  Member? get member => null;
-
   static Future<PrivateModalContext> fromMap(
     MarshallerContract marshaller,
     EntityContext ctx,

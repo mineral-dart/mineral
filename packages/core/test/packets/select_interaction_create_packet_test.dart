@@ -12,6 +12,7 @@ import 'package:test/test.dart';
 
 import '../helpers/fake_entity_context.dart';
 import '../helpers/fake_marshaller.dart';
+import '../helpers/raw_payloads.dart';
 
 final class _Recorder(final List<String> log)
     implements InteractiveComponentManagerContract {
@@ -126,10 +127,14 @@ Map<String, dynamic> _payload({
     if (guild) ...{
       'guild_id': '1100000000000000007',
       'member': {
-        'user': {'id': '1100000000000000004'},
+        'user': rawUser('1100000000000000004'),
+        'roles': <String>[],
+        'joined_at': '2024-01-01T00:00:00.000Z',
+        'flags': 0,
+        'permissions': '0',
       },
     } else
-      'user': {'id': '1100000000000000004'},
+      'user': rawUser('1100000000000000004'),
   };
 }
 

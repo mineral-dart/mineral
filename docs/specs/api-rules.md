@@ -27,6 +27,9 @@ The same verb behaves the same way on every entity, manager and context. Issue
 - Building a context sends no request for the guild nor the channel. They are
   exposed as `guildId` and `channelId`, and read with `resolveGuild()` and
   `resolveChannel()`.
+- Every context has `userId`, `guildId`, `channelId`, `resolveGuild()` and
+  `resolveChannel()`. A `Guild*` context has a `member` and a non nullable
+  `guildId`, a `Private*` context has a `user`. Both come from the payload.
 
 ## Names
 

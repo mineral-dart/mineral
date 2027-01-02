@@ -1,6 +1,7 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/channel_permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_details.dart';
@@ -24,6 +25,10 @@ final class GuildModalContext({
 }) extends ComponentContextBase implements ModalContext {
   @override
   Snowflake get guildId => member.guildId;
+
+  @override
+  Future<Guild> resolveGuild({bool force = false}) =>
+      ctx.datastore.guild.getOrFail(guildId, force: force);
 
   static Future<GuildModalContext> fromMap(
     MarshallerContract marshaller,
