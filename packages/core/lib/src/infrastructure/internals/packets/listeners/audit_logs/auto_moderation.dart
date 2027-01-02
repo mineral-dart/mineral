@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/audit_logs/audit_number.dart';
 
 Future<AuditLog> autoModerationRuleCreateAuditLogHandler(
   Map<String, dynamic> json,
@@ -77,7 +78,7 @@ Future<AuditLog> autoModerationUserCommunicationDisabledAuditLogHandler(
     guildId: Snowflake.parse(json['guild_id']),
     moderatorId: Snowflake.parse(json['user_id']),
     userId: Snowflake.parse(json['target_id']),
-    duration: json['options']?['duration'] as int? ?? 0,
+    duration: auditNumber(json['options']?['duration']),
     ctx: ctx,
   );
 }
