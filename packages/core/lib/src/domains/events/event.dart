@@ -312,7 +312,7 @@ enum Event(
     ['VoiceState', 'state'],
   ]),
   voiceMove(VoiceMoveEvent, [
-    ['VoiceState?', 'before'],
+    ['VoiceState', 'before'],
     ['VoiceState', 'after'],
   ]),
   guildApplicationCommandPermissionsUpdate(

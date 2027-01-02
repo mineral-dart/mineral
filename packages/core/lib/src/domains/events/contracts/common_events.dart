@@ -120,8 +120,9 @@ abstract class VoiceLeaveEvent extends BaseListenableEvent {
   FutureOr<void> handle(VoiceState state);
 }
 
-typedef VoiceMoveArgs = ({VoiceState? before, VoiceState after});
+typedef VoiceMoveArgs = ({VoiceState before, VoiceState after});
 
+/// A member goes from one voice channel to another.
 abstract class VoiceMoveEvent extends BaseListenableEvent {
   @override
   Event get event => .voiceMove;
@@ -130,7 +131,7 @@ abstract class VoiceMoveEvent extends BaseListenableEvent {
   Function get handler =>
       (VoiceMoveArgs p) => handle(p.before, p.after);
 
-  FutureOr<void> handle(VoiceState? before, VoiceState after);
+  FutureOr<void> handle(VoiceState before, VoiceState after);
 }
 
 typedef VoiceStateUpdateArgs = ({VoiceState state});
