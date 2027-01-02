@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 
 final class GuildStageChannel(@override final ChannelProperties properties)
     extends GuildChannel
+    with GuildChannelEdits<GuildStageChannel>
     implements MessageChannel {
   @override
   late final ChannelMethods methods;
@@ -26,27 +27,37 @@ final class GuildStageChannel(@override final ChannelProperties properties)
     );
   }
 
-  Future<void> setDescription(String description, {String? reason}) =>
-      methods.setDescription(description, reason: reason);
+  Future<GuildStageChannel> setDescription(
+    String description, {
+    String? reason,
+  }) => methods.setDescription<GuildStageChannel>(description, reason: reason);
 
-  Future<void> setCategory(Object categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason: reason);
+  Future<GuildStageChannel> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory<GuildStageChannel>(categoryId, reason: reason);
 
-  Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason: reason);
+  Future<GuildStageChannel> setNsfw(bool nsfw, {String? reason}) =>
+      methods.setNsfw<GuildStageChannel>(nsfw, reason: reason);
 
-  Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason: reason);
-
-  Future<void> setDefaultAutoArchiveDuration(
+  Future<GuildStageChannel> setRateLimitPerUser(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultAutoArchiveDuration(value, reason: reason);
+  }) => methods.setRateLimitPerUser<GuildStageChannel>(value, reason: reason);
 
-  Future<void> setDefaultThreadRateLimitPerUser(
+  Future<GuildStageChannel> setDefaultAutoArchiveDuration(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultThreadRateLimitPerUser(value, reason: reason);
+  }) => methods.setDefaultAutoArchiveDuration<GuildStageChannel>(
+    value,
+    reason: reason,
+  );
+
+  Future<GuildStageChannel> setDefaultThreadRateLimitPerUser(
+    Duration value, {
+    String? reason,
+  }) => methods.setDefaultThreadRateLimitPerUser<GuildStageChannel>(
+    value,
+    reason: reason,
+  );
 
   /// Starts a new stage instance for this channel.
   Future<StageInstance> startStageInstance({

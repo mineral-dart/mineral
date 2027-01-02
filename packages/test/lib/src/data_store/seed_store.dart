@@ -204,6 +204,16 @@ final class SeedStore(BotActions actions) {
         if (member != null) {
           _members[key] = member.withChanges(action.changes);
         }
+      case GuildEdited():
+        final guild = _guilds[action.guildId];
+        if (guild != null) {
+          _guilds[action.guildId] = guild.withChanges(action.changes);
+        }
+      case RoleEdited():
+        final role = _roles[action.roleId];
+        if (role != null) {
+          _roles[action.roleId] = role.withChanges(action.changes);
+        }
       case MemberBanned():
         _removeMember(action.guildId, action.memberId);
       case MemberKicked():

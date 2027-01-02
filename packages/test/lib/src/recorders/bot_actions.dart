@@ -46,6 +46,12 @@ final class BotActions {
   /// Member updates produced by `member.edit(...)`, `member.exclude(...)`, ...
   List<MemberEdited> get memberEdits => _all.whereType<MemberEdited>().toList();
 
+  /// Guild updates produced by `guild.setName(...)` and the other setters.
+  List<GuildEdited> get guildEdits => _all.whereType<GuildEdited>().toList();
+
+  /// Role updates produced by `role.setName(...)`, `role.update(...)`, ...
+  List<RoleEdited> get roleEdits => _all.whereType<RoleEdited>().toList();
+
   /// Role assignments produced by `member.roles.add(...)`.
   List<RoleAssigned> get roleAssignments =>
       _all.whereType<RoleAssigned>().toList();

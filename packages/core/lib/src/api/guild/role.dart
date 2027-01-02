@@ -40,8 +40,8 @@ final class Role({
   /// ```dart
   ///  await role.setName('New Role Name', reason: 'Testing');
   ///  ```
-  Future<void> setName(String name, {String? reason}) async {
-    await _datastore.role.update(
+  Future<Role> setName(String name, {String? reason}) async {
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,
@@ -54,8 +54,8 @@ final class Role({
   /// ```dart
   /// await role.setColor(Color.fromRGB(255, 0, 0), reason: 'Testing');
   /// ```
-  Future<void> setColor(Color color, {String? reason}) async {
-    await _datastore.role.update(
+  Future<Role> setColor(Color color, {String? reason}) async {
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,
@@ -68,8 +68,8 @@ final class Role({
   /// ```dart
   /// await role.setColors(RoleColors(primary: Color.blue_400), reason: 'Testing');
   /// ```
-  Future<void> setColors(RoleColors colors, {String? reason}) async {
-    await _datastore.role.update(
+  Future<Role> setColors(RoleColors colors, {String? reason}) async {
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,
@@ -82,8 +82,8 @@ final class Role({
   /// ```dart
   ///  await role.setHoist(true, reason: 'Testing');
   /// ```
-  Future<void> setHoist(bool hoist, {String? reason}) async {
-    await _datastore.role.update(
+  Future<Role> setHoist(bool hoist, {String? reason}) async {
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,
@@ -96,8 +96,8 @@ final class Role({
   /// ```dart
   /// await role.setUnicodeEmoji('👑', reason: 'Testing');
   /// ```
-  Future<void> setUnicodeEmoji(String emoji, {String? reason}) async {
-    await _datastore.role.update(
+  Future<Role> setUnicodeEmoji(String emoji, {String? reason}) async {
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,
@@ -110,8 +110,8 @@ final class Role({
   /// ```dart
   /// await role.setMentionable(true, reason: 'Testing');
   /// ```
-  Future<void> setMentionable(bool value, {String? reason}) async {
-    await _datastore.role.update(
+  Future<Role> setMentionable(bool value, {String? reason}) async {
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,
@@ -119,14 +119,14 @@ final class Role({
     );
   }
 
-  /// Update the role.
+  /// Updates the role. This object is not modified, the returned [Role] is.
   /// ```dart
   /// await role.update(
   ///   name: 'New Role Name',
   ///   color: Color.blue_400,
   ///   reason: 'Testing');
   /// ```
-  Future<void> update({
+  Future<Role> update({
     String? name,
     Color? color,
     RoleColors? colors,
@@ -136,7 +136,7 @@ final class Role({
     List<Permission>? permissions,
     String? reason,
   }) async {
-    await _datastore.role.update(
+    return _datastore.role.update(
       id: id.value,
       guildId: guildId.value,
       reason: reason,

@@ -43,8 +43,8 @@ final class Guild({
   /// ```dart
   /// await guild.setName('New Guild Name', reason: 'Testing');
   /// ```
-  Future<void> setName(String name, {String? reason}) async {
-    await _datastore.guild.update(id.value, {'name': name}, reason: reason);
+  Future<Guild> setName(String name, {String? reason}) async {
+    return _datastore.guild.update(id.value, {'name': name}, reason: reason);
   }
 
   /// Set the guild's description.
@@ -52,8 +52,8 @@ final class Guild({
   /// ```dart
   /// await guild.setDescription('New Guild Description', reason: 'Testing');
   /// ```
-  Future<void> setDescription(String description, {String? reason}) async {
-    await _datastore.guild.update(id.value, {
+  Future<Guild> setDescription(String description, {String? reason}) async {
+    return _datastore.guild.update(id.value, {
       'description': description,
     }, reason: reason);
   }
@@ -63,11 +63,11 @@ final class Guild({
   /// ```dart
   /// await guild.setDefaultMessageNotifications(DefaultMessageNotification.allMessages, reason: 'Testing');
   /// ```
-  Future<void> setDefaultMessageNotifications(
+  Future<Guild> setDefaultMessageNotifications(
     DefaultMessageNotification value, {
     String? reason,
   }) async {
-    await _datastore.guild.update(id.value, {
+    return _datastore.guild.update(id.value, {
       'default_message_notifications': value.value,
     }, reason: reason);
   }
@@ -77,11 +77,11 @@ final class Guild({
   /// ```dart
   /// await guild.setExplicitContentFilter(ExplicitContentFilter.disabled, reason: 'Testing');
   /// ```
-  Future<void> setExplicitContentFilter(
+  Future<Guild> setExplicitContentFilter(
     ExplicitContentFilter value, {
     String? reason,
   }) async {
-    await _datastore.guild.update(id.value, {
+    return _datastore.guild.update(id.value, {
       'explicit_content_filter': value.value,
     }, reason: reason);
   }
@@ -91,8 +91,8 @@ final class Guild({
   ///  ```dart
   ///  await guild.setAfkTimeout(300, reason: 'Testing');
   ///  ```
-  Future<void> setAfkTimeout(int value, {String? reason}) async {
-    await _datastore.guild.update(id.value, {
+  Future<Guild> setAfkTimeout(int value, {String? reason}) async {
+    return _datastore.guild.update(id.value, {
       'afk_timeout': value,
     }, reason: reason);
   }
@@ -102,8 +102,8 @@ final class Guild({
   /// ```dart
   /// await guild.enablePremiumProgressBar(true, reason: 'Testing');
   /// ```
-  Future<void> enablePremiumProgressBar(bool value, {String? reason}) async {
-    await _datastore.guild.update(id.value, {
+  Future<Guild> enablePremiumProgressBar(bool value, {String? reason}) async {
+    return _datastore.guild.update(id.value, {
       'premium_progress_bar_enabled': value,
     }, reason: reason);
   }
@@ -113,11 +113,11 @@ final class Guild({
   /// ```dart
   /// await guild.setSafetyAlertsChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setSafetyAlertsChannel(
+  Future<Guild> setSafetyAlertsChannel(
     Object? channelId, {
     String? reason,
   }) async {
-    await _datastore.guild.update(id.value, {
+    return _datastore.guild.update(id.value, {
       'safety_alerts_channel_id': Snowflake.nullable(channelId),
     }, reason: reason);
   }
@@ -127,8 +127,8 @@ final class Guild({
   /// ```dart
   /// await guild.setPreferredLocale('en-US', reason: 'Testing');
   /// ```
-  Future<void> setPreferredLocale(String value, {String? reason}) async {
-    await _datastore.guild.update(id.value, {
+  Future<Guild> setPreferredLocale(String value, {String? reason}) async {
+    return _datastore.guild.update(id.value, {
       'preferred_locale': value,
     }, reason: reason);
   }
@@ -138,8 +138,8 @@ final class Guild({
   /// ```dart
   /// await guild.setVanityUrlCode('new-vanity-url', reason: 'Testing');
   /// ```
-  Future<void> setVanityUrlCode(String value, {String? reason}) async {
-    await _datastore.guild.update(id.value, {
+  Future<Guild> setVanityUrlCode(String value, {String? reason}) async {
+    return _datastore.guild.update(id.value, {
       'vanity_url_code': value,
     }, reason: reason);
   }

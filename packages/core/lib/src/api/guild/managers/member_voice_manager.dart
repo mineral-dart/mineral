@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class MemberVoiceManager(
   final Snowflake _guildId,
@@ -35,18 +36,23 @@ final class MemberVoiceManager(
   /// Get the [GuildVoiceChannel] ID where the [Member] is.
   DateTime? get requestToSpeakTimestamp => _voiceState?.requestToSpeakTimestamp;
 
-  /// Mute the [Member].
+  Future<Member> _current() => _datastore.member
+      .get(_guildId.value, _memberId.value)
+      .orNotFound('member', _memberId);
+
+  /// Mute the [Member]. Without a voice channel, nothing is sent and the
+  /// current [Member] is returned.
   /// ```dart
   /// final voice = await member.resolveVoiceContext();
   /// await voice.mute(reason: 'Testing');
   /// ```
-  Future<void> mute({String? reason}) async {
+  Future<Member> mute({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -59,13 +65,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.unMute(reason: 'Testing');
   /// ```
-  Future<void> unMute({String? reason}) async {
+  Future<Member> unMute({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -78,13 +84,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.toggleMute(reason: 'Testing');
   /// ```
-  Future<void> toggleMute({String? reason}) async {
+  Future<Member> toggleMute({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -97,13 +103,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.deafen(reason: 'Testing');
   /// ```
-  Future<void> deafen({String? reason}) async {
+  Future<Member> deafen({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -116,13 +122,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.setMute(true, reason: 'Testing');
   /// ```
-  Future<void> setMute(bool value, {String? reason}) async {
+  Future<Member> setMute(bool value, {String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -135,13 +141,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.unDeafen(reason: 'Testing');
   /// ```
-  Future<void> unDeafen({String? reason}) async {
+  Future<Member> unDeafen({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -154,13 +160,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.toggleDeafen(reason: 'Testing');
   /// ```
-  Future<void> toggleDeafen({String? reason}) async {
+  Future<Member> toggleDeafen({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -173,13 +179,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.setDeafen(true, reason: 'Testing');
   /// ```
-  Future<void> setDeafen(bool value, {String? reason}) async {
+  Future<Member> setDeafen(bool value, {String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -197,13 +203,13 @@ final class MemberVoiceManager(
   ///   reason: 'Testing'
   /// );
   /// ```
-  Future<void> update({
+  Future<Member> update({
     bool? mute,
     bool? deafen,
     Object? channelId,
     String? reason,
   }) async {
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -220,13 +226,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.move('1163041637497307176', reason: 'Testing');
   /// ```
-  Future<void> move(Object channelId, {String? reason}) async {
+  Future<Member> move(Object channelId, {String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,
@@ -239,13 +245,13 @@ final class MemberVoiceManager(
   /// final voice = await member.resolveVoiceContext();
   /// await voice.disconnect(reason: 'Testing');
   /// ```
-  Future<void> disconnect({String? reason}) async {
+  Future<Member> disconnect({String? reason}) async {
     if (_voiceState?.channelId == null) {
       _logger.warn('Member is not on a voice channel.');
-      return;
+      return _current();
     }
 
-    await _datastore.member.update(
+    return _datastore.member.update(
       guildId: _guildId.value,
       memberId: _memberId.value,
       reason: reason,

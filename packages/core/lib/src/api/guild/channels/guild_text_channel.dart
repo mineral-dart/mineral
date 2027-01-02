@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 
 final class GuildTextChannel(@override final ChannelProperties properties)
     extends GuildChannel
+    with GuildChannelEdits<GuildTextChannel>
     implements MessageChannel {
   @override
   late final ChannelMethods methods;
@@ -26,27 +27,37 @@ final class GuildTextChannel(@override final ChannelProperties properties)
     );
   }
 
-  Future<void> setDescription(String description, {String? reason}) =>
-      methods.setDescription(description, reason: reason);
+  Future<GuildTextChannel> setDescription(
+    String description, {
+    String? reason,
+  }) => methods.setDescription<GuildTextChannel>(description, reason: reason);
 
-  Future<void> setCategory(Object categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason: reason);
+  Future<GuildTextChannel> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory<GuildTextChannel>(categoryId, reason: reason);
 
-  Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason: reason);
+  Future<GuildTextChannel> setNsfw(bool nsfw, {String? reason}) =>
+      methods.setNsfw<GuildTextChannel>(nsfw, reason: reason);
 
-  Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason: reason);
-
-  Future<void> setDefaultAutoArchiveDuration(
+  Future<GuildTextChannel> setRateLimitPerUser(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultAutoArchiveDuration(value, reason: reason);
+  }) => methods.setRateLimitPerUser<GuildTextChannel>(value, reason: reason);
 
-  Future<void> setDefaultThreadRateLimitPerUser(
+  Future<GuildTextChannel> setDefaultAutoArchiveDuration(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultThreadRateLimitPerUser(value, reason: reason);
+  }) => methods.setDefaultAutoArchiveDuration<GuildTextChannel>(
+    value,
+    reason: reason,
+  );
+
+  Future<GuildTextChannel> setDefaultThreadRateLimitPerUser(
+    Duration value, {
+    String? reason,
+  }) => methods.setDefaultThreadRateLimitPerUser<GuildTextChannel>(
+    value,
+    reason: reason,
+  );
 
   @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>

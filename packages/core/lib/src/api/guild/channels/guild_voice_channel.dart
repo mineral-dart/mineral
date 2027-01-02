@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 
 final class GuildVoiceChannel(@override final ChannelProperties properties)
     extends GuildChannel
+    with GuildChannelEdits<GuildVoiceChannel>
     implements MessageChannel {
   @override
   late final ChannelMethods methods;
@@ -26,26 +27,30 @@ final class GuildVoiceChannel(@override final ChannelProperties properties)
     );
   }
 
-  Future<void> setCategory(Object categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason: reason);
+  Future<GuildVoiceChannel> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory<GuildVoiceChannel>(categoryId, reason: reason);
 
-  Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason: reason);
+  Future<GuildVoiceChannel> setNsfw(bool nsfw, {String? reason}) =>
+      methods.setNsfw<GuildVoiceChannel>(nsfw, reason: reason);
 
-  Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason: reason);
+  Future<GuildVoiceChannel> setRateLimitPerUser(
+    Duration value, {
+    String? reason,
+  }) => methods.setRateLimitPerUser<GuildVoiceChannel>(value, reason: reason);
 
-  Future<void> setBitrate(int bitrate, {String? reason}) =>
-      methods.setBitrate(bitrate, reason: reason);
+  Future<GuildVoiceChannel> setBitrate(int bitrate, {String? reason}) =>
+      methods.setBitrate<GuildVoiceChannel>(bitrate, reason: reason);
 
-  Future<void> setUserLimit(int userLimit, {String? reason}) =>
-      methods.setUserLimit(userLimit, reason: reason);
+  Future<GuildVoiceChannel> setUserLimit(int userLimit, {String? reason}) =>
+      methods.setUserLimit<GuildVoiceChannel>(userLimit, reason: reason);
 
-  Future<void> setRtcRegion(String rtcRegion, {String? reason}) =>
-      methods.setRtcRegion(rtcRegion, reason: reason);
+  Future<GuildVoiceChannel> setRtcRegion(String rtcRegion, {String? reason}) =>
+      methods.setRtcRegion<GuildVoiceChannel>(rtcRegion, reason: reason);
 
-  Future<void> setVideoQuality(VideoQuality quality, {String? reason}) =>
-      methods.setVideoQuality(quality, reason: reason);
+  Future<GuildVoiceChannel> setVideoQuality(
+    VideoQuality quality, {
+    String? reason,
+  }) => methods.setVideoQuality<GuildVoiceChannel>(quality, reason: reason);
 
   /// Set the status of this voice channel, or clear it with `null`.
   ///

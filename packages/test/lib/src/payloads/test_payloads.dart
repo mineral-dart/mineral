@@ -57,8 +57,19 @@ final class const TestGuild({
   required final String id,
   required final String name,
   required final String ownerId,
+
+  /// What the bot edited through REST, under the Discord names.
+  final Map<String, dynamic> edits = const {},
 }) {
-  Map<String, dynamic> toRawJson() => {
+  /// Applies the body of a `PATCH /guilds/:id` request.
+  TestGuild withChanges(Map<String, dynamic> changes) => TestGuild(
+    id: id,
+    name: changes['name'] as String? ?? name,
+    ownerId: ownerId,
+    edits: {...edits, ...changes},
+  );
+
+  Map<String, dynamic> get _base => {
     'id': id,
     'name': name,
     'owner_id': ownerId,
@@ -93,6 +104,14 @@ final class const TestGuild({
     'nsfw_level': 0,
   };
 
+  Map<String, dynamic> toRawJson() => {
+    ..._base,
+    ...edits,
+    'id': id,
+    'name': name,
+    'owner_id': ownerId,
+  };
+
   @override
   bool operator ==(Object other) => other is TestGuild && other.id == id;
 
@@ -113,8 +132,30 @@ final class const TestRole({
 
   /// What the role allows; the members that hold it get these permissions.
   final List<Permission> permissions = const [],
+
+  /// What the bot edited through REST, under the Discord names.
+  final Map<String, dynamic> edits = const {},
 }) {
-  Map<String, dynamic> toRawJson() => {
+  /// Applies the body of a `PATCH /guilds/:id/roles/:id` request.
+  TestRole withChanges(Map<String, dynamic> changes) {
+    final bits = int.tryParse('${changes['permissions']}');
+    return TestRole(
+      id: id,
+      name: changes['name'] as String? ?? name,
+      guildId: guildId,
+      color: changes['color'] as int? ?? color,
+      position: changes['position'] as int? ?? position,
+      permissions: bits == null
+          ? permissions
+          : [
+              for (final p in Permission.values)
+                if (p != .unknown && bits & p.value != 0) p,
+            ],
+      edits: {...edits, ...changes},
+    );
+  }
+
+  Map<String, dynamic> get _base => {
     'id': id,
     'name': name,
     'color': color,
@@ -126,6 +167,17 @@ final class const TestRole({
     'flags': 0,
     'icon': null,
     'unicode_emoji': null,
+    'guild_id': guildId,
+  };
+
+  Map<String, dynamic> toRawJson() => {
+    ..._base,
+    ...edits,
+    'id': id,
+    'name': name,
+    'color': color,
+    'position': position,
+    'permissions': bitsOf(permissions).toString(),
     'guild_id': guildId,
   };
 

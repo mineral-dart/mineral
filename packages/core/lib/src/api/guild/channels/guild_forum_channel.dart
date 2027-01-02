@@ -9,7 +9,7 @@ final class GuildForumChannel(
   @override final ChannelProperties properties, {
   required final SortOrderType? sortOrder,
   required final ForumLayoutType? layoutType,
-}) extends GuildChannel {
+}) extends GuildChannel with GuildChannelEdits<GuildForumChannel> {
   @override
   late final ChannelMethods methods;
 

@@ -115,8 +115,8 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setAfkChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setAfkChannel(Object? channelId, {String? reason}) async {
-    await _datastore.guild.update(_guildId.value, {
+  Future<Guild> setAfkChannel(Object? channelId, {String? reason}) async {
+    return _datastore.guild.update(_guildId.value, {
       'afk_channel_id': Snowflake.nullable(channelId),
     }, reason: reason);
   }
@@ -126,8 +126,8 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setSystemChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setSystemChannel(Object? channelId, {String? reason}) async {
-    await _datastore.guild.update(_guildId.value, {
+  Future<Guild> setSystemChannel(Object? channelId, {String? reason}) async {
+    return _datastore.guild.update(_guildId.value, {
       'system_channel_id': Snowflake.nullable(channelId),
     }, reason: reason);
   }
@@ -137,8 +137,8 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setRulesChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setRulesChannel(Object? channelId, {String? reason}) async {
-    await _datastore.guild.update(_guildId.value, {
+  Future<Guild> setRulesChannel(Object? channelId, {String? reason}) async {
+    return _datastore.guild.update(_guildId.value, {
       'rules_channel_id': Snowflake.nullable(channelId),
     }, reason: reason);
   }
@@ -148,11 +148,11 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setPublicUpdatesChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setPublicUpdatesChannel(
+  Future<Guild> setPublicUpdatesChannel(
     Object? channelId, {
     String? reason,
   }) async {
-    await _datastore.guild.update(_guildId.value, {
+    return _datastore.guild.update(_guildId.value, {
       'public_updates_channel_id': Snowflake.nullable(channelId),
     }, reason: reason);
   }

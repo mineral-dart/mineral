@@ -4,7 +4,8 @@ import 'package:mineral/src/api/guild/channels/guild_channel.dart';
 import 'package:mineral/src/api/guild/managers/threads_manager.dart';
 
 final class GuildCategoryChannel(@override final ChannelProperties properties)
-    extends GuildChannel {
+    extends GuildChannel
+    with GuildChannelEdits<GuildCategoryChannel> {
   @override
   late final ChannelMethods methods;
 

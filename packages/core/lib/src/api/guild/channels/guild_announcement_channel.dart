@@ -2,7 +2,9 @@ import 'package:mineral/api.dart';
 
 final class GuildAnnouncementChannel(
   @override final ChannelProperties properties,
-) extends GuildChannel implements MessageChannel {
+) extends GuildChannel
+    with GuildChannelEdits<GuildAnnouncementChannel>
+    implements MessageChannel {
   @override
   late final ChannelMethods methods;
 
@@ -28,14 +30,22 @@ final class GuildAnnouncementChannel(
     );
   }
 
-  Future<void> setDescription(String description, {String? reason}) =>
-      methods.setDescription(description, reason: reason);
+  Future<GuildAnnouncementChannel> setDescription(
+    String description, {
+    String? reason,
+  }) => methods.setDescription<GuildAnnouncementChannel>(
+    description,
+    reason: reason,
+  );
 
-  Future<void> setCategory(Object categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason: reason);
+  Future<GuildAnnouncementChannel> setCategory(
+    Object categoryId, {
+    String? reason,
+  }) =>
+      methods.setCategory<GuildAnnouncementChannel>(categoryId, reason: reason);
 
-  Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason: reason);
+  Future<GuildAnnouncementChannel> setNsfw(bool nsfw, {String? reason}) =>
+      methods.setNsfw<GuildAnnouncementChannel>(nsfw, reason: reason);
 
   @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>
