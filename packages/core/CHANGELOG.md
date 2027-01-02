@@ -59,6 +59,8 @@ in `docs/specs/api-rules.md` of the repository.
   `voiceStateUpdate` for that (#833).
 - A move emits `voiceLeave`, `voiceJoin`, `voiceMove`, then `voiceStateUpdate`.
   `voiceLeave` used to come last (#833).
+- `ActionMetadata.channelId` and `duration` are optional and can be `null`, because
+  an action needs one or the other (#835).
 
 ## Fixed
 
@@ -66,6 +68,8 @@ in `docs/specs/api-rules.md` of the repository.
   empty list. The interaction used to fail (#831).
 - The audit logs of a bulk delete and of a member prune reach `guildAuditLog`. They
   were lost, because Discord sends their numbers as texts (#834).
+- `rulesManager.create` accepts an action with a metadata: an alert channel, a
+  timeout or a message. It used to throw before the request (#835).
 
 # 5.5.0
 
