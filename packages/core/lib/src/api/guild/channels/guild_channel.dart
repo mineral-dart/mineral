@@ -33,7 +33,7 @@ abstract class GuildChannel implements Channel {
 
   /// Resolves the [Guild] the channel belongs to.
   Future<Guild> resolveServer({bool force = false}) =>
-      _dataStore.guild.get(guildId.value, force: force);
+      _dataStore.guild.getOrFail(guildId.value, force: force);
 
   /// Resolves the parent [GuildCategoryChannel], or `null` when the channel
   /// has no category.

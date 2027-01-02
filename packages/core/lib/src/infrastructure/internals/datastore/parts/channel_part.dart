@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
@@ -55,7 +56,12 @@ final class ChannelPart(super.marshaller, super.dataStore)
     }
 
     final req = Request.json(endpoint: '/channels/${idSegment(channelId)}');
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.channels.normalize(result);
     final serialized = await marshaller.serializers.channels.serialize(raw);
@@ -121,7 +127,7 @@ final class ChannelPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<T?> update<T extends Channel>(
+  Future<T> update<T extends Channel>(
     Object id,
     ChannelBuilderContract builder, {
     Object? guildId,

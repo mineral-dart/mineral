@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class Guild({
   required final EntityContext _ctx,
@@ -148,12 +149,9 @@ final class Guild({
   /// final owner = await guild.resolveOwner();
   /// ```
   Future<Member> resolveOwner({bool force = false}) async {
-    final member = await _datastore.member.get(
-      id.value,
-      ownerId.value,
-      force: force,
-    );
-    return member!;
+    return _datastore.member
+        .get(id.value, ownerId.value, force: force)
+        .orNotFound('member', ownerId);
   }
 
   /// Asks Discord for the ephemeral channel data (voice status and start

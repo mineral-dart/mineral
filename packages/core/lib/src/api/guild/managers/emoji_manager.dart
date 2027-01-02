@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class EmojiManager(
   final Snowflake _guildId, {
@@ -23,7 +22,7 @@ final class EmojiManager(
   /// final emoji = await guild.assets.emojis.get('1091121140090535956');
   /// ```
   Future<Emoji?> get(Object id, {bool force = false}) =>
-      _datastore.emoji.get(_guildId.value, id, force: force).nullIfNotFound();
+      _datastore.emoji.get(_guildId.value, id, force: force);
 
   /// Create a new emoji.
   /// ```dart

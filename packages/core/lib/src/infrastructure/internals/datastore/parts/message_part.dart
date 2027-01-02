@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/attachment.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -99,7 +100,12 @@ final class MessagePart(
       endpoint:
           '/channels/${idSegment(channelId)}/messages/${idSegment(messageId)}',
     );
-    final body = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final body = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (body == null) {
+      return null;
+    }
 
     return _toMessage<T>(body, guildId);
   }

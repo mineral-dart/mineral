@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
@@ -54,7 +55,12 @@ final class GuildScheduledEventPart(super.marshaller, super.dataStore)
       },
     );
 
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.scheduledEvent.normalize(result);
     return marshaller.serializers.scheduledEvent.serialize(raw);
@@ -102,7 +108,7 @@ final class GuildScheduledEventPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<GuildScheduledEvent?> update({
+  Future<GuildScheduledEvent> update({
     required Object guildId,
     required Object id,
     Object? channelId,

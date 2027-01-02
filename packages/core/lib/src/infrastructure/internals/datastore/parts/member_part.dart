@@ -5,6 +5,7 @@ import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/guild/voice_state.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -70,7 +71,12 @@ final class MemberPart(super.marshaller, super.dataStore)
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(memberId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.member.normalize({
       ...result,
@@ -197,7 +203,12 @@ final class MemberPart(super.marshaller, super.dataStore)
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/voice-states/${idSegment(userId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.voice.normalize(result);
     final voice = await marshaller.serializers.voice.serialize(raw);

@@ -41,7 +41,7 @@ final class Webhook({
     return _datastore.user.get(userId!.value);
   }
 
-  Future<Webhook?> update({
+  Future<Webhook> update({
     String? name,
     String? avatar,
     Object? channelId,

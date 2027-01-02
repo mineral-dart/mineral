@@ -129,7 +129,7 @@ void main() {
       }
     });
 
-    test('messages.getOrFail throws a StateError', () async {
+    test('messages.getOrFail throws an EntityNotFoundException', () async {
       http.respond = (_) => HttpStatus.notFound;
       final messages = MessageManager<GuildMessage>(
         Snowflake.parse(_channel),
@@ -138,7 +138,7 @@ void main() {
 
       await expectLater(
         messages.getOrFail(Snowflake.parse(_message)),
-        throwsStateError,
+        throwsA(isA<EntityNotFoundException>()),
       );
     });
   });

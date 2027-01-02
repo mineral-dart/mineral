@@ -70,8 +70,9 @@ final class GuildStageChannel(@override final ChannelProperties properties)
     reason: reason,
   );
 
-  /// Fetches the current stage instance for this channel.
-  Future<StageInstance> fetchStageInstance() =>
+  /// Fetches the current stage instance for this channel, or `null` when no
+  /// stage is live.
+  Future<StageInstance?> fetchStageInstance() =>
       properties.ctx.datastore.stageInstance.get(properties.id.value);
 
   /// Updates the stage instance for this channel.

@@ -39,14 +39,8 @@ final class User({
   /// final dm = await user.createDm();
   /// await dm.send(MessageBuilder.text('Hello'));
   /// ```
-  Future<PrivateChannel> createDm() async {
-    final channel = await _datastore.channel.createPrivateChannel(
-      id.value,
-      id.value,
-    );
-
-    return channel ?? (throw StateError('Unable to open a DM with $id.'));
-  }
+  Future<PrivateChannel> createDm() =>
+      _datastore.channel.createPrivateChannel(id.value, id.value);
 
   @override
   String toString() => '<@$id>';

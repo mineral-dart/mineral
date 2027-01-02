@@ -7,7 +7,6 @@ import 'package:mineral/events.dart';
 import 'package:mineral/src/domains/common/answer_waits.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/interaction_payload.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/components/selects/select_context_base.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -140,7 +139,7 @@ final class SelectInteractionCreatePacket({
     // the guild has it.
     Future<Channel?> resolve(String id) async {
       try {
-        return await _dataStore.channel.get(id).nullIfNotFound();
+        return await _dataStore.channel.get(id);
       } on HttpStatusException catch (e) {
         if (e.statusCode != HttpStatus.forbidden) {
           rethrow;

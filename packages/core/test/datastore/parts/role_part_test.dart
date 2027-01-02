@@ -184,7 +184,7 @@ void main() {
           );
 
           expect(result, isNotNull);
-          expect(result!.id, equals(Snowflake('333')));
+          expect(result.id, equals(Snowflake('333')));
           expect(result.guildId, equals(Snowflake('222')));
         },
       );

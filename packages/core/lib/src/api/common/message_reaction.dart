@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 enum MessageReactionType(final int value) {
   normal(0),
@@ -20,7 +21,7 @@ abstract class BaseMessageReaction {
 
   MessageReactionType get type;
 
-  Future<T> resolveChannel<T extends Channel>();
+  Future<T> resolveChannel<T extends Channel>({bool force = false});
 
   Future<T> resolveMessage<T extends BaseMessage>({bool force = false});
 }
@@ -28,11 +29,11 @@ abstract class BaseMessageReaction {
 abstract interface class GuildMessageReaction extends BaseMessageReaction {
   Snowflake? get guildId;
 
-  Future<Member?> resolveMember();
+  Future<Member?> resolveMember({bool force = false});
 }
 
 abstract interface class PrivateMessageReaction extends BaseMessageReaction {
-  Future<User> resolveUser();
+  Future<User> resolveUser({bool force = false});
 }
 
 final class MessageReaction({
@@ -52,30 +53,33 @@ final class MessageReaction({
   /// final user = await reaction.resolveUser();
   /// ```
   @override
-  Future<User> resolveUser() async {
-    final user = await _datastore.user.get(userId.value, force: true);
-    return user!;
+  Future<User> resolveUser({bool force = false}) async {
+    return _datastore.user
+        .get(userId.value, force: force)
+        .orNotFound('user', userId);
   }
 
-  /// Get related [Member]
+  /// Get related [Member], `null` in a direct message
   /// ```dart
   /// final member = await reaction.resolveMember();
   /// ```
   @override
-  Future<Member?> resolveMember() =>
-      _datastore.member.get(guildId!.value, userId.value, force: true);
+  Future<Member?> resolveMember({bool force = false}) async {
+    final guildId = this.guildId;
+    return guildId == null
+        ? null
+        : await _datastore.member.get(guildId, userId, force: force);
+  }
 
   /// Get related [GuildVoiceChannel]
   /// ```dart
   /// final channel = await reaction.resolveChannel();
   /// ```
   @override
-  Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(
-      channelId.value,
-      force: true,
-    );
-    return channel!;
+  Future<T> resolveChannel<T extends Channel>({bool force = false}) async {
+    return _datastore.channel
+        .get<T>(channelId.value, force: force)
+        .orNotFound('channel', channelId);
   }
 
   /// Get related [Message]
@@ -84,12 +88,13 @@ final class MessageReaction({
   /// ```
   @override
   Future<T> resolveMessage<T extends BaseMessage>({bool force = false}) async {
-    final message = await _datastore.message.get<T>(
-      channelId.value,
-      messageId.value,
-      force: force,
-      guildId: guildId?.value,
-    );
-    return message!;
+    return _datastore.message
+        .get<T>(
+          channelId.value,
+          messageId.value,
+          force: force,
+          guildId: guildId?.value,
+        )
+        .orNotFound('message', messageId);
   }
 }

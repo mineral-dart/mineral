@@ -38,7 +38,7 @@ final class ChannelPinsUpdatePacket({
     GuildChannel channel,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(channel.guildId.value);
+    final guild = await _dataStore.guild.getOrFail(channel.guildId.value);
 
     dispatch<GuildChannelPinsUpdateArgs>(
       event: .guildChannelPinsUpdate,

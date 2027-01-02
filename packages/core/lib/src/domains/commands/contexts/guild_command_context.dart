@@ -41,7 +41,7 @@ final class GuildCommandContext({
       );
     }
 
-    final guild = datastore.guild.get(payload['guild_id'] as String);
+    final guild = datastore.guild.getOrFail(payload['guild_id'] as String);
     final channel = datastore.channel.get(payload['channel_id'] as String);
     await Future.wait([guild, channel]);
 

@@ -181,7 +181,7 @@ void main() {
         final sound = await p.get(_guildId, _soundId);
         restore();
 
-        expect(sound.soundId, equals(Snowflake.parse(_soundId)));
+        expect(sound!.soundId, equals(Snowflake.parse(_soundId)));
         expect(sound.name, equals('Test Sound'));
         expect(sound.volume, closeTo(0.5, 0.001));
         expect(sound.guildId, equals(Snowflake.parse(_guildId)));
@@ -200,7 +200,7 @@ void main() {
         final sound = await p.get(_guildId, _soundId);
         restore();
 
-        expect(sound.userId, equals(Snowflake.parse(userId)));
+        expect(sound!.userId, equals(Snowflake.parse(userId)));
       });
     });
 

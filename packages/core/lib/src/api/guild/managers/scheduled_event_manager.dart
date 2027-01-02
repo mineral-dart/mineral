@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ScheduledEventManager(
   final Snowflake _guildId, {
@@ -27,9 +26,12 @@ final class ScheduledEventManager(
     Object id, {
     bool force = false,
     bool? withUserCount,
-  }) => _datastore.scheduledEvent
-      .get(_guildId.value, id, force: force, withUserCount: withUserCount)
-      .nullIfNotFound();
+  }) => _datastore.scheduledEvent.get(
+    _guildId.value,
+    id,
+    force: force,
+    withUserCount: withUserCount,
+  );
 
   /// Create a new scheduled event.
   /// ```dart
@@ -71,7 +73,7 @@ final class ScheduledEventManager(
   /// ```dart
   /// await guild.scheduledEvents.update('1234567890', name: 'New Name');
   /// ```
-  Future<GuildScheduledEvent?> update(
+  Future<GuildScheduledEvent> update(
     Object id, {
     Object? channelId,
     GuildScheduledEventEntityMetadata? entityMetadata,

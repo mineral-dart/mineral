@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 enum TypingType { guild, private }
 
@@ -41,7 +42,7 @@ final class Typing({
     return _datastore.user.get(userId.value, force: force);
   }
 
-  /// Resolves the member who is typing.
+  /// Resolves the member who is typing, `null` in a direct message.
   ///
   /// Example:
   /// ```dart
@@ -55,10 +56,13 @@ final class Typing({
   /// Parameters:
   /// - [force] Whether to force fetch the member from the API instead of cache. Defaults to false.
   Future<Member?> resolveMember({bool force = false}) {
-    return _datastore.member.get(guildId!.value, userId.value, force: force);
+    final guildId = this.guildId;
+    return guildId == null
+        ? Future.value()
+        : _datastore.member.get(guildId, userId, force: force);
   }
 
-  /// Resolves the guild where the typing occurred.
+  /// Resolves the guild where the typing occurred, `null` in a direct message.
   ///
   /// Example:
   /// ```dart
@@ -71,7 +75,10 @@ final class Typing({
   /// Parameters:
   /// - [force] Whether to force fetch the guild from the API instead of cache. Defaults to false.
   Future<Guild?> resolveServer({bool force = false}) {
-    return _datastore.guild.get(guildId!.value, force: force);
+    final guildId = this.guildId;
+    return guildId == null
+        ? Future.value()
+        : _datastore.guild.get(guildId, force: force);
   }
 
   /// Resolves the channel where the typing occurred.
@@ -88,10 +95,8 @@ final class Typing({
   /// - [force] Whether to force fetch the channel from the API instead of cache. Defaults to false.
   /// - [T] The type of channel to resolve. Must extend [Channel].
   Future<T> resolveChannel<T extends Channel>({bool force = false}) async {
-    final channel = await _datastore.channel.get<T>(
-      channelId.value,
-      force: force,
-    );
-    return channel!;
+    return _datastore.channel
+        .get<T>(channelId.value, force: force)
+        .orNotFound('channel', channelId);
   }
 }

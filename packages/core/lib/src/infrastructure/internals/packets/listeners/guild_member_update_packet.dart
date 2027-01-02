@@ -23,7 +23,7 @@ final class GuildMemberUpdatePacket({
     final (before: rawBefore, after: rawMember) = change;
     final payload = message.payload as Map<String, dynamic>;
     final guildId = payload['guild_id'] as String;
-    final guild = await _dataStore.guild.get(guildId);
+    final guild = await _dataStore.guild.getOrFail(guildId);
 
     final before = rawBefore != null
         ? await _marshaller.serializers.member.serialize(rawBefore)

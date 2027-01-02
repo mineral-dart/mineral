@@ -54,7 +54,7 @@ final class UserCommandContext({
     final guildId = payload['guild_id'] as String?;
     final channelId = payload['channel_id'] as String?;
     final guild = guildId != null
-        ? datastore.guild.get(guildId)
+        ? datastore.guild.getOrFail(guildId)
         : Future<Guild?>.value();
     final channel = channelId != null
         ? datastore.channel.get(channelId)

@@ -33,13 +33,16 @@ final class MessagePinAuditLog({
   this : super(.messagePin, guildId, userId);
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
-    final message = await _datastore.message.get<GuildMessage>(
-      channelId!.value,
-      messageId.value,
-      force: force,
-      guildId: guildId.value,
-    );
-    return message!;
+    final channelId = this.channelId;
+    final message = channelId == null
+        ? null
+        : await _datastore.message.get<GuildMessage>(
+            channelId.value,
+            messageId.value,
+            force: force,
+            guildId: guildId.value,
+          );
+    return message ?? (throw EntityNotFoundException('message', messageId));
   }
 }
 
@@ -55,12 +58,15 @@ final class MessageUnpinAuditLog({
   this : super(.messageUnpin, guildId, userId);
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
-    final message = await _datastore.message.get<GuildMessage>(
-      channelId!.value,
-      messageId.value,
-      force: force,
-      guildId: guildId.value,
-    );
-    return message!;
+    final channelId = this.channelId;
+    final message = channelId == null
+        ? null
+        : await _datastore.message.get<GuildMessage>(
+            channelId.value,
+            messageId.value,
+            force: force,
+            guildId: guildId.value,
+          );
+    return message ?? (throw EntityNotFoundException('message', messageId));
   }
 }

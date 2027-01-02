@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class RoleCreateAuditLog({
   required Snowflake guildId,
@@ -32,12 +33,9 @@ final class RoleCreateAuditLog({
   this : super(.roleCreate, guildId, userId);
 
   Future<Role> resolveRole({bool force = false}) async {
-    final role = await _datastore.role.get(
-      guildId.value,
-      roleId.value,
-      force: force,
-    );
-    return role!;
+    return _datastore.role
+        .get(guildId.value, roleId.value, force: force)
+        .orNotFound('role', roleId);
   }
 }
 
@@ -91,12 +89,9 @@ final class RoleUpdateAuditLog({
   }
 
   Future<Role> resolveRole({bool force = false}) async {
-    final role = await _datastore.role.get(
-      guildId.value,
-      roleId.value,
-      force: force,
-    );
-    return role!;
+    return _datastore.role
+        .get(guildId.value, roleId.value, force: force)
+        .orNotFound('role', roleId);
   }
 
   this : super(.roleCreate, guildId, userId);

@@ -558,14 +558,9 @@ void main() {
     expect((await emoji.get(_guild, _newEmoji))?.name, 'new');
     expect((await sticker.get(_guild, _newSticker))?.name, 'new');
     expect(bot.http.calls, isEmpty);
-    await expectLater(
-      emoji.get(_guild, _emoji),
-      throwsA(isA<HttpStatusException>()),
-    );
-    await expectLater(
-      sticker.get(_guild, _sticker),
-      throwsA(isA<HttpStatusException>()),
-    );
+    expect(await emoji.get(_guild, _emoji), isNull);
+    expect(await sticker.get(_guild, _sticker), isNull);
+    expect(bot.http.calls, hasLength(2));
   });
 
   group('before', () {

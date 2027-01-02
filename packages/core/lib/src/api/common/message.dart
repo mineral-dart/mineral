@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/components/message_component_parser.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 abstract interface class BaseMessage {
   ReactionManager get reactions;
@@ -202,29 +203,36 @@ final class Message(
 
   @override
   Future<Member> resolveMember({bool force = false}) async {
-    final member = await _datastore.member.get(
-      guildId.value,
-      authorId!.value,
-      force: force,
-    );
-    return member!;
+    final authorId = this.authorId;
+    final member = authorId == null
+        ? null
+        : await _datastore.member.get(
+            guildId.value,
+            authorId.value,
+            force: force,
+          );
+    return member ?? (throw EntityNotFoundException('member', authorId));
   }
 
   @override
   Future<User> resolveUser({bool force = false}) async {
-    final user = await _datastore.user.get(authorId!.value, force: force);
-    return user!;
+    final authorId = this.authorId;
+    final user = authorId == null
+        ? null
+        : await _datastore.user.get(authorId.value, force: force);
+    return user ?? (throw EntityNotFoundException('user', authorId));
   }
 
   @override
   Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(channelId.value);
-    return channel!;
+    return _datastore.channel
+        .get<T>(channelId.value)
+        .orNotFound('channel', channelId);
   }
 
   @override
   Future<Guild> resolveServer({bool force = false}) =>
-      _datastore.guild.get(guildId.value, force: force);
+      _datastore.guild.getOrFail(guildId.value, force: force);
 
   @override
   Future<T> reply<T extends Message>(MessageBuilder builder) async {

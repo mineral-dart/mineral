@@ -185,7 +185,7 @@ void main() {
         restore();
 
         expect(t, isA<GuildTemplate>());
-        expect(t.code, equals(_templateCode));
+        expect(t!.code, equals(_templateCode));
       });
     });
 

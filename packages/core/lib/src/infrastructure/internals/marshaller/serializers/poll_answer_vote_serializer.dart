@@ -40,7 +40,7 @@ final class PollAnswerVoteSerializer(
     }
 
     if (json['guild_id'] != null) {
-      guild = await _datastore.guild.get(json['guild_id'] as Object);
+      guild = await _datastore.guild.getOrFail(json['guild_id'] as Object);
     }
 
     return PollAnswerVote(

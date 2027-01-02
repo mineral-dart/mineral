@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
@@ -62,7 +63,12 @@ final class ApplicationEmojiPart(super.marshaller, super.dataStore)
       endpoint:
           '/applications/${idSegment(appId)}/emojis/${idSegment(emojiId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     return _buildEmoji(result, appId.value);
   }
@@ -82,7 +88,7 @@ final class ApplicationEmojiPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Emoji?> update(
+  Future<Emoji> update(
     Object applicationId,
     Object emojiId,
     String name,

@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
 import 'package:mineral/src/domains/common/utils/attachment.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -55,7 +56,12 @@ final class WebhookPart(
     }
 
     final req = Request.json(endpoint: '/webhooks/${idSegment(id)}');
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.webhook.normalize(result);
     return marshaller.serializers.webhook.serialize(raw);
@@ -66,7 +72,12 @@ final class WebhookPart(
     final req = Request.json(
       endpoint: '/webhooks/${idSegment(id)}/${textSegment(token)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.webhook.normalize(result);
     return marshaller.serializers.webhook.serialize(raw);
@@ -96,7 +107,7 @@ final class WebhookPart(
   }
 
   @override
-  Future<Webhook?> update({
+  Future<Webhook> update({
     required Object id,
     String? name,
     String? avatar,
@@ -124,7 +135,7 @@ final class WebhookPart(
   }
 
   @override
-  Future<Webhook?> updateWithToken({
+  Future<Webhook> updateWithToken({
     required Object id,
     required String token,
     String? name,
@@ -221,9 +232,10 @@ final class WebhookPart(
       queryParameters: {if (threadId != null) 'thread_id': threadId.toString()},
     );
 
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
-
-    if (result.isEmpty) {
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
       return null;
     }
 
