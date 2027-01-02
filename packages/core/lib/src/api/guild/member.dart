@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/user_client.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
 /// One minute short of the 28 days Discord accepts, so a clock slightly ahead
@@ -42,9 +43,10 @@ final class Member({
 
   /// Get related [Guild]
   /// ```dart
-  /// final guild = await member.resolveServer();
+  /// final guild = await member.resolveGuild();
   /// ```
-  Future<Guild> resolveServer() => _datastore.guild.get(guildId.value, true);
+  Future<Guild> resolveGuild({bool force = false}) =>
+      _datastore.guild.getOrFail(guildId.value, force: force);
 
   /// Get the [VoiceState] of the member inside [MemberVoiceManager].
   /// ```dart
@@ -59,7 +61,7 @@ final class Member({
     final voiceState = await _datastore.member.getVoiceState(
       guildId.value,
       id.value,
-      force,
+      force: force,
     );
     return MemberVoiceManager(guildId, id, voiceState, ctx: _ctx);
   }
@@ -79,24 +81,16 @@ final class Member({
   /// ```dart
   /// final user = await member.resolveUser(force: true);
   /// ```
-  Future<User> resolveUser({bool force = false}) async {
-    final user = await _datastore.user.get(id.value, force);
-    return user ?? (throw StateError('Unable to resolve the user $id.'));
-  }
+  Future<User> resolveUser({bool force = false}) =>
+      _datastore.user.get(id.value, force: force).orNotFound('user', id);
 
   /// Opens (or retrieves) the direct message channel with this member.
   /// ```dart
   /// final dm = await member.createDm();
   /// await dm.send(MessageBuilder.text('Hello'));
   /// ```
-  Future<PrivateChannel> createDm() async {
-    final channel = await _datastore.channel.createPrivateChannel(
-      id.value,
-      id.value,
-    );
-
-    return channel ?? (throw StateError('Unable to open a DM with $id.'));
-  }
+  Future<PrivateChannel> createDm() =>
+      _datastore.channel.createPrivateChannel(id.value, id.value);
 
   DateTime get createdAt => id.createdAt;
 
@@ -184,7 +178,7 @@ final class Member({
       return false;
     }
 
-    final guild = await _datastore.guild.get(guildId.value, false);
+    final guild = await _datastore.guild.getOrFail(guildId.value);
     return switch (guild.ownerId) {
       final owner when owner == id => true,
       final owner when owner == other.id => false,

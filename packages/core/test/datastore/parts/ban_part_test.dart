@@ -59,7 +59,7 @@ void main() {
       final found = await ban.get('222', '1');
 
       expect(http.calls.single, (method: 'GET', path: '/guilds/222/bans/1'));
-      expect(found.user.id, Snowflake('1'));
+      expect(found!.user.id, Snowflake('1'));
     });
 
     test('remove sends DELETE with the reason', () async {
@@ -104,13 +104,10 @@ void main() {
       expect(outcome.failed, [Snowflake('2')]);
     });
 
-    test('an unknown ban throws', () async {
+    test('an unknown ban gives null', () async {
       answer([404]);
 
-      await expectLater(
-        ban.get('222', '1'),
-        throwsA(isA<HttpStatusException>()),
-      );
+      expect(await ban.get('222', '1'), isNull);
     });
   });
 }

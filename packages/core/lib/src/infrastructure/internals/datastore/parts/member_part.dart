@@ -5,6 +5,7 @@ import 'package:mineral/src/api/common/permissions.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/guild/voice_state.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -13,7 +14,10 @@ final class MemberPart(super.marshaller, super.dataStore)
     extends BasePart
     implements MemberPartContract {
   @override
-  Future<Map<Snowflake, Member>> fetch(Object guildId, bool force) async {
+  Future<Map<Snowflake, Member>> fetch(
+    Object guildId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     const pageSize = 1000;
     final members = <Member>[];
@@ -46,7 +50,7 @@ final class MemberPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Member?> get(Object guildId, Object id, bool force) async {
+  Future<Member?> get(Object guildId, Object id, {bool force = false}) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final memberId = Snowflake.parse(id);
     final String key = marshaller.cacheKey.member(
@@ -67,7 +71,12 @@ final class MemberPart(super.marshaller, super.dataStore)
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/members/${idSegment(memberId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.member.normalize({
       ...result,
@@ -178,9 +187,9 @@ final class MemberPart(super.marshaller, super.dataStore)
   @override
   Future<VoiceState?> getVoiceState(
     Object guildId,
-    Object userId,
-    bool force,
-  ) async {
+    Object userId, {
+    bool force = false,
+  }) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final known = marshaller.serializers.voiceStates.of(
       parsedGuildId.value,
@@ -194,7 +203,12 @@ final class MemberPart(super.marshaller, super.dataStore)
       endpoint:
           '/guilds/${idSegment(parsedGuildId)}/voice-states/${idSegment(userId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.voice.normalize(result);
     final voice = await marshaller.serializers.voice.serialize(raw);

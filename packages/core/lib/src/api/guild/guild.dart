@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class Guild({
   required final EntityContext _ctx,
@@ -43,7 +44,7 @@ final class Guild({
   /// await guild.setName('New Guild Name', reason: 'Testing');
   /// ```
   Future<void> setName(String name, {String? reason}) async {
-    await _datastore.guild.update(id.value, {'name': name}, reason);
+    await _datastore.guild.update(id.value, {'name': name}, reason: reason);
   }
 
   /// Set the guild's description.
@@ -54,7 +55,7 @@ final class Guild({
   Future<void> setDescription(String description, {String? reason}) async {
     await _datastore.guild.update(id.value, {
       'description': description,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the default message notifications for the guild.
@@ -68,7 +69,7 @@ final class Guild({
   }) async {
     await _datastore.guild.update(id.value, {
       'default_message_notifications': value.value,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the explicit content filter for the guild.
@@ -82,7 +83,7 @@ final class Guild({
   }) async {
     await _datastore.guild.update(id.value, {
       'explicit_content_filter': value.value,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the guild's afk timeout.
@@ -91,7 +92,9 @@ final class Guild({
   ///  await guild.setAfkTimeout(300, reason: 'Testing');
   ///  ```
   Future<void> setAfkTimeout(int value, {String? reason}) async {
-    await _datastore.guild.update(id.value, {'afk_timeout': value}, reason);
+    await _datastore.guild.update(id.value, {
+      'afk_timeout': value,
+    }, reason: reason);
   }
 
   /// Set the guild's enabled premium features.
@@ -102,7 +105,7 @@ final class Guild({
   Future<void> enablePremiumProgressBar(bool value, {String? reason}) async {
     await _datastore.guild.update(id.value, {
       'premium_progress_bar_enabled': value,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the guild's safety alerts channel.
@@ -111,12 +114,12 @@ final class Guild({
   /// await guild.setSafetyAlertsChannel('1091121140090535956', reason: 'Testing');
   /// ```
   Future<void> setSafetyAlertsChannel(
-    String? channelId, {
+    Object? channelId, {
     String? reason,
   }) async {
     await _datastore.guild.update(id.value, {
-      'safety_alerts_channel_id': channelId,
-    }, reason);
+      'safety_alerts_channel_id': Snowflake.nullable(channelId),
+    }, reason: reason);
   }
 
   /// Set the guild's preferred locale.
@@ -127,7 +130,7 @@ final class Guild({
   Future<void> setPreferredLocale(String value, {String? reason}) async {
     await _datastore.guild.update(id.value, {
       'preferred_locale': value,
-    }, reason);
+    }, reason: reason);
   }
 
   /// Set the guild's vanity url code.
@@ -136,7 +139,9 @@ final class Guild({
   /// await guild.setVanityUrlCode('new-vanity-url', reason: 'Testing');
   /// ```
   Future<void> setVanityUrlCode(String value, {String? reason}) async {
-    await _datastore.guild.update(id.value, {'vanity_url_code': value}, reason);
+    await _datastore.guild.update(id.value, {
+      'vanity_url_code': value,
+    }, reason: reason);
   }
 
   /// Resolve the guild owner's name.
@@ -144,8 +149,9 @@ final class Guild({
   /// final owner = await guild.resolveOwner();
   /// ```
   Future<Member> resolveOwner({bool force = false}) async {
-    final member = await _datastore.member.get(id.value, ownerId.value, force);
-    return member!;
+    return _datastore.member
+        .get(id.value, ownerId.value, force: force)
+        .orNotFound('member', ownerId);
   }
 
   /// Asks Discord for the ephemeral channel data (voice status and start
@@ -207,7 +213,7 @@ final class Guild({
   /// ```
   Future<Onboarding> updateOnboarding({
     List<OnboardingPrompt>? prompts,
-    List<Snowflake>? defaultChannelIds,
+    List<Object>? defaultChannelIds,
     bool? enabled,
     OnboardingMode? mode,
     String? reason,
@@ -215,7 +221,7 @@ final class Guild({
     return _datastore.onboarding.update(
       id.value,
       prompts: prompts,
-      defaultChannelIds: defaultChannelIds?.cast<Object>(),
+      defaultChannelIds: defaultChannelIds,
       enabled: enabled,
       mode: mode,
       reason: reason,

@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/infrastructure/internals/packets/listeners/audit_logs/audit_number.dart';
 
 Future<AuditLog> memberKickAuditLogHandler(
   Map<String, dynamic> json,
@@ -22,8 +23,8 @@ Future<AuditLog> memberPruneAuditLogHandler(
   return MemberPruneAuditLog(
     guildId: Snowflake.parse(json['guild_id']),
     userId: Snowflake.nullable(json['user_id']),
-    deleteMemberDays: options?['delete_member_days'] as int? ?? 0,
-    membersRemoved: options?['members_removed'] as int? ?? 0,
+    deleteMemberDays: auditNumber(options?['delete_member_days']),
+    membersRemoved: auditNumber(options?['members_removed']),
     ctx: ctx,
   );
 }

@@ -15,15 +15,15 @@ final class GuildDeletePacket({required final MarshallerContract _marshaller})
   @override
   Future<void> listen(
     ShardMessage message,
-    Map<String, dynamic>? rawServer,
+    Map<String, dynamic>? rawGuild,
     DispatchEvent dispatch,
   ) async {
     if (message.payload['unavailable'] == true) {
       return;
     }
 
-    final guild = rawServer != null
-        ? await _marshaller.serializers.guild.serialize(rawServer)
+    final guild = rawGuild != null
+        ? await _marshaller.serializers.guild.serialize(rawGuild)
         : null;
 
     dispatch<GuildDeleteArgs>(event: .guildDelete, payload: (guild: guild));

@@ -22,12 +22,9 @@ final class VoiceChannelEffectSendPacket({
     final channelId = payload['channel_id'] as String;
     final userId = payload['user_id'] as String;
 
-    final guild = await _dataStore.guild.get(guildId, false);
-    final channel = await _dataStore.channel.get<GuildChannel>(
-      channelId,
-      false,
-    );
-    final member = await _dataStore.member.get(guildId, userId, false);
+    final guild = await _dataStore.guild.getOrFail(guildId);
+    final channel = await _dataStore.channel.get<GuildChannel>(channelId);
+    final member = await _dataStore.member.get(guildId, userId);
 
     if (channel == null || member == null) {
       return;

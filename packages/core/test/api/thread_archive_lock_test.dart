@@ -2,10 +2,13 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/common/runtime_state.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_logger.dart';
 import '../helpers/fake_websocket_orchestrator.dart';
+
+final class _FakeChannel extends Fake implements Channel;
 
 final class _FakeChannelPart implements ChannelPartContract {
   Object? id;
@@ -14,7 +17,7 @@ final class _FakeChannelPart implements ChannelPartContract {
   Map<String, dynamic>? body;
 
   @override
-  Future<T?> update<T extends Channel>(
+  Future<T> update<T extends Channel>(
     Object id,
     ChannelBuilderContract builder, {
     Object? guildId,
@@ -24,7 +27,7 @@ final class _FakeChannelPart implements ChannelPartContract {
     this.guildId = guildId;
     this.reason = reason;
     body = builder.build();
-    return null;
+    return _FakeChannel() as T;
   }
 
   @override

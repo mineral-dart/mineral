@@ -21,7 +21,7 @@ final class ReactionManager(
   Future<void> removeForEmoji(PartialEmoji emoji) =>
       _datastore.reaction.removeForEmoji(_channelId, _messageId, emoji);
 
-  Future<void> removeForUser(String userId, PartialEmoji emoji) =>
+  Future<void> removeForUser(Object userId, PartialEmoji emoji) =>
       _datastore.reaction.removeForUser(userId, _channelId, _messageId, emoji);
 
   Future<Map<Snowflake, User>> getUsersForEmoji(PartialEmoji emoji) =>

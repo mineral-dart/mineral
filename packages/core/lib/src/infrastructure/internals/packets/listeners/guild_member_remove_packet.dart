@@ -19,13 +19,12 @@ final class GuildMemberRemovePacket({
     void _,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       message.payload['guild_id'] as Object,
-      false,
     );
     final userId =
         (message.payload['user'] as Map<String, dynamic>)['id'] as Object;
-    final user = await _dataStore.user.get(userId, false);
+    final user = await _dataStore.user.get(userId);
 
     dispatch<GuildMemberRemoveArgs>(
       event: .guildMemberRemove,

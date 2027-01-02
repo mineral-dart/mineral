@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class ChannelManager<C extends Channel>(
   final Snowflake _guildId, {
@@ -21,14 +20,14 @@ final class ChannelManager<C extends Channel>(
   Future<Map<Snowflake, C>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
-  }) => _datastore.channel.fetch<C>(_guildId.value, force);
+  }) => _datastore.channel.fetch<C>(_guildId.value, force: force);
 
   /// Get a channel by its id, or `null` when it does not exist.
   /// ```dart
   /// final channel = await guild.channels.get('1091121140090535956');
   /// ```
-  Future<T?> get<T extends C>(String id, {bool force = false}) =>
-      _datastore.channel.get<T>(id, force).nullIfNotFound();
+  Future<T?> get<T extends C>(Object id, {bool force = false}) =>
+      _datastore.channel.get<T>(id, force: force);
 
   /// Create a channel.
   /// ```dart
@@ -47,7 +46,7 @@ final class ChannelManager<C extends Channel>(
     return switch (afkChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildVoiceChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -61,7 +60,7 @@ final class ChannelManager<C extends Channel>(
     return switch (systemChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -75,7 +74,7 @@ final class ChannelManager<C extends Channel>(
     return switch (rulesChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -91,7 +90,7 @@ final class ChannelManager<C extends Channel>(
     return switch (publicUpdatesChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -107,7 +106,7 @@ final class ChannelManager<C extends Channel>(
     return switch (safetyAlertsChannelId) {
       Snowflake(:final value) => _datastore.channel.get<GuildTextChannel>(
         value,
-        force,
+        force: force,
       ),
       _ => null,
     };
@@ -118,10 +117,10 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setAfkChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setAfkChannel(String? channelId, {String? reason}) async {
+  Future<void> setAfkChannel(Object? channelId, {String? reason}) async {
     await _datastore.guild.update(_guildId.value, {
-      'afk_channel_id': channelId,
-    }, reason);
+      'afk_channel_id': Snowflake.nullable(channelId),
+    }, reason: reason);
   }
 
   /// Set the guild's system channel.
@@ -129,10 +128,10 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setSystemChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setSystemChannel(String? channelId, {String? reason}) async {
+  Future<void> setSystemChannel(Object? channelId, {String? reason}) async {
     await _datastore.guild.update(_guildId.value, {
-      'system_channel_id': channelId,
-    }, reason);
+      'system_channel_id': Snowflake.nullable(channelId),
+    }, reason: reason);
   }
 
   /// Set the guild's rules channel.
@@ -140,10 +139,10 @@ final class ChannelManager<C extends Channel>(
   /// ```dart
   /// await guild.setRulesChannel('1091121140090535956', reason: 'Testing');
   /// ```
-  Future<void> setRulesChannel(String? channelId, {String? reason}) async {
+  Future<void> setRulesChannel(Object? channelId, {String? reason}) async {
     await _datastore.guild.update(_guildId.value, {
-      'rules_channel_id': channelId,
-    }, reason);
+      'rules_channel_id': Snowflake.nullable(channelId),
+    }, reason: reason);
   }
 
   /// Set the guild's public updates channel.
@@ -152,12 +151,12 @@ final class ChannelManager<C extends Channel>(
   /// await guild.setPublicUpdatesChannel('1091121140090535956', reason: 'Testing');
   /// ```
   Future<void> setPublicUpdatesChannel(
-    String? channelId, {
+    Object? channelId, {
     String? reason,
   }) async {
     await _datastore.guild.update(_guildId.value, {
-      'public_updates_channel_id': channelId,
-    }, reason);
+      'public_updates_channel_id': Snowflake.nullable(channelId),
+    }, reason: reason);
   }
 
   factory empty(String guildId, {required EntityContext ctx}) {

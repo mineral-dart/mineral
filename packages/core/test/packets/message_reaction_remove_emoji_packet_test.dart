@@ -26,8 +26,8 @@ class _FakeMessagePart(final Message _message)
   @override
   Future<T?> get<T extends BaseMessage>(
     Object channelId,
-    Object messageId,
-    bool force, {
+    Object messageId, {
+    bool force = false,
     Object? guildId,
   }) async => _message as T?;
 }
@@ -49,7 +49,7 @@ Message _buildMessage(EntityContext ctx) => Message(
   ctx: ctx,
 );
 
-GuildTextChannel _buildServerTextChannel(EntityContext ctx) => GuildTextChannel(
+GuildTextChannel _buildGuildTextChannel(EntityContext ctx) => GuildTextChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
@@ -176,7 +176,7 @@ void main() {
         final ds = MockDataStore();
         final ctx = buildCtx(dataStore: ds, wss: FakeWebsocketOrchestrator());
         final message = _buildMessage(ctx);
-        final channel = _buildServerTextChannel(ctx);
+        final channel = _buildGuildTextChannel(ctx);
         final guild = buildMinimalGuild(_guildId, ctx);
 
         when(() => ds.channel).thenReturn(FakeChannelPart(channel));

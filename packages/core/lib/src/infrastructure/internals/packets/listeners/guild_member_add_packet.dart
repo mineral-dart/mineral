@@ -20,9 +20,8 @@ final class GuildMemberAddPacket({
     Map<String, dynamic> rawMember,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final member = await _marshaller.serializers.member.serialize(rawMember);

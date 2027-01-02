@@ -20,9 +20,8 @@ final class GuildRoleUpdatePacket({
     CacheChange change,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       message.payload['guild_id'] as Object,
-      false,
     );
     final (before: rawBefore, after: rawRole) = change;
     final before = rawBefore != null

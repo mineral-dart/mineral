@@ -20,9 +20,8 @@ final class GuildRoleCreatePacket({
     Map<String, dynamic> rawRole,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final role = await _marshaller.serializers.role.serialize(rawRole);

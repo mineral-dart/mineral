@@ -543,8 +543,8 @@ void main() {
     );
     await _seed(bot);
     final DataStoreContract(:emoji, :sticker) = bot.dataStore;
-    expect((await emoji.get(_guild, _emoji, false))?.name, 'old');
-    expect((await sticker.get(_guild, _sticker, false))?.name, 'old');
+    expect((await emoji.get(_guild, _emoji))?.name, 'old');
+    expect((await sticker.get(_guild, _sticker))?.name, 'old');
 
     await bot.send(.guildEmojisUpdate, {
       'guild_id': _guild,
@@ -555,17 +555,12 @@ void main() {
       'stickers': [_stickerJson(_newSticker, 'new')],
     });
 
-    expect((await emoji.get(_guild, _newEmoji, false))?.name, 'new');
-    expect((await sticker.get(_guild, _newSticker, false))?.name, 'new');
+    expect((await emoji.get(_guild, _newEmoji))?.name, 'new');
+    expect((await sticker.get(_guild, _newSticker))?.name, 'new');
     expect(bot.http.calls, isEmpty);
-    await expectLater(
-      emoji.get(_guild, _emoji, false),
-      throwsA(isA<HttpStatusException>()),
-    );
-    await expectLater(
-      sticker.get(_guild, _sticker, false),
-      throwsA(isA<HttpStatusException>()),
-    );
+    expect(await emoji.get(_guild, _emoji), isNull);
+    expect(await sticker.get(_guild, _sticker), isNull);
+    expect(bot.http.calls, hasLength(2));
   });
 
   group('before', () {

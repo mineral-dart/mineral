@@ -2,6 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/common/components/message_component_parser.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 abstract interface class BaseMessage {
   ReactionManager get reactions;
@@ -82,7 +83,7 @@ abstract interface class BaseMessage {
   /// ```dart
   /// final forwarded = await message.forward<Message>(targetChannelId);
   /// ```
-  Future<T> forward<T extends Message>(Snowflake targetChannelId);
+  Future<T> forward<T extends Message>(Object targetChannelId);
 
   /// Pins the message in its channel.
   Future<void> pin();
@@ -106,14 +107,14 @@ abstract interface class GuildMessage implements BaseMessage {
 
   /// Resolve the guild where the message was sent.
   /// ```dart
-  /// final guild = await message.resolveServer();
+  /// final guild = await message.resolveGuild();
   /// ```
   /// This will return a [Guild] object.
   /// If the guild is not cached, you can force the fetch by passing `force: true`.
   /// ```dart
-  /// final guild = await message.resolveServer(force: true);
+  /// final guild = await message.resolveGuild(force: true);
   /// ```
-  Future<Guild> resolveServer({bool force = false});
+  Future<Guild> resolveGuild({bool force = false});
 
   /// Publishes a message of an announcement channel to the channels that
   /// follow it. Does nothing in another type of channel.
@@ -202,29 +203,36 @@ final class Message(
 
   @override
   Future<Member> resolveMember({bool force = false}) async {
-    final member = await _datastore.member.get(
-      guildId!.value,
-      authorId!.value,
-      force,
-    );
-    return member!;
+    final authorId = this.authorId;
+    final member = authorId == null
+        ? null
+        : await _datastore.member.get(
+            guildId.value,
+            authorId.value,
+            force: force,
+          );
+    return member ?? (throw EntityNotFoundException('member', authorId));
   }
 
   @override
   Future<User> resolveUser({bool force = false}) async {
-    final user = await _datastore.user.get(authorId!.value, force);
-    return user!;
+    final authorId = this.authorId;
+    final user = authorId == null
+        ? null
+        : await _datastore.user.get(authorId.value, force: force);
+    return user ?? (throw EntityNotFoundException('user', authorId));
   }
 
   @override
   Future<T> resolveChannel<T extends Channel>() async {
-    final channel = await _datastore.channel.get<T>(channelId.value, false);
-    return channel!;
+    return _datastore.channel
+        .get<T>(channelId.value)
+        .orNotFound('channel', channelId);
   }
 
   @override
-  Future<Guild> resolveServer({bool force = false}) =>
-      _datastore.guild.get(guildId!.value, force);
+  Future<Guild> resolveGuild({bool force = false}) =>
+      _datastore.guild.getOrFail(guildId.value, force: force);
 
   @override
   Future<T> reply<T extends Message>(MessageBuilder builder) async {
@@ -237,7 +245,7 @@ final class Message(
   }
 
   @override
-  Future<T> forward<T extends Message>(Snowflake targetChannelId) async {
+  Future<T> forward<T extends Message>(Object targetChannelId) async {
     return _datastore.message.forward<T>(
       targetChannelId,
       messageId: id,
@@ -325,7 +333,7 @@ final class Message(
   ) => _datastore.thread.createFromMessage<T>(
     guildId.value,
     channelId.value,
-    id?.value,
+    id.value,
     builder,
   );
 }

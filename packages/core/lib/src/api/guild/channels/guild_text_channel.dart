@@ -33,26 +33,26 @@ final class GuildTextChannel(@override final ChannelProperties properties)
   }
 
   Future<void> setDescription(String description, {String? reason}) =>
-      methods.setDescription(description, reason);
+      methods.setDescription(description, reason: reason);
 
-  Future<void> setCategory(String categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason);
+  Future<void> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory(categoryId, reason: reason);
 
   Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason);
+      methods.setNsfw(nsfw, reason: reason);
 
   Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason);
+      methods.setRateLimitPerUser(value, reason: reason);
 
   Future<void> setDefaultAutoArchiveDuration(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultAutoArchiveDuration(value, reason);
+  }) => methods.setDefaultAutoArchiveDuration(value, reason: reason);
 
   Future<void> setDefaultThreadRateLimitPerUser(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultThreadRateLimitPerUser(value, reason);
+  }) => methods.setDefaultThreadRateLimitPerUser(value, reason: reason);
 
   @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>

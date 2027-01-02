@@ -1,7 +1,5 @@
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/api/common/channel.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
-import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/domains/commands/command_context.dart';
@@ -23,8 +21,6 @@ final class UserCommandContext({
   /// The invoking member, or `null` outside a guild.
   final Member? member,
   final Member? targetMember,
-  final Guild? guild,
-  super.channel,
   super.details,
 }) extends CommandContext {
   static Future<UserCommandContext> fromMap(
@@ -52,17 +48,9 @@ final class UserCommandContext({
     }
 
     final guildId = payload['guild_id'] as String?;
-    final channelId = payload['channel_id'] as String?;
-    final guild = guildId != null
-        ? datastore.guild.get(guildId, false)
-        : Future<Guild?>.value();
-    final channel = channelId != null
-        ? datastore.channel.get(channelId, false)
-        : Future<Channel?>.value();
     final targetMember = guildId != null
         ? interaction.resolveMember(guildId, targetId)
         : Future<Member?>.value();
-    await Future.wait([guild, channel, targetMember]);
 
     return UserCommandContext(
       ctx: ctx,
@@ -75,8 +63,6 @@ final class UserCommandContext({
       member: await interaction.member,
       target: target,
       targetMember: await targetMember,
-      guild: await guild,
-      channel: await channel,
     );
   }
 }

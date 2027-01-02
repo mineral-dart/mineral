@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:mineral/api.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/rules_part.dart';
 import 'package:test/test.dart';
 
@@ -22,6 +25,66 @@ void main() {
     });
 
     tearDown(() => restoreIoc());
+
+    test('create sends the metadata each action needs', () async {
+      http.respond = (request) => {
+        'id': '333',
+        'guild_id': '222',
+        'name': 'No spam',
+        'creator_id': '444',
+        'event_type': 1,
+        'trigger_type': 3,
+        'trigger_metadata': <String, dynamic>{},
+        'actions': <dynamic>[],
+        'enabled': true,
+        'exempt_roles': <dynamic>[],
+        'exempt_channels': <dynamic>[],
+      };
+
+      await rules.create(
+        guildId: '222',
+        name: 'No spam',
+        eventType: .messageSend,
+        triggerType: .spam,
+        actions: [
+          Action(type: .blockMessage),
+          Action(
+            type: .blockMessage,
+            metadata: ActionMetadata(customMessage: 'No spam here'),
+          ),
+          Action(
+            type: .sendAlertMessage,
+            metadata: ActionMetadata(channelId: Snowflake('555')),
+          ),
+          Action(type: .timeout, metadata: ActionMetadata(duration: 60)),
+        ],
+      );
+
+      final body = http.requests.single.body;
+      expect((jsonDecode(jsonEncode(body)) as Map)['actions'], [
+        {'type': 1},
+        {
+          'type': 1,
+          'metadata': {'custom_message': 'No spam here'},
+        },
+        {
+          'type': 2,
+          'metadata': {'channel_id': '555'},
+        },
+        {
+          'type': 3,
+          'metadata': {'duration_seconds': 60},
+        },
+      ]);
+    });
+
+    test('a metadata is read back with only what Discord sent', () {
+      final metadata = ActionMetadata.fromJson({'duration_seconds': 60});
+
+      expect(metadata.duration, 60);
+      expect(metadata.channelId, isNull);
+      expect(metadata.customMessage, isNull);
+    });
 
     group('delete', () {
       test(

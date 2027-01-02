@@ -20,9 +20,8 @@ final class GuildEmojisUpdatePacket({
     List<Map<String, dynamic>> raws,
     DispatchEvent dispatch,
   ) async {
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       message.payload['guild_id'] as Object,
-      false,
     );
 
     final emojis = await raws.map((raw) async {

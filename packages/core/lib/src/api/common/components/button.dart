@@ -108,13 +108,13 @@ final class Button({
   );
 
   factory premium(
-    String skuId, {
+    Object skuId, {
     String? label,
     PartialEmoji? emoji,
     bool? disabled,
   }) => Button(
     type: .premium,
-    skuId: skuId,
+    skuId: Snowflake.parse(skuId).value,
     label: label,
     emoji: emoji,
     disabled: disabled,

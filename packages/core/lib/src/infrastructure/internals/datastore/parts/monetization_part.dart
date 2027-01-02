@@ -5,6 +5,7 @@ import 'package:mineral/src/api/common/monetization/entitlement_owner_type.dart'
 import 'package:mineral/src/api/common/monetization/sku.dart';
 import 'package:mineral/src/api/common/monetization/subscription.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 
@@ -133,7 +134,7 @@ final class MonetizationPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<Subscription> getSubscription(
+  Future<Subscription?> getSubscription(
     Object skuId,
     Object subscriptionId,
   ) async {
@@ -141,7 +142,12 @@ final class MonetizationPart(super.marshaller, super.dataStore)
       endpoint:
           '/skus/${idSegment(skuId)}/subscriptions/${idSegment(subscriptionId)}',
     );
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     return Subscription.fromJson(result);
   }

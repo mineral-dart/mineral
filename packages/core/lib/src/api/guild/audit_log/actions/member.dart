@@ -20,7 +20,7 @@ final class MemberKickAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -54,7 +54,7 @@ final class MemberBanAddAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -78,7 +78,7 @@ final class MemberBanRemoveAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -103,7 +103,7 @@ final class MemberUpdateAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -128,7 +128,7 @@ final class MemberRoleUpdateAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -153,7 +153,7 @@ final class MemberMoveAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -163,7 +163,10 @@ final class MemberMoveAuditLog({
       return null;
     }
 
-    final channel = await _datastore.channel.get(channelId!.value, force);
+    final channel = await _datastore.channel.get(
+      channelId!.value,
+      force: force,
+    );
     return channel;
   }
 }
@@ -186,7 +189,7 @@ final class MemberDisconnectAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       memberId!.value,
-      force,
+      force: force,
     );
     return member;
   }
@@ -210,7 +213,7 @@ final class BotAddAuditLog({
     final member = await _datastore.member.get(
       guildId.value,
       botId!.value,
-      force,
+      force: force,
     );
     return member;
   }

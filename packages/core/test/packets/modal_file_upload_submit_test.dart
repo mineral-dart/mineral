@@ -152,8 +152,8 @@ void main() {
     Map<String, dynamic>? data;
     listener.listen(
       event: .privateModalSubmit,
-      handle: (PrivateModalSubmitArgs<Map<String, dynamic>> p) {
-        data = p.data;
+      handle: (PrivateModalSubmitArgs p) {
+        data = p.data.toMap();
       },
       customId: null,
     );

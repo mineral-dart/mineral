@@ -54,15 +54,9 @@ final class RuleSerializer(final MarshallerContract _marshaller)
         json['triggerMetadata'] as Map<String, dynamic>,
       ),
       action: List.unmodifiable(
-        (json['actions'] as List<dynamic>).map((action) {
-          final actionMap = action as Map<String, dynamic>;
-          final type = findInEnum(
-            ActionType.values,
-            actionMap['type'],
-            orElse: ActionType.unknown,
-          );
-          return Action(type: type);
-        }),
+        (json['actions'] as List<dynamic>).cast<Map<String, dynamic>>().map(
+          Action.fromJson,
+        ),
       ),
       enabled: json['enabled'] as bool? ?? true,
       exemptRoles: List<Snowflake>.unmodifiable(
@@ -101,9 +95,7 @@ final class RuleSerializer(final MarshallerContract _marshaller)
         'mention_raid_protection_enabled':
             rule.triggerMetadata.mentionRaidProtectionEnabled,
       },
-      'actions': rule.action
-          .map((action) => {'type': action.type.value})
-          .toList(),
+      'actions': rule.action.map((action) => action.toJson()).toList(),
       'enabled': rule.enabled,
       'exempt_roles': rule.exemptRoles.map((e) => e.toString()).toList(),
       'exempt_channels': rule.exemptChannels.map((e) => e.toString()).toList(),

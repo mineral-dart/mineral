@@ -145,20 +145,21 @@ void main() {
     when(() => ds.guild).thenReturn(guildPart);
     when(() => ds.channel).thenReturn(channelPart);
     when(() => ds.user).thenReturn(userPart);
-    when(() => guildPart.get(any(), any()))
+    when(() => guildPart.get(any(), force: any(named: 'force')))
         .thenAnswer((_) async => buildMinimalGuild(_guildId, ctx));
-    when(() => channelPart.get<Channel>(any(), any()))
+    when(() => channelPart.get<Channel>(any(), force: any(named: 'force')))
         .thenAnswer((_) async => null);
     when(
-      () => userPart.get(any(), any()),
+      () => userPart.get(any(), force: any(named: 'force')),
     ).thenAnswer((i) async => _user(ctx, i.positionalArguments[0].toString()));
-    when(() => memberPart.get(any(), any(), any())).thenAnswer((i) async {
-      return _member(
-        ctx,
-        i.positionalArguments[1].toString(),
-        i.positionalArguments[0].toString(),
-      );
-    });
+    when(() => memberPart.get(any(), any(), force: any(named: 'force')))
+        .thenAnswer((i) async {
+          return _member(
+            ctx,
+            i.positionalArguments[1].toString(),
+            i.positionalArguments[0].toString(),
+          );
+        });
   });
 
   Map<String, dynamic> userResolved() => {
@@ -183,8 +184,10 @@ void main() {
       expect(context.member?.id.value, _invokerId);
       expect(context.target.id.value, _targetId);
       expect(context.targetMember?.id.value, _targetId);
-      verifyNever(() => userPart.get(any(), any()));
-      verifyNever(() => memberPart.get(_guildId, _invokerId, any()));
+      verifyNever(() => userPart.get(any(), force: any(named: 'force')));
+      verifyNever(
+        () => memberPart.get(_guildId, _invokerId, force: any(named: 'force')),
+      );
     });
 
     test('DM payload exposes the invoking user without a member', () async {
@@ -196,7 +199,9 @@ void main() {
       expect(context.user.id.value, _invokerId);
       expect(context.member, isNull);
       expect(context.targetMember, isNull);
-      verifyNever(() => memberPart.get(any(), any(), any()));
+      verifyNever(
+        () => memberPart.get(any(), any(), force: any(named: 'force')),
+      );
     });
 
     test('payload without user nor member throws StateError', () async {
@@ -217,7 +222,9 @@ void main() {
       expect(context.user.id.value, _invokerId);
       expect(context.member?.id.value, _invokerId);
       expect(context.target.id.value, _targetId);
-      verifyNever(() => memberPart.get(any(), any(), any()));
+      verifyNever(
+        () => memberPart.get(any(), any(), force: any(named: 'force')),
+      );
     });
 
     test('DM payload exposes the invoking user without a member', () async {
@@ -228,7 +235,9 @@ void main() {
 
       expect(context.user.id.value, _invokerId);
       expect(context.member, isNull);
-      verifyNever(() => memberPart.get(any(), any(), any()));
+      verifyNever(
+        () => memberPart.get(any(), any(), force: any(named: 'force')),
+      );
     });
 
     test('payload without user nor member throws StateError', () async {

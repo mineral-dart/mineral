@@ -392,7 +392,7 @@ void main() {
         restore();
 
         expect(result, isA<Subscription>());
-        expect(result.id, equals(Snowflake.parse(_subscriptionId)));
+        expect(result!.id, equals(Snowflake.parse(_subscriptionId)));
         expect(result.status, equals(SubscriptionStatus.ending));
       });
     });

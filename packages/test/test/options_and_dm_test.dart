@@ -61,17 +61,17 @@ final class _DmButton extends PrivateButtonClickEvent {
   }
 }
 
-final class _DmModal extends PrivateModalSubmitEvent<Map<String, String>> {
+final class _DmModal extends PrivateModalSubmitEvent {
   String? submittedBy;
 
   @override
   String? get customId => 'dm_modal';
 
   @override
-  Future<void> handle(PrivateModalContext ctx, Map<String, String> data) async {
+  Future<void> handle(PrivateModalContext ctx, ModalValues values) async {
     submittedBy = ctx.user.username;
     await ctx.interaction.reply(
-      builder: MessageBuilder.text('got ${data['subject']}'),
+      builder: MessageBuilder.text('got ${values.require<String>('subject')}'),
     );
   }
 }

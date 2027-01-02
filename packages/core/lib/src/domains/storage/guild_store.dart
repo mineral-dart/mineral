@@ -23,16 +23,16 @@ final class GuildStore<T>(
   }
 
   /// The settings of [guildId], or the defaults when nothing is stored.
-  Future<T> get(Snowflake guildId) => _fetch(_key(guildId));
+  Future<T> get(Object guildId) => _fetch(_key(guildId));
 
-  Future<void> set(Snowflake guildId, T value) {
+  Future<void> set(Object guildId, T value) {
     final key = _key(guildId);
     return _locked(key, () => _storage.write(key, _encode(value)));
   }
 
   /// Applies [change] to the current settings. Concurrent updates of the same
   /// guild run one after the other.
-  Future<T> update(Snowflake guildId, FutureOr<T> Function(T current) change) {
+  Future<T> update(Object guildId, FutureOr<T> Function(T current) change) {
     final key = _key(guildId);
     return _locked(key, () async {
       final next = await change(await _fetch(key));
@@ -41,12 +41,13 @@ final class GuildStore<T>(
     });
   }
 
-  Future<void> delete(Snowflake guildId) {
+  Future<void> delete(Object guildId) {
     final key = _key(guildId);
     return _locked(key, () => _storage.delete(key));
   }
 
-  String _key(Snowflake guildId) => 'guilds/${guildId.value}/$_name';
+  String _key(Object guildId) =>
+      'guilds/${Snowflake.parse(guildId).value}/$_name';
 
   Future<T> _fetch(String key) async {
     final json = await _storage.read(key);

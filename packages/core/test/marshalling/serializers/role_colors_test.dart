@@ -176,7 +176,7 @@ void main() {
           payload: any(named: 'payload'),
           reason: any(named: 'reason'),
         ),
-      ).thenAnswer((_) async => null);
+      ).thenAnswer((_) async => role);
       role = Role(
         ctx: EntityContext(
           datastore: ds,

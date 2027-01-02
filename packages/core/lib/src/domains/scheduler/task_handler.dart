@@ -16,7 +16,7 @@ import 'package:mineral/src/domains/scheduler/scheduled_task.dart';
 ///
 ///   @override
 ///   Future<void> handle(ScheduledTask task) async {
-///     final user = await client.rest.user.get(task.data['user'], false);
+///     final user = await client.rest.user.get(task.data['user']);
 ///     final dm = await user?.createDm();
 ///     await dm?.send(MessageBuilder.text('Your event starts soon.'));
 ///   }

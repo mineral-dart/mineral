@@ -116,7 +116,8 @@ Member _buildMember(EntityContext ctx) {
 final class _FakeMemberPart(final Member? _member)
     implements MemberPartContract {
   @override
-  Future<Member?> get(Object guildId, Object id, bool force) async => _member;
+  Future<Member?> get(Object guildId, Object id, {bool force = false}) async =>
+      _member;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>

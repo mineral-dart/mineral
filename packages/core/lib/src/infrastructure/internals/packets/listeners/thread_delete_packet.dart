@@ -23,9 +23,8 @@ final class ThreadDeletePacket({
   ) async {
     final payload = message.payload as Map<String, dynamic>;
 
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       payload['guild_id'] as Object,
-      false,
     );
 
     final thread = threadRaw != null

@@ -11,7 +11,7 @@ void main() {
 
     setUp(() async {
       bot = await TestBot.create();
-      guild = TestGuildBuilder().withName('Auto-Role Server').build();
+      guild = TestGuildBuilder().withName('Auto-Role Guild').build();
 
       memberRole = TestRoleBuilder().withName('Member').ofGuild(guild).build();
 

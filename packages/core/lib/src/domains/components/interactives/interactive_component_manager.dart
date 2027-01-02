@@ -86,7 +86,10 @@ final class InteractiveComponentManager({required final LoggerContract _logger})
         case final InteractiveButton button when params.isNotEmpty:
           await button.handle(params[0] as ButtonContext);
         case final InteractiveModal modal when params.length >= 2:
-          await modal.handle(params[0] as ModalContext, params[1]);
+          await modal.handle(
+            params[0] as ModalContext,
+            params[1] as ModalValues,
+          );
         case final InteractiveSelectMenu select when params.length >= 2:
           await select.handle(params[0] as SelectContext, params[1]);
         default:
@@ -141,12 +144,7 @@ final class InteractiveComponentManager({required final LoggerContract _logger})
       return true;
     }
 
-    final context = params.first as ComponentContextBase;
-    return runGuards(
-      guards,
-      GuardedInteraction(context.customId, context.details),
-      context.interaction,
-    );
+    return runComponentGuards(guards, params.first as ComponentContextBase);
   }
 
   @override

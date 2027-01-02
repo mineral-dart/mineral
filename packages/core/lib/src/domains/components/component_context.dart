@@ -24,7 +24,7 @@ abstract interface class ComponentContext {
   List<Entitlement> get entitlements;
 
   /// Whether the user, or the guild, has access to [skuId] right now.
-  bool hasEntitlement(Snowflake skuId);
+  bool hasEntitlement(Object skuId);
 
   /// Waits for the next message of the user in this channel, or `null` after
   /// [timeout].

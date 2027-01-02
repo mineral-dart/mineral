@@ -13,13 +13,13 @@ final class TemplateManager(
   /// final templates = await guild.templates.fetch();
   /// ```
   Future<Map<String, GuildTemplate>> fetch() =>
-      _datastore.template.fetchForServer(_guildId.value);
+      _datastore.template.fetchForGuild(_guildId.value);
 
   /// Get a template by its code (not guild-scoped).
   /// ```dart
   /// final template = await guild.templates.getByCode('AbCdEfGhIj');
   /// ```
-  Future<GuildTemplate> getByCode(String code) =>
+  Future<GuildTemplate?> getByCode(String code) =>
       _datastore.template.getByCode(code);
 
   /// Create a new template from the current guild state.

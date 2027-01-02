@@ -14,7 +14,7 @@ final class MemberRoleManager(
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
   }) async {
-    final roles = await _datastore.role.fetch(_guildId.value, force);
+    final roles = await _datastore.role.fetch(_guildId.value, force: force);
     return Map.fromEntries(
       roles.entries
           .where((element) => currentIds.contains(element.key))
@@ -50,7 +50,7 @@ final class MemberRoleManager(
   Role? _highestOf(Iterable<Role> roles) =>
       roles.isEmpty ? null : roles.reduce((a, b) => a.isAbove(b) ? a : b);
 
-  Future<void> add(String roleId, {String? reason}) async {
+  Future<void> add(Object roleId, {String? reason}) async {
     return _datastore.role.add(
       memberId: _memberId.value,
       guildId: _guildId.value,
@@ -59,7 +59,7 @@ final class MemberRoleManager(
     );
   }
 
-  Future<void> remove(String roleId, {String? reason}) async {
+  Future<void> remove(Object roleId, {String? reason}) async {
     return _datastore.role.remove(
       memberId: _memberId.value,
       guildId: _guildId.value,
@@ -68,7 +68,7 @@ final class MemberRoleManager(
     );
   }
 
-  Future<void> sync(List<String> roleIds, {String? reason}) async {
+  Future<void> sync(List<Object> roleIds, {String? reason}) async {
     return _datastore.role.sync(
       memberId: _memberId.value,
       guildId: _guildId.value,

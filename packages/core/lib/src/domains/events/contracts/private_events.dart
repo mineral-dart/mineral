@@ -188,17 +188,17 @@ abstract class PrivateMessageReactionRemoveEmojiEvent
   );
 }
 
-typedef PrivateModalSubmitArgs<T> = ({PrivateModalContext ctx, T data});
+typedef PrivateModalSubmitArgs = ({PrivateModalContext ctx, ModalValues data});
 
-abstract class PrivateModalSubmitEvent<T> extends BaseListenableEvent {
+abstract class PrivateModalSubmitEvent extends BaseListenableEvent {
   @override
   Event get event => .privateModalSubmit;
 
   @override
   Function get handler =>
-      (PrivateModalSubmitArgs<T> p) => handle(p.ctx, p.data);
+      (PrivateModalSubmitArgs p) => handle(p.ctx, p.data);
 
-  FutureOr<void> handle(PrivateModalContext ctx, T data);
+  FutureOr<void> handle(PrivateModalContext ctx, ModalValues data);
 }
 
 typedef PrivatePollVoteAddArgs = ({PollAnswerVote<Message> answer, User user});

@@ -8,7 +8,7 @@ final class MemberFlagsManager(
   final List<MemberFlag> _flags, {
   required final EntityContext _ctx,
 }) {
-  @Deprecated('Never set by Mineral. Use member.resolveServer() instead.')
+  @Deprecated('Never set by Mineral. Use member.resolveGuild() instead.')
   late final Guild guild;
 
   /// The member these flags belong to, set when the [Member] is built.

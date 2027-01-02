@@ -53,7 +53,7 @@ void main() {
           dataStore = FakeDataStore(http);
           role = RolePart(FakeMarshaller(), dataStore);
 
-          final result = await role.get('222', '333', true);
+          final result = await role.get('222', '333', force: true);
 
           expect(result, isNotNull);
           expect(result!.id, equals(Snowflake('333')));
@@ -184,7 +184,7 @@ void main() {
           );
 
           expect(result, isNotNull);
-          expect(result!.id, equals(Snowflake('333')));
+          expect(result.id, equals(Snowflake('333')));
           expect(result.guildId, equals(Snowflake('222')));
         },
       );

@@ -2,16 +2,15 @@ import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/events.dart';
 
-final class FeedbackModal extends GuildModalSubmitEvent<Map<String, String>>
-    with Logger {
+final class FeedbackModal extends GuildModalSubmitEvent with Logger {
   @override
   String? get customId => 'submit_feedback';
 
   @override
-  Future<void> handle(GuildModalContext ctx, Map<String, String> data) async {
-    final subject = data['subject'] ?? '(no subject)';
-    final body = data['body'] ?? '';
-    final email = data['email'];
+  Future<void> handle(GuildModalContext ctx, ModalValues values) async {
+    final subject = values.get<String>('subject') ?? '(no subject)';
+    final body = values.get<String>('body') ?? '';
+    final email = values.get<String>('email');
 
     logger.info(
       'Feedback from ${ctx.member.username}: [$subject] $body'

@@ -32,11 +32,8 @@ final class VoiceChannelStartTimeUpdatePacket({
     final Guild guild;
     final GuildVoiceChannel? channel;
     try {
-      guild = await _dataStore.guild.get(guildId, false);
-      channel = await _dataStore.channel.get<GuildVoiceChannel>(
-        channelId,
-        false,
-      );
+      guild = await _dataStore.guild.getOrFail(guildId);
+      channel = await _dataStore.channel.get<GuildVoiceChannel>(channelId);
     } on Exception catch (error) {
       _logger.warn('VOICE_CHANNEL_START_TIME_UPDATE lookup failed: $error');
       return;

@@ -38,7 +38,7 @@ final class _NoopCommandManager implements CommandInteractionManagerContract {
   Future<void> registerGlobal(Bot bot) async {}
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {}
+  Future<void> registerGuild(Bot bot, Guild guild) async {}
 
   @override
   void addCommand(dynamic command) {}
@@ -49,7 +49,7 @@ final class _NoopCommandManager implements CommandInteractionManagerContract {
 
 final class _ThrowingCommandManager extends _NoopCommandManager {
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {
+  Future<void> registerGuild(Bot bot, Guild guild) async {
     throw InvalidCommandException('registration refused');
   }
 }
@@ -58,7 +58,7 @@ final class _PendingCommandManager extends _NoopCommandManager {
   final List<String> registered = [];
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) {
+  Future<void> registerGuild(Bot bot, Guild guild) {
     registered.add(guild.id.value);
     return Completer<void>().future;
   }
@@ -382,7 +382,7 @@ void main() {
       expect(cached!['name'], equals('Test Guild'));
     });
 
-    test('still dispatches guildCreate and logs an error when registerServer '
+    test('still dispatches guildCreate and logs an error when registerGuild '
         'throws', () async {
       final packet = GuildCreatePacket(
         marshaller: marshaller,
@@ -432,7 +432,7 @@ void main() {
       expect(events, equals([Event.guildCreate]));
     });
 
-    test('logs no error when registerServer succeeds', () async {
+    test('logs no error when registerGuild succeeds', () async {
       final packet = GuildCreatePacket(
         marshaller: marshaller,
         commandManager: commandManager,

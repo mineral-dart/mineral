@@ -12,7 +12,7 @@ final class _UserPart implements UserPartContract {
   final List<String> calls = [];
 
   @override
-  Future<User?> get(Object id, bool force) async {
+  Future<User?> get(Object id, {bool force = false}) async {
     calls.add(id.toString());
     return User(
       ctx: fakeEntityContext(),
@@ -53,7 +53,7 @@ void main() {
     userPart = _UserPart();
     ds = MockDataStore();
     final channelPart = MockChannelPart();
-    when(() => channelPart.get<Channel>(any(), any()))
+    when(() => channelPart.get<Channel>(any(), force: any(named: 'force')))
         .thenAnswer((_) async => null);
     when(() => ds.channel).thenReturn(channelPart);
     when(() => ds.user).thenReturn(userPart);

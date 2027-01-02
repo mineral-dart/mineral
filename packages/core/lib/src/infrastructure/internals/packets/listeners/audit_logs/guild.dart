@@ -1,11 +1,15 @@
 import 'package:mineral/api.dart';
+import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
 Future<AuditLog> guildUpdateAuditLogHandler(
   Map<String, dynamic> json,
   EntityContext ctx,
 ) async {
-  final guild = await ctx.datastore.guild.get(json['guild_id'] as Object, true);
+  final guild = await ctx.datastore.guild.getOrFail(
+    json['guild_id'] as Object,
+    force: true,
+  );
 
   return GuildUpdateAuditLogAction(
     guildId: Snowflake.parse(json['guild_id']),

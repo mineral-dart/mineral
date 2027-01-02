@@ -67,7 +67,7 @@ final class _MemberPart(final EntityContext ctx) implements MemberPartContract {
   final List<({Object guildId, Object id, bool force})> requested = [];
 
   @override
-  Future<Member?> get(Object guildId, Object id, bool force) async {
+  Future<Member?> get(Object guildId, Object id, {bool force = false}) async {
     requested.add((guildId: guildId, id: id, force: force));
     final memberId = Snowflake.parse(id);
     final guild = Snowflake.parse(guildId);

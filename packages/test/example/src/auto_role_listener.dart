@@ -7,7 +7,7 @@ final class AutoRoleListener extends OnMemberJoinListener {
   static const defaultRoleName = 'Member';
 
   @override
-  Future<void> handle(TestMember member, TestGuild server) async {
+  Future<void> handle(TestMember member, TestGuild guild) async {
     final logger = ioc.resolve<LoggerContract>();
     final dataStore = ioc.resolve<DataStoreContract>();
 
@@ -15,7 +15,7 @@ final class AutoRoleListener extends OnMemberJoinListener {
     // (The simulator wires the same `BotActions` stream into the test data
     // store, so role assignments observed below are reflected in
     // `bot.dataStore.member(...)`.)
-    final testStore = _seededRoleId(server);
+    final testStore = _seededRoleId(guild);
     if (testStore == null) {
       logger.warn('AutoRoleListener: default role not configured');
       return;
@@ -23,7 +23,7 @@ final class AutoRoleListener extends OnMemberJoinListener {
 
     await dataStore.role.add(
       memberId: member.id,
-      guildId: server.id,
+      guildId: guild.id,
       roleId: testStore,
       reason: 'auto-role on join',
     );
@@ -32,8 +32,8 @@ final class AutoRoleListener extends OnMemberJoinListener {
   /// Bots typically read the configured role from a database. For the test
   /// example, we look it up by name in a tiny static registry seeded by the
   /// test. Real bots would resolve this via their own provider.
-  String? _seededRoleId(TestGuild server) =>
-      AutoRoleConfig.roleIdsByGuild[server.id];
+  String? _seededRoleId(TestGuild guild) =>
+      AutoRoleConfig.roleIdsByGuild[guild.id];
 }
 
 /// Static config seeded by tests — a stand-in for the bot's real

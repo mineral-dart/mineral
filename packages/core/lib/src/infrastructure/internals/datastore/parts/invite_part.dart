@@ -2,6 +2,7 @@ import 'package:http/http.dart' show MultipartFile;
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/services/http/replayable_multipart_file.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
@@ -11,7 +12,7 @@ final class InvitePart(super.marshaller, super.dataStore)
     extends BasePart
     implements InvitePartContract {
   @override
-  Future<Invite?> get(String code, bool force) async {
+  Future<Invite?> get(String code, {bool force = false}) async {
     final String key = marshaller.cacheKey.invite(code);
 
     final cachedInvite = await marshaller.cache?.get(key);
@@ -24,7 +25,12 @@ final class InvitePart(super.marshaller, super.dataStore)
     }
 
     final req = Request.json(endpoint: '/invites/${textSegment(code)}');
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final raw = await marshaller.serializers.invite.normalize(result);
     final invite = await marshaller.serializers.invite.serialize(raw);
@@ -33,13 +39,21 @@ final class InvitePart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<InviteMetadata?> getExtrasMetadata(String code, bool force) async {
+  Future<InviteMetadata?> getExtrasMetadata(
+    String code, {
+    bool force = false,
+  }) async {
     final req = Request.json(
       endpoint: '/invites/${textSegment(code)}',
       queryParameters: {'with_counts': 'true', 'with_expiration': 'true'},
     );
 
-    final result = await dataStore.requestBucket.get<Map<String, dynamic>>(req);
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    if (result == null) {
+      return null;
+    }
 
     final metadata = InviteMetadata(
       approximateMemberCount: result['approximate_member_count'] as int,
@@ -93,7 +107,7 @@ final class InvitePart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<void> delete(String code, String? reason) async {
+  Future<void> delete(String code, {String? reason}) async {
     final req = Request.json(
       endpoint: '/invites/${textSegment(code)}',
       headers: {DiscordHeader.auditLogReason(reason)},

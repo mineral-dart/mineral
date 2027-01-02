@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/base_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/route_segment.dart';
 import 'package:mineral/src/infrastructure/internals/http/discord_header.dart';
@@ -15,15 +16,15 @@ final class BanPart(super.marshaller, super.dataStore)
   Future<Map<Snowflake, GuildBan>> fetch(
     Object guildId, {
     int? limit,
-    Snowflake? before,
-    Snowflake? after,
+    Object? before,
+    Object? after,
   }) async {
     final req = Request.json(
       endpoint: '/guilds/${idSegment(guildId)}/bans',
       queryParameters: {
         if (limit != null) 'limit': '$limit',
-        if (before != null) 'before': before.value,
-        if (after != null) 'after': after.value,
+        if (before != null) 'before': '$before',
+        if (after != null) 'after': '$after',
       },
     );
     final result = await dataStore.requestBucket
@@ -34,13 +35,14 @@ final class BanPart(super.marshaller, super.dataStore)
   }
 
   @override
-  Future<GuildBan> get(Object guildId, Object userId) async {
+  Future<GuildBan?> get(Object guildId, Object userId) async {
     final req = Request.json(
       endpoint: '/guilds/${idSegment(guildId)}/bans/${idSegment(userId)}',
     );
-    return _serialize(
-      await dataStore.requestBucket.get<Map<String, dynamic>>(req),
-    );
+    final result = await dataStore.requestBucket
+        .get<Map<String, dynamic>>(req)
+        .nullIfNotFound();
+    return result == null ? null : _serialize(result);
   }
 
   @override
@@ -55,7 +57,7 @@ final class BanPart(super.marshaller, super.dataStore)
   @override
   Future<BulkBanResult> addAll(
     Object guildId,
-    Iterable<Snowflake> userIds, {
+    Iterable<Object> userIds, {
     Duration? deleteSince,
     String? reason,
   }) async {
@@ -63,7 +65,7 @@ final class BanPart(super.marshaller, super.dataStore)
     final banned = <Snowflake>[];
     final failed = <Snowflake>[];
 
-    for (final ids in userIds.toSet().slices(_bulkSize)) {
+    for (final ids in userIds.map(Snowflake.parse).toSet().slices(_bulkSize)) {
       final result = await dataStore.requestBucket.post<Map<String, dynamic>>(
         Request.json(
           endpoint: endpoint,

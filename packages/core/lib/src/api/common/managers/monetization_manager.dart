@@ -96,6 +96,6 @@ final class MonetizationManager(
   /// ```dart
   /// final subscription = await bot.monetization.getSubscription(skuId: '123', subscriptionId: '456');
   /// ```
-  Future<Subscription> getSubscription(Object skuId, Object subscriptionId) =>
+  Future<Subscription?> getSubscription(Object skuId, Object subscriptionId) =>
       _datastore.monetization.getSubscription(skuId, subscriptionId);
 }

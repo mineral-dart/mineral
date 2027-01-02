@@ -30,13 +30,15 @@ final class MessageManager<T extends BaseMessage>(
   /// ```dart
   /// final message = await channel.messages.get(messageId);
   /// ```
-  Future<T?> get(Snowflake id, {bool force = false}) => _datastore.message
-      .get<T>(_channelId.value, id.value, force, guildId: _guildId?.value)
-      .nullIfNotFound();
+  Future<T?> get(Object id, {bool force = false}) => _datastore.message.get<T>(
+    _channelId.value,
+    id,
+    force: force,
+    guildId: _guildId?.value,
+  );
 
-  Future<T> getOrFail(Snowflake id, {bool force = false}) async {
-    final message = await get(id, force: force);
-    return message ?? (throw StateError('Unable to resolve the message $id.'));
+  Future<T> getOrFail(Object id, {bool force = false}) async {
+    return get(id, force: force).orNotFound('message', id);
   }
 
   /// Reads the messages of the channel from the newest to the oldest, one page
@@ -48,7 +50,7 @@ final class MessageManager<T extends BaseMessage>(
   ///   print(message.content);
   /// }
   /// ```
-  Stream<T> history({int? limit, Snowflake? before}) async* {
+  Stream<T> history({int? limit, Object? before}) async* {
     var remaining = limit;
     var cursor = before;
 
@@ -86,9 +88,9 @@ final class MessageManager<T extends BaseMessage>(
   }
 
   Future<Map<Snowflake, T>> fetch({
-    Snowflake? around,
-    Snowflake? before,
-    Snowflake? after,
+    Object? around,
+    Object? before,
+    Object? after,
     int? limit,
   }) => _datastore.message.fetch<T>(
     _channelId.value,
@@ -123,13 +125,14 @@ final class MessageManager<T extends BaseMessage>(
   /// await channel.messages.bulkDelete(messages.keys);
   /// ```
   Future<List<Snowflake>> bulkDelete(
-    Iterable<Snowflake> ids, {
+    Iterable<Object> ids, {
     String? reason,
   }) async {
     final oldest = DateTime.now().subtract(_bulkMaxAge);
-    final (tooOld, recent) = ids.toSet().partition(
-      (id) => id.createdAt.isBefore(oldest),
-    );
+    final (tooOld, recent) = ids
+        .map(Snowflake.parse)
+        .toSet()
+        .partition((id) => id.createdAt.isBefore(oldest));
 
     for (final slice in recent.slices(_bulkSize)) {
       // Discord wants at least two messages in a bulk request.

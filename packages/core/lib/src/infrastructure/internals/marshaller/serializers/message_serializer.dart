@@ -95,7 +95,7 @@ final class MessageSerializer<T extends Message>(
       'author_id': object.authorId?.value,
       'author_name': object.authorName,
       'channel_id': object.channelId.value,
-      'guild_id': object.guildId?.value,
+      'guild_id': object.guildId.value,
       'author_is_bot': object.authorIsBot,
       'timestamp': object.createdAt.toIso8601String(),
       'edited_timestamp': object.updatedAt?.toIso8601String(),

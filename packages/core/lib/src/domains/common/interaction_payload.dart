@@ -34,7 +34,7 @@ final class const InteractionPayload(
   Future<User?> resolveUser(String id) async =>
       switch (_resolved('users', id)) {
         final json? => await _buildUser(json),
-        null => await _datastore.user.get(id, false),
+        null => await _datastore.user.get(id),
       };
 
   bool isResolvedOutsideGuild(String id) =>
@@ -46,13 +46,13 @@ final class const InteractionPayload(
           ...member,
           'user': user,
         }),
-        _ => await _datastore.member.get(guildId, id, false),
+        _ => await _datastore.member.get(guildId, id),
       };
 
   Future<Role?> resolveRole(String guildId, String id) async =>
       switch (_resolved('roles', id)) {
         final json? => await _buildRole(guildId, json),
-        null => await _datastore.role.get(guildId, id, false),
+        null => await _datastore.role.get(guildId, id),
       };
 
   static Map<Snowflake, ChannelPermissions> channelPermissionsOf(

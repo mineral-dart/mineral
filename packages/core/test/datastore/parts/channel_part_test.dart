@@ -25,7 +25,7 @@ void main() {
 
     group('delete', () {
       test('sends DELETE to /channels/:id', () async {
-        await channel.delete('123', null);
+        await channel.delete('123', reason: null);
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('DELETE'));

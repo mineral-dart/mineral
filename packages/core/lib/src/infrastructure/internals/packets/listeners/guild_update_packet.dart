@@ -18,9 +18,9 @@ final class GuildUpdatePacket({required final MarshallerContract _marshaller})
     CacheChange change,
     DispatchEvent dispatch,
   ) async {
-    final (before: rawServer, after: rawAfter) = change;
-    final before = rawServer != null
-        ? await _marshaller.serializers.guild.serialize(rawServer)
+    final (before: rawGuild, after: rawAfter) = change;
+    final before = rawGuild != null
+        ? await _marshaller.serializers.guild.serialize(rawGuild)
         : null;
 
     final after = await _marshaller.serializers.guild.serialize(rawAfter);

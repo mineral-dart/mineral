@@ -18,9 +18,8 @@ final class GuildMemberChunkPacket({
   @override
   Future<void> listen(ShardMessage message, DispatchEvent dispatch) async {
     final payload = message.payload as Map<String, dynamic>;
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       payload['guild_id'] as String,
-      false,
     );
 
     final members = await List.from(payload['members'] as Iterable<dynamic>)

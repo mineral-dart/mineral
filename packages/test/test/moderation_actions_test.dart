@@ -54,7 +54,7 @@ void main() {
 
   test('member.kick is recorded and removes the seeded member', () async {
     await runInGuild(bot, guild, (ctx) async {
-      final member = await ctx.guild.members.get(target.id);
+      final member = await (await ctx.resolveGuild()).members.get(target.id);
       await member!.kick(reason: 'spam');
     });
 
@@ -116,7 +116,7 @@ void main() {
 
     test('a seeded banned user keeps their profile and the reason', () async {
       await runInGuild(bot, guild, (ctx) async {
-        final member = await ctx.guild.members.get(target.id);
+        final member = await (await ctx.resolveGuild()).members.get(target.id);
         await member!.ban(reason: 'raid');
       });
 

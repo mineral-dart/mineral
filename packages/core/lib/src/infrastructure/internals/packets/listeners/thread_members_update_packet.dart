@@ -1,6 +1,7 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
@@ -24,13 +25,11 @@ final class ThreadMembersUpdatePacket({
     final added = payload['added_members'] as List<dynamic>? ?? const [];
     final removed = payload['removed_member_ids'] as List<dynamic>? ?? const [];
 
-    final guild = await _dataStore.guild.get(
+    final guild = await _dataStore.guild.getOrFail(
       payload['guild_id'] as Object,
-      false,
     );
     final thread = await _dataStore.channel.get<ThreadChannel>(
       payload['id'] as Object,
-      false,
     );
     if (thread == null) {
       _logger.warn(
@@ -65,7 +64,9 @@ final class ThreadMembersUpdatePacket({
 
   Future<Member?> _member(Guild guild, Object userId) async {
     try {
-      return await _dataStore.member.get(guild.id.value, userId, false);
+      return await _dataStore.member
+          .get(guild.id.value, userId)
+          .orNotFound('member', userId);
     } on Exception catch (error) {
       _logger.warn(
         'THREAD_MEMBERS_UPDATE: member $userId could not be resolved: $error',

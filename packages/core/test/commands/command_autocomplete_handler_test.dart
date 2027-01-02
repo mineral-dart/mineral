@@ -10,7 +10,6 @@ import '../helpers/fake_marshaller.dart';
 import '../helpers/fake_websocket_orchestrator.dart';
 import '../helpers/ioc_test_helper.dart';
 import '../helpers/mocks.dart';
-import '../packets/helpers/packet_test_helpers.dart';
 
 // ── Fake interaction part that captures sendAutocompleteResult calls ──────────
 
@@ -119,8 +118,6 @@ CommandInteractionManager _buildManager({
     ),
   );
 }
-
-final class _MockGuildPart extends Mock implements GuildPartContract;
 
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
@@ -475,10 +472,6 @@ void main() {
       }
 
       test('exposes the member and the guild in a guild', () async {
-        final ctx = buildCtx(dataStore: fakeDataStore);
-        final guild = buildMinimalGuild(guildId, ctx);
-        when(() => fakeDataStore.guild).thenReturn(FakeGuildPart(guild));
-
         final captured = await run(
           autocompletePayload({
             'guild_id': guildId,
@@ -500,37 +493,9 @@ void main() {
         expect(captured.userId?.value, userId);
         expect(captured.member?.id.value, userId);
         expect(captured.member?.guildId.value, guildId);
-        expect(captured.guild, same(guild));
+        expect(captured.guildId?.value, guildId);
         expect(captured.user, isNull);
         verifyNever(() => fakeDataStore.member);
-      });
-
-      Map<String, dynamic> guildPayload() => {
-        'guild_id': guildId,
-        'member': {
-          'user': userJson(),
-          'roles': ['1'],
-          'permissions': '2147483647',
-          'joined_at': '2015-04-26T06:26:56.936000+00:00',
-        },
-      };
-
-      test('still calls the handler when a lookup throws', () async {
-        final guildPart = _MockGuildPart();
-        when(() => guildPart.get(any(), any()))
-            .thenAnswer((_) async => throw Exception('rate limited'));
-        when(() => fakeDataStore.guild).thenReturn(guildPart);
-
-        final captured = await run(autocompletePayload(guildPayload()));
-
-        expect(captured!.value, 'hel');
-        expect(captured.member?.id.value, userId);
-        expect(captured.guild, isNull);
-        expect(fakePart.autocompleteResults, hasLength(1));
-        expect(
-          logger.warnings,
-          contains(contains('could not resolve guild $guildId')),
-        );
       });
 
       test('exposes the user and no guild in a DM', () async {
@@ -542,7 +507,7 @@ void main() {
         expect(captured.user?.id.value, userId);
         verifyNever(() => fakeDataStore.user);
         expect(captured.member, isNull);
-        expect(captured.guild, isNull);
+        expect(captured.guildId, isNull);
       });
 
       test('stays usable when the payload carries no invoker', () async {
@@ -552,7 +517,7 @@ void main() {
         expect(captured.userId, isNull);
         expect(captured.member, isNull);
         expect(captured.user, isNull);
-        expect(captured.guild, isNull);
+        expect(captured.guildId, isNull);
       });
     });
 

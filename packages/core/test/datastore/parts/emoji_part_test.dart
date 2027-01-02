@@ -48,7 +48,7 @@ void main() {
         dataStore = FakeDataStore(http);
         emoji = EmojiPart(FakeMarshaller(), dataStore);
 
-        final result = await emoji.fetch('222', true);
+        final result = await emoji.fetch('222', force: true);
 
         expect(result, hasLength(1));
         final fetchedEmoji = result.values.single;
@@ -67,7 +67,7 @@ void main() {
           dataStore = FakeDataStore(http);
           emoji = EmojiPart(FakeMarshaller(), dataStore);
 
-          final result = await emoji.get('222', '100200300', true);
+          final result = await emoji.get('222', '100200300', force: true);
 
           expect(result, isNotNull);
           expect(result!.id, equals(Snowflake('100200300')));

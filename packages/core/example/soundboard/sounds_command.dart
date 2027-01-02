@@ -3,7 +3,8 @@ import 'package:mineral/api.dart';
 /// Demonstrates the **soundboard** manager (`guild.soundboardSounds`).
 final class SoundsCommand implements CommandDeclaration {
   Future<void> list(GuildCommandContext ctx, CommandOptions options) async {
-    final sounds = await ctx.guild.soundboardSounds.fetch();
+    final guild = await ctx.resolveGuild();
+    final sounds = await guild.soundboardSounds.fetch();
 
     if (sounds.isEmpty) {
       await ctx.interaction.reply(

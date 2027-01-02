@@ -13,7 +13,6 @@ final class GlobalCommandContext({
   required super.version,
   required super.ctx,
   required final User user,
-  super.channel,
   super.details,
 }) extends CommandContext {
   static Future<GlobalCommandContext> fromMap(
@@ -37,10 +36,6 @@ final class GlobalCommandContext({
       version: payload['version'] as int,
       details: InteractionDetails(payload),
       user: user,
-      channel: await datastore.channel.get(
-        payload['channel_id'] as String,
-        false,
-      ),
     );
   }
 }

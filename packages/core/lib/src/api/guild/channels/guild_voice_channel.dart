@@ -32,26 +32,26 @@ final class GuildVoiceChannel(@override final ChannelProperties properties)
     );
   }
 
-  Future<void> setCategory(String categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason);
+  Future<void> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory(categoryId, reason: reason);
 
   Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason);
+      methods.setNsfw(nsfw, reason: reason);
 
   Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason);
+      methods.setRateLimitPerUser(value, reason: reason);
 
   Future<void> setBitrate(int bitrate, {String? reason}) =>
-      methods.setBitrate(bitrate, reason);
+      methods.setBitrate(bitrate, reason: reason);
 
   Future<void> setUserLimit(int userLimit, {String? reason}) =>
-      methods.setUserLimit(userLimit, reason);
+      methods.setUserLimit(userLimit, reason: reason);
 
   Future<void> setRtcRegion(String rtcRegion, {String? reason}) =>
-      methods.setRtcRegion(rtcRegion, reason);
+      methods.setRtcRegion(rtcRegion, reason: reason);
 
   Future<void> setVideoQuality(VideoQuality quality, {String? reason}) =>
-      methods.setVideoQuality(quality, reason);
+      methods.setVideoQuality(quality, reason: reason);
 
   /// Set the status of this voice channel, or clear it with `null`.
   ///
@@ -72,14 +72,12 @@ final class GuildVoiceChannel(@override final ChannelProperties properties)
   /// ```dart
   /// await voiceChannel.sendSoundboardSound(soundId);
   /// ```
-  Future<void> sendSoundboardSound(
-    Snowflake soundId, {
-    Snowflake? sourceGuildId,
-  }) => properties.ctx.datastore.soundboard.sendToChannel(
-    properties.id.value,
-    soundId: soundId.value,
-    sourceGuildId: sourceGuildId?.value,
-  );
+  Future<void> sendSoundboardSound(Object soundId, {Object? sourceGuildId}) =>
+      properties.ctx.datastore.soundboard.sendToChannel(
+        properties.id.value,
+        soundId: soundId,
+        sourceGuildId: sourceGuildId,
+      );
 
   @override
   Future<T> send<T extends Message>(MessageBuilder builder) =>

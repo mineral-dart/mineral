@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class RoleManager(
   final Snowflake _guildId, {
@@ -16,14 +15,14 @@ final class RoleManager(
   Future<Map<Snowflake, Role>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
-  }) => _datastore.role.fetch(_guildId.value, force);
+  }) => _datastore.role.fetch(_guildId.value, force: force);
 
   /// Get a role by its id, or `null` when it does not exist.
   /// ```dart
   /// final role = await guild.roles.get('1091121140090535956');
   /// ```
-  Future<Role?> get(String id, {bool force = false}) =>
-      _datastore.role.get(_guildId.value, id, force).nullIfNotFound();
+  Future<Role?> get(Object id, {bool force = false}) =>
+      _datastore.role.get(_guildId.value, id, force: force);
 
   /// Fetch the number of members holding each role of the guild.
   /// ```dart

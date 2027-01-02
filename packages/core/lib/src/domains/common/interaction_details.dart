@@ -62,7 +62,7 @@ mixin InteractionDetailsMixin {
   ///   // answer with Button.premium(premiumSku)
   /// }
   /// ```
-  bool hasEntitlement(Snowflake skuId) => entitlements.any(
+  bool hasEntitlement(Object skuId) => entitlements.any(
     (entitlement) => entitlement.skuId == skuId && entitlement.isActive,
   );
 }

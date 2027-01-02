@@ -134,7 +134,7 @@ EntityContext buildCtx({
 
 final class FakeGuildPart(final Guild _guild) implements GuildPartContract {
   @override
-  Future<Guild> get(Object id, bool force) async => _guild;
+  Future<Guild> get(Object id, {bool force = false}) async => _guild;
 
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -143,7 +143,7 @@ final class FakeGuildPart(final Guild _guild) implements GuildPartContract {
 
 final class FakeUserPart([final User? _user]) implements UserPartContract {
   @override
-  Future<User?> get(Object id, bool force) async => _user;
+  Future<User?> get(Object id, {bool force = false}) async => _user;
 }
 
 final class FakeChannelPart([final Channel? _channel])
@@ -170,7 +170,7 @@ final class FakeChannelPart([final Channel? _channel])
   }) async {}
 
   @override
-  Future<T?> get<T extends Channel>(Object id, bool force) async {
+  Future<T?> get<T extends Channel>(Object id, {bool force = false}) async {
     if (_channel is T) {
       return _channel as T?;
     }
@@ -179,9 +179,9 @@ final class FakeChannelPart([final Channel? _channel])
 
   @override
   Future<Map<Snowflake, T>> fetch<T extends Channel>(
-    Object guildId,
-    bool force,
-  ) async => {};
+    Object guildId, {
+    bool force = false,
+  }) async => {};
 
   @override
   Future<T> create<T extends Channel>(
@@ -191,13 +191,11 @@ final class FakeChannelPart([final Channel? _channel])
   }) => throw UnimplementedError();
 
   @override
-  Future<PrivateChannel?> createPrivateChannel(
-    Object id,
-    String recipientId,
-  ) async => null;
+  Future<PrivateChannel> createPrivateChannel(Object id, Object recipientId) =>
+      throw UnimplementedError();
 
   @override
-  Future<T?> update<T extends Channel>(
+  Future<T> update<T extends Channel>(
     Object id,
     ChannelBuilderContract builder, {
     Object? guildId,
@@ -205,5 +203,5 @@ final class FakeChannelPart([final Channel? _channel])
   }) => throw UnimplementedError();
 
   @override
-  Future<void> delete(Object id, String? reason) async {}
+  Future<void> delete(Object id, {String? reason}) async {}
 }

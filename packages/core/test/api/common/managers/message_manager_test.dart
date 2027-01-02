@@ -9,37 +9,33 @@ import '../../../helpers/fake_websocket_orchestrator.dart';
 
 final class _RecordingMessagePart implements MessagePartContract {
   Object? channelId;
-  Snowflake? around;
-  Snowflake? before;
-  Snowflake? after;
+  Object? around;
+  Object? before;
+  Object? after;
   int? limit;
-  final List<List<Snowflake>> bulks = [];
-  final List<Snowflake> deleted = [];
+  final List<List<Object>> bulks = [];
+  final List<Object> deleted = [];
 
   @override
   Future<void> bulkDelete(
-    Snowflake channelId,
-    List<Snowflake> ids, {
+    Object channelId,
+    List<Object> ids, {
     String? reason,
   }) async {
     bulks.add(ids);
   }
 
   @override
-  Future<void> delete(
-    Snowflake channelId,
-    Snowflake id, {
-    String? reason,
-  }) async {
+  Future<void> delete(Object channelId, Object id, {String? reason}) async {
     deleted.add(id);
   }
 
   @override
   Future<Map<Snowflake, T>> fetch<T extends BaseMessage>(
     Object channelId, {
-    Snowflake? around,
-    Snowflake? before,
-    Snowflake? after,
+    Object? around,
+    Object? before,
+    Object? after,
     int? limit,
     Object? guildId,
   }) async {

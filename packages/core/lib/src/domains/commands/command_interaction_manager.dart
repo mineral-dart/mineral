@@ -32,7 +32,7 @@ abstract class CommandInteractionManagerContract {
 
   Future<void> registerGlobal(Bot bot);
 
-  Future<void> registerServer(Bot bot, Guild guild);
+  Future<void> registerGuild(Bot bot, Guild guild);
 
   void addCommand(CommandBuilder command);
 
@@ -58,6 +58,8 @@ final class CommandInteractionManager._()
 
   late final MarshallerContract _marshaller;
 
+  late final EntityContext _ctx;
+
   final Map<String, String> _registeredGuildPayloads = {};
 
   /// Keeps the registration of many guilds from holding every slot of the
@@ -72,7 +74,8 @@ final class CommandInteractionManager._()
   }) {
     final manager = CommandInteractionManager._()
       .._dataStoreRef = dataStore
-      .._marshaller = marshaller;
+      .._marshaller = marshaller
+      .._ctx = ctx;
     manager.dispatcher = CommandInteractionDispatcher(
       manager,
       marshaller: marshaller,
@@ -180,6 +183,7 @@ final class CommandInteractionManager._()
       final ctx = await AutocompleteContext.fromMap(
         _marshaller,
         _dataStore,
+        _ctx,
         payload,
         name: optionName,
         value: '${focused['value'] ?? ''}',
@@ -245,11 +249,14 @@ final class CommandInteractionManager._()
   }
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) =>
-      registerGuild(bot.id, guild.id);
+  Future<void> registerGuild(Bot bot, Guild guild) =>
+      registerGuildById(bot.id, guild.id);
 
   /// Registers the guild commands in a guild that is only known by its id.
-  Future<void> registerGuild(Snowflake applicationId, Snowflake guildId) async {
+  Future<void> registerGuildById(
+    Snowflake applicationId,
+    Snowflake guildId,
+  ) async {
     final List<CommandBuilder> guildCommands = _getContext(.guild);
 
     if (guildCommands.isEmpty) {

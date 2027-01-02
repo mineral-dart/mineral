@@ -86,13 +86,13 @@ void main() {
       });
     });
 
-    group('fetchForServer', () {
+    group('fetchForGuild', () {
       test('sends GET to /guilds/:guildId/webhooks', () async {
         rebuildWith([
           FakeResponse<List<Map<String, dynamic>>>(200, [webhookResponse()]),
         ]);
 
-        final result = await webhook.fetchForServer('222222222222222222');
+        final result = await webhook.fetchForGuild('222222222222222222');
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('GET'));
@@ -110,7 +110,7 @@ void main() {
           FakeResponse<Map<String, dynamic>>(200, webhookResponse()),
         ]);
 
-        final result = await webhook.get('111111111111111111', false);
+        final result = await webhook.get('111111111111111111');
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('GET'));
@@ -261,7 +261,9 @@ void main() {
     });
 
     group('getMessage', () {
-      test('sends GET to /webhooks/:id/:token/messages/:messageId and returns null on empty body', () async {
+      test('sends GET to /webhooks/:id/:token/messages/:messageId and returns null on a 404', () async {
+        http.respond = (_) => 404;
+
         final result = await webhook.getMessage(
           id: '111111111111111111',
           token: 'secret-token',

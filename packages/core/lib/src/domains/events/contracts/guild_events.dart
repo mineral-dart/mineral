@@ -373,17 +373,17 @@ abstract class GuildMessageReactionRemoveEmojiEvent
   );
 }
 
-typedef GuildModalSubmitArgs<T> = ({GuildModalContext ctx, T data});
+typedef GuildModalSubmitArgs = ({GuildModalContext ctx, ModalValues data});
 
-abstract class GuildModalSubmitEvent<T> extends BaseListenableEvent {
+abstract class GuildModalSubmitEvent extends BaseListenableEvent {
   @override
   Event get event => .guildModalSubmit;
 
   @override
   Function get handler =>
-      (GuildModalSubmitArgs<T> p) => handle(p.ctx, p.data);
+      (GuildModalSubmitArgs p) => handle(p.ctx, p.data);
 
-  FutureOr<void> handle(GuildModalContext ctx, T data);
+  FutureOr<void> handle(GuildModalContext ctx, ModalValues data);
 }
 
 typedef GuildPollVoteAddArgs = ({PollAnswerVote<Message> answer, User user});

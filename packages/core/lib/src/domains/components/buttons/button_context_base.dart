@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 /// Shared base for button interaction contexts.
 ///
@@ -28,20 +29,19 @@ abstract class ButtonContextBase({
   Member? get member => null;
 
   Future<GuildChannel> resolveChannel({bool force = false}) async {
-    final channel = await _dataStore.channel.get<GuildChannel>(
-      channelId.value,
-      force,
-    );
-    return channel!;
+    return _dataStore.channel
+        .get<GuildChannel>(channelId.value, force: force)
+        .orNotFound('channel', channelId);
   }
 
   Future<GuildMessage> resolveMessage({bool force = false}) async {
-    final message = await _dataStore.message.get<GuildMessage>(
-      channelId.value,
-      messageId.value,
-      force,
-      guildId: guildId?.value,
-    );
-    return message!;
+    return _dataStore.message
+        .get<GuildMessage>(
+          channelId.value,
+          messageId.value,
+          force: force,
+          guildId: guildId?.value,
+        )
+        .orNotFound('message', messageId);
   }
 }

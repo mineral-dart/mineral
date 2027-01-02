@@ -10,8 +10,8 @@ abstract class AuditLog(
 }) {
   DataStoreContract get _datastore => ctx.datastore;
 
-  Future<Guild> resolveServer({bool force = false}) {
-    return _datastore.guild.get(guildId.value, force);
+  Future<Guild> resolveGuild({bool force = false}) {
+    return _datastore.guild.getOrFail(guildId.value, force: force);
   }
 }
 

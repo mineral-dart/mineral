@@ -15,14 +15,22 @@ final class GuildCommandContext({
   required super.version,
   required super.ctx,
   required final Member member,
-  required final Guild guild,
-  super.channel,
+  @override required final Snowflake guildId,
 
   /// The permissions of the bot and of the invoking user in each channel picked
   /// as an option, by channel id.
   final Map<Snowflake, ChannelPermissions> channelPermissions = const {},
   super.details,
 }) extends CommandContext {
+  /// Reads the guild from the cache, then from Discord.
+  ///
+  /// ```dart
+  /// final guild = await ctx.resolveGuild();
+  /// ```
+  @override
+  Future<Guild> resolveGuild({bool force = false}) =>
+      ctx.datastore.guild.getOrFail(guildId, force: force);
+
   static Future<GuildCommandContext> fromMap(
     MarshallerContract marshaller,
     DataStoreContract datastore,
@@ -41,13 +49,6 @@ final class GuildCommandContext({
       );
     }
 
-    final guild = datastore.guild.get(payload['guild_id'] as String, false);
-    final channel = datastore.channel.get(
-      payload['channel_id'] as String,
-      false,
-    );
-    await Future.wait([guild, channel]);
-
     return GuildCommandContext(
       ctx: ctx,
       id: Snowflake.parse(payload['id']),
@@ -56,8 +57,7 @@ final class GuildCommandContext({
       version: payload['version'] as int,
       details: InteractionDetails(payload),
       member: member,
-      guild: await guild,
-      channel: await channel,
+      guildId: Snowflake.parse(payload['guild_id']),
       channelPermissions: InteractionPayload.channelPermissionsOf(payload),
     );
   }

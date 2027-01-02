@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
-import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 final class EmojiManager(
   final Snowflake _guildId, {
@@ -16,14 +15,14 @@ final class EmojiManager(
   Future<Map<Snowflake, Emoji>> fetch({
     @Deprecated('It has no effect: fetch always asks Discord.')
     bool force = false,
-  }) => _datastore.emoji.fetch(_guildId.value, force);
+  }) => _datastore.emoji.fetch(_guildId.value, force: force);
 
   /// Get an emoji by its id, or `null` when it does not exist.
   /// ```dart
   /// final emoji = await guild.assets.emojis.get('1091121140090535956');
   /// ```
-  Future<Emoji?> get(String id, {bool force = false}) =>
-      _datastore.emoji.get(_guildId.value, id, force).nullIfNotFound();
+  Future<Emoji?> get(Object id, {bool force = false}) =>
+      _datastore.emoji.get(_guildId.value, id, force: force);
 
   /// Create a new emoji.
   /// ```dart

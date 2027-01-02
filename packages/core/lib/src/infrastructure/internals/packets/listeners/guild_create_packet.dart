@@ -31,8 +31,8 @@ final class GuildCreatePacket({
       await _cacheEntities(payload);
     }
 
-    final rawServer = await _marshaller.serializers.guild.normalize(payload);
-    final guild = await _marshaller.serializers.guild.serialize(rawServer);
+    final rawGuild = await _marshaller.serializers.guild.normalize(payload);
+    final guild = await _marshaller.serializers.guild.serialize(rawGuild);
 
     // Bot is created at runtime by ReadyPacket and published to the shared
     // [RuntimeState]. If GUILD_CREATE arrives before READY (shouldn't happen
@@ -77,7 +77,7 @@ final class GuildCreatePacket({
 
   Future<void> _registerCommands(Bot bot, Guild guild) async {
     try {
-      await _commandManager.registerServer(bot, guild);
+      await _commandManager.registerGuild(bot, guild);
     } on Object catch (e) {
       _marshaller.logger.error(
         'Command registration failed for guild ${guild.id}: $e',

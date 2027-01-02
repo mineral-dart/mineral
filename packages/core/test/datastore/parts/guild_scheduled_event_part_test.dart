@@ -56,13 +56,13 @@ void main() {
       part = GuildScheduledEventPart(marshaller, dataStore);
     }
 
-    group('fetchForServer', () {
+    group('fetchForGuild', () {
       test('sends GET to /guilds/:guildId/scheduled-events', () async {
         rebuildWith([
           FakeResponse<List<Map<String, dynamic>>>(200, [eventResponse()]),
         ]);
 
-        final result = await part.fetchForServer('222222222222222222');
+        final result = await part.fetchForGuild('222222222222222222');
 
         expect(http.calls, hasLength(1));
         expect(http.calls.single.method, equals('GET'));
@@ -81,7 +81,6 @@ void main() {
         final result = await part.get(
           '222222222222222222',
           '111111111111111111',
-          false,
         );
 
         expect(http.calls, hasLength(1));

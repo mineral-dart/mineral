@@ -45,7 +45,7 @@ void main() {
     }
   }
 
-  Future<GuildTextChannel> createTicket(GuildCommandContext ctx) {
+  Future<GuildTextChannel> createTicket(GuildCommandContext ctx) async {
     final builder = ChannelBuilder.text()
       ..setName('ticket-42')
       ..setTopic('Help')
@@ -58,10 +58,8 @@ void main() {
           deny: [.sendMessages],
         ),
       );
-    return ctx.guild.channels.create<GuildTextChannel>(
-      builder,
-      reason: 'ticket',
-    );
+    final guild = await ctx.resolveGuild();
+    return guild.channels.create<GuildTextChannel>(builder, reason: 'ticket');
   }
 
   group('creation', () {
@@ -154,9 +152,8 @@ void main() {
   group('deletion', () {
     test('is recorded and removes the channel', () async {
       await runInGuild(bot, guild, (ctx) async {
-        final channel = await ctx.guild.channels.get<GuildTextChannel>(
-          existing.id,
-        );
+        final channel = await (await ctx.resolveGuild()).channels
+            .get<GuildTextChannel>(existing.id);
         await channel!.delete(reason: 'done');
       });
 

@@ -11,17 +11,17 @@ final class _Sent implements Exception;
 
 final class _FakeChannelPart implements ChannelPartContract {
   Object? id;
-  String? recipientId;
+  Object? recipientId;
   PrivateChannel? result;
 
   @override
-  Future<PrivateChannel?> createPrivateChannel(
+  Future<PrivateChannel> createPrivateChannel(
     Object id,
-    String recipientId,
+    Object recipientId,
   ) async {
     this.id = id;
     this.recipientId = recipientId;
-    return result;
+    return result!;
   }
 
   @override
@@ -30,14 +30,14 @@ final class _FakeChannelPart implements ChannelPartContract {
 }
 
 final class _FakeMessagePart implements MessagePartContract {
-  String? guildId;
-  String? channelId;
+  Object? guildId;
+  Object? channelId;
   MessageBuilder? builder;
 
   @override
   Future<T> send<T extends Message>(
-    String? guildId,
-    String channelId,
+    Object? guildId,
+    Object channelId,
     MessageBuilder builder,
   ) async {
     this.guildId = guildId;
@@ -57,7 +57,7 @@ final class _FakeUserPart implements UserPartContract {
   User? result;
 
   @override
-  Future<User?> get(Object id, bool force) async {
+  Future<User?> get(Object id, {bool force = false}) async {
     this.id = id;
     this.force = force;
     return result;
@@ -201,10 +201,6 @@ void main() {
       expect(channelPart.recipientId, equals('42'));
     });
 
-    test('User.createDm throws when the channel cannot be opened', () async {
-      await expectLater(_user(ctx).createDm(), throwsA(isA<StateError>()));
-    });
-
     test('Member.createDm opens the private channel for the member', () async {
       final dm = _privateChannel(ctx);
       channelPart.result = dm;
@@ -213,10 +209,6 @@ void main() {
 
       expect(result, same(dm));
       expect(channelPart.recipientId, equals('42'));
-    });
-
-    test('Member.createDm throws when the channel cannot be opened', () async {
-      await expectLater(_member(ctx).createDm(), throwsA(isA<StateError>()));
     });
 
     test('Member.resolveUser returns the user with the member id', () async {
@@ -239,7 +231,14 @@ void main() {
     });
 
     test('Member.resolveUser throws when the user is unknown', () async {
-      await expectLater(_member(ctx).resolveUser(), throwsA(isA<StateError>()));
+      await expectLater(
+        _member(ctx).resolveUser(),
+        throwsA(
+          isA<EntityNotFoundException>()
+              .having((error) => error.entity, 'entity', 'user')
+              .having((error) => error.id, 'id', Snowflake('42')),
+        ),
+      );
     });
   });
 }

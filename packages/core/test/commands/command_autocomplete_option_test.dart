@@ -4,6 +4,8 @@ import 'package:mineral/src/api/common/commands/command_option_type.dart';
 import 'package:mineral/src/domains/commands/contexts/autocomplete_context.dart';
 import 'package:test/test.dart';
 
+import '../helpers/fake_entity_context.dart';
+
 List<Choice> _defaultHandler(AutocompleteContext ctx) => [
   Choice('Option A', 'a'),
   Choice('Option B', 'b'),
@@ -156,6 +158,7 @@ void main() {
         );
 
         final ctx = AutocompleteContext(
+          ctx: fakeEntityContext(),
           name: 'fruit',
           value: 'app',
           options: {},
@@ -181,6 +184,7 @@ void main() {
         );
 
         final ctx = AutocompleteContext(
+          ctx: fakeEntityContext(),
           name: 'query',
           value: 'hell',
           options: {},

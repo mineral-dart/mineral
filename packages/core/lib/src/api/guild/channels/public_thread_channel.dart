@@ -1,5 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/src/domains/common/utils/not_found.dart';
 
 class PublicThreadChannel(
   @override final ChannelProperties properties,
@@ -53,51 +54,50 @@ class PublicThreadChannel(
   }
 
   Future<void> setDescription(String description, {String? reason}) =>
-      methods.setDescription(description, reason);
+      methods.setDescription(description, reason: reason);
 
-  Future<void> setCategory(String categoryId, {String? reason}) =>
-      methods.setCategory(categoryId, reason);
+  Future<void> setCategory(Object categoryId, {String? reason}) =>
+      methods.setCategory(categoryId, reason: reason);
 
   Future<void> setNsfw(bool nsfw, {String? reason}) =>
-      methods.setNsfw(nsfw, reason);
+      methods.setNsfw(nsfw, reason: reason);
 
   /// Archives or unarchives the thread.
   /// ```dart
   /// await thread.setArchived(true, reason: 'Incident resolved');
   /// ```
   Future<void> setArchived(bool archived, {String? reason}) =>
-      methods.setArchived(archived, reason);
+      methods.setArchived(archived, reason: reason);
 
   /// Locks or unlocks the thread.
   /// ```dart
   /// await thread.setLocked(true, reason: 'Incident resolved');
   /// ```
   Future<void> setLocked(bool locked, {String? reason}) =>
-      methods.setLocked(locked, reason);
+      methods.setLocked(locked, reason: reason);
 
   @override
-  Future<void> addMember(Snowflake userId) => methods.addThreadMember(userId);
+  Future<void> addMember(Object userId) => methods.addThreadMember(userId);
 
   @override
-  Future<void> removeMember(Snowflake userId) =>
+  Future<void> removeMember(Object userId) =>
       methods.removeThreadMember(userId);
 
   Future<void> setRateLimitPerUser(Duration value, {String? reason}) =>
-      methods.setRateLimitPerUser(value, reason);
+      methods.setRateLimitPerUser(value, reason: reason);
 
   Future<void> setDefaultAutoArchiveDuration(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultAutoArchiveDuration(value, reason);
+  }) => methods.setDefaultAutoArchiveDuration(value, reason: reason);
 
   Future<void> setDefaultThreadRateLimitPerUser(
     Duration value, {
     String? reason,
-  }) => methods.setDefaultThreadRateLimitPerUser(value, reason);
+  }) => methods.setDefaultThreadRateLimitPerUser(value, reason: reason);
 
   Future<User> resolveOwner() async {
-    final user = await _datastore.user.get(ownerId.value, false);
-    return user!;
+    return _datastore.user.get(ownerId.value).orNotFound('user', ownerId);
   }
 
   @override

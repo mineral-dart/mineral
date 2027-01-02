@@ -2,8 +2,12 @@
 
 Minor release on top of 5.4.0. A bot can receive its interactions over HTTP, run
 its shards in several processes, and wait for an answer inside a handler. It also
-keeps working when its network, or its cache, goes away. A few defaults change:
-read "Before you upgrade".
+keeps working when its network, or its cache, goes away.
+
+This release also changes the API, although it is a minor one: `dart pub upgrade`
+installs it with `mineral: ^5.4.0`, and your code may no longer compile. Read
+"Before you upgrade" first. The rules behind these changes are in
+`docs/specs/api-rules.md` of the repository.
 
 ## Before you upgrade
 
@@ -23,6 +27,65 @@ read "Before you upgrade".
   must add its new members: `RolePartContract.getMany` (#785) and
   `InteractiveComponentManagerContract.onComponentFailure` (#780).
   `ShardingConfigContract.maxReconnectAttempts` can be `null` (#778).
+
+The API changes:
+
+- `reason` is always named. `ChannelMethods` and the `delete` and `update` of the
+  data store took it by position (#793):
+  `methods.setName('general', null)` becomes `methods.setName('general')`.
+- `channel.resolveGuild()` reads the cache first, like every other `resolve`.
+  Pass `force: true` to ask Discord (#793).
+- `force` is a named parameter of `client.rest`, `false` by default (#793):
+  `client.rest.user.get(id, false)` becomes `client.rest.user.get(id)`.
+- A method takes an id as an `Object`: `String`, `Snowflake` or `int`. Your calls
+  do not change, `id.value` is no longer needed. A class that implements a part
+  of the data store, a test fake for instance, must accept `Object` (#793).
+- `Snowflake.nullable` throws an `ArgumentError` for a value that is not an id. It
+  used to return `null` (#793).
+- The analyzer reports a `!` or a `?.` on a `Snowflake` that cannot be `null`:
+  remove it (#793).
+- A `get` by id returns `null` when Discord answers 404, on every manager and on
+  every part of `client.rest`. `bans.get`, `templates.getByCode`,
+  `soundboardSounds.get`, `monetization.getSubscription` and
+  `fetchStageInstance` used to throw, and now have a nullable type (#793).
+- Any other HTTP error is thrown as an `HttpStatusException` (#793).
+- `getOrFail`, and a `resolve` whose type is not nullable, throw an
+  `EntityNotFoundException` with the `entity` and its `id`. Replace
+  `on StateError` with `on EntityNotFoundException` (#793).
+- An `update` of `client.rest` and `createPrivateChannel` return a non-null type
+  (#793).
+- The `resolve` methods of `MessageReaction`, `VoiceState`, `Member` and
+  `AuditLogAction` read the cache first. Pass `force: true` to ask Discord (#793).
+- `ctx.guild` and `ctx.channel` are gone from the command and autocomplete
+  contexts. They cost up to two requests before the handler (#779):
+  `ctx.guild` becomes `await ctx.resolveGuild()`, `ctx.channel` becomes
+  `await ctx.resolveChannel<GuildTextChannel>()`, `ctx.guild.id` becomes
+  `ctx.guildId` and `ctx.channel?.id` becomes `ctx.channelId`.
+- `AutocompleteContext` takes a `ctx` parameter: only code that builds one, in a
+  test for instance, changes (#779).
+- The API says "guild", as Discord does, and no longer "server":
+  `resolveServer()` becomes `resolveGuild()`, and `fetchForServer` of
+  `client.rest` becomes `fetchForGuild`. For a class that implements
+  `CommandInteractionManagerContract`, `registerServer` becomes `registerGuild`.
+- The guards of a class that extends the event of a button, a modal or a select
+  menu now run before its `handle`. They were ignored. `client.register` throws an
+  `ArgumentError` for any other class that is not a component and implements
+  `Guarded` (#830).
+- A modal gives its fields as `ModalValues`, whatever they are. `InteractiveModal`,
+  `GuildModalSubmitEvent`, `PrivateModalSubmitEvent` and `modalSubmit` lose their
+  type parameter (#832): `GuildModalSubmitEvent<Map<String, String>>` becomes
+  `GuildModalSubmitEvent`, and `data['subject']` becomes
+  `values.get<String>('subject')`. Use `require` for a field that must be there,
+  and `list<Member>('reviewers')` for several choices. `toMap()` gives the old map.
+- The select menus of a modal leave out the entities Discord does not know. The
+  lists used to hold `null` (#832).
+- `voiceMove` is emitted only when a member goes from one voice channel to another,
+  and its `before` is never `null`. It was also emitted when a member muted: use
+  `voiceStateUpdate` for that (#833).
+- A move emits `voiceLeave`, `voiceJoin`, `voiceMove`, then `voiceStateUpdate`.
+  `voiceLeave` used to come last (#833).
+- `ActionMetadata.channelId` and `duration` are optional and can be `null`, because
+  an action needs one or the other (#835).
 
 ## Added
 
@@ -68,6 +131,15 @@ read "Before you upgrade".
 - Answers that come back out of order no longer cause a 429 (#753).
 - A channel select reads only the picked channels (#756).
 - Webhook tokens are no longer written in the cache (#757).
+- A member can clear a user, role, channel or mentionable menu: the handler gets an
+  empty list. The interaction used to fail (#831).
+- The audit logs of a bulk delete and of a member prune reach `guildAuditLog`. They
+  were lost, because Discord sends their numbers as texts (#834).
+- `rulesManager.create` accepts an action with a metadata: an alert channel, a
+  timeout or a message. It used to throw before the request (#835).
+- `guildRuleExecution` and the moderation rules give the metadata of their actions.
+  It was always `null`. An execution outside a channel also reaches the handler
+  (#836).
 
 ## Performance
 
