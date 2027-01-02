@@ -70,6 +70,9 @@ in `docs/specs/api-rules.md` of the repository.
   were lost, because Discord sends their numbers as texts (#834).
 - `rulesManager.create` accepts an action with a metadata: an alert channel, a
   timeout or a message. It used to throw before the request (#835).
+- `guildRuleExecution` and the moderation rules give the metadata of their actions.
+  It was always `null`. An execution outside a channel also reaches the handler
+  (#836).
 
 # 5.5.0
 

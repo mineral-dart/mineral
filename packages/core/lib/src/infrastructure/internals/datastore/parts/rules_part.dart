@@ -96,14 +96,7 @@ final class RulesPart(super.marshaller, super.dataStore)
                     triggerMetadata.mentionRaidProtectionEnabled,
               }
             : null,
-        'actions': actions
-            .map(
-              (action) => {
-                'type': action.type.value,
-                'metadata': ?action.metadata?.toJson(),
-              },
-            )
-            .toList(),
+        'actions': actions.map((action) => action.toJson()).toList(),
         'exempt_roles': exemptRoles.map((e) => e.toString()).toList(),
         'exempt_channels': exemptChannels.map((e) => e.toString()).toList(),
         'enabled': enabled,
