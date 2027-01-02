@@ -6,6 +6,7 @@ const int _componentTypeUserSelect = 5;
 const int _componentTypeRoleSelect = 6;
 const int _componentTypeChannelSelect = 8;
 const int _interactionTypeComponent = 3;
+const int _interactionTypeAutocomplete = 4;
 const int _interactionTypeModal = 5;
 const int _componentTypeActionRow = 1;
 const int _componentTypeButton = 2;
@@ -65,8 +66,9 @@ final class InteractionPayloads(final SimulationIds _ids) {
     TestGuild? guild,
     TestMember? member,
     InteractionSettings settings = const InteractionSettings(),
+    Map<String, dynamic>? focused,
   }) {
-    final rawOptions = _options(options);
+    final rawOptions = [..._options(options), ?focused];
     final resolved = _resolved(options.values, memberOf);
     final segments = path.split('.');
     if (segments.isEmpty ||
@@ -101,7 +103,9 @@ final class InteractionPayloads(final SimulationIds _ids) {
 
     return {
       ..._interaction(
-        type: _interactionTypeCommand,
+        type: focused == null
+            ? _interactionTypeCommand
+            : _interactionTypeAutocomplete,
         user: user,
         channel: channel,
         guild: guild,

@@ -226,6 +226,7 @@ final class SeedStore(BotActions actions) {
       case ThreadMemberChange():
       case SentMessage():
       case InteractionReply():
+      case AutocompleteAnswer():
       case ModalShown():
       case MessageEdited():
       case MessageDeleted():

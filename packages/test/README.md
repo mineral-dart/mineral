@@ -161,6 +161,9 @@ await bot.simulateCommand('echo',
 await bot.simulateCommand('mod.ban',            // sub-command path
     options: {'user': target, 'reason': 'spam'}, invokedBy: user, in_: guild);
 
+final choices = await bot.simulateAutocomplete('city',
+    option: 'name', typed: 'par', invokedBy: user, in_: guild);
+
 await bot.simulateButton('vote_yes', clickedBy: user, in_: guild);
 
 await bot.simulateSelect('ticket:category',
@@ -186,7 +189,9 @@ await bot.simulateButton('setup:ok', clickedBy: user, in_: guild);
 
 With `in_:` the interaction happens in that guild (`GuildCommandContext`, `GuildButtonContext`, ...). Without it, it happens in a DM with the bot (`GlobalCommandContext`, `PrivateButtonContext`, ...). Pass `channel:` to choose the channel; a default one is provided otherwise.
 
-`simulateCommand`, `simulateButton`, `simulateSelect` and `simulateModalSubmit` throw a `StateError` when no handler and no lightweight listener takes the interaction, so a typo in a name or a missing `in_:` fails the test.
+`simulateCommand`, `simulateButton`, `simulateSelect` and `simulateModalSubmit` throw a `StateError` when no handler and no lightweight listener takes the interaction, so a typo in a name or a missing `in_:` fails the test. `simulateAutocomplete` does the same when the option has no `onAutocomplete`.
+
+`simulateAutocomplete` returns the choices sent to Discord. The list is empty when a guard refuses the member, or when the function throws: the error is then in `bot.errors`.
 
 The `values` of `simulateSelect` are all `String` (text menu), all `TestUser` or `TestMember` (user menu), all `TestRole` or all `TestChannel`. The component type and the `resolved` data follow from them; an empty or mixed list throws an `ArgumentError`.
 

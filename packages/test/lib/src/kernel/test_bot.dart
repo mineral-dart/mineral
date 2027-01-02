@@ -75,6 +75,7 @@ final class TestBot._(
       kernel.pipeline,
       kernel.seeds,
       kernel.container.resolve<CommandInteractionManagerContract>(),
+      kernel.actions,
     );
 
     return TestBot._(
@@ -117,6 +118,39 @@ final class TestBot._(
     List<Map<String, dynamic>> entitlements = const [],
   }) => _simulator.simulateCommand(
     name: name,
+    options: options,
+    invokedBy: invokedBy,
+    guild: in_,
+    channel: channel,
+    locale: locale,
+    entitlements: entitlements,
+  );
+
+  /// Types [typed] in the [option] of the slash command [name], and returns the
+  /// choices the bot proposes.
+  ///
+  /// ```dart
+  /// final choices = await bot.simulateAutocomplete('city',
+  ///     option: 'name', typed: 'par', invokedBy: user, in_: guild);
+  /// ```
+  /// [options] are the other options, already filled in. The list is empty when
+  /// a guard refuses the member, or when the handler throws: see [errors].
+  ///
+  /// Throws a [StateError] when that option has no `onAutocomplete`.
+  Future<List<Choice>> simulateAutocomplete(
+    String name, {
+    required String option,
+    required TestUser invokedBy,
+    String typed = '',
+    Map<String, Object?> options = const {},
+    TestGuild? in_,
+    TestChannel? channel,
+    String locale = 'en-US',
+    List<Map<String, dynamic>> entitlements = const [],
+  }) => _simulator.simulateAutocomplete(
+    name: name,
+    option: option,
+    typed: typed,
     options: options,
     invokedBy: invokedBy,
     guild: in_,
