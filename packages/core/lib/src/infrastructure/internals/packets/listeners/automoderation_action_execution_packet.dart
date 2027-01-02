@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/src/domains/common/utils/helper.dart';
 import 'package:mineral/src/domains/common/utils/not_found.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
@@ -33,27 +32,13 @@ final class AutomoderationActionExecutionPacket({
       orElse: TriggerType.unknown,
     );
 
-    final action = Action(
-      type: findInEnum(
-        ActionType.values,
-        (payload['action'] as Map<String, dynamic>)['type'],
-        orElse: ActionType.unknown,
-      ),
-      metadata: Helper.createOrNull(
-        field: payload['metadata'],
-        fn: () => ActionMetadata.fromJson(
-          payload['metadata'] as Map<String, dynamic>,
-        ),
-      ),
-    );
-
     final ruleExecution = RuleExecution(
       ruleId: Snowflake.parse(payload['rule_id']),
-      channelId: Snowflake.parse(payload['channel_id']),
+      channelId: Snowflake.nullable(payload['channel_id']),
       messageId: Snowflake.nullable(payload['message_id']),
       guild: guild,
       member: member,
-      action: action,
+      action: Action.fromJson(payload['action'] as Map<String, dynamic>),
       triggerType: triggerType,
       content: payload['content'] as String,
       matchedContent: payload['matched_content'] as String?,

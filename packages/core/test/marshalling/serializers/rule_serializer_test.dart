@@ -190,6 +190,21 @@ void main() {
     });
 
     group('round-trip', () {
+      test('deserialize keeps the metadata of an action', () async {
+        final actions = [
+          {
+            'type': 3,
+            'metadata': {'duration_seconds': 60},
+          },
+        ];
+        final rule = await serializer.serialize({
+          ...normalizedPayload(),
+          'actions': actions,
+        });
+
+        expect(serializer.deserialize(rule)['actions'], actions);
+      });
+
       test('serialize then deserialize preserves key data', () async {
         final json = normalizedPayload();
         final rule = await serializer.serialize(json);
@@ -313,32 +328,28 @@ void main() {
         );
       });
 
-      test(
-        'action metadata survives',
-        () async {
-          final raw = wireRule()
-            ..['actions'] = [
-              {
-                'type': 2,
-                'metadata': {'channel_id': '123456789012345678'},
-              },
-              {
-                'type': 3,
-                'metadata': {'duration_seconds': 60},
-              },
-            ];
+      test('action metadata survives', () async {
+        final raw = wireRule()
+          ..['actions'] = [
+            {
+              'type': 2,
+              'metadata': {'channel_id': '123456789012345678'},
+            },
+            {
+              'type': 3,
+              'metadata': {'duration_seconds': 60},
+            },
+          ];
 
-          await expectRoundTrip<AutoModerationRule>(serializer, raw, {
-            'AutoModerationRule.action[0].metadata.channelId': (r) => expect(
-              r.action[0].metadata?.channelId?.value,
-              '123456789012345678',
-            ),
-            'AutoModerationRule.action[1].metadata.duration': (r) =>
-                expect(r.action[1].metadata?.duration, 60),
-          });
-        },
-        skip: 'rule_serializer.dart serialize drops actions[].metadata and ActionMetadata requires both channelId and duration',
-      );
+        await expectRoundTrip<AutoModerationRule>(serializer, raw, {
+          'AutoModerationRule.action[0].metadata.channelId': (r) => expect(
+            r.action[0].metadata?.channelId?.value,
+            '123456789012345678',
+          ),
+          'AutoModerationRule.action[1].metadata.duration': (r) =>
+              expect(r.action[1].metadata?.duration, 60),
+        });
+      });
     });
   });
 }
