@@ -64,13 +64,13 @@ final class _ScriptedButton(
 
 final class _ScriptedModal(
   @override final String customId,
-  final FutureOr<void> Function(ModalContext ctx, String values) onHandle,
-) implements InteractiveModal<String> {
+  final FutureOr<void> Function(ModalContext ctx, ModalValues values) onHandle,
+) implements InteractiveModal {
   @override
   ModalBuilder build() => throw UnimplementedError();
 
   @override
-  FutureOr<void> handle(ModalContext ctx, String values) =>
+  FutureOr<void> handle(ModalContext ctx, ModalValues values) =>
       onHandle(ctx, values);
 }
 
@@ -383,7 +383,7 @@ void main() {
         await expectLater(
           manager.dispatch('modal-sync', [
             _FakeModalContext('modal-sync'),
-            'value',
+            const ModalValues({}),
           ]),
           completes,
         );
@@ -413,7 +413,7 @@ void main() {
         await expectLater(
           manager.dispatch('modal-async', [
             _FakeModalContext('modal-async'),
-            'value',
+            const ModalValues({}),
           ]),
           completes,
         );

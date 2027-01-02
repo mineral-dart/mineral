@@ -134,7 +134,7 @@ enum Event(
   ]),
   guildModalSubmit(GuildModalSubmitEvent, [
     ['GuildModalContext', 'ctx'],
-    ['dynamic', 'data'],
+    ['ModalValues', 'data'],
   ]),
   guildChannelSelect(GuildChannelSelectEvent, [
     ['GuildSelectContext', 'ctx'],
@@ -267,7 +267,7 @@ enum Event(
   ]),
   privateModalSubmit(PrivateModalSubmitEvent, [
     ['PrivateModalContext', 'ctx'],
-    ['dynamic', 'data'],
+    ['ModalValues', 'data'],
   ]),
   privateUserSelect(PrivateUserSelectEvent, [
     ['PrivateSelectContext', 'ctx'],

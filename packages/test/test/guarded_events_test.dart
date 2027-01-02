@@ -36,8 +36,7 @@ final class _BanButton(final List<Guard> _guards)
   void handle(GuildButtonContext ctx) => _handled.add('button');
 }
 
-final class _ReportModal extends GuildModalSubmitEvent<dynamic>
-    implements Guarded {
+final class _ReportModal extends GuildModalSubmitEvent implements Guarded {
   @override
   String? get customId => 'report';
 
@@ -45,7 +44,8 @@ final class _ReportModal extends GuildModalSubmitEvent<dynamic>
   List<Guard> get guards => [_Refuse()];
 
   @override
-  void handle(GuildModalContext ctx, dynamic data) => _handled.add('modal');
+  void handle(GuildModalContext ctx, ModalValues values) =>
+      _handled.add('modal');
 }
 
 final class _PickText extends GuildTextSelectEvent implements Guarded {

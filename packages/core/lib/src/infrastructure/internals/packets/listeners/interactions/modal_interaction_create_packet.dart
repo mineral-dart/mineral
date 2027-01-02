@@ -12,6 +12,7 @@ import 'package:mineral/src/domains/common/interaction_payload.dart';
 import 'package:mineral/src/domains/components/modal/contexts/guild_modal_context.dart';
 import 'package:mineral/src/domains/components/modal/contexts/private_modal_context.dart';
 import 'package:mineral/src/domains/components/modal/modal_context.dart';
+import 'package:mineral/src/domains/components/modal/modal_values.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
@@ -43,9 +44,11 @@ final class ModalInteractionCreatePacket({
       );
 
       final data = payload['data'] as Map<String, dynamic>;
-      final parameters = await _parameters(
-        data,
-        InteractionPayload(_marshaller, _dataStore, payload),
+      final submitted = ModalValues(
+        await _parameters(
+          data,
+          InteractionPayload(_marshaller, _dataStore, payload),
+        ),
       );
 
       final inGuild = switch (interactionContext) {
@@ -63,11 +66,6 @@ final class ModalInteractionCreatePacket({
               payload,
             )
           : PrivateModalContext.fromMap(_marshaller, _entityContext, payload));
-
-      final Map<String, dynamic> submitted =
-          parameters.values.every((value) => value is String)
-          ? Map<String, String>.from(parameters)
-          : parameters;
 
       // dispatch type varies at runtime
       dispatch(
@@ -177,7 +175,7 @@ final class ModalInteractionCreatePacket({
     final guildId = interaction.guildId;
     return switch (type) {
       .userSelectMenu => _users(values, guildId, interaction),
-      .roleSelectMenu => Future.wait(
+      .roleSelectMenu => _found(
         guildId == null
             ? const <Future<Role?>>[]
             : values.map((id) => interaction.resolveRole(guildId, id)),
@@ -188,12 +186,15 @@ final class ModalInteractionCreatePacket({
         guildId,
         interaction,
       ),
-      .channelSelectMenu => Future.wait(
+      .channelSelectMenu => _found(
         values.map((id) => _dataStore.channel.get(id)),
       ),
       _ => Future.value(values),
     };
   }
+
+  Future<List<T>> _found<T extends Object>(Iterable<Future<T?>> reads) async =>
+      (await Future.wait(reads)).nonNulls.toList();
 
   Future<Object> _users(
     List<String> values,
@@ -201,11 +202,9 @@ final class ModalInteractionCreatePacket({
     InteractionPayload interaction,
   ) {
     if (guildId == null) {
-      return Future.wait(values.map(interaction.resolveUser));
+      return _found(values.map(interaction.resolveUser));
     }
-    return Future.wait(
-      values.map((id) => interaction.resolveMember(guildId, id)),
-    );
+    return _found(values.map((id) => interaction.resolveMember(guildId, id)));
   }
 
   Future<List<dynamic>> _mentionables(

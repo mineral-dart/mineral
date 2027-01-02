@@ -178,12 +178,12 @@ final class GuildBucket(final EventBucket _events) {
     customId: customId,
   );
 
-  void modalSubmit<T>(
-    FutureOr<void> Function(GuildModalContext ctx, T data) handle, {
+  void modalSubmit(
+    FutureOr<void> Function(GuildModalContext ctx, ModalValues data) handle, {
     String? customId,
   }) => _events.make(
     .guildModalSubmit,
-    (GuildModalSubmitArgs<T> p) => handle(p.ctx, p.data),
+    (GuildModalSubmitArgs p) => handle(p.ctx, p.data),
     customId: customId,
   );
 

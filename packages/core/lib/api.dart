@@ -269,6 +269,7 @@ export 'package:mineral/src/domains/components/component_failure.dart';
 export 'package:mineral/src/domains/components/modal/contexts/guild_modal_context.dart';
 export 'package:mineral/src/domains/components/modal/contexts/private_modal_context.dart';
 export 'package:mineral/src/domains/components/modal/modal_context.dart';
+export 'package:mineral/src/domains/components/modal/modal_values.dart';
 export 'package:mineral/src/domains/components/pagination/paginator.dart';
 export 'package:mineral/src/domains/components/selects/contexts/guild_select_context.dart';
 export 'package:mineral/src/domains/components/selects/contexts/private_select_context.dart';

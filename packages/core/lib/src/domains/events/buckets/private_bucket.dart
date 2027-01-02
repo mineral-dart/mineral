@@ -53,12 +53,12 @@ final class PrivateBucket(final EventBucket _events) {
     customId: customId,
   );
 
-  void modalSubmit<T>(
-    FutureOr<void> Function(PrivateModalContext ctx, T data) handle, {
+  void modalSubmit(
+    FutureOr<void> Function(PrivateModalContext ctx, ModalValues data) handle, {
     String? customId,
   }) => _events.make(
     .privateModalSubmit,
-    (PrivateModalSubmitArgs<T> p) => handle(p.ctx, p.data),
+    (PrivateModalSubmitArgs p) => handle(p.ctx, p.data),
     customId: customId,
   );
 

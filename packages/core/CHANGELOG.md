@@ -46,6 +46,14 @@ in `docs/specs/api-rules.md` of the repository.
   menu now run before its `handle`. They were ignored. `client.register` throws an
   `ArgumentError` for any other class that is not a component and implements
   `Guarded` (#830).
+- A modal gives its fields as `ModalValues`, whatever they are. `InteractiveModal`,
+  `GuildModalSubmitEvent`, `PrivateModalSubmitEvent` and `modalSubmit` lose their
+  type parameter (#832): `GuildModalSubmitEvent<Map<String, String>>` becomes
+  `GuildModalSubmitEvent`, and `data['subject']` becomes
+  `values.get<String>('subject')`. Use `require` for a field that must be there,
+  and `list<Member>('reviewers')` for several choices. `toMap()` gives the old map.
+- The select menus of a modal leave out the entities Discord does not know. The
+  lists used to hold `null` (#832).
 
 ## Fixed
 

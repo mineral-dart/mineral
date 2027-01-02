@@ -145,8 +145,8 @@ void main() {
     Map<String, dynamic>? data;
     listener.listen(
       event: .privateModalSubmit,
-      handle: (PrivateModalSubmitArgs<Map<String, dynamic>> p) {
-        data = p.data;
+      handle: (PrivateModalSubmitArgs p) {
+        data = p.data.toMap();
       },
       customId: null,
     );
@@ -231,37 +231,31 @@ void main() {
     expect(data['none'], isNull);
   });
 
-  test(
-    'choice components mix with text inputs in a Map<String, dynamic>',
-    () async {
-      final data = await received([
-        label({'type': 4, 'custom_id': 'name', 'value': 'bob'}),
-        label({'type': 21, 'custom_id': 'size', 'value': 's'}),
-        label({'type': 23, 'custom_id': 'ok', 'value': true}),
-      ]);
+  test('choice components mix with text inputs ', () async {
+    final data = await received([
+      label({'type': 4, 'custom_id': 'name', 'value': 'bob'}),
+      label({'type': 21, 'custom_id': 'size', 'value': 's'}),
+      label({'type': 23, 'custom_id': 'ok', 'value': true}),
+    ]);
 
-      expect(errors, isEmpty);
-      expect(data, {'name': 'bob', 'size': 's', 'ok': true});
-    },
-  );
+    expect(errors, isEmpty);
+    expect(data, {'name': 'bob', 'size': 's', 'ok': true});
+  });
 
   test(
-    'a Map<String, String> handler does not run for non-string values',
+    'the component gets the same type with and without a checkbox',
     () async {
-      Map<String, String>? typed;
-      listener.listen(
-        event: .privateModalSubmit,
-        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
-          typed = p.data;
-        },
-        customId: null,
-      );
-
+      final text = label({'type': 4, 'custom_id': 'name', 'value': 'bob'});
+      await submit([text]);
       await submit([
+        text,
         label({'type': 23, 'custom_id': 'ok', 'value': true}),
       ]);
 
-      expect(typed, isNull);
+      for (final [_, values as ModalValues] in components.calls) {
+        expect(values.require<String>('name'), 'bob');
+      }
+      expect(components.calls, hasLength(2));
     },
   );
 }
