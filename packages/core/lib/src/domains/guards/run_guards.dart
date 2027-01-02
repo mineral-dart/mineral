@@ -1,4 +1,5 @@
 import 'package:mineral/src/api/common/components/builder/message_builder.dart';
+import 'package:mineral/src/domains/components/component_context_base.dart';
 import 'package:mineral/src/domains/guards/guard.dart';
 import 'package:mineral/src/domains/guards/guarded_interaction.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
@@ -17,6 +18,15 @@ Future<bool> runGuards(
   await reply.reply(builder: refusal, ephemeral: true);
   return false;
 }
+
+Future<bool> runComponentGuards(
+  List<Guard> guards,
+  ComponentContextBase context,
+) => runGuards(
+  guards,
+  GuardedInteraction(context.customId, context.details),
+  context.interaction,
+);
 
 Future<MessageBuilder?> refusalOf(
   List<Guard> guards,

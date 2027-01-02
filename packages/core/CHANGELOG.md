@@ -42,6 +42,10 @@ in `docs/specs/api-rules.md` of the repository.
   `resolveServer()` becomes `resolveGuild()`, and `fetchForServer` of
   `client.rest` becomes `fetchForGuild`. For a class that implements
   `CommandInteractionManagerContract`, `registerServer` becomes `registerGuild`.
+- The guards of a class that extends the event of a button, a modal or a select
+  menu now run before its `handle`. They were ignored. `client.register` throws an
+  `ArgumentError` for any other class that is not a component and implements
+  `Guarded` (#830).
 
 # 5.5.0
 

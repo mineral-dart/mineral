@@ -141,12 +141,7 @@ final class InteractiveComponentManager({required final LoggerContract _logger})
       return true;
     }
 
-    final context = params.first as ComponentContextBase;
-    return runGuards(
-      guards,
-      GuardedInteraction(context.customId, context.details),
-      context.interaction,
-    );
+    return runComponentGuards(guards, params.first as ComponentContextBase);
   }
 
   @override
