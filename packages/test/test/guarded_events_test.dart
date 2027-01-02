@@ -1,7 +1,6 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral_test/mineral_test.dart'
-    hide ChannelBuilder, MemberBuilder;
+import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 
 final _handled = <String>[];

@@ -48,7 +48,7 @@ void main() {
         dataStore = FakeDataStore(http);
         emoji = EmojiPart(FakeMarshaller(), dataStore);
 
-        final result = await emoji.fetch('222', force: true);
+        final result = await emoji.fetch('222');
 
         expect(result, hasLength(1));
         final fetchedEmoji = result.values.single;

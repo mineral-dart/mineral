@@ -85,7 +85,7 @@ final class _MemberPart(final EntityContext ctx) implements MemberPartContract {
       roles: MemberRoleManager([], guild, memberId, ctx: ctx),
       isBot: false,
       isPending: false,
-      timeout: MemberTimeout(duration: null),
+      excludedUntil: null,
       mfaEnabled: false,
       locale: null,
       premiumType: .none,

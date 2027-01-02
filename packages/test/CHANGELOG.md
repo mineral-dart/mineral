@@ -36,6 +36,10 @@
 - Compute the permissions of the invoking member from the seeded roles, with
   `TestRoleBuilder.withPermissions`
 - Add `locale:` and `entitlements:` to the interaction simulators
+- `UserBuilder`, `GuildBuilder`, `RoleBuilder`, `ChannelBuilder` and `MemberBuilder` are
+  gone: write `TestUserBuilder`, `TestGuildBuilder`, `TestRoleBuilder`,
+  `TestChannelBuilder` and `TestMemberBuilder`, and drop the `hide` on the import
+  (#863)
 
 ## 0.1.0-dev.1
 

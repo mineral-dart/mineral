@@ -10,11 +10,8 @@ final class MemberRoleManager(
 }) {
   DataStoreContract get _datastore => _ctx.datastore;
 
-  Future<Map<Snowflake, Role>> fetch({
-    @Deprecated('It has no effect: fetch always asks Discord.')
-    bool force = false,
-  }) async {
-    final roles = await _datastore.role.fetch(_guildId.value, force: force);
+  Future<Map<Snowflake, Role>> fetch() async {
+    final roles = await _datastore.role.fetch(_guildId.value);
     return Map.fromEntries(
       roles.entries
           .where((element) => currentIds.contains(element.key))

@@ -1,6 +1,5 @@
 import 'package:mineral/src/api/common/channel_methods.dart';
 import 'package:mineral/src/api/common/channel_properties.dart';
-import 'package:mineral/src/api/guild/channels/guild_category_channel.dart';
 import 'package:mineral/src/api/guild/channels/guild_channel.dart';
 import 'package:mineral/src/api/guild/enums/forum_layout_types.dart';
 import 'package:mineral/src/api/guild/enums/sort_order_forum.dart';
@@ -17,12 +16,6 @@ final class GuildForumChannel(
   String? get description => properties.description;
 
   ThreadsManager get threads => properties.threads;
-
-  /// Always `null` unless set manually; the parent is not attached on build.
-  ///
-  /// Use [resolveCategory] to fetch it from [categoryId].
-  @Deprecated('Use resolveCategory() instead.')
-  GuildCategoryChannel? category;
 
   this {
     methods = ChannelMethods(

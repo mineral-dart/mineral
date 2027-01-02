@@ -83,7 +83,7 @@ Member _buildMember(EntityContext ctx) => Member(
   ),
   isBot: false,
   isPending: false,
-  timeout: MemberTimeout(duration: null),
+  excludedUntil: null,
   mfaEnabled: false,
   locale: 'en-US',
   premiumType: .none,
@@ -786,10 +786,6 @@ void main() {
       mockMessage = _MockMessagePart();
       ctx = _ctx(_channelMessageDs(mockChannel, mockMessage));
       channel = GuildTextChannel(_buildTextProps(ctx));
-    });
-
-    test('category does not throw and is null by default', () {
-      expect(channel.category, isNull);
     });
 
     test('resolveCategory returns the cached category', () async {

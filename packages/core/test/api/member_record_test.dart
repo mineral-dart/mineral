@@ -19,7 +19,7 @@ Member _member(EntityContext ctx, int id, {required bool isBot}) => Member(
   roles: MemberRoleManager([], Snowflake('7'), Snowflake('$id'), ctx: ctx),
   isBot: isBot,
   isPending: false,
-  timeout: MemberTimeout(duration: null),
+  excludedUntil: null,
   mfaEnabled: false,
   locale: null,
   premiumType: .none,

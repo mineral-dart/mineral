@@ -11,10 +11,7 @@ final class ChannelPart(super.marshaller, super.dataStore)
     extends BasePart
     implements ChannelPartContract {
   @override
-  Future<Map<Snowflake, T>> fetch<T extends Channel>(
-    Object guildId, {
-    bool force = false,
-  }) async {
+  Future<Map<Snowflake, T>> fetch<T extends Channel>(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/channels',

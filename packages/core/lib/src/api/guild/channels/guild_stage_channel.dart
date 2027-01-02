@@ -13,12 +13,6 @@ final class GuildStageChannel(@override final ChannelProperties properties)
 
   ThreadsManager get threads => properties.threads;
 
-  /// Always `null` unless set manually; the parent is not attached on build.
-  ///
-  /// Use [resolveCategory] to fetch it from [categoryId].
-  @Deprecated('Use resolveCategory() instead.')
-  GuildCategoryChannel? category;
-
   this {
     methods = ChannelMethods(
       properties.guildId!,

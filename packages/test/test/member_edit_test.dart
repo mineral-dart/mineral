@@ -1,5 +1,5 @@
 import 'package:mineral/api.dart';
-import 'package:mineral_test/mineral_test.dart' hide MemberBuilder;
+import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 
 final class _Edit(final Future<void> Function(Member member) _act)

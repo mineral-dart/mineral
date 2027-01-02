@@ -11,10 +11,7 @@ final class EmojiPart(super.marshaller, super.dataStore)
     extends BasePart
     implements EmojiPartContract {
   @override
-  Future<Map<Snowflake, Emoji>> fetch(
-    Object guildId, {
-    bool force = false,
-  }) async {
+  Future<Map<Snowflake, Emoji>> fetch(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/emojis',

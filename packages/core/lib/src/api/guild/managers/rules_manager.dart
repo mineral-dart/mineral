@@ -12,10 +12,8 @@ final class RulesManager(
   /// ```dart
   /// final rules = await guild.settings.rulesManager.fetch();
   /// ```
-  Future<Map<Snowflake, AutoModerationRule>> fetch({
-    @Deprecated('It has no effect: fetch always asks Discord.')
-    bool force = false,
-  }) => _datastore.rules.fetch(_guildId.value, force: force);
+  Future<Map<Snowflake, AutoModerationRule>> fetch() =>
+      _datastore.rules.fetch(_guildId.value);
 
   /// Get an auto moderation rule by its id, or `null` when it does not exist.
   /// ```dart

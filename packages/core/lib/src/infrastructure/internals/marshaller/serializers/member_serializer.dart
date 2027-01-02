@@ -128,11 +128,9 @@ final class MemberSerializer(
       roles: memberRoleManager,
       isBot: json['is_bot'] as bool? ?? false,
       isPending: json['is_pending'] as bool? ?? false,
-      timeout: MemberTimeout(
-        duration: Helper.createOrNull(
-          field: json['timeout'],
-          fn: () => DateTime.parse(json['timeout'] as String),
-        ),
+      excludedUntil: Helper.createOrNull(
+        field: json['timeout'],
+        fn: () => DateTime.parse(json['timeout'] as String),
       ),
       mfaEnabled: json['mfa_enabled'] as bool? ?? false,
       locale: json['locale'] as String?,
@@ -175,7 +173,7 @@ final class MemberSerializer(
       'public_flags': member.publicFlags,
       'is_bot': member.isBot,
       'is_pending': member.isPending,
-      'timeout': member.timeout.duration?.toIso8601String(),
+      'timeout': member.excludedUntil?.toIso8601String(),
       'mfa_enabled': member.mfaEnabled,
       'locale': member.locale,
       'premium_type': member.premiumType.value,

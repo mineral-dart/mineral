@@ -54,7 +54,7 @@ Member _member(EntityContext ctx, String id, String guildId) => Member(
   ),
   isBot: false,
   isPending: false,
-  timeout: MemberTimeout(duration: null),
+  excludedUntil: null,
   mfaEnabled: false,
   locale: null,
   premiumType: .none,

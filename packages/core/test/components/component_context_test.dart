@@ -26,7 +26,7 @@ Member _member(EntityContext ctx) => Member(
   roles: MemberRoleManager([], _guild, _user, ctx: ctx),
   isBot: false,
   isPending: false,
-  timeout: MemberTimeout(duration: null),
+  excludedUntil: null,
   mfaEnabled: false,
   locale: null,
   premiumType: .none,

@@ -120,8 +120,7 @@ void main() {
       test('handles null timeout', () async {
         final member = await serializer.serialize(normalizedPayload());
 
-        expect(member.timeout.isTimeout, isFalse);
-        expect(member.timeout.duration, isNull);
+        expect(member.excludedUntil, isNull);
       });
 
       test('parses joinedAt datetime', () async {
@@ -231,7 +230,7 @@ void main() {
         expect(member.username, equals('testuser'));
         expect(member.nickname, equals('Nicky'));
         expect(
-          member.timeout.duration,
+          member.excludedUntil,
           equals(DateTime.parse('2030-01-01T00:00:00.000Z')),
         );
         expect(member.premiumType, equals(PremiumTier.game));

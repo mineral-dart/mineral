@@ -211,18 +211,3 @@ final class TestMemberBuilder {
     );
   }
 }
-
-@Deprecated('Use TestUserBuilder')
-typedef UserBuilder = TestUserBuilder;
-
-@Deprecated('Use TestGuildBuilder')
-typedef GuildBuilder = TestGuildBuilder;
-
-@Deprecated('Use TestRoleBuilder')
-typedef RoleBuilder = TestRoleBuilder;
-
-@Deprecated('Use TestChannelBuilder, which does not clash with mineral')
-typedef ChannelBuilder = TestChannelBuilder;
-
-@Deprecated('Use TestMemberBuilder, which does not clash with mineral')
-typedef MemberBuilder = TestMemberBuilder;

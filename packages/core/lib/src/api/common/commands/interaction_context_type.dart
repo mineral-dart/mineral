@@ -5,8 +5,5 @@ enum InteractionContextType(@override final int value)
   guild(0),
   botDm(1),
   privateChannel(2),
-  unknown(-1);
-
-  @Deprecated('Use botDm instead.')
-  static const botPrivate = botDm;
+  unknown(-1),
 }

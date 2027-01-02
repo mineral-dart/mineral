@@ -4,10 +4,7 @@ import 'package:mineral/src/domains/common/utils/not_found.dart';
 abstract interface class DataStorePart;
 
 abstract interface class ChannelPartContract implements DataStorePart {
-  Future<Map<Snowflake, T>> fetch<T extends Channel>(
-    Object guildId, {
-    bool force = false,
-  });
+  Future<Map<Snowflake, T>> fetch<T extends Channel>(Object guildId);
 
   Future<T?> get<T extends Channel>(Object id, {bool force = false});
 
@@ -142,7 +139,7 @@ abstract interface class InteractionPartContract implements DataStorePart {
 }
 
 abstract interface class MemberPartContract implements DataStorePart {
-  Future<Map<Snowflake, Member>> fetch(Object guildId, {bool force = false});
+  Future<Map<Snowflake, Member>> fetch(Object guildId);
 
   Future<Member?> get(Object guildId, Object id, {bool force = false});
 
@@ -312,7 +309,7 @@ abstract interface class MessagePartContract implements DataStorePart {
 }
 
 abstract interface class RolePartContract implements DataStorePart {
-  Future<Map<Snowflake, Role>> fetch(Object guildId, {bool force = false});
+  Future<Map<Snowflake, Role>> fetch(Object guildId);
 
   Future<Role?> get(Object guildId, Object id, {bool force = false});
 
@@ -399,7 +396,7 @@ extension GuildPartLookup on GuildPartContract {
 }
 
 abstract interface class StickerPartContract implements DataStorePart {
-  Future<Map<Snowflake, Sticker>> fetch(Object guildId, {bool force = false});
+  Future<Map<Snowflake, Sticker>> fetch(Object guildId);
 
   Future<Sticker?> get(Object guildId, Object id, {bool force = false});
 
@@ -411,7 +408,7 @@ abstract interface class UserPartContract implements DataStorePart {
 }
 
 abstract interface class EmojiPartContract implements DataStorePart {
-  Future<Map<Snowflake, Emoji>> fetch(Object guildId, {bool force = false});
+  Future<Map<Snowflake, Emoji>> fetch(Object guildId);
 
   Future<Emoji?> get(Object guildId, Object id, {bool force = false});
 
@@ -434,10 +431,7 @@ abstract interface class EmojiPartContract implements DataStorePart {
 }
 
 abstract interface class RulesPartContract implements DataStorePart {
-  Future<Map<Snowflake, AutoModerationRule>> fetch(
-    Object guildId, {
-    bool force = false,
-  });
+  Future<Map<Snowflake, AutoModerationRule>> fetch(Object guildId);
 
   Future<AutoModerationRule?> get(
     Object guildId,
