@@ -88,6 +88,17 @@ final class ChannelMethods(
     );
   }
 
+  /// Sets the time of inactivity after which a thread archives itself.
+  Future<void> setAutoArchiveDuration(Duration value, {String? reason}) async {
+    final builder = ChannelBuilder(null)..setAutoArchiveDuration(value);
+    await _datastore.channel.update(
+      id.value,
+      builder,
+      guildId: _guildId?.value,
+      reason: reason,
+    );
+  }
+
   Future<void> setDefaultAutoArchiveDuration(
     Duration value, {
     String? reason,

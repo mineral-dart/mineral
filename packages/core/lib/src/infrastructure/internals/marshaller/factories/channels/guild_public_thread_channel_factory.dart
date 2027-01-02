@@ -1,6 +1,7 @@
 import 'package:mineral/src/api/common/channel_properties.dart';
 import 'package:mineral/src/api/common/types/channel_type.dart';
 import 'package:mineral/src/api/guild/channels/public_thread_channel.dart';
+import 'package:mineral/src/api/guild/threads/thread_channel.dart';
 import 'package:mineral/src/api/guild/threads/thread_metadata.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
@@ -16,25 +17,24 @@ final class GuildPublicThreadChannelFactory
     MarshallerContract marshaller,
     Map<String, dynamic> json,
   ) async {
+    final metadata =
+        json['thread_metadata'] as Map<String, dynamic>? ?? const {};
     final payload = {
       'id': json['id'],
       'type': json['type'],
       'last_message_id': json['last_message_id'],
+      'last_pin_timestamp': json['last_pin_timestamp'],
       'flags': json['flags'],
       'guild_id': json['guild_id'],
       'name': json['name'],
       'parent_id': json['parent_id'],
       'rate_limit_per_user': json['rate_limit_per_user'],
-      'bitrate': json['bitrate'],
-      'user_limit': json['user_limit'],
-      'rtc_region': json['rtc_region'],
       'owner_id': json['owner_id'],
       'thread_metadata': {
-        'archived': json['thread_metadata']['archived'],
-        'archive_timestamp': json['thread_metadata']['archive_timestamp'],
-        'auto_archive_duration':
-            json['thread_metadata']['auto_archive_duration'],
-        'locked': json['thread_metadata']['locked'],
+        'archived': metadata['archived'],
+        'archive_timestamp': metadata['archive_timestamp'],
+        'auto_archive_duration': metadata['auto_archive_duration'],
+        'locked': metadata['locked'],
       },
       'message_count': json['message_count'],
       'member_count': json['member_count'],
@@ -69,20 +69,20 @@ final class GuildPublicThreadChannelFactory
   Future<Map<String, dynamic>> deserialize(
     MarshallerContract marshaller,
     PublicThreadChannel channel,
-  ) async {
+  ) async => deserializeThread(channel);
+
+  Map<String, dynamic> deserializeThread(ThreadChannel channel) {
     return {
       'id': channel.id.value,
       'type': channel.type.value,
       'last_message_id': channel.lastMessageId?.value,
+      'last_pin_timestamp': channel.lastPinTimestamp?.toIso8601String(),
       'flags': channel.flags,
       'guild_id': channel.guildId.value,
       'name': channel.name,
       'parent_id': channel.parentId?.value,
       'rate_limit_per_user': channel.rateLimitPerUser,
-      'bitrate': channel.bitrate,
-      'user_limit': channel.userLimit,
-      'rtc_region': channel.rtcRegion,
-      'owner_id': channel.ownerId.value,
+      'owner_id': channel.ownerId?.value,
       'thread_metadata': {
         'archived': channel.metadata.archived,
         'archive_timestamp': channel.metadata.archiveTimestamp
