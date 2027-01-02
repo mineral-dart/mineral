@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
 /// The guild whose guild tag a user displays next to their name.
@@ -13,7 +14,10 @@ final class const PrimaryGuild({
 
   /// The hash of the guild tag badge.
   final String? badge,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [guildId, isEnabled, tag, badge];
+
   /// Builds a [PrimaryGuild] from the raw Discord `primary_guild` object.
   factory fromJson(Map<String, dynamic> json) => PrimaryGuild(
     guildId: Snowflake.nullable(json['identity_guild_id']),

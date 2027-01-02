@@ -31,6 +31,20 @@ final class Invite({
   @override
   Object get identity => code;
 
+  @override
+  List<Object?> get values => [
+    type,
+    code,
+    maxAge,
+    maxUses,
+    isTemporary,
+    inviterId,
+    createdAt,
+    guildId,
+    channelId,
+    expiresAt,
+  ];
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<User?> resolveInviter() async {

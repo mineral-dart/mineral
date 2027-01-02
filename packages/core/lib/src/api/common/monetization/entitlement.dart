@@ -18,6 +18,21 @@ final class const Entitlement({
   @override
   Object get identity => id;
 
+  @override
+  List<Object?> get values => [
+    id,
+    skuId,
+    applicationId,
+    type,
+    deleted,
+    userId,
+    startsAt,
+    endsAt,
+    guildId,
+    consumed,
+    subscriptionId,
+  ];
+
   /// Whether it gives access right now: not deleted, not consumed, started and
   /// not ended.
   bool get isActive {

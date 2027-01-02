@@ -13,6 +13,9 @@ final class const Sku({
   @override
   Object get identity => id;
 
+  @override
+  List<Object?> get values => [id, type, applicationId, name, slug, flags];
+
   factory fromJson(Map<String, dynamic> json) {
     return Sku(
       id: Snowflake.parse(json['id']),

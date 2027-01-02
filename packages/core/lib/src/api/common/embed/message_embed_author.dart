@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
 final class MessageEmbedAuthor({
@@ -5,7 +6,10 @@ final class MessageEmbedAuthor({
   required final String? url,
   required final String? iconUrl,
   required final String? proxyIconUrl,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [name, url, iconUrl, proxyIconUrl];
+
   this {
     expectOrThrow(
       name.length <= 256,

@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
@@ -29,7 +30,25 @@ final class const Attachment({
   final double? durationSecs,
   final String? waveform,
   final List<AttachmentFlag> flags = const [],
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [
+    id,
+    filename,
+    size,
+    url,
+    proxyUrl,
+    title,
+    description,
+    contentType,
+    height,
+    width,
+    isEphemeral,
+    durationSecs,
+    waveform,
+    flags.toSet(),
+  ];
+
   /// Whether the attachment is marked as a spoiler, by flag or by a
   /// `SPOILER_` filename prefix.
   bool get isSpoiler =>

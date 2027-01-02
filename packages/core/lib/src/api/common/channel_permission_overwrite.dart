@@ -7,11 +7,14 @@ enum ChannelPermissionOverwriteType(@override final int value)
   unknown(-1),
 }
 
-final class ChannelPermissionOverwrite {
+final class ChannelPermissionOverwrite with ValueEquality {
   final String id;
   final ChannelPermissionOverwriteType type;
   final List<Permission> allow;
   final List<Permission> deny;
+
+  @override
+  List<Object?> get values => [id, type, allow.toSet(), deny.toSet()];
 
   new({
     required this.id,

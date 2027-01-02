@@ -17,5 +17,8 @@ final class UnknownChannel({
   required final String name,
 }) extends Channel {
   @override
+  List<Object?> get values => [id, name, type];
+
+  @override
   final ChannelType type = .unknown;
 }

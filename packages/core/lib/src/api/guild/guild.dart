@@ -20,6 +20,22 @@ final class Guild({
   @override
   Object get identity => id;
 
+  @override
+  List<Object?> get values => [
+    id,
+    name,
+    ownerId,
+    settings,
+    description,
+    applicationId,
+    assets,
+    channels.afkChannelId,
+    channels.systemChannelId,
+    channels.rulesChannelId,
+    channels.publicUpdatesChannelId,
+    channels.safetyAlertsChannelId,
+  ];
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   DateTime get createdAt => id.createdAt;

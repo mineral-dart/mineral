@@ -1,6 +1,7 @@
 import 'dart:convert' as convert;
 import 'dart:io';
 
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
 
 enum ImageExtension(@override final String value)
@@ -28,7 +29,11 @@ final class Image._(final String base64) {
   }
 }
 
-final class ImageAsset(final List<String> _fragments, final String hash) {
+final class ImageAsset(final List<String> _fragments, final String hash)
+    with ValueEquality {
+  @override
+  List<Object?> get values => [_fragments, hash];
+
   static String get _baseUrl => 'https://cdn.discordapp.com';
 
   String get url => '$_baseUrl/${_fragments.join('/')}/$hash.png';

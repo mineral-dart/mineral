@@ -40,6 +40,29 @@ final class Member({
   @override
   Object get identity => (id, guildId);
 
+  @override
+  List<Object?> get values => [
+    id,
+    username,
+    nickname,
+    globalName,
+    discriminator,
+    assets,
+    flags.list.toSet(),
+    premiumSince,
+    publicFlags,
+    roles.currentIds.toSet(),
+    isBot,
+    isPending,
+    _excludedUntil,
+    mfaEnabled,
+    locale,
+    premiumType,
+    joinedAt,
+    accentColor,
+    guildId,
+  ];
+
   DataStoreContract get _datastore => _ctx.datastore;
   WebsocketOrchestratorContract get _wss => _ctx.wss;
 

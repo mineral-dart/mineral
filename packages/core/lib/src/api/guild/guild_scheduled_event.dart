@@ -31,7 +31,11 @@ enum GuildScheduledEventPrivacyLevel(final int value) {
       values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
-final class GuildScheduledEventEntityMetadata({final String? location}) {
+final class GuildScheduledEventEntityMetadata({final String? location})
+    with ValueEquality {
+  @override
+  List<Object?> get values => [location];
+
   Map<String, dynamic> toJson() => {if (location != null) 'location': location};
 }
 
@@ -55,6 +59,25 @@ final class GuildScheduledEvent({
 }) with EntityEquality {
   @override
   Object get identity => id;
+
+  @override
+  List<Object?> get values => [
+    id,
+    guildId,
+    name,
+    scheduledStartTime,
+    privacyLevel,
+    status,
+    entityType,
+    channelId,
+    creatorId,
+    description,
+    scheduledEndTime,
+    entityId,
+    entityMetadata,
+    userCount,
+    image,
+  ];
 
   DataStoreContract get _datastore => _ctx.datastore;
 

@@ -11,6 +11,9 @@ final class GuildForumChannel(
   required final ForumLayoutType? layoutType,
 }) extends GuildChannel with GuildChannelEdits<GuildForumChannel> {
   @override
+  List<Object?> get values => [...super.values, sortOrder, layoutType];
+
+  @override
   late final ChannelMethods methods;
 
   String? get description => properties.description;

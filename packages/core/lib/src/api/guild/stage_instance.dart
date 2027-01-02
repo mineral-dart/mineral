@@ -25,6 +25,16 @@ final class const StageInstance({
   @override
   Object get identity => id;
 
+  @override
+  List<Object?> get values => [
+    id,
+    guildId,
+    channelId,
+    topic,
+    privacyLevel,
+    guildScheduledEventId,
+  ];
+
   factory fromJson(Map<String, dynamic> json) {
     final rawPrivacyLevel = json['privacy_level'] as int;
     final privacyLevel = StagePrivacyLevel.values.firstWhere(

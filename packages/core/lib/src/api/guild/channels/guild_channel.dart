@@ -5,6 +5,9 @@ abstract class GuildChannel with EntityEquality implements Channel {
   @override
   Object get identity => id;
 
+  @override
+  List<Object?> get values => properties.values;
+
   DataStoreContract get _dataStore => properties.ctx.datastore;
 
   ChannelProperties get properties;

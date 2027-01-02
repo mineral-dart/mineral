@@ -21,6 +21,24 @@ final class MessageProperties<T extends Channel>({
   final List<MessageSnapshot> snapshots = const [],
   final List<Map<String, dynamic>> rawComponents = const [],
 }) {
+  /// Every field of the message that is data, compared by
+  /// [EntityEquality.hasSameValues].
+  List<Object?> get values => [
+    id,
+    content,
+    channelId,
+    authorId,
+    guildId,
+    authorIsBot,
+    embeds,
+    createdAt,
+    updatedAt,
+    authorName,
+    referenceType,
+    snapshots,
+    rawComponents,
+  ];
+
   factory fromJson(
     Map<String, dynamic> json, {
     required SerializerContract<MessageEmbed> embedSerializer,

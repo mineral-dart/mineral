@@ -1,9 +1,14 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
+
 final class const MessageEmbedImage({
   required final String url,
   required final String? proxyUrl,
   required final int? height,
   required final int? width,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [url, proxyUrl, height, width];
+
   Object toJson() {
     return {
       'url': url,

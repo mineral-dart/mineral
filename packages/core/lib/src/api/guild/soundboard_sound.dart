@@ -31,6 +31,18 @@ final class const SoundboardSound({
   @override
   Object get identity => soundId;
 
+  @override
+  List<Object?> get values => [
+    name,
+    soundId,
+    volume,
+    available,
+    emojiId,
+    emojiName,
+    guildId,
+    userId,
+  ];
+
   factory fromJson(Map<String, dynamic> json) {
     final user = json['user'] as Map<String, dynamic>?;
 

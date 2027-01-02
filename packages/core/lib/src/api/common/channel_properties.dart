@@ -47,6 +47,41 @@ final class ChannelProperties({
   /// ([ChannelMethods], [MessageManager]) without re-injecting the context.
   EntityContext get ctx => _ctx;
 
+  /// Every field of the channel that is data, compared by
+  /// [EntityEquality.hasSameValues].
+  List<Object?> get values => [
+    id,
+    type,
+    name,
+    description,
+    guildId,
+    categoryId,
+    position,
+    nsfw,
+    lastMessageId,
+    bitrate,
+    userLimit,
+    rateLimitPerUser,
+    recipients.toSet(),
+    icon,
+    ownerId,
+    applicationId,
+    lastPinTimestamp,
+    rtcRegion,
+    videoQualityMode,
+    messageCount,
+    memberCount,
+    defaultAutoArchiveDuration,
+    permissions.toSet(),
+    flags,
+    totalMessageSent,
+    available,
+    appliedTags.toSet(),
+    defaultReactions,
+    defaultSortOrder,
+    defaultForumLayout,
+  ];
+
   ChannelPartContract get dataStoreChannel => _ctx.datastore.channel;
 
   /// Decodes the raw [flags] bitfield, empty when Discord sent none.

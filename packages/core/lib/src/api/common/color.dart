@@ -1,4 +1,9 @@
-final class Color(final String _color) {
+import 'package:mineral/src/api/common/entity_equality.dart';
+
+final class Color(final String _color) with ValueEquality {
+  @override
+  List<Object?> get values => [_color];
+
   static Color amber_50 = Color('#fff7ed');
   static Color amber_100 = Color('#ffedd5');
   static Color amber_200 = Color('#fed7aa');

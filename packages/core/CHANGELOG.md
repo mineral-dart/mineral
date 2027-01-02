@@ -154,8 +154,8 @@ The API changes:
 - Two objects of the same entity are equal when they have the same type and the same
   id, whatever their other fields (#869): a `Member` is compared by its id and its
   guild, an `Invite` and a `GuildTemplate` by their code. The `before` and `after`
-  of an update event are now equal: compare their fields (`before.name != after.name`),
-  not the objects.
+  of an update event are now equal, and `after.hasSameValues(before)` tells whether
+  a value changed (#880).
 - `package:mineral/mineral.dart` exports the API, the container, the events, the
   utilities and the contracts, and no longer every implementation: import
   `package:mineral/services.dart` for the HTTP client, the encoders or the
@@ -187,6 +187,10 @@ The API changes:
   seconds and 25 MiB by default. An answer that is not 2xx throws (#787).
 - The audit log actions and the thread, voice and moderation types that the
   entities give are exported (#791).
+- `hasSameValues` on the entities compares all their values, not only their id:
+  `if (after.hasSameValues(before)) return;` skips an update that changed nothing.
+  The objects without an id, such as `Color`, `Permissions`, `MessageEmbed` or
+  `ChannelPermissionOverwrite`, are equal when their values are (#880).
 
 ## Fixed
 

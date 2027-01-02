@@ -28,6 +28,23 @@ final class Role({
   @override
   Object get identity => id;
 
+  @override
+  List<Object?> get values => [
+    id,
+    name,
+    color,
+    hoist,
+    position,
+    permissions,
+    managed,
+    mentionable,
+    flags,
+    icon,
+    unicodeEmoji,
+    guildId,
+    colors,
+  ];
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   final RoleColors colors = colors ?? RoleColors(primary: color);
