@@ -43,9 +43,9 @@ final class Member({
 
   /// Get related [Guild]
   /// ```dart
-  /// final guild = await member.resolveServer();
+  /// final guild = await member.resolveGuild();
   /// ```
-  Future<Guild> resolveServer({bool force = false}) =>
+  Future<Guild> resolveGuild({bool force = false}) =>
       _datastore.guild.getOrFail(guildId.value, force: force);
 
   /// Get the [VoiceState] of the member inside [MemberVoiceManager].

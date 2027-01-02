@@ -22,7 +22,7 @@ final class User({
   required final DateTime? createdAt,
   required var Presence? presence,
 
-  /// The guild whose server tag the user displays, if any.
+  /// The guild whose guild tag the user displays, if any.
   final PrimaryGuild? primaryGuild,
 }) implements UserClient {
   DataStoreContract get _datastore => _ctx.datastore;

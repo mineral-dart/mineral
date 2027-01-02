@@ -32,7 +32,7 @@ abstract class CommandInteractionManagerContract {
 
   Future<void> registerGlobal(Bot bot);
 
-  Future<void> registerServer(Bot bot, Guild guild);
+  Future<void> registerGuild(Bot bot, Guild guild);
 
   void addCommand(CommandBuilder command);
 
@@ -249,11 +249,14 @@ final class CommandInteractionManager._()
   }
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) =>
-      registerGuild(bot.id, guild.id);
+  Future<void> registerGuild(Bot bot, Guild guild) =>
+      registerGuildById(bot.id, guild.id);
 
   /// Registers the guild commands in a guild that is only known by its id.
-  Future<void> registerGuild(Snowflake applicationId, Snowflake guildId) async {
+  Future<void> registerGuildById(
+    Snowflake applicationId,
+    Snowflake guildId,
+  ) async {
     final List<CommandBuilder> guildCommands = _getContext(.guild);
 
     if (guildCommands.isEmpty) {

@@ -9,7 +9,7 @@ final class TemplatePart(super.marshaller, super.dataStore)
     extends BasePart
     implements TemplatePartContract {
   @override
-  Future<Map<String, GuildTemplate>> fetchForServer(Object guildId) async {
+  Future<Map<String, GuildTemplate>> fetchForGuild(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/templates',

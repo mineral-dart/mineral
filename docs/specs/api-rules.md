@@ -25,5 +25,10 @@ The same verb behaves the same way on every entity, manager and context. Issue
 ## Contexts
 
 - Building a context sends no request for the guild nor the channel. They are
-  exposed as `guildId` and `channelId`, and read with `resolveServer()` and
+  exposed as `guildId` and `channelId`, and read with `resolveGuild()` and
   `resolveChannel()`.
+
+## Names
+
+- A Discord server is a `guild` in every name and in the docs of the code.
+  "Server" is only for an HTTP, gateway or Redis server.

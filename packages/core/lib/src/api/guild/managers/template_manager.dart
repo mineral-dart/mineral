@@ -13,7 +13,7 @@ final class TemplateManager(
   /// final templates = await guild.templates.fetch();
   /// ```
   Future<Map<String, GuildTemplate>> fetch() =>
-      _datastore.template.fetchForServer(_guildId.value);
+      _datastore.template.fetchForGuild(_guildId.value);
 
   /// Get a template by its code (not guild-scoped).
   /// ```dart

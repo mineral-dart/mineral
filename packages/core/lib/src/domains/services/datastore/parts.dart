@@ -498,7 +498,7 @@ abstract interface class ReactionPartContract implements DataStorePart {
 abstract interface class WebhookPartContract implements DataStorePart {
   Future<Map<Snowflake, Webhook>> fetchForChannel(Object channelId);
 
-  Future<Map<Snowflake, Webhook>> fetchForServer(Object guildId);
+  Future<Map<Snowflake, Webhook>> fetchForGuild(Object guildId);
 
   Future<Webhook?> get(Object id, {bool force = false});
 
@@ -577,7 +577,7 @@ abstract interface class WebhookPartContract implements DataStorePart {
 
 abstract interface class GuildScheduledEventPartContract
     implements DataStorePart {
-  Future<Map<Snowflake, GuildScheduledEvent>> fetchForServer(
+  Future<Map<Snowflake, GuildScheduledEvent>> fetchForGuild(
     Object guildId, {
     bool? withUserCount,
   });
@@ -716,7 +716,7 @@ abstract interface class OnboardingPartContract implements DataStorePart {
 }
 
 abstract interface class TemplatePartContract implements DataStorePart {
-  Future<Map<String, GuildTemplate>> fetchForServer(Object guildId);
+  Future<Map<String, GuildTemplate>> fetchForGuild(Object guildId);
 
   Future<GuildTemplate?> getByCode(String code);
 
@@ -763,7 +763,7 @@ abstract interface class StageInstancePartContract implements DataStorePart {
 abstract interface class SoundboardPartContract implements DataStorePart {
   Future<List<SoundboardSound>> fetchDefault();
 
-  Future<Map<Snowflake, SoundboardSound>> fetchForServer(Object guildId);
+  Future<Map<Snowflake, SoundboardSound>> fetchForGuild(Object guildId);
 
   Future<SoundboardSound?> get(Object guildId, Object soundId);
 

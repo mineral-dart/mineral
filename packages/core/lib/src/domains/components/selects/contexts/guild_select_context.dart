@@ -55,7 +55,7 @@ final class GuildSelectContext({
     return _datastore.channel.get<T>(channelId!.value, force: force);
   }
 
-  Future<Guild> resolveServer({bool force = false}) =>
+  Future<Guild> resolveGuild({bool force = false}) =>
       _datastore.guild.getOrFail(guildId.value, force: force);
 
   static Future<GuildSelectContext> fromMap(

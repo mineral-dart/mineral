@@ -184,8 +184,8 @@ final class Role({
 
   /// Get the guild this role belongs to.
   /// ```dart
-  /// final guild = await role.resolveServer();
+  /// final guild = await role.resolveGuild();
   /// ```
-  Future<Guild> resolveServer({bool force = false}) =>
+  Future<Guild> resolveGuild({bool force = false}) =>
       _datastore.guild.getOrFail(guildId.value, force: force);
 }

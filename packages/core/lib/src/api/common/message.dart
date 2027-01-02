@@ -107,14 +107,14 @@ abstract interface class GuildMessage implements BaseMessage {
 
   /// Resolve the guild where the message was sent.
   /// ```dart
-  /// final guild = await message.resolveServer();
+  /// final guild = await message.resolveGuild();
   /// ```
   /// This will return a [Guild] object.
   /// If the guild is not cached, you can force the fetch by passing `force: true`.
   /// ```dart
-  /// final guild = await message.resolveServer(force: true);
+  /// final guild = await message.resolveGuild(force: true);
   /// ```
-  Future<Guild> resolveServer({bool force = false});
+  Future<Guild> resolveGuild({bool force = false});
 
   /// Publishes a message of an announcement channel to the channels that
   /// follow it. Does nothing in another type of channel.
@@ -231,7 +231,7 @@ final class Message(
   }
 
   @override
-  Future<Guild> resolveServer({bool force = false}) =>
+  Future<Guild> resolveGuild({bool force = false}) =>
       _datastore.guild.getOrFail(guildId.value, force: force);
 
   @override

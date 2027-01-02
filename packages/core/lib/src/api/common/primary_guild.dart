@@ -1,6 +1,6 @@
 import 'package:mineral/src/api/common/snowflake.dart';
 
-/// The guild whose server tag a user displays next to their name.
+/// The guild whose guild tag a user displays next to their name.
 final class const PrimaryGuild({
   /// The id of the guild the tag comes from.
   final Snowflake? guildId,
@@ -8,10 +8,10 @@ final class const PrimaryGuild({
   /// Whether the user displays the tag, `null` when Discord cleared it.
   final bool? isEnabled,
 
-  /// The text of the server tag.
+  /// The text of the guild tag.
   final String? tag,
 
-  /// The hash of the server tag badge.
+  /// The hash of the guild tag badge.
   final String? badge,
 }) {
   /// Builds a [PrimaryGuild] from the raw Discord `primary_guild` object.

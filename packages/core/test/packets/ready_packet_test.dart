@@ -33,7 +33,7 @@ final class _NoopCommandManager implements CommandInteractionManagerContract {
   Future<void> registerGlobal(Bot bot) async {}
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {}
+  Future<void> registerGuild(Bot bot, Guild guild) async {}
 
   @override
   void addCommand(dynamic command) {}
@@ -403,7 +403,7 @@ final class _CountingCommandManager({
   }
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {}
+  Future<void> registerGuild(Bot bot, Guild guild) async {}
 
   @override
   void addCommand(dynamic command) {}
@@ -444,7 +444,7 @@ final class _BlockingCommandManager({
   }
 
   @override
-  Future<void> registerServer(Bot bot, Guild guild) async {}
+  Future<void> registerGuild(Bot bot, Guild guild) async {}
 
   @override
   void addCommand(dynamic command) {}

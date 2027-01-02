@@ -80,7 +80,7 @@ void main() {
     late Member read;
     await after((m) async {
       await m.exclude();
-      read = (await (await m.resolveServer()).members.get(
+      read = (await (await m.resolveGuild()).members.get(
         m.id.value,
         force: true,
       ))!;

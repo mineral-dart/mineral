@@ -32,7 +32,7 @@ abstract class GuildChannel implements Channel {
   bool get isObfuscated => properties.isObfuscated;
 
   /// Resolves the [Guild] the channel belongs to.
-  Future<Guild> resolveServer({bool force = false}) =>
+  Future<Guild> resolveGuild({bool force = false}) =>
       _dataStore.guild.getOrFail(guildId.value, force: force);
 
   /// Resolves the parent [GuildCategoryChannel], or `null` when the channel

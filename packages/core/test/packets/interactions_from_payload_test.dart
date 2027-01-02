@@ -939,7 +939,7 @@ void main() {
       final ctx = bot.get<CommandContext>();
       expect(bot.requests, isEmpty);
 
-      expect((await ctx.resolveServer())?.name, 'Mineral');
+      expect((await ctx.resolveGuild())?.name, 'Mineral');
       expect((await ctx.resolveChannel<GuildTextChannel>())?.name, 'general');
       expect(bot.requests, containsAll([_guildPath, _channelPath]));
     });
@@ -951,7 +951,7 @@ void main() {
     final ctx = bot.get<GlobalCommandContext>();
 
     expect(ctx.guildId, isNull);
-    expect(await ctx.resolveServer(), isNull);
+    expect(await ctx.resolveGuild(), isNull);
     expect(bot.requests, isEmpty);
     expect((await ctx.resolveChannel<PrivateChannel>())?.id.value, _dmChannel);
   });
@@ -963,7 +963,7 @@ void main() {
     final ctx = bot.get<AutocompleteContext>();
     expect(bot.requests, isEmpty);
 
-    expect((await ctx.resolveServer())?.name, 'Mineral');
+    expect((await ctx.resolveGuild())?.name, 'Mineral');
     expect((await ctx.resolveChannel<GuildTextChannel>())?.name, 'general');
   });
 

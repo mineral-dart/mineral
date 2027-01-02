@@ -11,7 +11,7 @@ final class GuildScheduledEventPart(super.marshaller, super.dataStore)
     extends BasePart
     implements GuildScheduledEventPartContract {
   @override
-  Future<Map<Snowflake, GuildScheduledEvent>> fetchForServer(
+  Future<Map<Snowflake, GuildScheduledEvent>> fetchForGuild(
     Object guildId, {
     bool? withUserCount,
   }) async {

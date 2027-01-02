@@ -18,7 +18,7 @@ const _guildId = '123456789012345678';
 
 // ── Domain object builders ────────────────────────────────────────────────────
 
-GuildTextChannel _buildServerTextChannel(EntityContext ctx) => GuildTextChannel(
+GuildTextChannel _buildGuildTextChannel(EntityContext ctx) => GuildTextChannel(
   ChannelProperties(
     ctx: ctx,
     id: Snowflake.parse(_channelId),
@@ -91,7 +91,7 @@ void main() {
         final ds = MockDataStore();
         final ctx = buildCtx(dataStore: ds, wss: FakeWebsocketOrchestrator());
 
-        channel = _buildServerTextChannel(ctx);
+        channel = _buildGuildTextChannel(ctx);
         guild = buildMinimalGuild(_guildId, ctx);
 
         when(() => ds.channel).thenReturn(FakeChannelPart(channel));
