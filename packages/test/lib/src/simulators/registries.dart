@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:mineral/api.dart' show CustomIdPattern;
+import 'package:mineral/api.dart'
+    show Choice, CommandRegistrations, CustomIdPattern, Option;
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/services.dart';
@@ -9,7 +10,9 @@ import '../data_store/seed_store.dart';
 import '../handlers/listener.dart';
 import '../kernel/packet_pipeline.dart';
 import '../payloads/test_payloads.dart';
+import '../recorders/bot_actions.dart';
 import '../recorders/handler_error.dart';
+import '../recorders/recorded_action.dart';
 import 'interaction_payloads.dart';
 
 /// Registry of test-friendly listeners, exposed via `bot.events`.
@@ -65,6 +68,7 @@ final class Simulator(
   final PacketPipeline _pipeline,
   final SeedStore _data,
   final CommandInteractionManagerContract _commands,
+  final BotActions _actions,
 ) {
   final SimulationIds _ids = SimulationIds();
   late final InteractionPayloads _payloads = InteractionPayloads(_ids);
@@ -131,6 +135,67 @@ final class Simulator(
       token: payload['token'] as String,
     );
     await _runCommand(name, () => listener.handle(invocation));
+  }
+
+  Future<List<Choice>> simulateAutocomplete({
+    required String name,
+    required String option,
+    required String typed,
+    required Map<String, Object?> options,
+    required TestUser invokedBy,
+    TestGuild? guild,
+    TestChannel? channel,
+    String locale = _defaultLocale,
+    List<Map<String, dynamic>> entitlements = const [],
+  }) async {
+    if (options.containsKey(option)) {
+      throw ArgumentError.value(
+        options,
+        'options',
+        '"$option" is the option being typed, give its text in typed:',
+      );
+    }
+
+    final command = _commands.commandsHandler.match({'name': name}, .chatInput);
+    final declared = command?.declaredOptions
+        .whereType<Option>()
+        .where((e) => e.name == option && e.onAutocomplete != null)
+        .firstOrNull;
+    if (declared == null) {
+      throw StateError('No autocomplete for option "$option" of "$name".');
+    }
+    if (guild == null && command?.context == .guild) {
+      throw StateError(
+        'The command "$name" is only in guilds, pass in_: to use it.',
+      );
+    }
+
+    final scene = _prepare(invokedBy, guild, channel);
+    _seedOptionValues(options.values, guild);
+
+    final payload = _payloads.command(
+      path: name,
+      options: options,
+      user: invokedBy,
+      channel: scene.channel,
+      memberOf: (id) => guild == null ? null : _data.member(guild.id, id),
+      guild: guild,
+      member: scene.member,
+      settings: _settings(scene, guild, locale, entitlements),
+      focused: {
+        'name': option,
+        'type': declared.type.value,
+        'value': typed,
+        'focused': true,
+      },
+    );
+
+    await _pipeline.send('INTERACTION_CREATE', payload);
+
+    return [
+      for (final answer in _actions.all.whereType<AutocompleteAnswer>())
+        if (answer.interactionId == payload['id']) ...answer.choices,
+    ];
   }
 
   Future<void> simulateButton({

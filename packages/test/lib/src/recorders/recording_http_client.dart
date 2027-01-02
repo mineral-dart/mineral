@@ -1,3 +1,4 @@
+import 'package:mineral/api.dart' show Choice;
 import 'package:mineral/services.dart';
 
 import '../data_store/seed_store.dart';
@@ -11,6 +12,7 @@ import 'recorded_action.dart';
 import 'rest_answer.dart';
 
 const int _updateMessageCallback = 7;
+const int _autocompleteCallback = 8;
 
 /// In-memory [HttpClientContract] that records every outgoing request and
 /// translates the well-known Discord REST routes into [RecordedAction]s.
@@ -291,6 +293,21 @@ final class RecordingHttpClient(
     final dataMap = data is Map<String, dynamic>
         ? data
         : const <String, dynamic>{};
+
+    if (type == _autocompleteCallback) {
+      _actions.record(
+        AutocompleteAnswer(
+          interactionId: id,
+          token: token,
+          choices: [
+            for (final choice in dataMap['choices'] as List? ?? const [])
+              if (choice case {'name': final String name, 'value': final value})
+                Choice<Object?>(name, value),
+          ],
+        ),
+      );
+      return const {};
+    }
 
     if (type == 9) {
       _actions.record(

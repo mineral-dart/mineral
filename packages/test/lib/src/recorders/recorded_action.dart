@@ -1,3 +1,5 @@
+import 'package:mineral/api.dart' show Choice;
+
 /// Sealed hierarchy describing every observable side-effect a Mineral bot can
 /// produce during a test. Each variant captures just enough context to make
 /// human-readable assertions ergonomic — see `bot.actions.*` and the
@@ -31,6 +33,17 @@ final class const InteractionReply({
   @override
   String toString() =>
       'InteractionReply(content: $content, ephemeral: $ephemeral)';
+}
+
+/// The choices proposed to a member who types in a command option.
+final class const AutocompleteAnswer({
+  required final String interactionId,
+  required final String token,
+  required final List<Choice> choices,
+}) extends RecordedAction {
+  @override
+  String toString() =>
+      'AutocompleteAnswer(choices: ${choices.map((c) => c.name).toList()})';
 }
 
 /// A modal opened in response to an interaction.

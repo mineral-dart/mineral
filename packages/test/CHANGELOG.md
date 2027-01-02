@@ -1,5 +1,7 @@
 ## 0.1.0
 
+- Add `TestBot.simulateAutocomplete`, which returns the choices of an option.
+  The answer is an `AutocompleteAnswer`, no longer an `InteractionReply`
 - `bot.dispose` throws `UnreadHandlerErrors` when a handler threw and the test
   never read `bot.errors` (#789)
 - `TestBot.create(intents: ...)` sets the intents of the bot, all of them by
