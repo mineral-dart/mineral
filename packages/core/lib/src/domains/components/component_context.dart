@@ -1,7 +1,11 @@
+import 'package:mineral/src/api/common/channel.dart';
 import 'package:mineral/src/api/common/lang.dart';
 import 'package:mineral/src/api/common/message.dart';
 import 'package:mineral/src/api/common/monetization/entitlement.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/api/guild/guild.dart';
+import 'package:mineral/src/api/guild/member.dart';
+import 'package:mineral/src/api/private/user.dart';
 import 'package:mineral/src/domains/common/answer_waits.dart';
 import 'package:mineral/src/domains/components/buttons/button_context.dart';
 import 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
@@ -13,6 +17,29 @@ abstract interface class ComponentContext {
   int get version;
   String get customId;
   InteractionContract get interaction;
+
+  /// The id of the user who triggered the interaction.
+  Snowflake get userId;
+
+  /// The id of the guild, `null` in a direct message.
+  Snowflake? get guildId;
+
+  /// The id of the channel in which the interaction happened.
+  Snowflake? get channelId;
+
+  /// The member who triggered the interaction, `null` in a direct message.
+  Member? get member;
+
+  /// The user who triggered the interaction, `null` in a guild (use [member]
+  /// there).
+  User? get user;
+
+  /// Reads the guild from the cache, then from Discord. `null` in a direct
+  /// message.
+  Future<Guild?> resolveGuild({bool force = false});
+
+  /// Reads the channel from the cache, then from Discord.
+  Future<T?> resolveChannel<T extends Channel>({bool force = false});
 
   /// The language of the user's Discord client.
   Lang? get locale;

@@ -468,7 +468,7 @@ final _cases = [
     'button in a DM',
     () => _component(.button, const {}, dm: true),
     {},
-    (bot) => expect(bot.get<PrivateButtonContext>().authorId?.value, _invoker),
+    (bot) => expect(bot.get<PrivateButtonContext>().user.id.value, _invoker),
   ),
   _Case(
     'modal',

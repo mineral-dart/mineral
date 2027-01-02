@@ -8,7 +8,9 @@ import 'package:mineral/src/infrastructure/internals/packets/listeners/interacti
 import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 import 'package:test/test.dart';
 
+import '../helpers/fake_datastore.dart';
 import '../helpers/fake_entity_context.dart';
+import '../helpers/fake_http_client.dart';
 import '../helpers/fake_marshaller.dart';
 import '../helpers/raw_payloads.dart';
 
@@ -130,7 +132,7 @@ Map<String, dynamic> _dmButtonPayload({String customId = 'confirm_button'}) {
     'channel_id': '1100000000000000003',
     'token': 'interaction-token',
     'version': 1,
-    'user': {'id': '1100000000000000004', 'username': 'someuser'},
+    'user': rawUser('1100000000000000004'),
     'message': {
       'id': '1100000000000000005',
       'channel_id': '1100000000000000003',
@@ -223,7 +225,7 @@ void main() {
       // Regression test for defect 3: Discord omits `member` on DM
       // interactions and sends `user` at the top level instead. The old code
       // cast payload['member'], which is null in a DM and throws.
-      test('builds PrivateButtonContext.authorId from payload["user"], not '
+      test('builds PrivateButtonContext.user from payload["user"], not '
           'payload["member"]', () async {
         PrivateButtonContext? capturedCtx;
 
@@ -238,7 +240,32 @@ void main() {
         await packet.listen(_dmMsg(_dmButtonPayload()), dispatch);
 
         expect(capturedCtx, isNotNull);
-        expect(capturedCtx!.authorId, equals(Snowflake('1100000000000000004')));
+        expect(capturedCtx!.user.id, equals(Snowflake('1100000000000000004')));
+        expect(capturedCtx!.userId, equals(Snowflake('1100000000000000004')));
+      });
+
+      test('builds the context from the payload without a request', () async {
+        final http = FakeHttpClient();
+        final packet = ButtonInteractionCreatePacket(
+          marshaller: FakeMarshaller(),
+          dataStore: FakeDataStore(http),
+          interactiveComponent: componentManager,
+          ctx: fakeEntityContext(),
+        );
+        PrivateButtonContext? capturedCtx;
+
+        void dispatch<T extends Object>({
+          required Event event,
+          required T payload,
+          bool Function(String?)? constraint,
+        }) {
+          capturedCtx = (payload as PrivateButtonClickArgs).ctx;
+        }
+
+        await packet.listen(_dmMsg(_dmButtonPayload()), dispatch);
+
+        expect(http.calls, isEmpty);
+        expect(capturedCtx!.user.id, Snowflake('1100000000000000004'));
       });
 
       // Regression test for defect 2: the private handler never called

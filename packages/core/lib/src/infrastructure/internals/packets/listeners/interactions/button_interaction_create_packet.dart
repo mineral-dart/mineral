@@ -90,6 +90,12 @@ final class ButtonInteractionCreatePacket({
     Map<String, dynamic> payload,
     DispatchEvent dispatch,
   ) async {
+    final user = await InteractionPayload(
+      _marshaller,
+      _dataStore,
+      payload,
+    ).user;
+
     final ctx = PrivateButtonContext(
       ctx: _ctx,
       id: Snowflake.parse(payload['id']),
@@ -99,13 +105,11 @@ final class ButtonInteractionCreatePacket({
       token: payload['token'] as String,
       customId:
           (payload['data'] as Map<String, dynamic>)['custom_id'] as String,
-      authorId: Snowflake.parse(
-        (payload['user'] as Map<String, dynamic>)['id'],
-      ),
       channelId: Snowflake.parse(payload['channel_id']),
       messageId: Snowflake.parse(
         (payload['message'] as Map<String, dynamic>)['id'],
       ),
+      user: user!,
     );
 
     await _dispatchButtonClick(

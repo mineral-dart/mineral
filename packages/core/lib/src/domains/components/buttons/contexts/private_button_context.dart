@@ -1,5 +1,4 @@
 import 'package:mineral/api.dart';
-import 'package:mineral/contracts.dart';
 import 'package:mineral/src/domains/components/buttons/button_context_base.dart';
 
 final class PrivateButtonContext({
@@ -8,19 +7,17 @@ final class PrivateButtonContext({
   required super.token,
   required super.version,
   required super.customId,
-  required final Snowflake? authorId,
   required super.channelId,
   required super.messageId,
   required super.ctx,
+
+  /// The user who clicked the button.
+  @override required final User user,
   super.details,
 }) extends ButtonContextBase {
-  DataStoreContract get _dataStore => ctx.datastore;
-
-  Future<User> resolveAuthor({bool force = false}) async {
-    final authorId = this.authorId;
-    final author = authorId == null
-        ? null
-        : await _dataStore.user.get(authorId.value, force: force);
-    return author ?? (throw EntityNotFoundException('user', authorId));
-  }
+  @override
+  Future<PrivateMessage?> resolveMessage({bool force = false}) => ctx
+      .datastore
+      .message
+      .get<PrivateMessage>(channelId, messageId, force: force);
 }

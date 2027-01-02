@@ -11,27 +11,24 @@ final class GuildSelectContext({
   required super.token,
   required super.version,
   required super.customId,
-  @override required final Snowflake guildId,
   required super.messageId,
-  @override required final Snowflake? memberId,
   required super.channelId,
   required super.ctx,
+
+  /// The member who made the selection.
+  @override required final Member member,
 
   /// The permissions of the bot and of the invoking user in each channel picked
   /// in the select, by channel id.
   final Map<Snowflake, ChannelPermissions> channelPermissions = const {},
   super.details,
 }) extends SelectContextBase {
-  DataStoreContract get _datastore => ctx.datastore;
+  @override
+  Snowflake get guildId => member.guildId;
 
   @override
-  Future<Member?> resolveMember({bool force = false}) async {
-    if (memberId == null) {
-      return null;
-    }
-
-    return _datastore.member.get(guildId.value, memberId!.value, force: force);
-  }
+  Future<Guild> resolveGuild({bool force = false}) =>
+      ctx.datastore.guild.getOrFail(guildId, force: force);
 
   @override
   Future<GuildMessage?> resolveMessage({bool force = false}) async {
@@ -39,30 +36,25 @@ final class GuildSelectContext({
       return null;
     }
 
-    return _datastore.message.get<GuildMessage>(
-      channelId!.value,
-      messageId!.value,
+    return ctx.datastore.message.get<GuildMessage>(
+      channelId!,
+      messageId!,
       force: force,
-      guildId: guildId.value,
+      guildId: guildId,
     );
   }
 
-  Future<T?> resolveChannel<T extends Channel>({bool force = false}) async {
-    if (channelId == null) {
-      return null;
-    }
-
-    return _datastore.channel.get<T>(channelId!.value, force: force);
-  }
-
-  Future<Guild> resolveGuild({bool force = false}) =>
-      _datastore.guild.getOrFail(guildId.value, force: force);
-
   static Future<GuildSelectContext> fromMap(
+    MarshallerContract marshaller,
     DataStoreContract datastore,
     EntityContext ctx,
     Map<String, dynamic> payload,
   ) async {
+    final member = await InteractionPayload(
+      marshaller,
+      datastore,
+      payload,
+    ).member;
     return GuildSelectContext(
       ctx: ctx,
       customId:
@@ -75,11 +67,7 @@ final class GuildSelectContext({
       messageId: Snowflake.parse(
         (payload['message'] as Map<String, dynamic>)['id'],
       ),
-      memberId: Snowflake.parse(
-        ((payload['member'] as Map<String, dynamic>)['user']
-            as Map<String, dynamic>)['id'],
-      ),
-      guildId: Snowflake.parse(payload['guild_id']),
+      member: member!,
       channelId: Snowflake.parse(payload['channel_id']),
       channelPermissions: InteractionPayload.channelPermissionsOf(payload),
     );

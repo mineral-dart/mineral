@@ -3,6 +3,7 @@ import 'package:mineral/contracts.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_entity_context.dart';
+import '../helpers/fake_member.dart';
 
 final class _MessagePart implements MessagePartContract {
   final List<({Object channelId, Object id})> requests = [];
@@ -32,19 +33,20 @@ final class _DataStore implements DataStoreContract {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
-GuildSelectContext _context(_DataStore dataStore, {Snowflake? channelId}) =>
-    GuildSelectContext(
-      id: Snowflake.parse('1'),
-      applicationId: Snowflake.parse('2'),
-      token: 'token',
-      version: 1,
-      customId: 'menu',
-      guildId: Snowflake.parse('300'),
-      messageId: Snowflake.parse('500'),
-      memberId: Snowflake.parse('400'),
-      channelId: channelId,
-      ctx: fakeEntityContext(dataStore: dataStore),
-    );
+GuildSelectContext _context(_DataStore dataStore, {Snowflake? channelId}) {
+  final ctx = fakeEntityContext(dataStore: dataStore);
+  return GuildSelectContext(
+    id: Snowflake.parse('1'),
+    applicationId: Snowflake.parse('2'),
+    token: 'token',
+    version: 1,
+    customId: 'menu',
+    messageId: Snowflake.parse('500'),
+    member: fakeMember(ctx),
+    channelId: channelId,
+    ctx: ctx,
+  );
+}
 
 void main() {
   group('GuildSelectContext.resolveMessage', () {

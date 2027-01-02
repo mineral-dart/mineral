@@ -46,6 +46,7 @@ final class SelectInteractionCreatePacket({
       final guildId = Snowflake.nullable(payload['guild_id'] as String?);
       final SelectContext ctx = await switch (guildId) {
         String() => GuildSelectContext.fromMap(
+          _marshaller,
           _dataStore,
           _entityContext,
           payload,

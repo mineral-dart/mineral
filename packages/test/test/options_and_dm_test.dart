@@ -56,7 +56,7 @@ final class _DmButton extends PrivateButtonClickEvent {
 
   @override
   Future<void> handle(PrivateButtonContext ctx) async {
-    clickedBy = ctx.authorId?.value;
+    clickedBy = ctx.userId.value;
     await ctx.interaction.reply(builder: MessageBuilder.text('dm ok'));
   }
 }

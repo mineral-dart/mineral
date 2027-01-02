@@ -14,7 +14,7 @@ final class _Text extends GuildTextSelectEvent {
   @override
   Future<void> handle(GuildSelectContext ctx, List<String> values) async {
     this.values = values;
-    invoker = ctx.memberId?.value;
+    invoker = ctx.member.id.value;
   }
 }
 

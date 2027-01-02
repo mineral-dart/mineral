@@ -16,7 +16,7 @@ final class VoteYesButton extends GuildButtonClickEvent with State {
     final message = await ctx.resolveMessage();
     await ctx.interaction.editReply(
       builder: MessageBuilder.text(
-        '${message.content}\n\n✅ Someone voted **Yes**!',
+        '${message?.content ?? ''}\n\n✅ Someone voted **Yes**!',
       ),
     );
   }
@@ -34,7 +34,7 @@ final class VoteNoButton extends GuildButtonClickEvent with State {
     final message = await ctx.resolveMessage();
     await ctx.interaction.editReply(
       builder: MessageBuilder.text(
-        '${message.content}\n\n❌ Someone voted **No**!',
+        '${message?.content ?? ''}\n\n❌ Someone voted **No**!',
       ),
     );
   }

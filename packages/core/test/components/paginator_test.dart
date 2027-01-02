@@ -17,6 +17,7 @@ import '../helpers/fake_entity_context.dart';
 import '../helpers/fake_http_client.dart';
 import '../helpers/fake_logger.dart';
 import '../helpers/fake_marshaller.dart';
+import '../helpers/fake_user.dart';
 import '../helpers/fake_websocket_orchestrator.dart';
 import '../helpers/mocks.dart';
 import '../helpers/raw_payloads.dart';
@@ -84,7 +85,7 @@ void main() {
     late FakeHttpClient http;
     late InteractiveComponentManager manager;
 
-    Future<void> click(String customId, {String user = '3'}) =>
+    Future<void> click(String customId, {String user = '3'}) async =>
         manager.dispatch(customId, [
           PrivateButtonContext(
             ctx: fakeEntityContext(dataStore: _dataStore(http)),
@@ -93,7 +94,7 @@ void main() {
             token: 'click',
             version: 1,
             customId: customId,
-            authorId: Snowflake(user),
+            user: await fakeUser(user),
             channelId: Snowflake('12'),
             messageId: Snowflake('13'),
             details: InteractionDetails(_click(customId, user: user)),
