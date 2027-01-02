@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/monetization/entitlement_type.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
@@ -13,7 +14,10 @@ final class const Entitlement({
   final Snowflake? guildId,
   final bool? consumed,
   final Snowflake? subscriptionId,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   /// Whether it gives access right now: not deleted, not consumed, started and
   /// not ended.
   bool get isActive {

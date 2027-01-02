@@ -12,4 +12,7 @@ final class AutoModerationRule({
   required final bool enabled,
   required final List<Snowflake> exemptRoles,
   required final List<Snowflake> exemptChannels,
-});
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+}

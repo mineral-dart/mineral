@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/format_type.dart';
 import 'package:mineral/src/api/common/types/sticker_type.dart';
@@ -14,4 +15,7 @@ final class Sticker({
   final FormatType? formatType,
   final int? sortValue,
   final Snowflake? guildId,
-});
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+}

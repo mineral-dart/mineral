@@ -24,7 +24,10 @@ final class Webhook({
   final String? token,
   final Snowflake? applicationId,
   final String? url,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<T?> resolveChannel<T extends Channel>() async {

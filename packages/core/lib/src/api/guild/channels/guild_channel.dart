@@ -1,7 +1,10 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 
-abstract class GuildChannel implements Channel {
+abstract class GuildChannel with EntityEquality implements Channel {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _dataStore => properties.ctx.datastore;
 
   ChannelProperties get properties;

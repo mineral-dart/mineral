@@ -1,7 +1,11 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/channel_type.dart';
 
-abstract class Channel {
+abstract class Channel with EntityEquality {
+  @override
+  Object get identity => id;
+
   Snowflake get id;
   ChannelType get type;
   DateTime get createdAt => id.createdAt;

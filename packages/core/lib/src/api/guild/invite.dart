@@ -27,7 +27,10 @@ final class Invite({
   final Snowflake? guildId,
   final Snowflake? channelId,
   final DateTime? expiresAt,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => code;
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<User?> resolveInviter() async {

@@ -52,7 +52,10 @@ final class GuildScheduledEvent({
   final GuildScheduledEventEntityMetadata? entityMetadata,
   final int? userCount,
   final String? image,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<Guild> resolveGuild() async {

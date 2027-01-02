@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/guild/enums/integration_expire_behavior.dart';
 
@@ -63,7 +64,10 @@ final class const Integration({
   final bool? revoked,
   final IntegrationApplication? application,
   final List<String>? scopes,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   factory fromJson(Map<String, dynamic> json) {
     final expireBehaviorRaw = json['expire_behavior'] as int?;
     final expireBehavior = expireBehaviorRaw == null

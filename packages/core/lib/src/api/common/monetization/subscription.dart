@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/monetization/subscription_status.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 
@@ -12,7 +13,10 @@ final class const Subscription({
   final List<Snowflake>? renewalSkuIds,
   final DateTime? canceledAt,
   final String? country,
-}) {
+}) with EntityEquality {
+  @override
+  Object get identity => id;
+
   factory fromJson(Map<String, dynamic> json) {
     final canceledAtRaw = json['canceled_at'] as String?;
 

@@ -23,7 +23,10 @@ final class User({
 
   /// The guild whose guild tag the user displays, if any.
   final PrimaryGuild? primaryGuild,
-}) implements UserClient {
+}) with EntityEquality implements UserClient {
+  @override
+  Object get identity => id;
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   /// The moment the user created their Discord account.
