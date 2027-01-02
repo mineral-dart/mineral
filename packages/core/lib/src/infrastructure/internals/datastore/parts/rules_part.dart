@@ -100,7 +100,7 @@ final class RulesPart(super.marshaller, super.dataStore)
             .map(
               (action) => {
                 'type': action.type.value,
-                if (action.metadata != null) 'metadata': action.metadata,
+                'metadata': ?action.metadata?.toJson(),
               },
             )
             .toList(),

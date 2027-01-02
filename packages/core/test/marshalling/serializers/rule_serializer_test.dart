@@ -330,7 +330,7 @@ void main() {
 
           await expectRoundTrip<AutoModerationRule>(serializer, raw, {
             'AutoModerationRule.action[0].metadata.channelId': (r) => expect(
-              r.action[0].metadata?.channelId.value,
+              r.action[0].metadata?.channelId?.value,
               '123456789012345678',
             ),
             'AutoModerationRule.action[1].metadata.duration': (r) =>
