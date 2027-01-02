@@ -156,6 +156,14 @@ The API changes:
   guild, an `Invite` and a `GuildTemplate` by their code. The `before` and `after`
   of an update event are now equal: compare their fields (`before.name != after.name`),
   not the objects.
+- `package:mineral/mineral.dart` exports the API, the container, the events, the
+  utilities and the contracts, and no longer every implementation: import
+  `package:mineral/services.dart` for the HTTP client, the encoders or the
+  marshaller. `Placeholder`, `EnvPlaceholder`, `FileStorage` and `MemoryStorage`
+  stay, and `InteractionContract`, `LogLevel` or `InteractiveButton` are new (#870).
+- `package:mineral/contracts.dart` exports the contracts only. The classes
+  `CommandInteractionManager` and `InteractiveComponentManager` are in
+  `package:mineral/services.dart` (#870).
 
 ## Added
 

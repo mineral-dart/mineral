@@ -1,6 +1,5 @@
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/services/http/http.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/application_emoji_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/ban_part.dart';
 import 'package:mineral/src/infrastructure/internals/datastore/parts/channel_part.dart';

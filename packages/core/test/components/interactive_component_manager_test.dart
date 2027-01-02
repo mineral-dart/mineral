@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
+import 'package:mineral/services.dart' hide Logger;
 import 'package:mineral/src/testing/fake_logger.dart';
 import 'package:test/test.dart';
 
