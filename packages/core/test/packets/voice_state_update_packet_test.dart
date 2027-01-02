@@ -85,7 +85,7 @@ void main() {
   );
 
   test(
-    'move: fires join, move, stateUpdate, leave with before/after',
+    'move: fires leave, join, move, stateUpdate with before/after',
     () async {
       states.update(_state(_channelA));
 
@@ -94,16 +94,16 @@ void main() {
       expect(
         names(),
         equals([
+          Event.voiceLeave,
           Event.voiceJoin,
           Event.voiceMove,
           Event.voiceStateUpdate,
-          Event.voiceLeave,
         ]),
       );
-      final move = events[1].$2 as VoiceMoveArgs;
-      expect(move.before!.channelId!.value, equals(_channelA));
+      final move = events[2].$2 as VoiceMoveArgs;
+      expect(move.before.channelId!.value, equals(_channelA));
       expect(move.after.channelId!.value, equals(_channelB));
-      final leave = events[3].$2 as VoiceLeaveArgs;
+      final leave = events.first.$2 as VoiceLeaveArgs;
       expect(leave.state.channelId!.value, equals(_channelA));
     },
   );
@@ -116,12 +116,12 @@ void main() {
     expect(states.of(_guildId, _userId)!['channel_id'], equals(_channelB));
   });
 
-  test('same channel update: move and stateUpdate only', () async {
+  test('same channel update: stateUpdate only', () async {
     states.update(_state(_channelA));
 
     await packet.listen(_msg(_state(_channelA, mute: true)), dispatch);
 
-    expect(names(), equals([Event.voiceMove, Event.voiceStateUpdate]));
+    expect(names(), equals([Event.voiceStateUpdate]));
     expect(states.of(_guildId, _userId)!['mute'], isTrue);
   });
 

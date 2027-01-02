@@ -58,7 +58,7 @@ final class EventBucket(final Kernel _kernel) {
       );
 
   void voiceMove(
-    FutureOr<void> Function(VoiceState? before, VoiceState after) handle,
+    FutureOr<void> Function(VoiceState before, VoiceState after) handle,
   ) => _registerEvent(
     event: .voiceMove,
     handle: (VoiceMoveArgs p) => handle(p.before, p.after),

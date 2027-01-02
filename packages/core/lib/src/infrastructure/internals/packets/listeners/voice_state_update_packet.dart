@@ -17,13 +17,12 @@ import 'package:mineral/src/infrastructure/internals/wss/shard_message.dart';
 /// |---------------------|----------------------------------------------------|--------------------------|
 /// | `voiceConnect`      | `ch != null` and `b == null`                       | `(state: a)`             |
 /// | `voiceJoin`         | `ch != null` and (`b == null` or `b.ch != ch`)     | `(state: a)`             |
-/// | `voiceMove`         | `b != null`, `b.ch != null` and `ch != null`       | `(before: b, after: a)`  |
+/// | `voiceMove`         | `b.ch != null`, `ch != null` and `b.ch != ch`      | `(before: b, after: a)`  |
 /// | `voiceLeave`        | `b != null`, `b.ch != null` and `b.ch != ch`       | `(state: b)`             |
 /// | `voiceDisconnect`   | `ch == null` and `b != null`                       | `(state: b)`             |
 /// | `voiceStateUpdate`  | always                                             | `(state: a)`             |
 ///
-/// Deliberately preserved from the former listeners: `voiceMove` also fires
-/// when the channel is unchanged (mute/deaf updates).
+/// A move fires `voiceLeave`, `voiceJoin` and `voiceMove`, in this order.
 final class VoiceStateUpdatePacket({
   required final MarshallerContract _marshaller,
 }) implements ChangePacket<CacheChange> {
@@ -76,7 +75,6 @@ final class VoiceStateUpdatePacket({
       return;
     }
 
-    final hadChannel = before != null && before.channelId != null;
     final changedChannel =
         rawBefore == null || rawBefore['channel_id'] != channelId;
 
@@ -84,14 +82,19 @@ final class VoiceStateUpdatePacket({
       dispatch<VoiceConnectArgs>(event: .voiceConnect, payload: (state: after));
     }
 
+    final moved = changedChannel && before?.channelId != null;
+    if (moved) {
+      dispatch<VoiceLeaveArgs>(event: .voiceLeave, payload: (state: before!));
+    }
+
     if (changedChannel) {
       dispatch<VoiceJoinArgs>(event: .voiceJoin, payload: (state: after));
     }
 
-    if (hadChannel) {
+    if (moved) {
       dispatch<VoiceMoveArgs>(
         event: .voiceMove,
-        payload: (before: before, after: after),
+        payload: (before: before!, after: after),
       );
     }
 
@@ -99,9 +102,5 @@ final class VoiceStateUpdatePacket({
       event: .voiceStateUpdate,
       payload: (state: after),
     );
-
-    if (hadChannel && changedChannel) {
-      dispatch<VoiceLeaveArgs>(event: .voiceLeave, payload: (state: before));
-    }
   }
 }

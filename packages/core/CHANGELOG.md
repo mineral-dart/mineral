@@ -54,6 +54,11 @@ in `docs/specs/api-rules.md` of the repository.
   and `list<Member>('reviewers')` for several choices. `toMap()` gives the old map.
 - The select menus of a modal leave out the entities Discord does not know. The
   lists used to hold `null` (#832).
+- `voiceMove` is emitted only when a member goes from one voice channel to another,
+  and its `before` is never `null`. It was also emitted when a member muted: use
+  `voiceStateUpdate` for that (#833).
+- A move emits `voiceLeave`, `voiceJoin`, `voiceMove`, then `voiceStateUpdate`.
+  `voiceLeave` used to come last (#833).
 
 ## Fixed
 
