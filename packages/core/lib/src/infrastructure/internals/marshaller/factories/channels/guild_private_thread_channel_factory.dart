@@ -36,49 +36,12 @@ final class GuildPrivateThreadChannelFactory
       json['thread_metadata'] as Map<String, dynamic>? ?? const {},
     );
 
-    return PrivateThreadChannel(
-      ctx: ctx,
-      id: properties.id,
-      name: properties.name ?? '',
-      guildId: properties.guildId!,
-      channelId: json['parent_id'] as String? ?? '',
-      metadata: metadata,
-      lastMessageId: properties.lastMessageId?.value,
-      rateLimitPerUser: properties.rateLimitPerUser ?? 0,
-      lastPinTimestamp: properties.lastPinTimestamp != null
-          ? DateTime.tryParse(properties.lastPinTimestamp!)
-          : null,
-      messageCount: properties.messageCount ?? 0,
-      flags: properties.flags ?? 0,
-      ownerId: properties.ownerId ?? '',
-      permissions: properties.permissions,
-      properties: properties,
-    );
+    return PrivateThreadChannel(properties, metadata);
   }
 
   @override
   Future<Map<String, dynamic>> deserialize(
     MarshallerContract marshaller,
     PrivateThreadChannel channel,
-  ) async {
-    return {
-      'id': channel.id.value,
-      'type': channel.type.value,
-      'last_message_id': channel.lastMessageId,
-      'flags': channel.flags,
-      'guild_id': channel.guildId.value,
-      'name': channel.name,
-      'parent_id': channel.channelId,
-      'rate_limit_per_user': channel.rateLimitPerUser,
-      'owner_id': channel.ownerId,
-      'thread_metadata': {
-        'archived': channel.metadata.archived,
-        'archive_timestamp': channel.metadata.archiveTimestamp
-            ?.toIso8601String(),
-        'auto_archive_duration': channel.metadata.autoArchiveDuration,
-        'locked': channel.metadata.locked,
-      },
-      'message_count': channel.messageCount,
-    };
-  }
+  ) async => _delegate.deserializeThread(channel);
 }

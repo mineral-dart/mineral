@@ -45,58 +45,50 @@ final class _FakeDataStore(@override final ChannelPartContract channel)
 ThreadMetadata _metadata() =>
     ThreadMetadata(archived: false, autoArchiveDuration: 60, locked: false);
 
+ChannelProperties _properties(EntityContext ctx, ChannelType type, String id) =>
+    ChannelProperties(
+      ctx: ctx,
+      id: Snowflake(id),
+      type: type,
+      name: 'incident',
+      description: null,
+      guildId: Snowflake('111'),
+      categoryId: Snowflake('222'),
+      position: null,
+      nsfw: false,
+      lastMessageId: null,
+      bitrate: null,
+      userLimit: null,
+      rateLimitPerUser: null,
+      recipients: [],
+      icon: null,
+      ownerId: '42',
+      applicationId: null,
+      lastPinTimestamp: null,
+      rtcRegion: null,
+      videoQualityMode: null,
+      messageCount: null,
+      memberCount: null,
+      defaultAutoArchiveDuration: null,
+      permissions: [],
+      flags: null,
+      totalMessageSent: null,
+      available: null,
+      appliedTags: [],
+      defaultReactions: null,
+      defaultSortOrder: null,
+      defaultForumLayout: null,
+      threads: ThreadsManager(null, null, ctx: ctx),
+    );
+
 PublicThreadChannel _publicThread(EntityContext ctx) => PublicThreadChannel(
-  ChannelProperties(
-    ctx: ctx,
-    id: Snowflake('777'),
-    type: .guildPublicThread,
-    name: 'incident',
-    description: null,
-    guildId: Snowflake('111'),
-    categoryId: Snowflake('222'),
-    position: null,
-    nsfw: false,
-    lastMessageId: null,
-    bitrate: null,
-    userLimit: null,
-    rateLimitPerUser: null,
-    recipients: [],
-    icon: null,
-    ownerId: '42',
-    applicationId: null,
-    lastPinTimestamp: null,
-    rtcRegion: null,
-    videoQualityMode: null,
-    messageCount: null,
-    memberCount: null,
-    defaultAutoArchiveDuration: null,
-    permissions: [],
-    flags: null,
-    totalMessageSent: null,
-    available: null,
-    appliedTags: [],
-    defaultReactions: null,
-    defaultSortOrder: null,
-    defaultForumLayout: null,
-    threads: ThreadsManager(null, null, ctx: ctx),
-  ),
+  _properties(ctx, .guildPublicThread, '777'),
   _metadata(),
 );
 
 PrivateThreadChannel _privateThread(EntityContext ctx) => PrivateThreadChannel(
-  ctx: ctx,
-  id: Snowflake('888'),
-  name: 'private-incident',
-  guildId: Snowflake('111'),
-  channelId: '222',
-  metadata: _metadata(),
-  lastMessageId: null,
-  rateLimitPerUser: 0,
-  lastPinTimestamp: null,
-  messageCount: 0,
-  flags: 0,
-  ownerId: '42',
-  permissions: [],
+  _properties(ctx, .guildPrivateThread, '888'),
+  _metadata(),
 );
 
 void main() {
@@ -164,6 +156,30 @@ void main() {
 
       expect(channelPart.id, equals('888'));
       expect(channelPart.body, equals({'locked': false}));
+    });
+
+    test(
+      'setAutoArchiveDuration patches the minutes on both classes',
+      () async {
+        await _publicThread(ctx)
+            .setAutoArchiveDuration(const Duration(hours: 24), reason: 'quiet');
+
+        expect(channelPart.id, equals('777'));
+        expect(channelPart.reason, equals('quiet'));
+        expect(channelPart.body, equals({'auto_archive_duration': 1440}));
+
+        await _privateThread(ctx)
+            .setAutoArchiveDuration(const Duration(hours: 1));
+
+        expect(channelPart.id, equals('888'));
+        expect(channelPart.body, equals({'auto_archive_duration': 60}));
+      },
+    );
+
+    test('a private thread patches with the guild of the thread', () async {
+      await _privateThread(ctx).setArchived(true);
+
+      expect(channelPart.guildId, equals('111'));
     });
   });
 }

@@ -244,7 +244,8 @@ final class ChannelBuilder(final ChannelType? _type)
   @override
   Map<String, dynamic> build() {
     final threadAutoArchive =
-        _autoArchiveDuration ?? _defaultAutoArchiveDuration;
+        _autoArchiveDuration ??
+        (_isThread ? _defaultAutoArchiveDuration : null);
 
     return {
       if (_type != null) 'type': _type.value,
@@ -271,7 +272,7 @@ final class ChannelBuilder(final ChannelType? _type)
       if (_rtcRegion != null) 'rtc_region': _rtcRegion,
       if (_videoQualityMode != null)
         'video_quality_mode': _videoQualityMode?.value,
-      if (_isThread && threadAutoArchive != null)
+      if (threadAutoArchive != null)
         'auto_archive_duration': threadAutoArchive.inMinutes,
       if (!_isThread && _defaultAutoArchiveDuration != null)
         'default_auto_archive_duration': _defaultAutoArchiveDuration!.inMinutes,

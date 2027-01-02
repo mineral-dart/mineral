@@ -101,6 +101,17 @@ The API changes:
   shown in a guild, and there is no replacement for the others (#864).
 - `User.createdAt` is a `DateTime`, never `null`: it is read from the id of the
   user (#864).
+- `PublicThreadChannel` and `PrivateThreadChannel` share the getters of
+  `ThreadChannel`, now an abstract class, with the same types: `ownerId` is a
+  `Snowflake?`, `lastPinTimestamp` a `DateTime?`, the counters and `flags` are
+  `0` when Discord sends none, and `position` is `0`. `resolveOwner()` returns a
+  `User?`, `null` without an owner, and the constructor of
+  `PrivateThreadChannel` takes `(properties, metadata)` (#865).
+- A thread no longer has `bitrate`, `userLimit`, `rtcRegion`, `channelId`,
+  `setDescription`, `setCategory`, `setNsfw`, `setDefaultAutoArchiveDuration`
+  nor `setDefaultThreadRateLimitPerUser`, which Discord ignores for a thread:
+  write `parentId` instead of `channelId`, and `setAutoArchiveDuration` instead
+  of `setDefaultAutoArchiveDuration` (#865).
 
 ## Added
 

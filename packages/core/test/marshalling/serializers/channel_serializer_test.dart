@@ -456,8 +456,8 @@ void main() {
         expect(channel.type, equals(ChannelType.guildPrivateThread));
         expect(channel.name, equals('thread-name'));
         expect(channel.guildId, equals(Snowflake('200000000000000001')));
-        expect(channel.ownerId, equals('111000111000111000'));
-        expect(channel.channelId, equals('100000000000000001'));
+        expect(channel.ownerId?.value, equals('111000111000111000'));
+        expect(channel.parentId?.value, equals('100000000000000001'));
       });
 
       test('exposes properties-backed members', () async {
@@ -765,7 +765,7 @@ void main() {
             '41771983423143936',
           ),
           'PublicThreadChannel.ownerId': (c) => expect(
-            (c as PublicThreadChannel).ownerId.value,
+            (c as PublicThreadChannel).ownerId?.value,
             '82198898841029460',
           ),
           'PublicThreadChannel.messageCount': (c) =>
