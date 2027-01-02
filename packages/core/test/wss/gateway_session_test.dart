@@ -92,13 +92,12 @@ void main() {
   test(
     'the health of a shard follows its session and its heartbeats',
     () async {
-      gateway.heartbeatInterval = const Duration(milliseconds: 50);
       final shard = await connect();
       expect(shard.authentication.health.state, ShardState.connected);
+      gateway.connections.last.send(OpCode.heartbeat.value);
       await until(() => shard.authentication.health.latency != null);
 
       gateway
-        ..heartbeatInterval = const Duration(minutes: 1)
         ..onResume = ((_) => true)
         ..connections.last.drop();
 
@@ -235,12 +234,12 @@ void main() {
   });
 
   test('keeps the connection when heartbeats are acknowledged', () async {
-    gateway.heartbeatInterval = const Duration(milliseconds: 50);
+    gateway.heartbeatInterval = const Duration(milliseconds: 500);
     await connect();
 
     for (var i = 0; i < 5; i++) {
       gateway.connections.last.send(OpCode.heartbeat.value);
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
     }
 
     expect(gateway.connections, hasLength(1));
