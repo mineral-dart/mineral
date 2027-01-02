@@ -8,9 +8,6 @@ final class PrivateChannel(final ChannelProperties _properties)
   late final ChannelMethods methods;
 
   @override
-  List<Object?> get values => _properties.values;
-
-  @override
   Snowflake get id => _properties.id;
 
   @override

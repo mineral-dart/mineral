@@ -10,9 +10,6 @@ class const PartialEmoji(
   @override
   Object get identity => id ?? name;
 
-  @override
-  List<Object?> get values => [id, name, animated];
-
   factory fromUnicode(String value) => PartialEmoji(null, value, false);
 
   factory fromEmoji(Emoji emoji) =>

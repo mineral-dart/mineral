@@ -18,19 +18,4 @@ final class Sticker({
 }) with EntityEquality {
   @override
   Object get identity => id;
-
-  @override
-  List<Object?> get values => [
-    id,
-    name,
-    type,
-    isAvailable,
-    packId,
-    description,
-    tags,
-    asset,
-    formatType,
-    sortValue,
-    guildId,
-  ];
 }

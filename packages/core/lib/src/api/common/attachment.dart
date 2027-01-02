@@ -1,6 +1,6 @@
-import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 /// Flags describing an [Attachment], combined as a bitfield by Discord.
 enum AttachmentFlag(@override final int value) implements EnhancedEnum<int> {

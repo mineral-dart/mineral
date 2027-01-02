@@ -1,4 +1,4 @@
-import 'package:mineral/src/api/common/entity_equality.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/api/guild/moderation/action_metadata.dart';
 import 'package:mineral/src/api/guild/moderation/enums/action_type.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';

@@ -5,9 +5,6 @@ final class PrivateGroupChannel(final ChannelProperties _properties)
   late final MessageManager<PrivateMessage> messages;
 
   @override
-  List<Object?> get values => _properties.values;
-
-  @override
   Snowflake get id => _properties.id;
 
   @override

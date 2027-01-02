@@ -14,9 +14,6 @@ abstract class ThreadChannel(
   DataStoreContract get _datastore => properties.ctx.datastore;
 
   @override
-  List<Object?> get values => [...super.values, metadata];
-
-  @override
   late final ChannelMethods methods;
 
   @override

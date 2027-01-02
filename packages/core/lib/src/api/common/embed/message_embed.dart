@@ -3,7 +3,7 @@ import 'package:mineral/src/api/common/embed/message_embed_assets.dart';
 import 'package:mineral/src/api/common/embed/message_embed_field.dart';
 import 'package:mineral/src/api/common/embed/message_embed_provider.dart';
 import 'package:mineral/src/api/common/embed/message_embed_type.dart';
-import 'package:mineral/src/api/common/entity_equality.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 final class MessageEmbed({
   final String? title,

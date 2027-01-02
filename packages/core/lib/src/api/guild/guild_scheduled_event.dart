@@ -60,25 +60,6 @@ final class GuildScheduledEvent({
   @override
   Object get identity => id;
 
-  @override
-  List<Object?> get values => [
-    id,
-    guildId,
-    name,
-    scheduledStartTime,
-    privacyLevel,
-    status,
-    entityType,
-    channelId,
-    creatorId,
-    description,
-    scheduledEndTime,
-    entityId,
-    entityMetadata,
-    userCount,
-    image,
-  ];
-
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<Guild> resolveGuild() async {

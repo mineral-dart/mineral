@@ -1,4 +1,4 @@
-import 'package:mineral/src/api/common/entity_equality.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
 final class MessageEmbedAuthor({

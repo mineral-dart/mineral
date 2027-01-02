@@ -1,4 +1,4 @@
-import 'package:mineral/src/api/common/entity_equality.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 final class const MessageEmbedImage({
   required final String url,

@@ -22,23 +22,6 @@ final class Bot._({
   @override
   Object get identity => id;
 
-  @override
-  List<Object?> get values => [
-    id,
-    discriminator,
-    version,
-    username,
-    hasEnabledMfa,
-    globalName,
-    flags,
-    avatar,
-    sessionType,
-    privateChannels,
-    presences,
-    guildIds.toSet(),
-    application,
-  ];
-
   /// Manager for application-owned emojis (usable across all guilds).
   /// ```dart
   /// final emojis = await bot.emojis.fetch();

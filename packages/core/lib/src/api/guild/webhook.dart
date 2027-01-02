@@ -28,20 +28,6 @@ final class Webhook({
   @override
   Object get identity => id;
 
-  @override
-  List<Object?> get values => [
-    id,
-    type,
-    guildId,
-    channelId,
-    userId,
-    name,
-    avatar,
-    token,
-    applicationId,
-    url,
-  ];
-
   DataStoreContract get _datastore => _ctx.datastore;
 
   Future<T?> resolveChannel<T extends Channel>() async {

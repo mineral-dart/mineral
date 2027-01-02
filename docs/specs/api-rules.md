@@ -31,11 +31,9 @@ The same verb behaves the same way on every entity, manager and context. Issue
 
 - Two objects of the same entity are equal when they have the same type and the
   same id, whatever their other fields. A `Member` also compares its guild.
-  `before == after` is always true in an update event: use `hasSameValues`.
-- `hasSameValues` is true when the other object is equal and all its `values` are
-  deeply equal: a list is ordered, except ids, permissions and flags, which are
-  compared as sets. An object without an id, such as a `Color` or an embed, is
-  equal to another when its `values` are.
+  Compare the fields of `before` and `after`, not the objects.
+- An object without an id, such as a `Color` or an embed, is equal to another when
+  its content is.
 
 ## Contexts
 

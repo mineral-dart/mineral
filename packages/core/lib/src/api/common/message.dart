@@ -141,9 +141,6 @@ final class Message(
   @override
   Object get identity => id;
 
-  @override
-  List<Object?> get values => [..._properties.values, attachments, actorId];
-
   DataStoreContract get _datastore => _ctx.datastore;
   @override
   final ReactionManager reactions = ReactionManager(

@@ -1,5 +1,5 @@
-import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 /// The guild whose guild tag a user displays next to their name.
 final class const PrimaryGuild({

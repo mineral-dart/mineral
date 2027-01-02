@@ -1,5 +1,5 @@
-import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/permission.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 final class Permissions(final int raw, final List<Permission> _permissions)
     with ValueEquality {

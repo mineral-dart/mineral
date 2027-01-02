@@ -15,19 +15,4 @@ final class AutoModerationRule({
 }) with EntityEquality {
   @override
   Object get identity => id;
-
-  @override
-  List<Object?> get values => [
-    id,
-    guildId,
-    name,
-    creatorId,
-    eventTypes,
-    triggerTypes,
-    triggerMetadata,
-    action,
-    enabled,
-    exemptRoles.toSet(),
-    exemptChannels.toSet(),
-  ];
 }

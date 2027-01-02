@@ -36,20 +36,6 @@ final class const GuildTemplate({
   @override
   Object get identity => code;
 
-  @override
-  List<Object?> get values => [
-    code,
-    name,
-    usageCount,
-    creatorId,
-    createdAt,
-    updatedAt,
-    sourceGuildId,
-    serializedSourceGuild,
-    description,
-    isDirty,
-  ];
-
   factory fromJson(Map<String, dynamic> json) {
     return GuildTemplate(
       code: json['code'] as String,

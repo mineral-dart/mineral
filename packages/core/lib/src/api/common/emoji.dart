@@ -12,15 +12,6 @@ final class Emoji(
   required final bool available,
   required bool animated,
 }) extends PartialEmoji {
-  @override
-  List<Object?> get values => [
-    ...super.values,
-    guildId,
-    roles.keys.toSet(),
-    managed,
-    available,
-  ];
-
   DataStoreContract get _datastore => _ctx.datastore;
 
   this : super(id, name, animated);

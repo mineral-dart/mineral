@@ -1,5 +1,6 @@
 import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/api/guild/enums/integration_expire_behavior.dart';
 
 /// Minimal account info bundled with every Integration.
@@ -73,26 +74,6 @@ final class const Integration({
 }) with EntityEquality {
   @override
   Object get identity => id;
-
-  @override
-  List<Object?> get values => [
-    id,
-    name,
-    type,
-    enabled,
-    account,
-    syncing,
-    roleId,
-    enableEmoticons,
-    expireBehavior,
-    expireGracePeriod,
-    userId,
-    syncedAt,
-    subscriberCount,
-    revoked,
-    application,
-    scopes?.toSet(),
-  ];
 
   factory fromJson(Map<String, dynamic> json) {
     final expireBehaviorRaw = json['expire_behavior'] as int?;

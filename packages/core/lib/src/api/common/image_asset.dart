@@ -1,8 +1,8 @@
 import 'dart:convert' as convert;
 import 'dart:io';
 
-import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/types/enhanced_enum.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 enum ImageExtension(@override final String value)
     implements EnhancedEnum<String> {

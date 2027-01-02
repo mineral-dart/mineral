@@ -27,25 +27,6 @@ final class User({
   @override
   Object get identity => id;
 
-  @override
-  List<Object?> get values => [
-    id,
-    username,
-    discriminator,
-    avatar,
-    bot,
-    system,
-    mfaEnabled,
-    locale,
-    verified,
-    email,
-    flags,
-    premiumType,
-    publicFlags,
-    assets,
-    primaryGuild,
-  ];
-
   DataStoreContract get _datastore => _ctx.datastore;
 
   /// The moment the user created their Discord account.

@@ -1,6 +1,6 @@
 import 'package:mineral/src/api/common/attachment.dart';
 import 'package:mineral/src/api/common/embed/message_embed.dart';
-import 'package:mineral/src/api/common/entity_equality.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/embed_serializer.dart';
 

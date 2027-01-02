@@ -17,20 +17,6 @@ final class const Subscription({
   @override
   Object get identity => id;
 
-  @override
-  List<Object?> get values => [
-    id,
-    userId,
-    skuIds.toSet(),
-    entitlementIds.toSet(),
-    currentPeriodStart,
-    currentPeriodEnd,
-    status,
-    renewalSkuIds?.toSet(),
-    canceledAt,
-    country,
-  ];
-
   factory fromJson(Map<String, dynamic> json) {
     final canceledAtRaw = json['canceled_at'] as String?;
 
