@@ -1,7 +1,3 @@
-## 0.2.0
-
-- **Breaking:** require `mineral` 6.0 (#793)
-
 ## 0.1.0
 
 - `bot.dispose` throws `UnreadHandlerErrors` when a handler threw and the test
