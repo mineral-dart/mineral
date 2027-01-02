@@ -1,9 +1,34 @@
-# 6.0.0
+# 5.5.0
 
-Major release. The same verb now behaves the same way everywhere. The rules are
-in `docs/specs/api-rules.md` of the repository.
+Minor release on top of 5.4.0. A bot can receive its interactions over HTTP, run
+its shards in several processes, and wait for an answer inside a handler. It also
+keeps working when its network, or its cache, goes away.
+
+This release also changes the API, although it is a minor one: `dart pub upgrade`
+installs it with `mineral: ^5.4.0`, and your code may no longer compile. Read
+"Before you upgrade" first. The rules behind these changes are in
+`docs/specs/api-rules.md` of the repository.
 
 ## Before you upgrade
+
+- Dart 3.14 or later is required, instead of 3.9. With an older Dart, `dart pub`
+  keeps 5.4.0 (#816).
+- After a network failure, a shard reconnects without a limit. It used to stop
+  the bot after 10 attempts, about six minutes. `ClientBuilder.setReconnection`
+  sets a limit (#778).
+- The event of a select menu is emitted before its registered component runs,
+  as for the buttons and the modals (#780).
+- The guards of a command also run for its autocomplete. A guard of your own that
+  counts the uses must let `interaction.isAutocomplete` through (#775).
+- `WebhookType`, `InviteType`, `GuildScheduledEventStatus`,
+  `GuildScheduledEventEntityType` and `GuildScheduledEventPrivacyLevel` have an
+  `unknown` value: a `switch` without a default must handle it (#781).
+- Classes that implement an interface of the framework, test fakes for instance,
+  must add its new members: `RolePartContract.getMany` (#785) and
+  `InteractiveComponentManagerContract.onComponentFailure` (#780).
+  `ShardingConfigContract.maxReconnectAttempts` can be `null` (#778).
+
+The API changes:
 
 - `reason` is always named. `ChannelMethods` and the `delete` and `update` of the
   data store took it by position (#793):
@@ -62,44 +87,6 @@ in `docs/specs/api-rules.md` of the repository.
 - `ActionMetadata.channelId` and `duration` are optional and can be `null`, because
   an action needs one or the other (#835).
 
-## Fixed
-
-- A member can clear a user, role, channel or mentionable menu: the handler gets an
-  empty list. The interaction used to fail (#831).
-- The audit logs of a bulk delete and of a member prune reach `guildAuditLog`. They
-  were lost, because Discord sends their numbers as texts (#834).
-- `rulesManager.create` accepts an action with a metadata: an alert channel, a
-  timeout or a message. It used to throw before the request (#835).
-- `guildRuleExecution` and the moderation rules give the metadata of their actions.
-  It was always `null`. An execution outside a channel also reaches the handler
-  (#836).
-
-# 5.5.0
-
-Minor release on top of 5.4.0. A bot can receive its interactions over HTTP, run
-its shards in several processes, and wait for an answer inside a handler. It also
-keeps working when its network, or its cache, goes away. A few defaults change:
-read "Before you upgrade".
-
-## Before you upgrade
-
-- Dart 3.14 or later is required, instead of 3.9. With an older Dart, `dart pub`
-  keeps 5.4.0 (#816).
-- After a network failure, a shard reconnects without a limit. It used to stop
-  the bot after 10 attempts, about six minutes. `ClientBuilder.setReconnection`
-  sets a limit (#778).
-- The event of a select menu is emitted before its registered component runs,
-  as for the buttons and the modals (#780).
-- The guards of a command also run for its autocomplete. A guard of your own that
-  counts the uses must let `interaction.isAutocomplete` through (#775).
-- `WebhookType`, `InviteType`, `GuildScheduledEventStatus`,
-  `GuildScheduledEventEntityType` and `GuildScheduledEventPrivacyLevel` have an
-  `unknown` value: a `switch` without a default must handle it (#781).
-- Classes that implement an interface of the framework, test fakes for instance,
-  must add its new members: `RolePartContract.getMany` (#785) and
-  `InteractiveComponentManagerContract.onComponentFailure` (#780).
-  `ShardingConfigContract.maxReconnectAttempts` can be `null` (#778).
-
 ## Added
 
 - `ClientBuilder.receiveInteractionsOverHttp` for a bot that only has commands
@@ -144,6 +131,15 @@ read "Before you upgrade".
 - Answers that come back out of order no longer cause a 429 (#753).
 - A channel select reads only the picked channels (#756).
 - Webhook tokens are no longer written in the cache (#757).
+- A member can clear a user, role, channel or mentionable menu: the handler gets an
+  empty list. The interaction used to fail (#831).
+- The audit logs of a bulk delete and of a member prune reach `guildAuditLog`. They
+  were lost, because Discord sends their numbers as texts (#834).
+- `rulesManager.create` accepts an action with a metadata: an alert channel, a
+  timeout or a message. It used to throw before the request (#835).
+- `guildRuleExecution` and the moderation rules give the metadata of their actions.
+  It was always `null`. An execution outside a channel also reaches the handler
+  (#836).
 
 ## Performance
 

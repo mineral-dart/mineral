@@ -1,7 +1,3 @@
-## 4.0.0
-
-- **Breaking:** require `mineral` 6.0 (#793)
-
 ## 3.1.0
 
 - Require Dart 3.14 and `mineral` 5.5 (#816)
