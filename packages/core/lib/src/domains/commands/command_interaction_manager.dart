@@ -58,6 +58,8 @@ final class CommandInteractionManager._()
 
   late final MarshallerContract _marshaller;
 
+  late final EntityContext _ctx;
+
   final Map<String, String> _registeredGuildPayloads = {};
 
   /// Keeps the registration of many guilds from holding every slot of the
@@ -72,7 +74,8 @@ final class CommandInteractionManager._()
   }) {
     final manager = CommandInteractionManager._()
       .._dataStoreRef = dataStore
-      .._marshaller = marshaller;
+      .._marshaller = marshaller
+      .._ctx = ctx;
     manager.dispatcher = CommandInteractionDispatcher(
       manager,
       marshaller: marshaller,
@@ -180,6 +183,7 @@ final class CommandInteractionManager._()
       final ctx = await AutocompleteContext.fromMap(
         _marshaller,
         _dataStore,
+        _ctx,
         payload,
         name: optionName,
         value: '${focused['value'] ?? ''}',

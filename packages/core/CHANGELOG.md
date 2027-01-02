@@ -31,6 +31,13 @@ in `docs/specs/api-rules.md` of the repository.
   (#793).
 - The `resolve` methods of `MessageReaction`, `VoiceState`, `Member` and
   `AuditLogAction` read the cache first. Pass `force: true` to ask Discord (#793).
+- `ctx.guild` and `ctx.channel` are gone from the command and autocomplete
+  contexts. They cost up to two requests before the handler (#779):
+  `ctx.guild` becomes `await ctx.resolveServer()`, `ctx.channel` becomes
+  `await ctx.resolveChannel<GuildTextChannel>()`, `ctx.guild.id` becomes
+  `ctx.guildId` and `ctx.channel?.id` becomes `ctx.channelId`.
+- `AutocompleteContext` takes a `ctx` parameter: only code that builds one, in a
+  test for instance, changes (#779).
 
 # 5.5.0
 

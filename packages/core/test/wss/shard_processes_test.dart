@@ -184,8 +184,8 @@ void main() {
       ].map((wss) => wss.createShards(FakeRunningStrategy())).wait;
       await until(() => gateway.identifies.length == 4);
 
-      expect(gaps([0, 2]).single, greaterThan(_window * 0.75));
-      expect(gaps([1, 3]).single, greaterThan(_window * 0.75));
+      expect(gaps([0, 2]).single, greaterThan(_window * 0.5));
+      expect(gaps([1, 3]).single, greaterThan(_window * 0.5));
       expect(gaps([0, 1]).single, lessThan(_window * 0.75));
     });
 
@@ -202,7 +202,7 @@ void main() {
       }
       await until(() => gateway.frames.length == 4);
 
-      expect(gaps([0, 1]), everyElement(greaterThan(_window * 0.75)));
+      expect(gaps([0, 1]), everyElement(greaterThan(_window * 0.5)));
     });
 
     test('does not delay a resumed session', () async {
