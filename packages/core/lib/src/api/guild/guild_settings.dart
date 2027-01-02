@@ -16,4 +16,22 @@ final class GuildSettings({
   required final int? maxVideoChannelUsers,
   required final NsfwLevel nsfwLevel,
   required final RulesManager rulesManager,
-});
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [
+    bitfieldPermission,
+    afkTimeout,
+    hasWidgetEnabled,
+    verificationLevel,
+    defaultMessageNotifications,
+    explicitContentFilter,
+    features.toSet(),
+    mfaLevel,
+    systemChannelFlags.toSet(),
+    vanityUrlCode,
+    subscription,
+    preferredLocale,
+    maxVideoChannelUsers,
+    nsfwLevel,
+  ];
+}

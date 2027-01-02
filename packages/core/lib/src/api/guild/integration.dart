@@ -1,5 +1,6 @@
 import 'package:mineral/src/api/common/entity_equality.dart';
 import 'package:mineral/src/api/common/snowflake.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/api/guild/enums/integration_expire_behavior.dart';
 
 /// Minimal account info bundled with every Integration.
@@ -9,7 +10,10 @@ final class const IntegrationAccount({
 
   /// The account name.
   required final String name,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [id, name];
+
   factory fromJson(Map<String, dynamic> json) {
     return IntegrationAccount(
       id: json['id'] as String,
@@ -31,7 +35,10 @@ final class const IntegrationApplication({
 
   /// Optional icon hash.
   final String? icon,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [id, name, description, icon];
+
   factory fromJson(Map<String, dynamic> json) {
     return IntegrationApplication(
       id: Snowflake.parse(json['id']),

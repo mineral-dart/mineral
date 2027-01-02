@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/api/guild/moderation/action_metadata.dart';
 import 'package:mineral/src/api/guild/moderation/enums/action_type.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
@@ -5,7 +6,10 @@ import 'package:mineral/src/domains/common/utils/utils.dart';
 final class Action({
   required final ActionType type,
   final ActionMetadata? metadata,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [type, metadata];
+
   factory fromJson(Map<String, dynamic> json) => Action(
     type: findInEnum(
       ActionType.values,

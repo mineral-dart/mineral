@@ -1,4 +1,5 @@
 import 'package:mineral/src/api/common/color.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 
 /// The colors of a role: a solid color, a two-color gradient or a holographic style.
 final class RoleColors({
@@ -10,7 +11,10 @@ final class RoleColors({
 
   /// The tertiary color, turning the gradient into a holographic style.
   final Color? tertiary,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [primary, secondary, tertiary];
+
   /// Whether the role is displayed as a gradient.
   bool get isGradient => secondary != null;
 

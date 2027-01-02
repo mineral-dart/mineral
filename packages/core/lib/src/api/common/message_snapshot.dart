@@ -1,5 +1,6 @@
 import 'package:mineral/src/api/common/attachment.dart';
 import 'package:mineral/src/api/common/embed/message_embed.dart';
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/domains/services/marshaller/marshaller.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/serializers/embed_serializer.dart';
 
@@ -17,7 +18,18 @@ final class const MessageSnapshot({
   final int? type,
   final List<MessageEmbed> embeds = const [],
   final List<Attachment> attachments = const [],
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [
+    content,
+    timestamp,
+    editedTimestamp,
+    flags,
+    type,
+    embeds,
+    attachments,
+  ];
+
   factory fromJson(
     Map<String, dynamic> json, {
     required MarshallerContract marshaller,

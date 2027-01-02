@@ -1,10 +1,14 @@
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
 final class MessageEmbedField({
   required final String name,
   required final String value,
   final bool inline = false,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [name, value, inline];
+
   this {
     expectOrThrow(
       name.length <= 256,

@@ -31,7 +31,11 @@ enum GuildScheduledEventPrivacyLevel(final int value) {
       values.firstWhere((e) => e.value == value, orElse: () => unknown);
 }
 
-final class GuildScheduledEventEntityMetadata({final String? location}) {
+final class GuildScheduledEventEntityMetadata({final String? location})
+    with ValueEquality {
+  @override
+  List<Object?> get values => [location];
+
   Map<String, dynamic> toJson() => {if (location != null) 'location': location};
 }
 

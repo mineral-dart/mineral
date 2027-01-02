@@ -187,6 +187,9 @@ The API changes:
   seconds and 25 MiB by default. An answer that is not 2xx throws (#787).
 - The audit log actions and the thread, voice and moderation types that the
   entities give are exported (#791).
+- The objects without an id, such as `Color`, `Permissions`, `MessageEmbed` or
+  `ChannelPermissionOverwrite`, are equal when their content is. In an update event,
+  `before?.color != after.color` tells whether the color changed (#880).
 
 ## Fixed
 

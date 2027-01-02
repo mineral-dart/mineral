@@ -136,6 +136,7 @@ export 'package:mineral/src/api/common/types/status_type.dart';
 export 'package:mineral/src/api/common/types/sticker_type.dart';
 export 'package:mineral/src/api/common/types/voice_channel_effect_animation_type.dart';
 export 'package:mineral/src/api/common/typing.dart';
+export 'package:mineral/src/api/common/value_equality.dart';
 export 'package:mineral/src/api/common/video_quality.dart';
 // Guild
 export 'package:mineral/src/api/guild/audit_log/actions/application_command_permission.dart';

@@ -1,3 +1,4 @@
+import 'package:mineral/src/api/common/value_equality.dart';
 import 'package:mineral/src/api/guild/moderation/enums/keyword_preset_type.dart';
 import 'package:mineral/src/domains/common/utils/utils.dart';
 
@@ -8,7 +9,17 @@ final class TriggerMetadata({
   required final List<String> allowList,
   final int? mentionTotalLimit,
   final bool? mentionRaidProtectionEnabled,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [
+    keywordFilter,
+    regexPatterns,
+    presets.toSet(),
+    allowList,
+    mentionTotalLimit,
+    mentionRaidProtectionEnabled,
+  ];
+
   factory fromJson(Map<String, dynamic> json) {
     return TriggerMetadata(
       keywordFilter: List.unmodifiable(

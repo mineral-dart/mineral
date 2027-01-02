@@ -13,7 +13,10 @@ final class GuildAsset(
   required final ImageAsset? splash,
   required final ImageAsset? banner,
   required final ImageAsset? discoverySplash,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [guildId, icon, splash, banner, discoverySplash];
+
   DataStoreContract get _datastore => _ctx.datastore;
 
   /// Set the guild's icon.

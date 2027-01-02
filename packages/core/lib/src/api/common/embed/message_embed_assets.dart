@@ -7,7 +7,10 @@ final class const MessageEmbedAssets({
   required final MessageEmbedImage? video,
   required final MessageEmbedFooter? footer,
   required final MessageEmbedAuthor? author,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [image, thumbnail, video, footer, author];
+
   Map<String, dynamic> toJson() {
     return {
       'image': image?.toJson(),

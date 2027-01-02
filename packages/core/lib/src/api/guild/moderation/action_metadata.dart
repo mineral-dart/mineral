@@ -18,7 +18,10 @@ final class ActionMetadata({
 
   /// What the member reads, for [ActionType.blockMessage].
   final String? customMessage,
-}) {
+}) with ValueEquality {
+  @override
+  List<Object?> get values => [channelId, duration, customMessage];
+
   factory fromJson(Map<String, dynamic> json) => ActionMetadata(
     channelId: Snowflake.nullable(json['channel_id']),
     duration: json['duration_seconds'] as int?,
