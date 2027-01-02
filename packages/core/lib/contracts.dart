@@ -1,16 +1,18 @@
 export 'package:mineral/src/api/common/commands/interaction_context_type.dart';
 export 'package:mineral/src/domains/commands/command_interaction_manager.dart'
-    show CommandInteractionManager, CommandInteractionManagerContract;
+    show CommandInteractionManagerContract;
 export 'package:mineral/src/domains/components/interactives/components/interactive_button.dart';
 export 'package:mineral/src/domains/components/interactives/components/interactive_component.dart';
 export 'package:mineral/src/domains/components/interactives/components/interactive_modal.dart';
 export 'package:mineral/src/domains/components/interactives/components/interactive_select_menu.dart';
-export 'package:mineral/src/domains/components/interactives/interactive_component_manager.dart';
+export 'package:mineral/src/domains/components/interactives/interactive_component_manager.dart'
+    show InteractiveComponentManagerContract, InteractiveComponentService;
 export 'package:mineral/src/domains/services/cache/cache_config.dart';
 export 'package:mineral/src/domains/services/cache/cache_provider_contract.dart';
 export 'package:mineral/src/domains/services/cache/cache_ttl_policy.dart';
 export 'package:mineral/src/domains/services/datastore/datastore.dart';
 export 'package:mineral/src/domains/services/datastore/parts.dart';
+export 'package:mineral/src/domains/services/http/http.dart';
 export 'package:mineral/src/domains/services/interactions/interaction_callback_type.dart';
 export 'package:mineral/src/domains/services/interactions/interaction_contract.dart';
 export 'package:mineral/src/domains/services/interactions/interaction_dispatcher_contract.dart';

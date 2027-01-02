@@ -4,7 +4,6 @@ import 'package:env_guard/env_guard.dart' show EnvGuardException;
 import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/services.dart' hide HttpClient;
 import 'package:mineral/src/domains/client/client_builder.dart';
 import 'package:mineral/src/domains/common/kernel.dart';
 import 'package:mineral/src/domains/services/packets/packet_dispatcher.dart';

@@ -1,6 +1,5 @@
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
-import 'package:mineral/services.dart';
 import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 

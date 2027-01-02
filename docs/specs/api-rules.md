@@ -53,3 +53,9 @@ The same verb behaves the same way on every entity, manager and context. Issue
 
 - A Discord server is a `guild` in every name and in the docs of the code.
   "Server" is only for an HTTP, gateway or Redis server.
+
+## Libraries
+
+- `contracts.dart` exports the contracts of the domain, without implementation.
+- `services.dart` exports the implementations. `mineral.dart` re-exports only the
+  ones that a bot builds itself, one by one.

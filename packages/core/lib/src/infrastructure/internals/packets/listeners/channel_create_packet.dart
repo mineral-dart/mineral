@@ -1,4 +1,3 @@
-import 'package:mineral/contracts.dart';
 import 'package:mineral/mineral.dart';
 import 'package:mineral/src/infrastructure/internals/packets/listenable_packet.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';

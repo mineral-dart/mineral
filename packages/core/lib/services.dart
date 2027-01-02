@@ -1,3 +1,7 @@
+export 'package:mineral/src/domains/commands/command_interaction_manager.dart'
+    show CommandInteractionManager;
+export 'package:mineral/src/domains/components/interactives/interactive_component_manager.dart'
+    show InteractiveComponentManager;
 export 'package:mineral/src/domains/services/cache/cache_config.dart';
 export 'package:mineral/src/domains/services/cache/cache_ttl_policy.dart';
 export 'package:mineral/src/domains/services/http/http.dart';

@@ -2,7 +2,7 @@ import 'package:mineral/api.dart';
 import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/mineral_testing.dart';
-import 'package:mineral/services.dart' show HttpClientContract;
+import 'package:mineral/services.dart' hide Logger;
 // ignore: implementation_imports
 import 'package:mineral/src/domains/common/kernel.dart';
 // ignore: implementation_imports
@@ -15,8 +15,6 @@ import 'package:mineral/src/domains/events/event_listener.dart';
 import 'package:mineral/src/domains/global_states/global_state_manager.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/domains/providers/provider_manager.dart';
-// ignore: implementation_imports
-import 'package:mineral/src/infrastructure/internals/marshaller/marshaller.dart';
 // ignore: implementation_imports
 import 'package:mineral/src/infrastructure/internals/packets/packet_listener.dart';
 

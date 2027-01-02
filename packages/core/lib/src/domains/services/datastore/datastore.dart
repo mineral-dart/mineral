@@ -1,7 +1,5 @@
 import 'package:mineral/contracts.dart';
-import 'package:mineral/src/domains/services/datastore/parts.dart';
 import 'package:mineral/src/domains/services/datastore/request_bucket_contract.dart';
-import 'package:mineral/src/domains/services/http/http.dart';
 
 abstract class DataStoreContract {
   RequestBucketContract get requestBucket;

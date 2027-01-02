@@ -5,14 +5,14 @@
 /// import 'package:mineral/mineral.dart';
 /// ```
 ///
-/// For contracts used when writing DI extensions or custom services,
-/// use `package:mineral/mineral_contracts.dart` instead.
+/// The HTTP client, the encoders, the marshaller and the other implementations
+/// are in `package:mineral/services.dart`.
 library;
 
 export 'package:mineral/api.dart';
 export 'package:mineral/container.dart';
+export 'package:mineral/contracts.dart';
 export 'package:mineral/events.dart';
-// Hide the concrete Logger implementation — bot code uses the Logger mixin
-// from container.dart (ioc.resolve<LoggerContract>()) instead.
-export 'package:mineral/services.dart' hide Logger;
+export 'package:mineral/services.dart'
+    show EnvPlaceholder, FileStorage, MemoryStorage, Placeholder;
 export 'package:mineral/utils.dart';

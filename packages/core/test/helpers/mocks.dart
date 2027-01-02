@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:mineral/contracts.dart';
-import 'package:mineral/services.dart';
 import 'package:mineral/src/api/common/bot/bot.dart';
 import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/domains/commands/command_builder.dart';

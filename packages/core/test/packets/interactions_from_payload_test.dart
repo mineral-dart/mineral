@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:mineral/api.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
-import 'package:mineral/services.dart';
 import 'package:test/test.dart';
 
 import '../helpers/fake_cache_provider.dart';
