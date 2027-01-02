@@ -232,7 +232,7 @@ abstract class PrivatePollVoteRemoveEvent extends BaseListenableEvent {
 
 typedef PrivateMentionableSelectArgs = ({
   PrivateSelectContext ctx,
-  List<dynamic> mentionables,
+  List<User> mentionables,
 });
 
 abstract class PrivateMentionableSelectEvent extends BaseListenableEvent {
@@ -243,7 +243,7 @@ abstract class PrivateMentionableSelectEvent extends BaseListenableEvent {
   Function get handler =>
       (PrivateMentionableSelectArgs p) => handle(p.ctx, p.mentionables);
 
-  FutureOr<void> handle(PrivateSelectContext ctx, List<dynamic> mentionables);
+  FutureOr<void> handle(PrivateSelectContext ctx, List<User> mentionables);
 }
 
 typedef PrivateTextSelectArgs = ({

@@ -84,7 +84,7 @@ bot.client
   ..register<WelcomeEvent>(WelcomeEvent.new)     // GuildMemberAddEvent, ...
   ..register<FeedbackModal>(FeedbackModal.new);  // GuildModalSubmitEvent, ...
 
-bot.client.events.guild.memberAdd((member, guild) async { /* ... */ });
+bot.client.events.guild.memberAdd((guild, member) async { /* ... */ });
 ```
 
 The handlers receive real `Member`, `Guild` and context objects, so the test covers the code that runs in production.

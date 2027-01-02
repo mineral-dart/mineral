@@ -59,7 +59,7 @@ This event needs the privileged *Server Members* intent: enable it in the Discor
 ```dart
 final class OnMemberJoin extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     final channel = await guild.channels.resolveSystemChannel();
     await channel?.send(MessageBuilder.text('Welcome, ${member.username}!'));
   }

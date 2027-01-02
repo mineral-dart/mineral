@@ -30,7 +30,7 @@ final class _Join extends GuildMemberAddEvent {
   int calls = 0;
 
   @override
-  Future<void> handle(Member member, Guild guild) async => calls++;
+  Future<void> handle(Guild guild, Member member) async => calls++;
 }
 
 Matcher _missing(String event, String intent) => throwsA(

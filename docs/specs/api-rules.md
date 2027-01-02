@@ -31,6 +31,13 @@ The same verb behaves the same way on every entity, manager and context. Issue
   `resolveChannel()`. A `Guild*` context has a `member` and a non nullable
   `guildId`, a `Private*` context has a `user`. Both come from the payload.
 
+## Events
+
+- In an event, the guild is the first argument, then `before` and `after`, or the
+  other entities. The class is the name of the `Event` value plus `Event`, and
+  the method of `client.events` has the same name without the `guild` prefix.
+- No event gives a `dynamic`: a list of mentionables is a `List<Object>`.
+
 ## Names
 
 - A Discord server is a `guild` in every name and in the docs of the code.

@@ -30,7 +30,7 @@ final class ThreadCreatePacket({
 
     dispatch<GuildThreadCreateArgs>(
       event: .guildThreadCreate,
-      payload: (guild: guild, channel: thread as ThreadChannel),
+      payload: (guild: guild, thread: thread as ThreadChannel),
     );
   }
 }

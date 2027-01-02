@@ -145,7 +145,7 @@ import 'package:mineral/events.dart';
 
 final class OnMemberJoin extends GuildMemberAddEvent {
   @override
-  Future<void> handle(Member member, Guild guild) async {
+  Future<void> handle(Guild guild, Member member) async {
     final channel = await guild.channels.resolveSystemChannel();
     await channel?.send(MessageBuilder.text('Welcome, ${member.username}!'));
   }

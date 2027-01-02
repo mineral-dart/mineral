@@ -62,7 +62,7 @@ final class PrivateBucket(final EventBucket _events) {
     customId: customId,
   );
 
-  void selectUser(
+  void userSelect(
     FutureOr<void> Function(PrivateSelectContext ctx, List<User> users)
     handle, {
     String? customId,
@@ -72,7 +72,17 @@ final class PrivateBucket(final EventBucket _events) {
     customId: customId,
   );
 
-  void selectText(
+  void mentionableSelect(
+    FutureOr<void> Function(PrivateSelectContext ctx, List<User> mentionables)
+    handle, {
+    String? customId,
+  }) => _events.make(
+    .privateMentionableSelect,
+    (PrivateMentionableSelectArgs p) => handle(p.ctx, p.mentionables),
+    customId: customId,
+  );
+
+  void textSelect(
     FutureOr<void> Function(PrivateSelectContext ctx, List<String> values)
     handle, {
     String? customId,

@@ -9,7 +9,7 @@ final class WelcomeListener extends OnMemberJoinListener {
   static const welcomeChannelId = '1100000000000000099';
 
   @override
-  Future<void> handle(TestMember member, TestGuild guild) async {
+  Future<void> handle(TestGuild guild, TestMember member) async {
     final dataStore = ioc.resolve<DataStoreContract>();
     final builder = MessageBuilder.text(
       'hello ${member.user.username}, welcome to ${guild.name}!',

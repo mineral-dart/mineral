@@ -206,8 +206,8 @@ void main() {
 
       expect(args, isNotNull);
       expect(args!.guild.id, equals(Snowflake.parse(_guildId)));
-      expect(args!.channel.id, equals(Snowflake.parse(_threadId)));
-      expect(args!.channel, isA<ThreadChannel>());
+      expect(args!.thread.id, equals(Snowflake.parse(_threadId)));
+      expect(args!.thread, isA<ThreadChannel>());
     });
   });
 

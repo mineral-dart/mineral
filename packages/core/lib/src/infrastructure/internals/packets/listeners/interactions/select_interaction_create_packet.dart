@@ -247,7 +247,7 @@ final class SelectInteractionCreatePacket({
     final guildId = payload['guild_id'] as String?;
     final interaction = InteractionPayload(_marshaller, _dataStore, payload);
 
-    final List<dynamic> mentionables = [];
+    final mentionables = <Object>[];
     for (final id in _pickedValues(payload)) {
       if (users != null && users[id] != null) {
         final user = await interaction.resolveUser(id);
@@ -273,7 +273,10 @@ final class SelectInteractionCreatePacket({
         ),
         PrivateSelectContext() => dispatch<PrivateMentionableSelectArgs>(
           event: .privateMentionableSelect,
-          payload: (ctx: ctx, mentionables: mentionables),
+          payload: (
+            ctx: ctx,
+            mentionables: mentionables.whereType<User>().toList(),
+          ),
           constraint: _constraint(ctx),
         ),
         _ => _logger.warn('Select context $ctx not found'),
