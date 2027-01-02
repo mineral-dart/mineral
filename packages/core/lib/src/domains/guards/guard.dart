@@ -22,8 +22,11 @@ abstract interface class Guard {
   FutureOr<MessageBuilder?> check(GuardedInteraction interaction);
 }
 
-/// An interactive component that only runs when its [guards] let the user
-/// through.
+/// An interactive component, or the event of a button, a modal or a select menu,
+/// that only runs when its [guards] let the user through.
+///
+/// `client.register` throws an [ArgumentError] for any other guarded class. The
+/// guards of a command are set on its builder.
 ///
 /// ```dart
 /// final class CloseTicket implements InteractiveButton, Guarded {
@@ -35,7 +38,7 @@ abstract interface class Guard {
 /// }
 /// ```
 abstract interface class Guarded {
-  /// Read once, when the component is registered. The guards run in this order
+  /// Read once, when the class is registered. The guards run in this order
   /// and stop at the first refusal.
   List<Guard> get guards;
 }

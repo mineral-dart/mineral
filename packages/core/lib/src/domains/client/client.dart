@@ -10,6 +10,7 @@ import 'package:mineral/src/domains/common/utils/listenable.dart';
 import 'package:mineral/src/domains/events/event.dart';
 import 'package:mineral/src/domains/events/event_bucket.dart';
 import 'package:mineral/src/domains/events/types/listenable_event.dart';
+import 'package:mineral/src/domains/guards/guarded_event.dart';
 import 'package:mineral/src/infrastructure/internals/marshaller/outage_tolerant_cache.dart';
 import 'package:mineral/src/infrastructure/internals/packets/packet_type.dart';
 
@@ -88,13 +89,22 @@ final class Client(
   void register<T>(Listenable Function() constructor) {
     final instance = constructor();
 
+    if (instance is Guarded &&
+        instance is! InteractiveComponent &&
+        !isComponentEvent(instance)) {
+      throw ArgumentError(
+        '${instance.runtimeType} cannot be Guarded: only a component and the '
+        'events of the buttons, modals and select menus run their guards',
+      );
+    }
+
     return switch (instance) {
       final CommandContract command => _commands.addCommand(command.build()),
       final GlobalState state => _kernel.globalState.register<T>(state as T),
       final Provider provider => _kernel.providerManager.register(provider),
       final ListenableEvent event => _kernel.eventListener.listen(
         event: event.event,
-        handle: event.handler,
+        handle: guardedHandlerOf(event),
         customId: event.customId,
       ),
       final InteractiveComponent component =>
