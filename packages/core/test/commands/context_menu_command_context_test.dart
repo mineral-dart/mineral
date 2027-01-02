@@ -31,7 +31,6 @@ User _user(EntityContext ctx, String id) => User(
   premiumType: .none,
   publicFlags: 0,
   assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
-  createdAt: DateTime.now(),
   presence: null,
 );
 

@@ -30,7 +30,6 @@ final class _UserPart implements UserPartContract {
       premiumType: .none,
       publicFlags: 0,
       assets: UserAssets(avatar: null, avatarDecoration: null, banner: null),
-      createdAt: DateTime.now(),
       presence: null,
     );
   }

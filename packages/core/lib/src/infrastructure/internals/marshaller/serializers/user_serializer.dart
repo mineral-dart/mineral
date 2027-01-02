@@ -98,10 +98,6 @@ final class UserSerializer(
         ),
       ),
       assets: assets,
-      createdAt: Helper.createOrNull(
-        field: json['created_at'],
-        fn: () => DateTime.parse(json['created_at'] as String),
-      ),
       presence: null,
     );
   }
@@ -123,7 +119,6 @@ final class UserSerializer(
       'verified': user.verified,
       'email': user.email,
       'premium_type': user.premiumType?.value,
-      'created_at': user.createdAt?.toIso8601String(),
       'assets': {
         'avatar': user.assets.avatar?.hash,
         'avatar_decoration': user.assets.avatarDecoration?.hash,

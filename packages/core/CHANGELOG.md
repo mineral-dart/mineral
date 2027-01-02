@@ -96,6 +96,11 @@ The API changes:
   `member.isExcluded` and `member.excludedUntil`. `MemberBuilder.exclude()` and the
   `isExcluded` parameter are gone, pass `exclude: Exclusion.set(duration: ...)`.
   `member.flags.guild` is gone, use `member.resolveGuild()`.
+- `member.setUsername`, `enableMfa`, `disableMfa` and `toggleMfa` are gone, because
+  Discord does not accept them for a guild member: use `setNickname` for the name
+  shown in a guild, and there is no replacement for the others (#864).
+- `User.createdAt` is a `DateTime`, never `null`: it is read from the id of the
+  user (#864).
 
 ## Added
 

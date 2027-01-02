@@ -148,19 +148,6 @@ final class Member({
   ///```
   bool get hasRejoined => flags.list.contains(MemberFlag.didRejoin);
 
-  /// Change the member's username.
-  ///
-  /// ```dart
-  /// await member.setUsername('new-username', reason: 'Testing');
-  /// ```
-  Future<void> setUsername(String value, {String? reason}) =>
-      _datastore.member.update(
-        guildId: guildId.value,
-        memberId: id.value,
-        payload: {'username': value},
-        reason: reason,
-      );
-
   /// Whether this member is above [other] in the hierarchy of the guild: the
   /// owner first, then the member with the highest role.
   ///
@@ -263,38 +250,6 @@ final class Member({
   /// ```
   Future<void> unExclude({String? reason}) =>
       edit(MemberBuilder(exclude: .remove), reason: reason);
-
-  /// Enable the member's MFA. This member will be required to verify their account for accessing the guild.
-  ///
-  /// ```dart
-  /// await member.enableMfa(reason: 'Testing');
-  /// ```
-  Future<void> enableMfa({String? reason}) => _datastore.member.update(
-    guildId: guildId.value,
-    memberId: id.value,
-    payload: {'mfa_enable': true},
-    reason: reason,
-  );
-
-  /// Disable the member's MFA.
-  ///
-  /// ```dart
-  /// await member.disableMfa(reason: 'Testing');
-  /// ```
-  Future<void> disableMfa({String? reason}) => _datastore.member.update(
-    guildId: guildId.value,
-    memberId: id.value,
-    payload: {'mfa_enable': false},
-    reason: reason,
-  );
-
-  /// Toggle the member's MFA.
-  ///
-  /// ```dart
-  /// await member.toggleMfa(reason: 'Testing');
-  /// ```
-  Future<void> toggleMfa({String? reason}) =>
-      mfaEnabled ? disableMfa(reason: reason) : enableMfa(reason: reason);
 
   /// Edit the member. Only the values set on the builder are sent.
   ///
