@@ -3,7 +3,7 @@ import 'package:mineral/container.dart';
 import 'package:mineral/contracts.dart';
 import 'package:mineral/events.dart';
 import 'package:mineral/services.dart';
-import 'package:mineral_test/mineral_test.dart' hide ChannelBuilder;
+import 'package:mineral_test/mineral_test.dart';
 import 'package:test/test.dart';
 
 import 'support/run_command.dart';

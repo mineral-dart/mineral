@@ -14,10 +14,7 @@ final class MemberPart(super.marshaller, super.dataStore)
     extends BasePart
     implements MemberPartContract {
   @override
-  Future<Map<Snowflake, Member>> fetch(
-    Object guildId, {
-    bool force = false,
-  }) async {
+  Future<Map<Snowflake, Member>> fetch(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     const pageSize = 1000;
     final members = <Member>[];

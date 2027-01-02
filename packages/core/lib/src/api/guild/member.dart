@@ -23,8 +23,7 @@ final class Member({
   required final MemberRoleManager roles,
   required final bool isBot,
   required final bool isPending,
-  @Deprecated('Use isExcluded and excludedUntil instead.')
-  required final MemberTimeout timeout,
+  required final DateTime? _excludedUntil,
   required final bool mfaEnabled,
   required final String? locale,
   required final PremiumTier premiumType,
@@ -105,7 +104,10 @@ final class Member({
 
   /// The end of the current exclusion, or `null` when the member is not
   /// excluded.
-  DateTime? get excludedUntil => timeout.isTimeout ? timeout.duration : null;
+  DateTime? get excludedUntil {
+    final until = _excludedUntil;
+    return until != null && until.isAfter(DateTime.now()) ? until : null;
+  }
 
   /// Check if the member can bypass verification.
   ///

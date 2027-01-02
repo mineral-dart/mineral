@@ -80,7 +80,7 @@ Member _buildMember(EntityContext ctx) {
     roles: MemberRoleManager([], guildId, memberId, ctx: ctx),
     isBot: false,
     isPending: false,
-    timeout: MemberTimeout(duration: null),
+    excludedUntil: null,
     mfaEnabled: false,
     locale: null,
     premiumType: .none,

@@ -86,6 +86,16 @@ The API changes:
   `voiceLeave` used to come last (#833).
 - `ActionMetadata.channelId` and `duration` are optional and can be `null`, because
   an action needs one or the other (#835).
+- The deprecated members are removed (#863). Remove the `force` argument of the
+  `fetch` of the channel, emoji, member, member role, role, sticker and auto
+  moderation rule managers, it had no effect. Write `validateEnvironmentOf`
+  instead of `validateEnvironment`, `ReactionManager` instead of `ReactionManger`,
+  `InteractionContextType.botDm` instead of `botPrivate`, and `resolveCategory()`
+  instead of `category` on the channels. `MessageEmbedBuilder` is gone, use
+  `MessageBuilder`. `member.timeout` and `MemberTimeout` are gone, use
+  `member.isExcluded` and `member.excludedUntil`. `MemberBuilder.exclude()` and the
+  `isExcluded` parameter are gone, pass `exclude: Exclusion.set(duration: ...)`.
+  `member.flags.guild` is gone, use `member.resolveGuild()`.
 
 ## Added
 
@@ -148,11 +158,6 @@ The API changes:
   2.2 ms (#786).
 - A bulk delete sends two commands to the cache, whatever the number of messages
   (#784).
-
-## Deprecated
-
-- `force` on every `fetch`, which always asks Discord, and `MessageEmbedBuilder`,
-  which no message accepts (#757).
 
 # 5.4.0
 

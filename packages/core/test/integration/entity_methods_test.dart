@@ -495,7 +495,6 @@ void main() {
 
       expect(released.isExcluded, isFalse);
       expect(released.excludedUntil, isNull);
-      expect(released.timeout.isTimeout, isFalse);
     });
 
     test('is not excluded without an end date', () async {

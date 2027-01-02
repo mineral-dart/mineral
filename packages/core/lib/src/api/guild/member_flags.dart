@@ -1,6 +1,5 @@
 import 'package:mineral/contracts.dart';
 import 'package:mineral/src/api/guild/enums/member_flag.dart';
-import 'package:mineral/src/api/guild/guild.dart';
 import 'package:mineral/src/api/guild/member.dart';
 import 'package:mineral/src/domains/common/entity_context.dart';
 
@@ -8,9 +7,6 @@ final class MemberFlagsManager(
   final List<MemberFlag> _flags, {
   required final EntityContext _ctx,
 }) {
-  @Deprecated('Never set by Mineral. Use member.resolveGuild() instead.')
-  late final Guild guild;
-
   /// The member these flags belong to, set when the [Member] is built.
   late Member member;
 

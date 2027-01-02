@@ -27,6 +27,3 @@ final class ReactionManager(
   Future<Map<Snowflake, User>> getUsersForEmoji(PartialEmoji emoji) =>
       _datastore.reaction.getUsersForEmoji(_channelId, _messageId, emoji);
 }
-
-@Deprecated('Use ReactionManager instead.')
-typedef ReactionManger = ReactionManager;

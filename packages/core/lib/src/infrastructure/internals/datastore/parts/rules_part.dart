@@ -10,10 +10,7 @@ final class RulesPart(super.marshaller, super.dataStore)
     extends BasePart
     implements RulesPartContract {
   @override
-  Future<Map<Snowflake, AutoModerationRule>> fetch(
-    Object guildId, {
-    bool force = false,
-  }) async {
+  Future<Map<Snowflake, AutoModerationRule>> fetch(Object guildId) async {
     final parsedGuildId = Snowflake.parse(guildId);
     final req = Request.json(
       endpoint: '/guilds/${idSegment(parsedGuildId)}/auto-moderation/rules',

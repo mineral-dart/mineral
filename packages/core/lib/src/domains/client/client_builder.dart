@@ -427,13 +427,6 @@ final class ClientBuilder {
     return this;
   }
 
-  /// An [EnvSchema] carries no variable name, so it cannot be validated on its
-  /// own and this method has no effect.
-  @Deprecated('Use validateEnvironmentOf, which validates at build().')
-  ClientBuilder validateEnvironment(List<EnvSchema> schema) {
-    return this;
-  }
-
   /// Validates the environment against each [DefineEnvironment] produced by
   /// [definitions] when [build] runs. A missing or invalid variable makes
   /// [build] throw.
