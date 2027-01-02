@@ -153,7 +153,7 @@ void main() {
       PrivateModalContext? received;
       listener.listen(
         event: .privateModalSubmit,
-        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+        handle: (PrivateModalSubmitArgs p) {
           received = p.ctx;
         },
         customId: null,
@@ -169,12 +169,12 @@ void main() {
     });
   }
 
-  test('runs a Map<String, String> handler', () async {
-    Map<String, String>? received;
+  test('gives the submitted texts', () async {
+    Map<String, dynamic>? received;
     listener.listen(
       event: .privateModalSubmit,
-      handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
-        received = p.data;
+      handle: (PrivateModalSubmitArgs p) {
+        received = p.data.toMap();
       },
       customId: null,
     );
@@ -185,28 +185,12 @@ void main() {
     expect(received, {'subject': 'hi', 'body': 'there'});
   });
 
-  test('runs a Map<String, dynamic> handler', () async {
+  test('keeps the values that are not texts', () async {
     Map<String, dynamic>? received;
     listener.listen(
       event: .privateModalSubmit,
-      handle: (PrivateModalSubmitArgs<Map<String, dynamic>> p) {
-        received = p.data;
-      },
-      customId: null,
-    );
-
-    await submit([_text('subject', 'hi'), _text('body', 'there')]);
-
-    expect(errors, isEmpty);
-    expect(received, {'subject': 'hi', 'body': 'there'});
-  });
-
-  test('keeps non-string values for Map<String, dynamic> handlers', () async {
-    Map<String, dynamic>? received;
-    listener.listen(
-      event: .privateModalSubmit,
-      handle: (PrivateModalSubmitArgs<Map<String, dynamic>> p) {
-        received = p.data;
+      handle: (PrivateModalSubmitArgs p) {
+        received = p.data.toMap();
       },
       customId: null,
     );
@@ -236,7 +220,7 @@ void main() {
       PrivateModalContext? received;
       listener.listen(
         event: .privateModalSubmit,
-        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+        handle: (PrivateModalSubmitArgs p) {
           received = p.ctx;
         },
         customId: null,
@@ -255,7 +239,7 @@ void main() {
     var received = 0;
     listener.listen(
       event: .privateModalSubmit,
-      handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+      handle: (PrivateModalSubmitArgs p) {
         received++;
       },
       customId: null,
@@ -274,7 +258,7 @@ void main() {
       GuildModalContext? received;
       listener.listen(
         event: .guildModalSubmit,
-        handle: (GuildModalSubmitArgs<Map<String, String>> p) {
+        handle: (GuildModalSubmitArgs p) {
           received = p.ctx;
         },
         customId: null,
@@ -310,7 +294,7 @@ void main() {
       }
       ..listen(
         event: .privateModalSubmit,
-        handle: (PrivateModalSubmitArgs<Map<String, String>> p) {
+        handle: (PrivateModalSubmitArgs p) {
           throw StateError('handler');
         },
         customId: null,

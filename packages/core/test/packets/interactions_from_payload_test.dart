@@ -313,11 +313,11 @@ final class _Bot._(final PacketHarness harness) {
       .._on(.privateButtonClick, (PrivateButtonClickArgs p) => [p.ctx])
       .._on(
         .guildModalSubmit,
-        (GuildModalSubmitArgs<dynamic> p) => [p.ctx, p.data],
+        (GuildModalSubmitArgs p) => [p.ctx, p.data.toMap()],
       )
       .._on(
         .privateModalSubmit,
-        (PrivateModalSubmitArgs<dynamic> p) => [p.ctx, p.data],
+        (PrivateModalSubmitArgs p) => [p.ctx, p.data.toMap()],
       )
       .._on(.guildMemberSelect, (GuildMemberSelectArgs p) => [p.ctx, p.members])
       .._on(.privateUserSelect, (PrivateUserSelectArgs p) => [p.ctx, p.users])
@@ -625,6 +625,18 @@ void main() {
       expect(cache.store, before);
     });
   }
+
+  test('a modal leaves out a user Discord does not know', () async {
+    final bot = _Bot(respond: (_) => 404);
+
+    await bot.send(
+      _modal({
+        'user_select': ['999999999999999999'],
+      }, dm: true),
+    );
+
+    expect(bot.get<Map<String, dynamic>>()['user_select'], isEmpty);
+  });
 
   group('commands with the same name', () {
     late _Bot bot;

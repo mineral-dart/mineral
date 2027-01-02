@@ -153,14 +153,16 @@ final class _OpenFeedback extends GuildButtonClickEvent {
   }
 }
 
-final class _SubmitFeedback extends GuildModalSubmitEvent<Map<String, String>> {
+final class _SubmitFeedback extends GuildModalSubmitEvent {
   @override
   String? get customId => 'submit_feedback';
 
   @override
-  Future<void> handle(GuildModalContext ctx, Map<String, String> data) async {
+  Future<void> handle(GuildModalContext ctx, ModalValues values) async {
     await ctx.interaction.reply(
-      builder: MessageBuilder.text('thanks for ${data['subject']}'),
+      builder: MessageBuilder.text(
+        'thanks for ${values.require<String>('subject')}',
+      ),
       ephemeral: true,
     );
   }
@@ -212,12 +214,12 @@ final class _CloseTicketButton implements InteractiveButton {
   }
 }
 
-final class _RenameTicket extends GuildModalSubmitEvent<Map<String, String>> {
+final class _RenameTicket extends GuildModalSubmitEvent {
   @override
   String? get customId => 'ticket:rename:{ticketId}';
 
   @override
-  Future<void> handle(GuildModalContext ctx, Map<String, String> data) async {
+  Future<void> handle(GuildModalContext ctx, ModalValues values) async {
     await ctx.interaction.reply(builder: MessageBuilder.text(ctx.customId));
   }
 }
